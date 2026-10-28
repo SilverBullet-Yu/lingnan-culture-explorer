@@ -12,3 +12,7 @@
 .map-selection h2{margin:7px 0 2px}.map-selection p{margin:0;color:#d0d6de;font-size:14px}.map-selection .btn{background:var(--yellow);color:var(--ink);white-space:nowrap}
 @media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-story{display:grid;grid-template-columns:42% 58%}.photo-story img{height:100%;min-height:195px}.photo-story h3{font-size:17px}.photo-story>div{padding:14px}.map-selection{align-items:flex-start;flex-direction:column}}
 @media(max-width:400px){.photo-story{display:block}.photo-story img{height:190px;min-height:0}}
+/* A 方案试水：场景封面 2.5D 微动（静图缓慢推拉），为零新增资产的最小做法。
+   减少动效时由全局规则 .reduced-motion * 与 prefers-reduced-motion 统一关闭，无需额外判断。 */
+.scene-cover.has-image .scene-cover-image{animation:cover-drift 26s ease-in-out infinite alternate;transform-origin:52% 46%}
+@keyframes cover-drift{from{transform:scale(1.015) translate3d(0,0,0)}to{transform:scale(1.075) translate3d(-10px,-6px,0)}}
