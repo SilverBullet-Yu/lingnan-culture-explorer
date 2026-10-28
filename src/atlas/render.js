@@ -278,12 +278,43 @@ function mountDefaultAtlas(stage) {
     link.href = '#culture/' + sticker.culture;
     link.setAttribute('aria-label', sticker.name + '，进入' + CULTURES[sticker.culture].name);
     link.style.setProperty('--sc', CULTURES[sticker.culture].color);
-    link.innerHTML = '<span class="badge"><img src="' + sticker.image + '" alt="" width="44" height="44"></span><span class="name">' + sticker.name + '</span>';
+    link.setAttribute('aria-describedby', 'sticker-card');
+    link.innerHTML = '<span class="badge"><img src="' + sticker.image + '" alt="" width="44" height="44"></span>';
     link.addEventListener('click', function () { state.atlas.topic = 'all'; });
+    link.addEventListener('pointerenter', function () { showStickerCard(sticker, link); });
+    link.addEventListener('pointerleave', hideStickerCard);
+    link.addEventListener('focus', function () { showStickerCard(sticker, link); });
+    link.addEventListener('blur', hideStickerCard);
     bindSpaceNavigation(link);
     markers.append(link);
     return link;
   });
+
+  /* 名字与简介改为悬停/聚焦时出现的卡片：默认只留贴纸图，地图上不再常驻名字条 */
+  const stickerCard = document.createElement('div');
+  stickerCard.className = 'sticker-card';
+  stickerCard.id = 'sticker-card';
+  stickerCard.setAttribute('role', 'tooltip');
+  if (stage.parentElement) stage.parentElement.append(stickerCard);
+
+  function showStickerCard(sticker, link) {
+    const culture = CULTURES[sticker.culture];
+    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="color:' + culture.dark + '">' + esc(culture.name) + '</small><p>' + esc(sticker.note || '') + '</p>';
+    stickerCard.classList.add('on');
+    const stageRect = stage.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const cardRect = stickerCard.getBoundingClientRect();
+    let left = linkRect.left - stageRect.left + linkRect.width / 2 - cardRect.width / 2;
+    left = Math.max(8, Math.min(stageRect.width - cardRect.width - 8, left));
+    let top = linkRect.top - stageRect.top - cardRect.height - 10;
+    if (top < 8) top = linkRect.bottom - stageRect.top + 10;
+    stickerCard.style.left = left + 'px';
+    stickerCard.style.top = top + 'px';
+  }
+
+  function hideStickerCard() {
+    stickerCard.classList.remove('on');
+  }
 
   function territoryIllustration(code) {
     if (code === '810000') return '<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M10 8h28v34H10Z" fill="#75a8be" stroke="#415f72" stroke-width="2"/><path d="M14 13h20v10H14ZM14 27h20v9H14Z" fill="#fff7dc"/><path d="M8 7h32M19 3h10M24 3v4" stroke="#415f72" stroke-width="2"/><circle cx="16" cy="44" r="4" fill="#415f72"/><circle cx="32" cy="44" r="4" fill="#415f72"/><path d="M5 49h38" stroke="#879d94" stroke-width="2"/></svg>';
@@ -305,6 +336,7 @@ function mountDefaultAtlas(stage) {
   });
 
   function placeMarkers() {
+    hideStickerCard();
     const matrix = svg.getScreenCTM();
     if (!matrix || !leaderLayer) return;
     const rectangle = stage.getBoundingClientRect();

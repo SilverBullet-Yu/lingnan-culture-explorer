@@ -24,15 +24,15 @@ export const ATLAS_TERRITORIES = {
 };
 
 export const ATLAS_STICKERS = [
-  { name: '虾饺', culture: 'guangfu', coord: [113.75, 23.58], image: 'assets/sticker-0.jpg' },
-  { name: '肠粉', culture: 'guangfu', coord: [112.70, 22.55], image: 'assets/sticker-1.jpg' },
-  { name: '烧鹅', culture: 'guangfu', coord: [111.05, 21.55], image: 'assets/sticker-2.jpg' },
-  { name: '酿豆腐', culture: 'kejia', coord: [116.05, 24.28], image: 'assets/sticker-3.jpg' },
-  { name: '盐焗鸡', culture: 'kejia', coord: [114.25, 23.00], image: 'assets/sticker-4.jpg' },
-  { name: '围龙屋', culture: 'kejia', coord: [114.95, 24.30], image: 'assets/sticker-5.jpg' },
-  { name: '工夫茶', culture: 'chaoshan', coord: [116.80, 23.85], image: 'assets/sticker-6.jpg' },
-  { name: '牛肉丸', culture: 'chaoshan', coord: [117.05, 23.15], image: 'assets/sticker-7.jpg' },
-  { name: '蚝烙', culture: 'chaoshan', coord: [115.60, 22.95], image: 'assets/sticker-8.jpg' }
+  { name: '虾饺', culture: 'guangfu', coord: [113.75, 23.58], image: 'assets/sticker-0.jpg', note: '广式早茶「一盅两件」里最常见的点心之一，薄皮包着虾仁。' },
+  { name: '肠粉', culture: 'guangfu', coord: [112.70, 22.55], image: 'assets/sticker-1.jpg', note: '米浆蒸成薄皮再卷上馅料，是广府街巷里的日常早餐。' },
+  { name: '烧鹅', culture: 'guangfu', coord: [111.05, 21.55], image: 'assets/sticker-2.jpg', note: '广式烧腊的代表，皮脆肉香，常见于烧味铺与茶楼。' },
+  { name: '酿豆腐', culture: 'kejia', coord: [116.05, 24.28], image: 'assets/sticker-3.jpg', note: '客家菜代表，豆腐中酿入肉馅，家常与节庆的餐桌上都能见到。' },
+  { name: '盐焗鸡', culture: 'kejia', coord: [114.25, 23.00], image: 'assets/sticker-4.jpg', note: '客家传统做法，用盐导热把鸡焗熟，咸香入味。' },
+  { name: '围龙屋', culture: 'kejia', coord: [114.95, 24.30], image: 'assets/sticker-5.jpg', note: '客家聚居建筑，屋舍成围、以祠堂为中心展开。' },
+  { name: '工夫茶', culture: 'chaoshan', coord: [116.80, 23.85], image: 'assets/sticker-6.jpg', note: '潮汕人的待客之道，小壶小杯，讲究水温、冲泡与分茶。' },
+  { name: '牛肉丸', culture: 'chaoshan', coord: [117.05, 23.15], image: 'assets/sticker-7.jpg', note: '潮汕手打牛肉丸，弹性十足，常配汤粉一起上桌。' },
+  { name: '蚝烙', culture: 'chaoshan', coord: [115.60, 22.95], image: 'assets/sticker-8.jpg', note: '潮汕小吃，用生蚝、番薯粉和蛋煎成，外脆内嫩。' }
 ];
 
 export const DEFAULT_VIEW = { angle: -10, zoom: 1, tilted: true };
