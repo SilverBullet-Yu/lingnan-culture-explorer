@@ -8,6 +8,10 @@ import { esc, state } from '../store.js';
 import mapDefault from '../generated/map-default.json';
 
 var activeObserver=null;
+/* 城市名统一放在顶层图层并做避让：标签不再嵌在各自区块里，避免被相邻区块盖住；
+   贴纸、港澳卡片与图例是上层 HTML，放置时按屏幕矩形避让。 */
+var labelNodes=[];
+var regionSurfaces={};
 
 export function disposeAtlas(){if(activeObserver){activeObserver.disconnect();activeObserver=null}}
 
@@ -229,6 +233,7 @@ function mountDefaultAtlas(stage) {
     compass.append(makeSvg('text', { y: -35, 'text-anchor': 'middle' }, '北'));
     background.append(compass);
 
+    regionSurfaces = {};
     source.features.forEach(function (feature) {
       const code = feature.code;
       const gradientId = 'atlas-top-' + code;
@@ -241,10 +246,9 @@ function mountDefaultAtlas(stage) {
       const link = makeSvg(feature.href ? 'a' : 'g', { class: 'atlas-region' + (feature.href ? '' : ' atlas-unavailable'), 'data-adcode': code, 'aria-label': feature.name + (feature.href ? '，进入文化介绍' : '，暂未开放') });
       if (feature.href) { link.setAttribute('href', feature.href); link.setAttribute('tabindex', '0'); }
       link.append(makeSvg('title', {}, feature.name + (feature.href ? ' · 点击探索' : ' · 暂未开放')));
-      link.append(makeSvg('path', { d: feature.top, class: 'atlas-surface', fill: 'url(#' + gradientId + ')', 'fill-rule': 'evenodd' }));
-      if (feature.label) {
-        link.append(makeSvg('text', { x: feature.label.x, y: feature.label.y, class: 'atlas-city-label', 'pointer-events': 'none', 'aria-hidden': 'true' }, feature.label.text));
-      }
+      const surface = makeSvg('path', { d: feature.top, class: 'atlas-surface', fill: 'url(#' + gradientId + ')', 'fill-rule': 'evenodd' });
+      link.append(surface);
+      regionSurfaces[code] = surface;
       link.addEventListener('click', function () { state.atlas.topic = 'all'; });
       link.addEventListener('keydown', function (event) {
         if (event.key === ' ' && feature.href) { event.preventDefault(); state.atlas.topic = 'all'; location.hash = feature.href.slice(1); }
@@ -255,7 +259,15 @@ function mountDefaultAtlas(stage) {
     });
     const shadow = makeSvg('path', { d: source.features.map(function (feature) { return feature.top; }).join(' '), transform: 'translate(12 ' + (depth + 19) + ')', fill: '#56664e', opacity: 0.24, filter: 'url(#atlas-ground-shadow)', 'pointer-events': 'none', 'aria-hidden': 'true' });
     leaderLayer = makeSvg('g', { class: 'atlas-leaders', 'pointer-events': 'none', 'aria-hidden': 'true' });
-    svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer);
+    const labelLayer = makeSvg('g', { class: 'atlas-label-layer', 'pointer-events': 'none', 'aria-hidden': 'true' });
+    labelNodes = [];
+    source.features.forEach(function (feature) {
+      if (!feature.label) return;
+      const text = makeSvg('text', { x: feature.label.x, y: feature.label.y, class: 'atlas-city-label' + (feature.href ? '' : ' is-unavailable') }, feature.label.text);
+      labelLayer.append(text);
+      labelNodes.push({ el: text, code: feature.code });
+    });
+    svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer, labelLayer);
     placeMarkers();
     updateControls();
   }
@@ -319,6 +331,70 @@ function mountDefaultAtlas(stage) {
       const endpoint = new DOMPoint(rectangle.left + x, rectangle.top + y).matrixTransform(matrix.inverse());
       leaderLayer.append(makeSvg('path', { d: 'M' + actual[0] + ',' + actual[1] + 'L' + endpoint.x + ',' + endpoint.y, fill: 'none', stroke: profile.dark, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': '4 4' }));
       leaderLayer.append(makeSvg('circle', { cx: actual[0], cy: actual[1], r: 5.5, fill: profile.color, stroke: '#fffdf8', 'stroke-width': 2 }));
+    });
+    placeCityLabels();
+    /* 字体加载与首帧布局会改变贴纸名字行的高度，等它们稳定后补测一次，避免边缘漏判 */
+    requestAnimationFrame(placeCityLabels);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (stage.isConnected) placeCityLabels(); });
+  }
+
+  /* 城市名避让：先按原坐标测量，再以屏幕像素为步长尝试几个候选位移，避开贴纸、
+     港澳卡片与图例；位移量按当前 CTM 换算回 SVG 坐标，缩放/旋转后依旧成立。 */
+  function placeCityLabels() {
+    if (!labelNodes.length) return;
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const scale = Math.max(0.0001, Math.hypot(matrix.a, matrix.b));
+    const obstacles = [];
+    stickerElements.forEach(function (element) { obstacles.push(element.getBoundingClientRect()); });
+    territoryElements.forEach(function (territory) { obstacles.push(territory.element.getBoundingClientRect()); });
+    const legend = stage.parentElement ? stage.parentElement.querySelector('.replica-legend') : null;
+    if (legend) {
+      const legendRect = legend.getBoundingClientRect();
+      if (legendRect.width && legendRect.height) obstacles.push(legendRect);
+    }
+    /* 候选位移由近到远螺旋展开；全部被挡时改选重叠面积最小的位置，避免标签留在贴纸底下 */
+    const candidates = [[0, 0]];
+    [18, 28, 38, 50, 64, 78].forEach(function (radius) {
+      for (let step = 0; step < 12; step++) {
+        const angle = Math.PI * 2 * step / 12;
+        candidates.push([Math.round(Math.cos(angle) * radius), Math.round(Math.sin(angle) * radius)]);
+      }
+    });
+    function overlapArea(box, rect) {
+      const width = Math.min(box.right, rect.right) - Math.max(box.left, rect.left);
+      const height = Math.min(box.bottom, rect.bottom) - Math.max(box.top, rect.top);
+      return width > 0 && height > 0 ? width * height : 0;
+    }
+    const inverse = matrix.inverse();
+    function insideRegion(node, clientX, clientY) {
+      const surface = regionSurfaces[node.code];
+      if (!surface || typeof surface.isPointInFill !== 'function') return true;
+      try {
+        return surface.isPointInFill(new DOMPoint(clientX, clientY).matrixTransform(inverse));
+      } catch (e) {
+        return true;
+      }
+    }
+    labelNodes.forEach(function (node) {
+      const text = node.el;
+      text.removeAttribute('transform');
+      const base = text.getBoundingClientRect();
+      let best = null, bestScore = null;
+      for (let i = 0; i < candidates.length; i++) {
+        const dx = candidates[i][0], dy = candidates[i][1];
+        const box = { left: base.left + dx - 2, right: base.right + dx + 2, top: base.top + dy - 2, bottom: base.bottom + dy + 2 };
+        let overlap = 0;
+        for (let j = 0; j < obstacles.length; j++) overlap += overlapArea(box, obstacles[j]);
+        /* 排序：先保证不压贴纸/卡片，其次尽量留在本区域色块内，再取位移更小的候选 */
+        const score = (overlap === 0 ? 0 : 1) * 1e6 + (insideRegion(node, (box.left + box.right) / 2, (box.top + box.bottom) / 2) ? 0 : 1e5) + overlap;
+        if (bestScore === null || score < bestScore) { bestScore = score; best = candidates[i]; }
+        if (overlap === 0 && score < 1e5) break;
+      }
+      if (best && (best[0] || best[1])) {
+        text.setAttribute('transform', 'translate(' + (best[0] / scale).toFixed(1) + ' ' + (best[1] / scale).toFixed(1) + ')');
+      }
+      obstacles.push(text.getBoundingClientRect());
     });
   }
 

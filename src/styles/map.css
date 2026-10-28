@@ -29,8 +29,8 @@ main:has(.replica-atlas){max-width:1288px;padding-top:28px}
 .atlas-region:hover .atlas-surface{filter:brightness(1.07);stroke:#fffdf4;stroke-width:2.3}
 .atlas-region:focus-visible .atlas-surface{stroke:#3a5949;stroke-width:3;filter:brightness(1.08)}
 .atlas-unavailable{cursor:default}.atlas-unavailable:hover .atlas-surface{filter:none;stroke-width:1.4}
-.atlas-city-label{font-size:12px;text-anchor:middle;fill:#604d37;stroke:#fff1d995;stroke-width:2.2;paint-order:stroke fill;font-weight:500}
-.atlas-unavailable .atlas-city-label{fill:#8a8e83}
+.atlas-city-label{font-size:12px;text-anchor:middle;fill:#604d37;stroke:#fff1d9e6;stroke-width:2.6;paint-order:stroke fill;font-weight:500}
+.atlas-unavailable .atlas-city-label,.atlas-city-label.is-unavailable{fill:#8a8e83}
 .atlas-sea-label{font-family:KaiTi,STKaiti,serif;font-size:25px;letter-spacing:14px;fill:#99b2a4}
 .atlas-wave{fill:none;stroke:#afcabc;stroke-width:2.2;stroke-linecap:round}
 .atlas-compass{font-size:12px;fill:#8a8d73}
