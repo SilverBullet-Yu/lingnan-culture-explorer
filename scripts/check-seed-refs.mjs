@@ -1,0 +1,217 @@
+/* 构建期种子数据引用自查（交接文档 §6-1：漂移零容错）：
+   读取 public/assets/seed-data.json，校验 regions/routes/scenes/phrases/tasks/qa 之间的
+   引用完整性、必填字段、内容量与音频文件；任何一条不满足就逐条打印中文错误并以 exit 1 退出。
+   数据形态：顶层 {version,theme,regions[],routes[],scenes[],phrases[],tasks[],qa[]}。 */
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+var here = dirname(fileURLToPath(import.meta.url));
+var root = join(here, '..');
+var errors = [];
+
+var d;
+try {
+  d = JSON.parse(readFileSync(join(root, 'public', 'assets', 'seed-data.json'), 'utf8'));
+} catch (e) {
+  console.error('[check-seed] 读取或解析 public/assets/seed-data.json 失败：' + e.message);
+  process.exit(1);
+}
+if (!d || typeof d !== 'object' || Array.isArray(d)) {
+  console.error('[check-seed] seed-data.json 顶层必须是对象（{version,theme,regions,routes,scenes,phrases,tasks,qa}）');
+  process.exit(1);
+}
+
+function nonEmpty(v) { return typeof v === 'string' && v.replace(/^\s+|\s+$/g, '') !== ''; }
+function isHttp(v) { return typeof v === 'string' && /^https?:\/\//.test(v); }
+function checkAsset(url, label) {
+  if (!nonEmpty(url)) return;
+  if (!/^(assets\/|https?:\/\/)/.test(url)) { errors.push(label + ' 需以 assets/ 或 http(s):// 开头：' + JSON.stringify(url)); return; }
+  if (url.indexOf('assets/') === 0 && !existsSync(join(root, 'public', url))) errors.push(label + ' 指向的本地文件不存在：' + JSON.stringify(url));
+}
+function checkCover(obj, label) {
+  var img = obj.cover_image;
+  if (!nonEmpty(img)) { errors.push(label + '.cover_image 为空或缺失（封面不允许占位）'); return; }
+  checkAsset(img, label + '.cover_image');
+  if (!nonEmpty(obj.cover_caption)) errors.push(label + '.cover_caption 为空或缺失');
+  if (!nonEmpty(obj.source_url)) errors.push(label + '.source_url 为空或缺失');
+}
+
+function collectIds(list, name) {
+  var seen = {}, dup = {}, out = {};
+  (list || []).forEach(function (x) {
+    if (!x || !nonEmpty(x.id)) return;
+    if (seen[x.id] && !dup[x.id]) { errors.push(name + ' 存在重复 id：' + JSON.stringify(x.id)); dup[x.id] = true; }
+    seen[x.id] = true; out[x.id] = true;
+  });
+  return out;
+}
+
+var TOPIC_KEYS = { food: true, nature: true, architecture: true, folk: true, dialect: true, craft: true, history: true };
+var TASK_TYPES = { listening: true, choice: true, matching: true, relation: true, route: true };
+var AUDIO_STATUS = { none: true, provided: true };
+var AUDIO_SOURCE = { synthetic: true, human: true, spliced: true };
+var REGION_STATUS = { open: true, planned: true };
+
+/* id 集合 */
+var regionIds = collectIds(d.regions, 'regions');
+var sceneIds = collectIds(d.scenes, 'scenes');
+var phraseIds = collectIds(d.phrases, 'phrases');
+collectIds(d.tasks, 'tasks');
+collectIds(d.qa, 'qa');
+
+/* theme */
+if (!d.theme || !nonEmpty(d.theme.id) || !nonEmpty(d.theme.name)) errors.push('theme.id / theme.name 为空或缺失');
+
+/* regions */
+(d.regions || []).forEach(function (r, i) {
+  var label = 'regions[' + i + '](' + (r && r.id ? r.id : '缺 id') + ')';
+  if (!r || !nonEmpty(r.id)) { errors.push('regions[' + i + '] 缺少 id'); return; }
+  if (!REGION_STATUS[r.status]) errors.push(label + '.status 取值非法：' + JSON.stringify(r.status) + '（只允许 open/planned）');
+  checkCover(r, label);
+});
+
+/* routes：数组、5 场景/路线、场景不跨路线、next_route_id 真实存在 */
+if (!Array.isArray(d.routes) || !d.routes.length) {
+  errors.push('routes 缺失或为空（应是路线数组）');
+} else {
+  var routeIds = collectIds(d.routes, 'routes');
+  var sceneOwner = {};
+  d.routes.forEach(function (r, i) {
+    var label = 'routes[' + i + '](' + (r && r.id ? r.id : '缺 id') + ')';
+    if (!r || !nonEmpty(r.id)) { errors.push('routes[' + i + '] 缺少 id'); return; }
+    if (!nonEmpty(r.name)) errors.push(label + '.name 为空或缺失');
+    if (!nonEmpty(r.description)) errors.push(label + '.description 为空或缺失');
+    if (!TOPIC_KEYS[r.theme_key]) errors.push(label + '.theme_key 取值非法：' + JSON.stringify(r.theme_key));
+    if (!Array.isArray(r.region_ids) || !r.region_ids.length) errors.push(label + '.region_ids 为空或缺失');
+    (r.region_ids || []).forEach(function (id) { if (!regionIds[id]) errors.push(label + '.region_ids 引用了不存在的区域：' + JSON.stringify(id)); });
+    if (!(typeof r.estimated_minutes === 'number' && r.estimated_minutes > 0)) errors.push(label + '.estimated_minutes 必须是正数');
+    if (!nonEmpty(r.completion_rule)) errors.push(label + '.completion_rule 为空或缺失');
+    if (r.next_route_id !== null && r.next_route_id !== undefined) {
+      if (!routeIds[r.next_route_id]) errors.push(label + '.next_route_id 引用了不存在的路线：' + JSON.stringify(r.next_route_id));
+      if (r.next_route_id === r.id) errors.push(label + '.next_route_id 不能指向自己');
+    }
+    checkCover(r, label);
+    var sids = Array.isArray(r.scene_ids) ? r.scene_ids : [];
+    if (sids.length !== 5) errors.push(label + '.scene_ids 应为 5 个场景，实际 ' + sids.length + ' 个');
+    var seen = {};
+    sids.forEach(function (id) {
+      if (seen[id]) errors.push(label + '.scene_ids 存在重复场景：' + JSON.stringify(id));
+      seen[id] = true;
+      if (!sceneIds[id]) errors.push(label + '.scene_ids 引用了不存在的场景：' + JSON.stringify(id));
+      else if (sceneOwner[id]) errors.push('场景 ' + JSON.stringify(id) + ' 同时属于多条路线：' + sceneOwner[id] + ' / ' + r.id);
+      else sceneOwner[id] = r.id;
+    });
+  });
+  /* 每个场景都必须在一条路线里 */
+  (d.scenes || []).forEach(function (s) {
+    if (s && s.id && !sceneOwner[s.id]) errors.push('场景 ' + JSON.stringify(s.id) + ' 不属于任何路线');
+  });
+  if (d.routes.length < 2) errors.push('MVP 需要 2 条路线，当前只有 ' + d.routes.length + ' 条');
+}
+
+/* scenes */
+(d.scenes || []).forEach(function (s, i) {
+  var label = 'scenes[' + i + '](' + (s && s.id ? s.id : '缺 id') + ')';
+  if (!s || !nonEmpty(s.id)) { errors.push('scenes[' + i + '] 缺少 id'); return; }
+  if (!regionIds[s.region_id]) errors.push(label + '.region_id 引用了不存在的区域：' + JSON.stringify(s.region_id));
+  if (!phraseIds[s.phrase_id]) errors.push(label + '.phrase_id 引用了不存在的表达：' + JSON.stringify(s.phrase_id));
+  if (!TOPIC_KEYS[s.topic]) errors.push(label + '.topic 取值非法：' + JSON.stringify(s.topic));
+  checkCover(s, label);
+  var n = s.narrative || {};
+  ['story', 'place', 'people', 'objects', 'audio_note', 'ambient_note', 'source_note'].forEach(function (k) {
+    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失');
+  });
+  if (n.review_status !== 'reviewed' && n.review_status !== 'pending_review') errors.push(label + '.narrative.review_status 取值非法：' + JSON.stringify(n.review_status));
+  ['audio_url', 'ambient_url'].forEach(function (k) { if (n[k]) checkAsset(n[k], label + '.narrative.' + k); });
+  if (!AUDIO_SOURCE[n.audio_source]) errors.push(label + '.narrative.audio_source 取值非法：' + JSON.stringify(n.audio_source));
+  if (n.audio_source === 'synthetic' && !(nonEmpty(n.audio_label) && n.audio_label.indexOf('非真人') >= 0)) {
+    errors.push(label + '.narrative.audio_label 合成语音必须标注「非真人录音」');
+  }
+  if (n.ambient_source === 'synthetic' && !(nonEmpty(n.ambient_label) && n.ambient_label.indexOf('合成') >= 0)) {
+    errors.push(label + '.narrative.ambient_label 合成环境声必须标注「合成」');
+  }
+});
+
+/* phrases */
+var PHRASE_REQUIRED = ['text', 'reading', 'meaning_zh', 'meaning_en', 'speaker', 'audience', 'occasion', 'source_region'];
+(d.phrases || []).forEach(function (p, i) {
+  var label = 'phrases[' + i + '](' + (p && p.id ? p.id : '缺 id') + ')';
+  if (!p || !nonEmpty(p.id)) { errors.push(label + ' 缺少 id'); return; }
+  PHRASE_REQUIRED.forEach(function (k) { if (!nonEmpty(p[k])) errors.push(label + '.' + k + ' 为空或缺失'); });
+  if (!AUDIO_STATUS[p.audio_status]) errors.push(label + '.audio_status 取值非法：' + JSON.stringify(p.audio_status) + '（只允许 none/provided）');
+  if (p.audio_status === 'provided') {
+    if (!nonEmpty(p.audio_url)) errors.push(label + '.audio_status=provided 时必须有 audio_url');
+    else checkAsset(p.audio_url, label + '.audio_url');
+    if (!AUDIO_SOURCE[p.audio_source]) errors.push(label + '.audio_source 取值非法：' + JSON.stringify(p.audio_source));
+    if (p.audio_source === 'synthetic' && !(nonEmpty(p.audio_label) && p.audio_label.indexOf('非真人') >= 0)) errors.push(label + '.audio_label 合成语音必须标注「非真人录音」');
+    if (p.audio_source === 'spliced' && !(nonEmpty(p.audio_label) && (p.audio_label.indexOf('拼接') >= 0 || p.audio_label.indexOf('非整句') >= 0))) errors.push(label + '.audio_label 拼接音频必须标注「拼接」或「非整句」');
+  } else if (!nonEmpty(p.audio_note)) {
+    errors.push(label + '.audio_status=none 时必须说明 audio_note');
+  }
+  if (p.readings !== undefined) {
+    if (!Array.isArray(p.readings) || p.readings.length < 2) errors.push(label + '.readings 必须是至少 2 项的数组');
+    else p.readings.forEach(function (r, j) {
+      var rl = label + '.readings[' + j + ']';
+      ['region', 'text', 'reading'].forEach(function (k) { if (!nonEmpty(r[k])) errors.push(rl + '.' + k + ' 为空或缺失'); });
+      if (r.source_url && !isHttp(r.source_url)) errors.push(rl + '.source_url 需为 http(s) 链接');
+    });
+  }
+});
+var readingsCount = (d.phrases || []).filter(function (p) { return Array.isArray(p.readings) && p.readings.length >= 3; }).length;
+if (readingsCount < 2) errors.push('MVP 要求至少 2 条方言表达提供多地区读音对照，当前 ' + readingsCount + ' 条');
+var referencedPhrases = {};
+(d.scenes || []).forEach(function (s) { if (s && s.phrase_id) referencedPhrases[s.phrase_id] = true; });
+if (Object.keys(referencedPhrases).length < 10) errors.push('MVP 要求至少 10 条可场景到达的方言表达，当前 ' + Object.keys(referencedPhrases).length + ' 条');
+
+/* tasks：每条路线 5 题、五类题型各 1、每个场景恰好 1 题 */
+(d.tasks || []).forEach(function (t, i) {
+  var label = 'tasks[' + i + '](' + (t && t.id ? t.id : '缺 id') + ')';
+  if (!t || !nonEmpty(t.id)) { errors.push(label + ' 缺少 id'); return; }
+  if (!TASK_TYPES[t.type]) errors.push(label + '.type 取值非法：' + JSON.stringify(t.type));
+  if (!nonEmpty(t.prompt)) errors.push(label + '.prompt 为空或缺失');
+  if (!nonEmpty(t.explanation)) errors.push(label + '.explanation 为空或缺失');
+  if (!Array.isArray(t.options) || t.options.length < 3) errors.push(label + '.options 至少需要 3 个选项');
+  else if (typeof t.answer !== 'number' || t.answer % 1 !== 0 || t.answer < 0 || t.answer >= t.options.length) errors.push(label + '.answer 不是 options 的合法下标');
+  var rt = (d.routes || []).find(function (r) { return r.id === t.route_id; });
+  if (!rt) errors.push(label + '.route_id 引用了不存在的路线：' + JSON.stringify(t.route_id));
+  if (!sceneIds[t.scene_id]) errors.push(label + '.scene_id 引用了不存在的场景：' + JSON.stringify(t.scene_id));
+  else if (rt && (rt.scene_ids || []).indexOf(t.scene_id) < 0) errors.push(label + '.scene_id 不属于 route_id 指向的路线');
+});
+(d.routes || []).forEach(function (r) {
+  var rtTasks = (d.tasks || []).filter(function (t) { return t.route_id === r.id; });
+  if (rtTasks.length !== 5) errors.push('路线 ' + r.id + ' 应有 5 道任务，实际 ' + rtTasks.length + ' 道');
+  var typeCount = {};
+  rtTasks.forEach(function (t) { typeCount[t.type] = (typeCount[t.type] || 0) + 1; });
+  Object.keys(TASK_TYPES).forEach(function (type) { if (typeCount[type] !== 1) errors.push('路线 ' + r.id + ' 的题型 ' + type + ' 应恰好 1 道，实际 ' + (typeCount[type] || 0) + ' 道'); });
+  var taskCount = {};
+  rtTasks.forEach(function (t) { taskCount[t.scene_id] = (taskCount[t.scene_id] || 0) + 1; });
+  (r.scene_ids || []).forEach(function (id) { if ((taskCount[id] || 0) !== 1) errors.push('路线 ' + r.id + ' 的场景 ' + JSON.stringify(id) + ' 应有且仅有 1 个任务，实际 ' + (taskCount[id] || 0) + ' 个'); });
+});
+
+/* qa：每场景 5—8 条、总 50—80 条、来源与审核状态齐全 */
+var qa = Array.isArray(d.qa) ? d.qa : [];
+if (!qa.length) errors.push('qa 缺失或为空');
+qa.forEach(function (q, i) {
+  var label = 'qa[' + i + '](' + (q && q.id ? q.id : '缺 id') + ')';
+  if (!q || !nonEmpty(q.id)) { errors.push(label + ' 缺少 id'); return; }
+  if (!sceneIds[q.scene_id]) errors.push(label + '.scene_id 引用了不存在的场景：' + JSON.stringify(q.scene_id));
+  ['question', 'answer', 'source'].forEach(function (k) { if (!nonEmpty(q[k])) errors.push(label + '.' + k + ' 为空或缺失'); });
+  if (!Array.isArray(q.keywords) || !q.keywords.length) errors.push(label + '.keywords 为空或缺失');
+  if (q.review_status !== 'reviewed') errors.push(label + '.review_status 必须是 reviewed（知识库只收审核过的答案）');
+  if (q.source_url && !isHttp(q.source_url)) errors.push(label + '.source_url 需为 http(s) 链接');
+});
+var qaByScene = {};
+qa.forEach(function (q) { if (q && q.scene_id) qaByScene[q.scene_id] = (qaByScene[q.scene_id] || 0) + 1; });
+(d.scenes || []).forEach(function (s) {
+  var c = qaByScene[s.id] || 0;
+  if (c < 5 || c > 8) errors.push('场景 ' + JSON.stringify(s.id) + ' 应有 5—8 条答疑，实际 ' + c + ' 条');
+});
+if (qa.length < 50 || qa.length > 80) errors.push('MVP 要求答疑知识库 50—80 条，当前 ' + qa.length + ' 条');
+
+if (errors.length) {
+  console.error('[check-seed] 种子数据自查未通过，共 ' + errors.length + ' 处：');
+  errors.forEach(function (m) { console.error('  - ' + m); });
+  process.exit(1);
+}
+console.log('[check-seed] 种子数据自查通过：' + (d.regions || []).length + ' 个区域、' + (d.routes || []).length + ' 条路线、' + (d.scenes || []).length + ' 个场景、' + (d.phrases || []).length + ' 条表达、' + (d.tasks || []).length + ' 个任务、' + qa.length + ' 条答疑；引用、音频与内容量检查通过。');

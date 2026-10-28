@@ -1,0 +1,1656 @@
+{
+  "version": "0.3",
+  "theme": {
+    "id": "theme-lingnan",
+    "name": "岭南文化"
+  },
+  "regions": [
+    {
+      "id": "region-gz",
+      "name": "广州",
+      "status": "open",
+      "description": "从西关街巷、早茶与骑楼生活认识广州。",
+      "culture_name": "广府文化",
+      "icon": "茶",
+      "color": "#f8d1c8",
+      "keywords": [
+        "早茶",
+        "骑楼",
+        "街坊生活"
+      ],
+      "cover_image": "assets/guangzhou-teahouse.jpg",
+      "cover_caption": "广州陶陶居总店大堂（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939"
+    },
+    {
+      "id": "region-fs",
+      "name": "佛山",
+      "status": "open",
+      "description": "从传统饮食与街市生活认识佛山。",
+      "culture_name": "广府文化",
+      "icon": "市",
+      "color": "#d8ebdf",
+      "keywords": [
+        "街市",
+        "饮食",
+        "岭南生活"
+      ],
+      "cover_image": "assets/foshan-market.jpg",
+      "cover_caption": "佛山顺德乐从河滨集贸市场 · 崔凯峰 摄",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100"
+    },
+    {
+      "id": "region-cz",
+      "name": "潮州",
+      "status": "open",
+      "description": "从工夫茶、牌坊街与潮汕饮食认识潮州。",
+      "culture_name": "潮汕文化",
+      "icon": "茗",
+      "color": "#d4e2f2",
+      "keywords": [
+        "工夫茶",
+        "牌坊街",
+        "潮汕饮食"
+      ],
+      "cover_image": "assets/chaozhou-paifang.jpg",
+      "cover_caption": "潮州牌坊街 · 资料图",
+      "source_url": "http://q4.itc.cn/q_70/images01/20250406/2e3cc06bf335440b8bcda906a04243df.jpeg"
+    },
+    {
+      "id": "region-hk",
+      "name": "香港",
+      "status": "planned",
+      "description": "从粤语生活、城市街区与节俗，认识香港的地方文化。大坑舞火龙的夜间场面，展现街坊共同参与的文化记忆。",
+      "culture_name": "香港 · 城市文化",
+      "icon": "港",
+      "color": "#a9cadd",
+      "keywords": [
+        "粤语生活",
+        "城市街区",
+        "大坑舞火龙"
+      ],
+      "cover_image": "assets/hongkong-fire-dragon.jpeg",
+      "cover_caption": "香港大坑舞火龙 · 香港非遗办",
+      "source_url": "https://www.icho.hk/en/web/icho/representative_list_taihang.html"
+    },
+    {
+      "id": "region-mo",
+      "name": "澳门",
+      "status": "planned",
+      "description": "从历史街区、建筑和博物馆认识澳门。街巷中的中西文化联系，为理解这座城市提供不同的观察角度。",
+      "culture_name": "澳门 · 文化交汇",
+      "icon": "澳",
+      "color": "#e1cc9c",
+      "keywords": [
+        "历史街区",
+        "中西文化",
+        "澳门博物馆"
+      ],
+      "cover_image": "assets/macao-museum.jpg",
+      "cover_caption": "澳门博物馆馆舍 · 澳门博物馆官网",
+      "source_url": "https://www.macaumuseum.gov.mo/"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-gz-tea",
+      "title": "一盅两件：广州早茶",
+      "region_id": "region-gz",
+      "task_types": [
+        "listening"
+      ],
+      "phrase_id": "phrase-yue-01",
+      "cover_image": "assets/guangzhou-dimsum.jpg",
+      "cover_caption": "广式早茶点心（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "narrative": {
+        "story": "天刚亮，茶楼二楼的卡位已经坐满熟客。相熟的街坊一见面就互道「早晨」，部长领着生客在搭台位落座，问一句几位就开茶。滚水冲进焗盅，虾饺烧卖一笼一笼上台，一盅两件可以从清晨坐到晌午。在这里，早茶不只是早餐，更是街坊每日碰头的固定时间。",
+        "place": "广州老城一间上了年纪的茶楼：二楼临街卡座，天未大亮已经坐满街坊，蒸笼的白汽一直冒到骑楼顶。",
+        "people": "每日同一时间来帮衬的阿伯阿婆、见惯大场面的茶楼部长、第一次来的生客——茶楼的座位把生客慢慢变成熟客。",
+        "objects": "焗盅与蒸笼是「一盅两件」的主角，台面上还有一张点心纸，圈好要的点心就是落单。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：茶楼人声、器皿碰撞与蒸笼揭盖声（待录制）；方言语音：部长招呼客人的两句对话原声（待录制）",
+        "audio_url": "assets/audio/narr-scene-gz-tea.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-tea.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广式早茶生活常识整理；方言读音待母语者复核。"
+      },
+      "topic": "food"
+    },
+    {
+      "id": "scene-gz-arcade",
+      "title": "骑楼下的街坊招呼",
+      "region_id": "region-gz",
+      "task_types": [
+        "matching"
+      ],
+      "phrase_id": "phrase-yue-02",
+      "cover_image": "assets/guangzhou-qilou.jpg",
+      "cover_caption": "广州恩宁路永庆坊骑楼街夜景 · 广州日报花城新闻（资料图）",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "narrative": {
+        "story": "骑楼底下，是街坊共用的客厅。行过士多门口，守铺的阿婆照例问一句「食饭未？」——这句招呼问的不是答案，是见面的一点心意。答「食咗」或「未」都得，笑一笑，话头就打开了。一条柱廊连起一街铺头，也把陌生人的路，走成熟人的街。",
+        "place": "广州老城的骑楼街：柱廊把整条街的人行道连成一条有瓦遮头的走廊，楼上住人，楼下开铺。",
+        "people": "守士多的阿婆、送货的后生、放学行过的学生——在同一条骑楼下出入的人，彼此都叫得出称呼。",
+        "objects": "斑驳的骑楼柱、士多门口的雪柜与汽水箱、挂在铺头的收音机，是这条走廊的公共家当。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：骑楼下单车铃声、街坊交谈与铺头收音机声（待录制）；方言语音：街坊互问「食饭未？」的原声（待录制）",
+        "audio_url": "assets/audio/narr-scene-gz-arcade.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-street.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广州骑楼街坊生活常识整理；具体街名与建筑年代待复核。"
+      },
+      "topic": "architecture"
+    },
+    {
+      "id": "scene-gz-bye",
+      "title": "埋单与道别：一声唔该",
+      "region_id": "region-gz",
+      "task_types": [
+        "choice"
+      ],
+      "phrase_id": "phrase-yue-03",
+      "cover_image": "assets/guangzhou-service.jpg",
+      "cover_caption": "广州茶楼服务员为顾客上点心（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "narrative": {
+        "story": "吃饱起身，今朝点了几多嘢，全在那张点心纸上。行到柜台叫一声「唔该，埋单」，部长看纸计价、收钱找赎，前后不过片刻。离开时伙计照例送一句「慢慢行，下次再嚟」——劳烦有劳烦的讲法，道别有道别的讲法。这一幕日日在广州茶楼重复，平淡，却是本地生活最日常的礼数。",
+        "place": "还是清晨那间老茶楼的楼面：从卡位行到结账柜台只有几步路，却是每台茶客的必经收尾；柜台一侧摞满用过的点心纸。",
+        "people": "执台的阿姨推着车收拾碗筷，部长在柜台后面看纸计价，散席的街坊互道「下次再嚟」。",
+        "objects": "写满圈圈的点心纸是结账凭据，一壶喝淡了的茶，还有找赎时递过来的零钱——茶楼的账，算得清清楚楚。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：结账柜台的人声与收银找赎声（待录制）；方言语音：「唔该，埋单」与「慢慢行」两句原声（待录制）",
+        "audio_url": "assets/audio/narr-scene-gz-bye.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-tea.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广州茶楼结账礼数整理；方言读音待母语者复核。"
+      },
+      "topic": "food"
+    },
+    {
+      "id": "scene-fs-market",
+      "title": "佛山街市的一顿饭",
+      "region_id": "region-fs",
+      "task_types": [
+        "route"
+      ],
+      "phrase_id": "phrase-yue-06",
+      "cover_image": "assets/foshan-fish-market.jpg",
+      "cover_caption": "佛山顺德乐从河滨集贸市场鱼档 · 崔凯峰 摄",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "narrative": {
+        "story": "傍晚的街市最有人气，街坊行来行去，都是为了今晚的一镬饭。「几多钱？」是街市里最常听到的一句话，问价、比货，讲价讲得来都成了熟人。买餸自有一套次序：干货杂货先拎，青菜后放，现劏的活鱼留到最后，回家即刻落锅。在佛山人的日子里面，去街市同食饭，本来就是同一件事的前后半场。",
+        "place": "佛山老城的街市：街口鱼档的氧气泵响个不停，中段菜档的竹箩码得整整齐齐，街尾杂货铺挂着一串串腊味。",
+        "people": "捞鱼劏鱼的档主、执秤的菜档阿姐、来买今晚餸菜的街坊——熟客不用开口，档主就知道要几多。",
+        "objects": "碎冰上的活鱼、扎成一扎的青菜、腊肠与豆豉——一顿饭的材料，在街市里一件一件凑齐。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：街市叫卖声、劏鱼水声与箩筐碰撞声（待录制）；方言语音：「几多钱？」的问价原声（待录制）",
+        "audio_url": "assets/audio/narr-scene-fs-market.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-market.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与佛山街市生活常识整理；方言读音待母语者复核。"
+      },
+      "topic": "food"
+    },
+    {
+      "id": "scene-cz-gongfu",
+      "title": "潮州工夫茶的一席话",
+      "region_id": "region-cz",
+      "task_types": [
+        "relation"
+      ],
+      "phrase_id": "phrase-cz-01",
+      "cover_image": "assets/chaozhou-tea.jpg",
+      "cover_caption": "潮州工夫茶茶具（资料图） · 百家号",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "narrative": {
+        "story": "主人烫壶烫杯，纳茶冲注，手势快而稳；头一泡茶用来温杯，第二泡才请人饮。第一杯斟出来，他没有端给自己，也没递给日日同座的老友，而是先送到今天头一回上门的后生面前。后生学着邻座的样子，用食指和中指在桌沿轻叩两下，算是道谢。杯小茶浓，一泡一泡续落去，话就一句一句慢慢倾开。",
+        "place": "潮州古城牌坊街附近的小巷，一间临街茶舍：矮桌矮凳，门口就是滚水壶与茶具，茶香混着巷内人声。",
+        "people": "冲茶的老茶客是席上主人，日日来食茶的街坊是常客，今天头一回上门的后生是被让到好位的那一个。",
+        "objects": "一把朱泥小壶、三只白瓷小杯、一炉滚水——工夫茶的行头简单，讲究全在手法与次序。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：滚水声、杯碟轻碰与巷内人声（待录制）；方言语音：主人请茶一句「食茶」的原声（待录制）",
+        "audio_url": "assets/audio/narr-scene-cz-gongfu.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-tea.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与潮州工夫茶常识整理；潮州话读音与用词待母语者复核。"
+      },
+      "topic": "folk"
+    },
+    {
+      "id": "scene-gz-qilou",
+      "title": "骑楼柱廊：一条有瓦遮头的街",
+      "region_id": "region-gz",
+      "topic": "architecture",
+      "phrase_id": "phrase-yue-09",
+      "cover_image": "assets/guangzhou-qilou.jpg",
+      "cover_caption": "广州恩宁路永庆坊骑楼街夜景 · 广州日报花城新闻（资料图）",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "narrative": {
+        "story": "落雨的时候，骑楼街最好行。楼上人家的屋檐向外伸，替行人留出一条有瓦遮头的长廊；街坊在柱廊下收伞、抖水，顺口讲两句早晨。天热的时候，铺头把货箱推到廊下，行人挨着柱身慢慢行，单车在柱与柱之间穿来穿去。一条街的铺头、住家与过路的人，就在这条廊道里错身。走到街尾回头望，柱与柱之间像一列拉长的门。",
+        "place": "广州老城的骑楼街：楼上住人，楼下开铺，柱廊把整条人行道连成一条公共走廊。",
+        "people": "收伞的街坊、看铺的店主、放学经过的学生——都在同一条廊道里进出。",
+        "objects": "斑驳的柱身、铺头的趟栊门、廊下晾着的雨伞与货箱。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：骑楼下的雨声、单车铃声与人声；方言语音：街坊道别一句「慢慢行」。",
+        "audio_url": "assets/audio/narr-scene-gz-qilou.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-street.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广州骑楼生活常识整理；建筑年代与具体街名待复核。"
+      }
+    },
+    {
+      "id": "scene-gz-xiguan",
+      "title": "西关茶楼：趟栊门后的早市",
+      "region_id": "region-gz",
+      "topic": "architecture",
+      "phrase_id": "phrase-yue-10",
+      "cover_image": "assets/guangzhou-teahouse.jpg",
+      "cover_caption": "广州陶陶居总店大堂（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "narrative": {
+        "story": "西关的茶楼，门面常常是一道趟栊门：几根圆木横向推拉，开一半，留一半，既通风又挡人。清早开门，伙计把门趟开，茶客就顺着楼梯上二楼。窗上是满洲窗，日光透过彩色玻璃，落在卡座的云石台面上。熟客不用看点心纸，开口就是惯常那几样；生客学着邻座，先叫一壶茶，再慢慢睇下先。",
+        "place": "广州西关的一间老茶楼：趟栊门、木楼梯、彩色满洲窗与云石卡座。",
+        "people": "开门的伙计、上楼的茶客、带生客来饮茶的街坊。",
+        "objects": "趟栊门的圆木、满洲窗、云石台面、桌上的点心纸与茶壶。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：趟栊门推拉声、楼梯脚步声与茶楼人声；方言语音：茶客说「睇下先」。",
+        "audio_url": "assets/audio/narr-scene-gz-xiguan.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-tea.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与西关茶楼建筑常识整理；具体茶楼名称与年代不详。"
+      }
+    },
+    {
+      "id": "scene-gz-dimsum",
+      "title": "点心台：一笼一笼的功夫",
+      "region_id": "region-gz",
+      "topic": "food",
+      "phrase_id": "phrase-yue-05",
+      "cover_image": "assets/guangzhou-dimsum.jpg",
+      "cover_caption": "广式早茶点心（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "narrative": {
+        "story": "点心台的功夫，从凌晨就开始。和面、擀皮、包馅，手指翻几下，一只虾饺就捏出弯弯的褶；烧卖要捏得紧，蒸的时候才不会散。蒸笼一层层叠上去，白汽从笼盖缝里冒出来，伙计看火候，够了就整笼上台。茶客夹起一只，先看皮薄不薄，再蘸一点豉油。一句「好食」，是对点心台最直接的称赞。",
+        "place": "广州茶楼后厨的点心台：案板、蒸笼、炉火与一排排待蒸的点心。",
+        "people": "点心师傅、看火候的伙计、等着点心上台的茶客。",
+        "objects": "擀面杖、虾饺皮、蒸笼、豉油碟。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：案板声、蒸笼揭盖与炉火声；方言语音：茶客赞一句「好食」。",
+        "audio_url": "assets/audio/narr-scene-gz-dimsum.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-kitchen.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广式点心制作常识整理；不涉及具体配方与品牌。"
+      }
+    },
+    {
+      "id": "scene-gz-service",
+      "title": "楼面：一壶茶与一声唔该",
+      "region_id": "region-gz",
+      "topic": "food",
+      "phrase_id": "phrase-yue-04",
+      "cover_image": "assets/guangzhou-service.jpg",
+      "cover_caption": "广州茶楼服务员为顾客上点心（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "narrative": {
+        "story": "楼面是茶楼最忙的地方。伙计推着点心车在台与台之间穿行，一边报点心名，一边替茶客添水；执台的阿姨收走空笼，顺手把台面抹干净。茶客要添茶，抬手叫一声「唔该」；伙计应一声，提着滚水壶过来。等到散席，还是这一声「唔该，埋单」。同一句话，从入座讲到出门，劳烦与多谢都在里面。",
+        "place": "广州茶楼的楼面：点心车、茶壶、卡座与结账柜台。",
+        "people": "推点心车的伙计、执台的阿姨、添水的茶客。",
+        "objects": "点心车、滚水壶、茶壶、空蒸笼、账单。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：点心车滚轮声、碗碟碰撞与人声；方言语音：茶客说「多谢」。",
+        "audio_url": "assets/audio/narr-scene-gz-service.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-tea.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据场景图文卡与广州茶楼楼面常识整理；方言读音待母语者复核。"
+      }
+    },
+    {
+      "id": "scene-gz-yueju",
+      "title": "戏台：粤剧的一折戏",
+      "region_id": "region-gz",
+      "topic": "folk",
+      "phrase_id": "phrase-yue-11",
+      "cover_image": "assets/yueju-stage.jpg",
+      "cover_caption": "粤剧舞台表演 · 联合国教科文组织非遗档案",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "narrative": {
+        "story": "锣鼓一响，戏台就亮起来。花旦的水袖一抛一收，武生的靠旗随着身段翻动；乐队坐在台侧，锣、鼓、钹与高胡把唱腔托起来。台下的街坊看得入神，听到好句会轻声跟唱，看到精彩处就拍手叫好。一折戏唱完，戏台暗下去，掌声才慢慢散开。对许多广州街坊来说，粤剧不只是戏，也是节日与庙会里少不得的一段热闹。",
+        "place": "广州老城的戏台：台上挂着幔帐，台侧坐着乐队，台下是长凳与街坊。",
+        "people": "花旦、武生、乐队师傅与台下的街坊观众。",
+        "objects": "水袖、靠旗、锣鼓、高胡、戏服。",
+        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
+        "recording_plan": "环境声：锣鼓、掌声与戏台人声；方言语音：观众赞一句「好睇」。",
+        "audio_url": "assets/audio/narr-scene-gz-yueju.mp3",
+        "audio_source": "synthetic",
+        "audio_label": "合成旁白 · 非真人录音",
+        "ambient_url": "assets/audio/ambient-opera.wav",
+        "ambient_source": "synthetic",
+        "ambient_label": "合成环境声 · 示意",
+        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "review_status": "reviewed",
+        "source_note": "内容据联合国教科文组织粤剧非遗档案与场景图片整理；具体剧目与演员不详。"
+      }
+    }
+  ],
+  "phrases": [
+    {
+      "id": "phrase-yue-01",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "早晨",
+      "reading": "zou2 san4（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「早」读 zou2，是高而短的第二声，比普通话 zǎo 收得急；「晨」读 san4，s 是平舌音，不像普通话 shēn 的翘舌。粤语问早只讲「早晨」两个字。",
+      "meaning_zh": "早上好",
+      "meaning_en": "Good morning",
+      "speaker": "茶楼熟客与街坊",
+      "audience": "清晨见面的街坊，无论生熟",
+      "occasion": "清晨见面打招呼，茶楼、街巷都适用",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-01.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音",
+      "readings": [
+        {
+          "region": "广州（广府）",
+          "text": "早晨",
+          "reading": "zou2 san4",
+          "note": "粤拼；日常问早",
+          "source": "words.hk 粤典",
+          "source_url": "https://words.hk/zidin/%E6%97%A9%E6%99%A8"
+        },
+        {
+          "region": "梅州（客家）",
+          "text": "恁早",
+          "reading": "an3 zau3",
+          "note": "客家话常用问候；「恁」读 an3，「早」读 zau3",
+          "source": "教育部客語辭典",
+          "source_url": "https://hakkadict.moe.edu.tw/search_result/?id=2887&accent=2"
+        },
+        {
+          "region": "潮州（潮汕）",
+          "text": "早",
+          "reading": "za2",
+          "note": "潮州话问候通常只说「早」，如「你早」le2 za2",
+          "source": "汉典「早」",
+          "source_url": "https://www.zdic.net/hans/%E6%97%A9"
+        }
+      ]
+    },
+    {
+      "id": "phrase-yue-02",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "食饭未？",
+      "reading": "sik6 faan6 mei6（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「食」读 sik6，是入声字，尾音收得又短又急，普通话没有这类短促音；「未」读 mei6，低平调，放句尾问「还没……吗」。",
+      "meaning_zh": "吃饭了吗？",
+      "meaning_en": "Have you eaten yet? (a common greeting)",
+      "speaker": "骑楼下的街坊、守铺的店主",
+      "audience": "路上遇见的街坊熟人",
+      "occasion": "白天在路上碰面时的招呼，等于一句「你好」",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-02.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-03",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "唔该",
+      "reading": "m4 goi1（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「唔」读 m4——粤语有一个自成音节的 m，像闭着嘴轻哼一声；「该」读 goi1，韵母是 oi，不是普通话 gāi 的 ai。",
+      "meaning_zh": "劳烦你；谢谢（用于请人帮小忙）",
+      "meaning_en": "Please / thanks (when asking a favour)",
+      "speaker": "茶客与行人，人人都讲",
+      "audience": "茶楼伙计、店员或帮了你的人",
+      "occasion": "请人帮小忙、叫人埋单、请人让路时",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-03.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音",
+      "readings": [
+        {
+          "region": "广州（广府）",
+          "text": "唔该",
+          "reading": "m4 goi1",
+          "note": "劳烦别人帮手时用，也可表示谢谢帮忙",
+          "source": "Wiktionary「唔該」",
+          "source_url": "https://zh.wiktionary.org/zh-hans/%E5%94%94%E8%A9%B2"
+        },
+        {
+          "region": "梅州（客家）",
+          "text": "多谢 / 麻烦你",
+          "reading": "do1 qia4 / 说法不一",
+          "note": "客家话不常用「唔该」；道谢多说「多谢」，劳烦说「麻烦你」",
+          "source": "教育部客語辭典",
+          "source_url": "https://hakkadict.moe.edu.tw/"
+        },
+        {
+          "region": "潮州（潮汕）",
+          "text": "多谢 / 累你",
+          "reading": "do1 sia7 / lui7 le7",
+          "note": "潮州话不常用「唔该」；道谢说「多谢」，劳烦说「累你」",
+          "source": "潮典",
+          "source_url": "https://www.mogher.com/jpn/baike/528"
+        }
+      ]
+    },
+    {
+      "id": "phrase-yue-04",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "多谢",
+      "reading": "do1 ze6（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「多」读 do1（高平调）；「谢」读 ze6，声母是 z，与普通话 xiè 的 x 声母完全不同，韵母也短促。",
+      "meaning_zh": "谢谢",
+      "meaning_en": "Thank you (for a gift or a compliment)",
+      "speaker": "收了好处或受了称赞的人",
+      "audience": "送东西、请客或称赞你的人",
+      "occasion": "别人送你东西、请你食嘢或夸你时",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-04.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-05",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "好食",
+      "reading": "hou2 sik6（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「好」读 hou2（高升调）；「食」读 sik6，入声短促收尾，与普通话 shí 的长音差别很大。",
+      "meaning_zh": "好吃",
+      "meaning_en": "Delicious",
+      "speaker": "正在叹美食的茶客",
+      "audience": "同台的朋友，或店主、厨师",
+      "occasion": "尝到好味的东西时随口一句赞",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-05.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-06",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "几多钱？",
+      "reading": "gei2 do1 cin2（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「钱」读 cin2，声母 c 是送气的 ts 音，不是普通话 q 的舌面音；「几」读 gei2，与普通话 jǐ 声韵都不同。",
+      "meaning_zh": "多少钱？",
+      "meaning_en": "How much is it?",
+      "speaker": "买餸的街坊",
+      "audience": "鱼档、菜档与杂货铺的档主",
+      "occasion": "街市问价，比货讲价前先问一句",
+      "source_region": "广府地区（广州、佛山一带通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-06.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-07",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "係咩？",
+      "reading": "hai6 me1（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「係」读 hai6，相当于普通话的「是」；「咩」读 me1，轻短高平，是句尾疑问语气词，带一点意外的口气。",
+      "meaning_zh": "是吗？（带点意外的求证）",
+      "meaning_en": "Really? / Is that so?",
+      "speaker": "听人讲话的一方",
+      "audience": "正在讲新鲜事的朋友、街坊",
+      "occasion": "听到意外或新奇的事时求证一句",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-07.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-08",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "冇问题",
+      "reading": "mou5 man6 tai4（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「冇」读 mou5，音近普通话「毛」但声调低沉，意思却是「没有」；「题」读 tai4，低平调，与普通话 tí 不同。",
+      "meaning_zh": "没问题",
+      "meaning_en": "No problem",
+      "speaker": "答应请求的人",
+      "audience": "开口相托的朋友、街坊",
+      "occasion": "答应别人的请求，或叫人放心时",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-08.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-09",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "慢慢行",
+      "reading": "maan6 maan6 haang4（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「行」指走路时读 haang4，韵母是拉长的 aa；同一个字读 hang4（如「一行字」）就变成「一排」的意思，初学最易混淆。",
+      "meaning_zh": "慢走",
+      "meaning_en": "Take care (said when seeing someone off)",
+      "speaker": "送客的东道主或茶楼伙计",
+      "audience": "起身告辞的客人",
+      "occasion": "道别送客时，祝人一路顺当",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-09.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-yue-10",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "睇下先",
+      "reading": "tai2 haa5 sin1（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「睇」读 tai2，是粤语讲「看」的专字；「下」读 haa5，不是普通话 xià 的音；句尾的「先」读 sin1，表示「先……再说」。",
+      "meaning_zh": "先看看",
+      "meaning_en": "Let me take a look first",
+      "speaker": "行街购物的街坊",
+      "audience": "店主或同行的人",
+      "occasion": "未决定买不买，先看一眼再说",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-10.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    },
+    {
+      "id": "phrase-cz-01",
+      "region_id": "region-cz",
+      "region_name": "潮州",
+      "text": "食茶",
+      "reading": "ziah8 dê5（潮州话拼音，待母语者复核）",
+      "reading_note": "「食」读 ziah8，是带喉塞收尾的入声，念得短促；「茶」读 dê5，声母接近普通话的 d 但更松。潮汕各地口音略有出入，读音以母语者复核为准。",
+      "meaning_zh": "喝茶；请用茶",
+      "meaning_en": "Have some tea",
+      "speaker": "冲茶的主人或茶座长辈",
+      "audience": "同席的客人，尤其是头回上门的人",
+      "occasion": "工夫茶冲好斟满，主人请客人食茶",
+      "source_region": "潮汕地区（潮州、汕头、揭阳一带）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_note": "由潮州母语网「食」「茶」两个单字真人发音拼接而成，非整句连续录音；读音与授权待复核。",
+      "audio_url": "assets/audio/phrase-cz-01.mp3",
+      "audio_source": "spliced",
+      "audio_label": "真人单字发音拼接 · 潮州母语网",
+      "audio_credit": "潮州母语网（Mogher）单字发音",
+      "audio_source_url": "https://www.mogher.com/%E9%A3%9F"
+    },
+    {
+      "id": "phrase-yue-11",
+      "region_id": "region-gz",
+      "region_name": "广州",
+      "text": "好睇",
+      "reading": "hou2 tai2（粤拼 Jyutping，待母语者复核）",
+      "reading_note": "「睇」是粤语讲「看」的常用字，读 tai2；「好睇」本义是好看，也常用来夸戏、夸人、夸景。",
+      "meaning_zh": "好看；精彩",
+      "meaning_en": "Good to watch / enjoyable",
+      "speaker": "看戏的街坊",
+      "audience": "同行的朋友或台上的演员",
+      "occasion": "看完一折戏、看到好看的景物时",
+      "source_region": "广府地区（广州、佛山、港澳等地通用）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_url": "assets/audio/phrase-yue-11.mp3",
+      "audio_source": "synthetic",
+      "audio_label": "合成语音 · 非真人录音"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-01",
+      "route_id": "route-food-street",
+      "scene_id": "scene-gz-tea",
+      "type": "listening",
+      "prompt": "假如你听到茶楼部长迎上前来问：「两位啊？搭台得唔得啊？」——部长在问你什么？",
+      "options": [
+        "问你们要不要点最贵的茶",
+        "问你们是不是两个人，愿不愿意跟其他茶客拼桌同坐",
+        "问你们打包外卖要等多久"
+      ],
+      "answer": 1,
+      "explanation": "早茶高峰期一座难求，茶楼常安排互不相识的茶客「搭台」同坐一围，这是广州茶楼的日常人情；听懂「几位」「搭台」，入座饮茶就顺利得多。"
+    },
+    {
+      "id": "task-02",
+      "route_id": "route-food-street",
+      "scene_id": "scene-gz-arcade",
+      "type": "matching",
+      "prompt": "骑楼下的招呼各有讲究。下面哪一组「语句—用法」配对是正确的？",
+      "options": [
+        "「早晨」—清晨见面问早；「食饭未？」—路上碰面的街坊招呼；「慢慢行」—送人出门时的道别",
+        "「早晨」—深夜见面问好；「食饭未？」—店主催你结账；「慢慢行」—催人快些走",
+        "「早晨」—问对方昨晚睡得好不好；「食饭未？」—约人今晚去饮茶；「慢慢行」—自己跟自己讲的话"
+      ],
+      "answer": 0,
+      "explanation": "骑楼街的招呼都从日常生活里长出来：清晨讲「早晨」，路上撞见问「食饭未？」，送客出门讲「慢慢行」——字面之外，句句都是人情。"
+    },
+    {
+      "id": "task-03",
+      "route_id": "route-food-street",
+      "scene_id": "scene-fs-market",
+      "type": "route",
+      "prompt": "你要帮家里买今晚的餸：一扎青菜、几样干货杂货，还有一条现劏的鲩鱼。街尾的杂货铺、中段的菜档与街口的鱼档，先后次序怎样安排最合街坊的经验？",
+      "options": [
+        "先到街尾拎杂货干货，再行到中段拿青菜，最后去街口鱼档等现劏的鱼，买完直接回家",
+        "先去街口鱼档劏鱼拎着走，再折回中段拿青菜，最后才买杂货",
+        "哪一档人多就先排哪一档，买鱼迟早都一样，反正都是拎回家"
+      ],
+      "answer": 0,
+      "explanation": "买餸的次序是街市生活的经验：干货杂货压底先拎，青菜轻身后放，现劏的活鱼留到最后——拎的时间越长越不新鲜，买完直接回家落锅才最好食。"
+    },
+    {
+      "id": "task-04",
+      "route_id": "route-food-street",
+      "scene_id": "scene-cz-gongfu",
+      "type": "relation",
+      "prompt": "茶席上，主人斟好第一杯茶，没有端给自己，也没有递给日日同座的老友，而是先送到今天头一回上门的后生面前。从这杯茶的去向，可以看出后生在这席茶里是什么身份？",
+      "options": [
+        "今天头一回上门的客人——工夫茶以客为先，头一杯先敬初来的人",
+        "茶舍的伙计——做工的人有优先权",
+        "主人的孙仔——第一杯按辈分先给最小的"
+      ],
+      "answer": 0,
+      "explanation": "工夫茶待客，斟茶先客后主：头一杯敬初到的客人，日日同座的老友反而不拘这个礼，自己伸手就食。从斟茶的次序，就能读出茶席上人与人的关系。"
+    },
+    {
+      "id": "task-05",
+      "route_id": "route-food-street",
+      "scene_id": "scene-gz-bye",
+      "type": "choice",
+      "prompt": "吃饱起身，你走到柜台前，想请伙计过来结账。这句话应该怎么说，为什么？",
+      "options": [
+        "「唔该，埋单。」——「唔该」用来劳烦别人帮自己做件事，叫伙计过来结账正是这种情况",
+        "「多谢，埋单。」——「多谢」同「唔该」完全一样，随便用哪个都行",
+        "「早晨，埋单。」——茶楼里任何时候都讲「早晨」，结账也通用"
+      ],
+      "answer": 0,
+      "explanation": "粤语里「唔该」是劳烦别人帮手时讲的：叫人埋单、请人递嘢、麻烦人让路都用它；「多谢」则多用于别人送你东西或称赞你。一声「唔该」，是茶楼里最日常的礼貌。"
+    },
+    {
+      "id": "task-06",
+      "route_id": "route-arcade-market",
+      "scene_id": "scene-gz-qilou",
+      "type": "listening",
+      "prompt": "假如你在骑楼街听到街坊临别时说「慢慢行」，对方是什么意思？",
+      "options": [
+        "让你路上小心、慢慢走，是一句道别语",
+        "嫌你走得慢，催你快些走",
+        "让你站在原地等一等"
+      ],
+      "answer": 0,
+      "explanation": "「慢慢行」是粤语送客道别时的常用语，字面是慢走，实际是祝人一路顺当，不是催人。"
+    },
+    {
+      "id": "task-07",
+      "route_id": "route-arcade-market",
+      "scene_id": "scene-gz-xiguan",
+      "type": "choice",
+      "prompt": "第一次进西关茶楼，想先看看有什么点心再决定，最合适说哪一句？",
+      "options": [
+        "「睇下先。」——先看看再说",
+        "「埋单。」——现在结账",
+        "「早晨。」——清晨问好"
+      ],
+      "answer": 0,
+      "explanation": "「睇下先」表示先看看再决定，生客看点心纸、看邻座，都可以先讲这一句。"
+    },
+    {
+      "id": "task-08",
+      "route_id": "route-arcade-market",
+      "scene_id": "scene-gz-dimsum",
+      "type": "matching",
+      "prompt": "把点心台上的动作与目的配对，下面哪一组是正确的？",
+      "options": [
+        "擀皮—包住馅料；捏褶—收口并做出形状；看火候—决定什么时候出笼",
+        "擀皮—让皮更厚；捏褶—让点心更甜；看火候—让蒸笼更响",
+        "擀皮—把馅料擀进皮里；捏褶—把蒸笼叠高；看火候—把炉火关掉"
+      ],
+      "answer": 0,
+      "explanation": "擀皮是为了包馅，捏褶让点心收口成形，看火候决定出笼时机——三件事各司其职。"
+    },
+    {
+      "id": "task-09",
+      "route_id": "route-arcade-market",
+      "scene_id": "scene-gz-service",
+      "type": "relation",
+      "prompt": "茶客抬手叫一声「唔该」，伙计就提着滚水壶过来。这里的「唔该」表示什么关系？",
+      "options": [
+        "茶客在劳烦伙计添水，伙计应声帮忙",
+        "茶客在责怪伙计上错点心",
+        "茶客在向伙计道别，准备离开"
+      ],
+      "answer": 0,
+      "explanation": "「唔该」用于劳烦别人帮小忙；添水、埋单、请人让路都用它，一声「唔该」把劳烦说得客气。"
+    },
+    {
+      "id": "task-10",
+      "route_id": "route-arcade-market",
+      "scene_id": "scene-gz-yueju",
+      "type": "route",
+      "prompt": "你从戏台侧门进场，想尽量不打扰台上演出，走到台下长凳坐下。下面哪种顺序最合适？",
+      "options": [
+        "从侧门轻声进场，沿后排走到空位，坐下后再收伞脱帽",
+        "从台前穿过，大声问路，再坐到第一排",
+        "让乐队师傅停下，带自己找座位，再重新开演"
+      ],
+      "answer": 0,
+      "explanation": "看戏要尽量不打断演出：从侧门轻声进场、沿后排入座，坐下后再整理随身物品，是戏台下的基本礼数。"
+    }
+  ],
+  "routes": [
+    {
+      "id": "route-food-street",
+      "name": "街巷里的味道",
+      "scene_ids": [
+        "scene-gz-tea",
+        "scene-gz-arcade",
+        "scene-gz-bye",
+        "scene-fs-market",
+        "scene-cz-gongfu"
+      ],
+      "estimated_minutes": 30,
+      "completion_rule": "5 个场景全部完成，且至少提交 1 次任务",
+      "theme_key": "food",
+      "theme_name": "地方饮食",
+      "region_ids": [
+        "region-gz",
+        "region-fs",
+        "region-cz"
+      ],
+      "description": "从广州早茶、佛山街市到潮州工夫茶，五个场景串起一条饮食与街巷路线。",
+      "cover_image": "assets/guangzhou-dimsum.jpg",
+      "cover_caption": "广式早茶点心（资料图） · 中新社",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "next_route_id": "route-arcade-market"
+    },
+    {
+      "id": "route-arcade-market",
+      "name": "骑楼与市井",
+      "theme_key": "architecture",
+      "theme_name": "特色建筑与历史遗迹",
+      "region_ids": [
+        "region-gz"
+      ],
+      "description": "沿骑楼柱廊、西关茶楼、点心台、楼面与粤剧戏台，认识广州街巷的建筑与民俗。",
+      "estimated_minutes": 30,
+      "cover_image": "assets/guangzhou-qilou.jpg",
+      "cover_caption": "广州恩宁路永庆坊骑楼街夜景 · 广州日报花城新闻（资料图）",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "scene_ids": [
+        "scene-gz-qilou",
+        "scene-gz-xiguan",
+        "scene-gz-dimsum",
+        "scene-gz-service",
+        "scene-gz-yueju"
+      ],
+      "next_route_id": null,
+      "completion_rule": "5 个场景全部完成，且至少提交 1 次任务"
+    }
+  ],
+  "qa": [
+    {
+      "id": "qa-gz-tea-1",
+      "scene_id": "scene-gz-tea",
+      "question": "「一盅两件」指的是什么？",
+      "keywords": [
+        "一盅两件",
+        "焗盅",
+        "点心",
+        "虾饺",
+        "烧卖"
+      ],
+      "answer": "「一盅」是焗盅里的一杯茶，「两件」是配茶的点心；滚水冲进焗盅，虾饺、烧卖一笼一笼上台，就是早茶最常见的搭配。",
+      "source": "本场景叙事《一盅两件：广州早茶》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-tea-2",
+      "scene_id": "scene-gz-tea",
+      "question": "一个人去茶楼，卡位都坐满了坐哪里？",
+      "keywords": [
+        "搭台",
+        "拼桌",
+        "座位",
+        "卡位",
+        "部长"
+      ],
+      "answer": "卡位坐满时，部长会领着生客到搭台位落座，问一句几位就开茶；生客与街坊同台，茶楼的座位就这样把生客慢慢变成熟客。",
+      "source": "本场景叙事《一盅两件：广州早茶》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-tea-3",
+      "scene_id": "scene-gz-tea",
+      "question": "早茶的点心要怎么点？",
+      "keywords": [
+        "点心纸",
+        "落单",
+        "点单",
+        "圈点心",
+        "叫点心"
+      ],
+      "answer": "台面上有一张点心纸，把想要的那几样圈好，就是落单。",
+      "source": "本场景叙事《一盅两件：广州早茶》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-tea-4",
+      "scene_id": "scene-gz-tea",
+      "question": "茶楼里街坊见面怎么打招呼？",
+      "keywords": [
+        "打招呼",
+        "早晨",
+        "问候",
+        "街坊",
+        "熟客"
+      ],
+      "answer": "相熟的街坊一见面就互道「早晨」，这是早茶时段最平常的见面礼。",
+      "source": "本场景叙事《一盅两件：广州早茶》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-tea-5",
+      "scene_id": "scene-gz-tea",
+      "question": "为什么街坊每天早上都要去茶楼？",
+      "keywords": [
+        "为什么",
+        "早茶",
+        "意义",
+        "碰头",
+        "街坊"
+      ],
+      "answer": "在茶楼里，早茶不只是早餐，更是街坊每日碰头的固定时间；一盅两件可以从清晨坐到晌午。",
+      "source": "本场景叙事《一盅两件：广州早茶》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-arcade-1",
+      "scene_id": "scene-gz-arcade",
+      "question": "街坊见面问「食饭未？」，是真的想知道答案吗？",
+      "keywords": [
+        "食饭未",
+        "打招呼",
+        "问候",
+        "心意",
+        "寒暄"
+      ],
+      "answer": "这句招呼问的不是答案，是见面的一点心意；笑一笑，话头就打开了。",
+      "source": "本场景叙事《骑楼下的街坊招呼》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-arcade-2",
+      "scene_id": "scene-gz-arcade",
+      "question": "被问「食饭未？」应该怎么答？",
+      "keywords": [
+        "点答",
+        "食咗",
+        "未",
+        "回答",
+        "寒暄"
+      ],
+      "answer": "答「食咗」或者「未」都得，两种答法都不妨碍寒暄，重点是笑着应一句。",
+      "source": "本场景叙事《骑楼下的街坊招呼》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-arcade-3",
+      "scene_id": "scene-gz-arcade",
+      "question": "骑楼底下为什么被叫作街坊的客厅？",
+      "keywords": [
+        "骑楼",
+        "客厅",
+        "柱廊",
+        "共用",
+        "街坊"
+      ],
+      "answer": "骑楼底下是街坊共用的客厅：一条柱廊连起一街铺头，也把陌生人的路走成熟人的街。",
+      "source": "本场景叙事《骑楼下的街坊招呼》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-arcade-4",
+      "scene_id": "scene-gz-arcade",
+      "question": "士多门口摆着些什么？",
+      "keywords": [
+        "士多",
+        "雪柜",
+        "汽水箱",
+        "铺头",
+        "门口"
+      ],
+      "answer": "士多门口摆着雪柜与汽水箱，守铺的阿婆就在这一带照例同经过的人打招呼。",
+      "source": "本场景叙事《骑楼下的街坊招呼》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-arcade-5",
+      "scene_id": "scene-gz-arcade",
+      "question": "骑楼街里出出入入的都是些什么人？",
+      "keywords": [
+        "街坊",
+        "送货",
+        "学生",
+        "阿婆",
+        "熟人"
+      ],
+      "answer": "守士多的阿婆、送货的后生、放学行过的学生，在同一条骑楼下出入的人彼此都叫得出称呼。",
+      "source": "本场景叙事《骑楼下的街坊招呼》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-bye-1",
+      "scene_id": "scene-gz-bye",
+      "question": "在茶楼吃完要怎么结账？",
+      "keywords": [
+        "埋单",
+        "结账",
+        "柜台",
+        "唔该",
+        "计价"
+      ],
+      "answer": "行到柜台叫一声「唔该，埋单」，部长看纸计价、收钱找赎，前后不过片刻。",
+      "source": "本场景叙事《埋单与道别：一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-bye-2",
+      "scene_id": "scene-gz-bye",
+      "question": "结账时凭什么算钱？",
+      "keywords": [
+        "点心纸",
+        "凭据",
+        "结账",
+        "圈圈",
+        "计价"
+      ],
+      "answer": "写满圈圈的点心纸就是结账凭据，柜台一侧还摞满用过的点心纸。",
+      "source": "本场景叙事《埋单与道别：一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-bye-3",
+      "scene_id": "scene-gz-bye",
+      "question": "离开茶楼时伙计会说什么？",
+      "keywords": [
+        "道别",
+        "慢慢行",
+        "下次再嚟",
+        "伙计",
+        "离开"
+      ],
+      "answer": "伙计照例送一句「慢慢行，下次再嚟」，这就是茶楼里道别的讲法。",
+      "source": "本场景叙事《埋单与道别：一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-bye-4",
+      "scene_id": "scene-gz-bye",
+      "question": "「唔该」用在什么场合？",
+      "keywords": [
+        "唔该",
+        "礼数",
+        "多谢",
+        "劳烦",
+        "讲法"
+      ],
+      "answer": "「唔该」是本地生活最日常的礼数：起身结账时叫一声「唔该，埋单」，劳烦有劳烦的讲法，道别有道别的讲法。",
+      "source": "本场景叙事《埋单与道别：一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-bye-5",
+      "scene_id": "scene-gz-bye",
+      "question": "散席时楼面的人在做什么？",
+      "keywords": [
+        "执台",
+        "阿姨",
+        "收拾",
+        "碗筷",
+        "部长"
+      ],
+      "answer": "执台的阿姨推着车收拾碗筷，部长在柜台后面看纸计价，散席的街坊互道「下次再嚟」。",
+      "source": "本场景叙事《埋单与道别：一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-fs-market-1",
+      "scene_id": "scene-fs-market",
+      "question": "佛山街市里最常听到的一句话是什么？",
+      "keywords": [
+        "几多钱",
+        "问价",
+        "讲价",
+        "街市",
+        "比货"
+      ],
+      "answer": "「几多钱？」是街市里最常听到的一句话，问价、比货，讲价讲得来都成了熟人。",
+      "source": "本场景叙事《佛山街市的一顿饭》",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-fs-market-2",
+      "scene_id": "scene-fs-market",
+      "question": "买餸应该按什么次序？",
+      "keywords": [
+        "次序",
+        "买餸",
+        "干货",
+        "青菜",
+        "活鱼"
+      ],
+      "answer": "干货杂货先拎，青菜后放，现劏的活鱼留到最后，回家即刻落锅。",
+      "source": "本场景叙事《佛山街市的一顿饭》",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-fs-market-3",
+      "scene_id": "scene-fs-market",
+      "question": "为什么活鱼要留到最后才买？",
+      "keywords": [
+        "活鱼",
+        "最后",
+        "落锅",
+        "现劏",
+        "新鲜"
+      ],
+      "answer": "现劏的活鱼留到最后买，买完回家即刻落锅，刚好接上今晚那一镬饭。",
+      "source": "本场景叙事《佛山街市的一顿饭》",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-fs-market-4",
+      "scene_id": "scene-fs-market",
+      "question": "佛山街市里鱼档、菜档和杂货铺分别在哪一段？",
+      "keywords": [
+        "鱼档",
+        "菜档",
+        "杂货铺",
+        "街口",
+        "街尾"
+      ],
+      "answer": "街口是响着氧气泵的鱼档，中段是码着竹箩的菜档，街尾杂货铺挂着一串串腊味。",
+      "source": "本场景叙事《佛山街市的一顿饭》",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-fs-market-5",
+      "scene_id": "scene-fs-market",
+      "question": "熟客去街市买餸还需要开口吗？",
+      "keywords": [
+        "熟客",
+        "档主",
+        "开口",
+        "几多",
+        "街坊"
+      ],
+      "answer": "熟客不用开口，档主就知道要几多；在佛山人的日子里，去街市同食饭本来就是同一件事的前后半场。",
+      "source": "本场景叙事《佛山街市的一顿饭》",
+      "source_url": "https://news.qq.com/rain/a/20240211A05HA100",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-cz-gongfu-1",
+      "scene_id": "scene-cz-gongfu",
+      "question": "工夫茶的头一泡为什么不请人喝？",
+      "keywords": [
+        "头一泡",
+        "温杯",
+        "第二泡",
+        "冲茶"
+      ],
+      "answer": "头一泡茶用来温杯，第二泡才请人饮。",
+      "source": "本场景叙事《潮州工夫茶的一席话》",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-cz-gongfu-2",
+      "scene_id": "scene-cz-gongfu",
+      "question": "第一杯茶会先斟给谁？",
+      "keywords": [
+        "第一杯",
+        "后生",
+        "生客",
+        "次序",
+        "斟茶"
+      ],
+      "answer": "第一杯斟出来，主人没有端给自己，也没递给日日同座的老友，而是先送到今天头一回上门的后生面前。",
+      "source": "本场景叙事《潮州工夫茶的一席话》",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-cz-gongfu-3",
+      "scene_id": "scene-cz-gongfu",
+      "question": "接茶时用手指叩桌是什么意思？",
+      "keywords": [
+        "叩桌",
+        "食指",
+        "中指",
+        "道谢",
+        "多谢"
+      ],
+      "answer": "用食指和中指在桌沿轻叩两下，就算是道谢。",
+      "source": "本场景叙事《潮州工夫茶的一席话》",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-cz-gongfu-4",
+      "scene_id": "scene-cz-gongfu",
+      "question": "冲一席工夫茶要用哪些器具？",
+      "keywords": [
+        "朱泥小壶",
+        "白瓷小杯",
+        "滚水",
+        "茶具"
+      ],
+      "answer": "行头很简单：一把朱泥小壶、三只白瓷小杯、一炉滚水，讲究全在手法与次序。",
+      "source": "本场景叙事《潮州工夫茶的一席话》",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-cz-gongfu-5",
+      "scene_id": "scene-cz-gongfu",
+      "question": "工夫茶的冲茶手法是怎样的？",
+      "keywords": [
+        "烫壶",
+        "烫杯",
+        "纳茶",
+        "冲注",
+        "手法"
+      ],
+      "answer": "主人先烫壶烫杯，再纳茶冲注，手势快而稳；杯小茶浓，一泡一泡续落去，话就一句一句慢慢倾开。",
+      "source": "本场景叙事《潮州工夫茶的一席话》",
+      "source_url": "https://baijiahao.baidu.com/s?id=1852827847079198902",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-qilou-1",
+      "scene_id": "scene-gz-qilou",
+      "question": "为什么落雨天在骑楼街最好行？",
+      "keywords": [
+        "落雨",
+        "避雨",
+        "屋檐",
+        "有瓦遮头",
+        "长廊"
+      ],
+      "answer": "楼上人家的屋檐向外伸，替行人留出一条有瓦遮头的长廊；街坊就在柱廊下收伞、抖水，顺口讲两句早晨。",
+      "source": "本场景叙事《骑楼柱廊：一条有瓦遮头的街》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-qilou-2",
+      "scene_id": "scene-gz-qilou",
+      "question": "天气热的时候，铺头把货箱推到哪里？",
+      "keywords": [
+        "天热",
+        "货箱",
+        "廊下",
+        "铺头",
+        "柱身"
+      ],
+      "answer": "天热时铺头把货箱推到廊下，行人挨着柱身慢慢行，单车在柱与柱之间穿来穿去。",
+      "source": "本场景叙事《骑楼柱廊：一条有瓦遮头的街》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-qilou-3",
+      "scene_id": "scene-gz-qilou",
+      "question": "骑楼的柱廊把什么连在了一起？",
+      "keywords": [
+        "柱廊",
+        "公共走廊",
+        "人行道",
+        "铺头",
+        "住家"
+      ],
+      "answer": "柱廊把整条人行道连成一条公共走廊，一条街的铺头、住家与过路的人就在这条廊道里错身。",
+      "source": "本场景叙事《骑楼柱廊：一条有瓦遮头的街》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-qilou-4",
+      "scene_id": "scene-gz-qilou",
+      "question": "走到骑楼街街尾回头，会看到什么？",
+      "keywords": [
+        "街尾",
+        "柱",
+        "门",
+        "回头",
+        "景象"
+      ],
+      "answer": "走到街尾回头望，柱与柱之间像一列拉长的门。",
+      "source": "本场景叙事《骑楼柱廊：一条有瓦遮头的街》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-qilou-5",
+      "scene_id": "scene-gz-qilou",
+      "question": "骑楼街的楼上楼下分别是什么？",
+      "keywords": [
+        "楼上住人",
+        "楼下开铺",
+        "骑楼",
+        "结构"
+      ],
+      "answer": "广州老城的骑楼街多是楼上住人、楼下开铺，屋檐外伸，柱廊把整条人行道连成一条公共走廊。",
+      "source": "本场景叙事《骑楼柱廊：一条有瓦遮头的街》",
+      "source_url": "http://huacheng.gz-cmc.com/upload/news/image/2021/09/25/1632560543875032405.jpg",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-xiguan-1",
+      "scene_id": "scene-gz-xiguan",
+      "question": "西关茶楼的趟栊门是什么样子的？",
+      "keywords": [
+        "趟栊门",
+        "圆木",
+        "推拉",
+        "通风",
+        "挡人"
+      ],
+      "answer": "趟栊门由几根圆木横向推拉，开一半、留一半，既通风又挡人。",
+      "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-xiguan-2",
+      "scene_id": "scene-gz-xiguan",
+      "question": "满洲窗给茶楼带来什么效果？",
+      "keywords": [
+        "满洲窗",
+        "彩色玻璃",
+        "日光",
+        "云石台面",
+        "卡座"
+      ],
+      "answer": "窗上是满洲窗，日光透过彩色玻璃，落在卡座的云石台面上。",
+      "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-xiguan-3",
+      "scene_id": "scene-gz-xiguan",
+      "question": "第一次去西关茶楼，应该怎么点？",
+      "keywords": [
+        "生客",
+        "第一次",
+        "叫茶",
+        "睇下先",
+        "邻座"
+      ],
+      "answer": "生客可以学着邻座，先叫一壶茶，再慢慢睇下先。",
+      "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-xiguan-4",
+      "scene_id": "scene-gz-xiguan",
+      "question": "熟客去茶楼还要看点心的点心纸吗？",
+      "keywords": [
+        "熟客",
+        "点心纸",
+        "惯常",
+        "开口",
+        "点单"
+      ],
+      "answer": "熟客不用看点心纸，开口就是惯常那几样。",
+      "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-xiguan-5",
+      "scene_id": "scene-gz-xiguan",
+      "question": "茶客是怎么上二楼的？",
+      "keywords": [
+        "开门",
+        "伙计",
+        "趟开",
+        "楼梯",
+        "二楼"
+      ],
+      "answer": "清早开门，伙计把门趟开，茶客就顺着楼梯上二楼。",
+      "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-dimsum-1",
+      "scene_id": "scene-gz-dimsum",
+      "question": "虾饺是怎么包出来的？",
+      "keywords": [
+        "虾饺",
+        "和面",
+        "擀皮",
+        "包馅",
+        "褶"
+      ],
+      "answer": "从和面、擀皮、包馅开始，手指翻几下，一只虾饺就捏出弯弯的褶。",
+      "source": "本场景叙事《点心台：一笼一笼的功夫》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-dimsum-2",
+      "scene_id": "scene-gz-dimsum",
+      "question": "包烧卖要注意什么？",
+      "keywords": [
+        "烧卖",
+        "捏得紧",
+        "蒸",
+        "散"
+      ],
+      "answer": "烧卖要捏得紧，蒸的时候才不会散。",
+      "source": "本场景叙事《点心台：一笼一笼的功夫》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-dimsum-3",
+      "scene_id": "scene-gz-dimsum",
+      "question": "怎么知道点心蒸好了？",
+      "keywords": [
+        "火候",
+        "蒸笼",
+        "白汽",
+        "上台",
+        "伙计"
+      ],
+      "answer": "蒸笼一层层叠上去，白汽从笼盖缝里冒出来；伙计看火候，够了就整笼上台。",
+      "source": "本场景叙事《点心台：一笼一笼的功夫》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-dimsum-4",
+      "scene_id": "scene-gz-dimsum",
+      "question": "茶客吃点心时会怎么评价？",
+      "keywords": [
+        "好食",
+        "皮薄",
+        "豉油",
+        "称赞",
+        "评价"
+      ],
+      "answer": "茶客夹起一只，先看皮薄不薄，再蘸一点豉油；一句「好食」，就是对点心台最直接的称赞。",
+      "source": "本场景叙事《点心台：一笼一笼的功夫》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-dimsum-5",
+      "scene_id": "scene-gz-dimsum",
+      "question": "点心台的功夫从什么时候就开始准备？",
+      "keywords": [
+        "凌晨",
+        "点心台",
+        "功夫",
+        "后厨",
+        "案板"
+      ],
+      "answer": "点心台的功夫从凌晨就开始，和面、擀皮、包馅都在这一张案板上一件件做出来。",
+      "source": "本场景叙事《点心台：一笼一笼的功夫》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-service-1",
+      "scene_id": "scene-gz-service",
+      "question": "在茶楼想添茶要怎么叫？",
+      "keywords": [
+        "添茶",
+        "加水",
+        "唔该",
+        "滚水壶",
+        "抬手"
+      ],
+      "answer": "茶客要添茶，抬手叫一声「唔该」，伙计应一声，提着滚水壶就过来。",
+      "source": "本场景叙事《楼面：一壶茶与一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-service-2",
+      "scene_id": "scene-gz-service",
+      "question": "点心车在楼面起什么作用？",
+      "keywords": [
+        "点心车",
+        "伙计",
+        "报点心名",
+        "穿行",
+        "添水"
+      ],
+      "answer": "伙计推着点心车在台与台之间穿行，一边报点心名，一边替茶客添水。",
+      "source": "本场景叙事《楼面：一壶茶与一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-service-3",
+      "scene_id": "scene-gz-service",
+      "question": "吃完的空蒸笼是谁收走的？",
+      "keywords": [
+        "空笼",
+        "执台",
+        "阿姨",
+        "收走",
+        "抹台"
+      ],
+      "answer": "执台的阿姨收走空笼，顺手把台面抹干净。",
+      "source": "本场景叙事《楼面：一壶茶与一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-service-4",
+      "scene_id": "scene-gz-service",
+      "question": "「唔该」在一餐茶里会讲几次？",
+      "keywords": [
+        "唔该",
+        "入座",
+        "埋单",
+        "多谢",
+        "劳烦"
+      ],
+      "answer": "同一句话从入座讲到出门：添茶叫「唔该」，散席叫「唔该，埋单」，劳烦与多谢都在里面。",
+      "source": "本场景叙事《楼面：一壶茶与一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-service-5",
+      "scene_id": "scene-gz-service",
+      "question": "为什么说楼面是茶楼最忙的地方？",
+      "keywords": [
+        "楼面",
+        "忙",
+        "点心车",
+        "茶壶",
+        "柜台"
+      ],
+      "answer": "楼面要同时照应点心车、茶壶、卡座与结账柜台，伙计与执台的阿姨各自忙个不停。",
+      "source": "本场景叙事《楼面：一壶茶与一声唔该》",
+      "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-yueju-1",
+      "scene_id": "scene-gz-yueju",
+      "question": "粤剧的乐队用什么乐器？",
+      "keywords": [
+        "乐队",
+        "锣",
+        "鼓",
+        "钹",
+        "高胡"
+      ],
+      "answer": "乐队坐在台侧，用锣、鼓、钹与高胡把唱腔托起来。",
+      "source": "本场景叙事《戏台：粤剧的一折戏》",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-yueju-2",
+      "scene_id": "scene-gz-yueju",
+      "question": "花旦和武生在台上有什么身段？",
+      "keywords": [
+        "花旦",
+        "武生",
+        "水袖",
+        "靠旗",
+        "身段"
+      ],
+      "answer": "花旦的水袖一抛一收，武生的靠旗随着身段翻动。",
+      "source": "本场景叙事《戏台：粤剧的一折戏》",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-yueju-3",
+      "scene_id": "scene-gz-yueju",
+      "question": "台下观众看戏时会有什么反应？",
+      "keywords": [
+        "观众",
+        "跟唱",
+        "拍手",
+        "叫好",
+        "街坊"
+      ],
+      "answer": "台下的街坊看得入神，听到好句会轻声跟唱，看到精彩处就拍手叫好。",
+      "source": "本场景叙事《戏台：粤剧的一折戏》",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-yueju-4",
+      "scene_id": "scene-gz-yueju",
+      "question": "对广州街坊来说，粤剧意味着什么？",
+      "keywords": [
+        "粤剧",
+        "意义",
+        "节日",
+        "庙会",
+        "热闹"
+      ],
+      "answer": "对许多广州街坊来说，粤剧不只是戏，也是节日与庙会里少不得的一段热闹。",
+      "source": "本场景叙事《戏台：粤剧的一折戏》",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "review_status": "reviewed"
+    },
+    {
+      "id": "qa-gz-yueju-5",
+      "scene_id": "scene-gz-yueju",
+      "question": "一折戏唱完之后是什么情形？",
+      "keywords": [
+        "一折",
+        "唱完",
+        "戏台",
+        "暗",
+        "掌声"
+      ],
+      "answer": "一折戏唱完，戏台暗下去，掌声才慢慢散开。",
+      "source": "本场景叙事《戏台：粤剧的一折戏》",
+      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "review_status": "reviewed"
+    }
+  ]
+}

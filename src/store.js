@@ -1,0 +1,46 @@
+/* 全局状态与本地存储：localStorage 学习记录六键 + 界面设置单键。 */
+function loadStore(key,fallback){try{var v=JSON.parse(localStorage.getItem(key));return v==null?fallback:v}catch(e){return fallback}}
+
+/* 界面设置（跨刷新保留；清除学习记录时不清除） */
+var settings=loadStore('lingnan-settings',{});
+if(!settings||typeof settings!=='object')settings={};
+var defaultSettings={phraseLang:'zh',motion:false};
+Object.keys(defaultSettings).forEach(function(k){if(settings[k]===undefined)settings[k]=defaultSettings[k]});
+function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
+
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:loadStore('lingnan-favorites',[]),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+/* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
+export var phraseLang=settings.phraseLang==='en'?'en':'zh';
+export var editingNote='';
+export var TASK_TYPES={listening:'听辨',choice:'选择',matching:'配对',relation:'人物关系',route:'路线判断'};
+export function setPhraseLang(v){phraseLang=v;settings.phraseLang=v;saveSettings()}
+export function setEditingNote(v){editingNote=v}
+export function setMotion(v){settings.motion=!!v;saveSettings()}
+export function motionPref(){return !!settings.motion}
+export function resetSession(){editingNote=''}
+export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone))}catch(e){/* 存储被禁或已满：保留会话内状态，不入库 */}}
+
+/* 路线完成判定：5 个场景全部完成，且该路线至少提交 1 次任务。
+   只在场景完成 / 任务提交后显式调用，避免删除成果记录后被 save() 立即写回。 */
+export function checkRoute(){
+  if(!state.data||!Array.isArray(state.data.routes))return;
+  state.data.routes.forEach(function(r){
+    if(!r||!Array.isArray(r.scene_ids))return;
+    var all=r.scene_ids.every(function(id){return isDone(id)});
+    var sub=(state.data.tasks||[]).some(function(t){return t.route_id===r.id&&state.results[t.id]});
+    if(all&&sub&&!state.routeDone[r.id])state.routeDone[r.id]=new Date().toISOString();
+  });
+}
+export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
+export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}
+export function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+export function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+export function scene(id){if(!state.data)return null;for(var i=0;i<state.data.scenes.length;i++)if(state.data.scenes[i].id===id)return state.data.scenes[i];return null}
+export function region(id){if(!state.data)return null;for(var i=0;i<state.data.regions.length;i++)if(state.data.regions[i].id===id)return state.data.regions[i];return null}
+export function phraseFor(id){if(!state.data)return null;for(var i=0;i<state.data.phrases.length;i++)if(state.data.phrases[i].id===id)return state.data.phrases[i];return null}
+export function taskFor(id){if(!state.data)return null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].scene_id===id)return state.data.tasks[i];return null}
+export function routes(){return state.data&&Array.isArray(state.data.routes)?state.data.routes:[]}
+export function routeById(id){var list=routes();for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+export function defaultRoute(){var list=routes();return list.length?list[0]:null}
+export function routeForScene(sceneId){var list=routes();for(var i=0;i<list.length;i++){if(list[i].scene_ids&&list[i].scene_ids.indexOf(sceneId)>=0)return list[i]}return null}
+export function fav(id){return state.favorites.indexOf(id)>=0}

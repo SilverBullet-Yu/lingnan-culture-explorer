@@ -1,0 +1,25 @@
+{
+  "name": "lingnan-youji-prototype",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "description": "岭南游纪 · 阶段2 原型（Vite 工程化版）",
+  "scripts": {
+    "predev": "npm run generate",
+    "dev": "vite",
+    "build": "npm run generate && npm run check:seed && vite build",
+    "preview": "vite preview",
+    "generate": "node scripts/convert-geo.mjs && node scripts/generate-map.mjs",
+    "check:seed": "node scripts/check-seed-refs.mjs"
+  },
+  "devDependencies": {
+    "topojson-server": "^3.0.1",
+    "vite": "^7.1.0"
+  },
+  "dependencies": {
+    "topojson-client": "^3.1.0"
+  }
+}

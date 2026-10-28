@@ -1,0 +1,46 @@
+/* 地图静态配置：从原 atlas.js 抽出的常量，构建期脚本与运行时共用。 */
+
+export const CULTURES = {
+  guangfu: { name: '广府文化', color: '#F2994A', dark: '#D97E2B', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'yueju-stage.jpg', caption: '粤剧舞台表演 · 联合国教科文组织非遗档案', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
+  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: [], photo: 'hakka-unicorn.jpeg', caption: '香港西贡坑口客家舞麒麟 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
+  chaoshan: { name: '潮汕文化', color: '#E05B4B', dark: '#C23E2E', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮州街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], photo: 'teochew-festival.jpeg', caption: '香港潮人盂兰胜会供桌 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
+  other: { name: '其他文化区域', color: '#d7d9d2', dark: '#666e66', regions: [] }
+};
+
+export const CITY_CULTURE = {
+  440100:'guangfu',440300:'guangfu',440400:'guangfu',440600:'guangfu',440700:'guangfu',440900:'guangfu',441200:'guangfu',441700:'guangfu',441800:'guangfu',441900:'guangfu',442000:'guangfu',445300:'guangfu',
+  440200:'kejia',441300:'kejia',441400:'kejia',441600:'kejia',
+  440500:'chaoshan',441500:'chaoshan',445100:'chaoshan',445200:'chaoshan',440800:'other'
+};
+
+export const SCENE_TOPICS = { 'scene-gz-tea':'food', 'scene-gz-arcade':'architecture', 'scene-gz-bye':'food', 'scene-fs-market':'food', 'scene-cz-gongfu':'folk', 'scene-gz-qilou':'architecture', 'scene-gz-xiguan':'architecture', 'scene-gz-dimsum':'food', 'scene-gz-service':'food', 'scene-gz-yueju':'folk' };
+/* 七类主题按问卷 Q6 兴趣均值排序（饮食 4.57 → 历史人物 4.00） */
+export const TOPIC_ORDER = ['food','nature','architecture','folk','dialect','craft','history'];
+export const TOPICS = { all:'全部主题', food:'地方饮食', nature:'自然景观', architecture:'特色建筑与历史遗迹', folk:'节庆与民俗', dialect:'方言与地方词语', craft:'非遗技艺', history:'地方历史人物与故事' };
+
+export const ATLAS_TERRITORIES = {
+  810000: { name: '香港', color: '#86b5ce', dark: '#507d9d', href: '#region/region-hk', label: '粤语与城市街区', offset: [100, 72] },
+  820000: { name: '澳门', color: '#d7bd83', dark: '#9f824e', href: '#region/region-mo', label: '中西文化与街巷', offset: [-72, 142] }
+};
+
+export const ATLAS_STICKERS = [
+  { name: '虾饺', culture: 'guangfu', coord: [113.75, 23.58], image: 'assets/sticker-0.jpg' },
+  { name: '肠粉', culture: 'guangfu', coord: [112.70, 22.55], image: 'assets/sticker-1.jpg' },
+  { name: '烧鹅', culture: 'guangfu', coord: [111.05, 21.55], image: 'assets/sticker-2.jpg' },
+  { name: '酿豆腐', culture: 'kejia', coord: [116.05, 24.28], image: 'assets/sticker-3.jpg' },
+  { name: '盐焗鸡', culture: 'kejia', coord: [114.25, 23.00], image: 'assets/sticker-4.jpg' },
+  { name: '围龙屋', culture: 'kejia', coord: [114.95, 24.30], image: 'assets/sticker-5.jpg' },
+  { name: '工夫茶', culture: 'chaoshan', coord: [116.80, 23.85], image: 'assets/sticker-6.jpg' },
+  { name: '牛肉丸', culture: 'chaoshan', coord: [117.05, 23.15], image: 'assets/sticker-7.jpg' },
+  { name: '蚝烙', culture: 'chaoshan', coord: [115.60, 22.95], image: 'assets/sticker-8.jpg' }
+];
+
+export const DEFAULT_VIEW = { angle: -10, zoom: 1, tilted: true };
+export const VIEWBOX = '0 0 1120 760';
+export const WALL_DEPTH = 24;
+
+/* 城市名标签的像素级微调，键为 adcode */
+export const CITY_LABEL_OFFSETS = { 440100: [-5, 12], 440600: [-5, 14], 440300: [0, 15], 440400: [-10, 11], 441900: [0, 13], 442000: [-5, 10] };
+
+/* 港澳引线标签在窄屏下的替代偏移 */
+export const TERRITORY_OFFSET_NARROW = { 810000: [58, 76], 820000: [-64, 142] };
