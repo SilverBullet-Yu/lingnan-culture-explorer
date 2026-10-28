@@ -5,7 +5,7 @@ import './styles/map.css';
 import './styles/photo.css';
 import './storage-notice.js';
 import './audio/recorder.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, taskFor, fav, checkRoute, setMotion, motionPref, defaultRoute, esc } from './store.js';
+import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc } from './store.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 import { home } from './pages/home.js';
 import { regions } from './pages/regions.js';
@@ -34,7 +34,8 @@ function markSceneDone(id,rerender){
 }
 function scheduleAutoDone(id){
   if(autoTimer){clearTimeout(autoTimer);autoTimer=0}
-  if(!id||isDone(id))return;
+  /* 场景不存在时不计时：否则 #scene/任意拼写 4 秒后会写入垃圾进度键，并出现在“我的探索 · 已完成场景”里 */
+  if(!id||!scene(id)||isDone(id))return;
   autoTimer=setTimeout(function(){
     autoTimer=0;
     if(location.hash!=='#scene/'+id)return;
@@ -102,7 +103,20 @@ function render(){
 function bind(){
   document.querySelectorAll('[data-culture-topic]').forEach(function(button){button.onclick=function(){state.atlas.topic=button.dataset.cultureTopic;render()}});
   document.querySelectorAll('[data-fav]').forEach(function(x){x.onclick=function(e){e.preventDefault();e.stopPropagation();toggle(x.dataset.fav)}});
-  document.querySelectorAll('[data-remove]').forEach(function(x){x.onclick=function(){delete state.progress[x.dataset.remove];save();render()}});
+  document.querySelectorAll('[data-remove]').forEach(function(x){x.onclick=function(){
+    var id=x.dataset.remove,s=scene(id),t=taskFor(id);
+    var resetTask=!!(t&&state.results[t.id]);
+    var revoke=routes().filter(function(r){return state.routeDone[r.id]&&Array.isArray(r.scene_ids)&&r.scene_ids.indexOf(id)>=0}).map(function(r){return r.name||r.id});
+    var msg='移除「'+(s?s.title:id)+'」的浏览记录？';
+    if(resetTask)msg+='该场景已提交的任务结果会一并清除。';
+    if(revoke.length)msg+='清除后「'+revoke.join('、')+'」不再满足完成条件（场景未全部完成），其成果记录会被撤销。';
+    msg+='删除后不可恢复，学习进度只影响这一条场景。';
+    if(!confirm(msg))return;
+    delete state.progress[id];
+    if(resetTask)delete state.results[t.id];
+    pruneRouteDone();
+    save();render();
+  }});
   document.querySelectorAll('[data-note]').forEach(function(x){x.onclick=function(){var el=document.getElementById('note-text');var t=el?el.value.replace(/^\s+|\s+$/g,''):'';if(t)state.notes[x.dataset.note]={text:t,at:new Date().toISOString()};else delete state.notes[x.dataset.note];save();render()}});
   var b=document.getElementById('done');
   if(b)b.onclick=function(){var id=location.hash.split('/')[1];markSceneDone(id,true)};

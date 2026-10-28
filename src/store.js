@@ -20,16 +20,23 @@ export function motionPref(){return !!settings.motion}
 export function resetSession(){editingNote=''}
 export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone))}catch(e){/* 存储被禁或已满：保留会话内状态，不入库 */}}
 
-/* 路线完成判定：5 个场景全部完成，且该路线至少提交 1 次任务。
-   只在场景完成 / 任务提交后显式调用，避免删除成果记录后被 save() 立即写回。 */
+/* 路线完成条件：5 个场景全部完成，且该路线至少提交 1 次任务。 */
+export function routeSatisfied(r){
+  if(!r||!Array.isArray(r.scene_ids)||!state.data)return false;
+  var all=r.scene_ids.every(function(id){return isDone(id)});
+  var sub=(state.data.tasks||[]).some(function(t){return t.route_id===r.id&&state.results[t.id]});
+  return all&&sub;
+}
+/* 只在场景完成 / 任务提交后调用：达成就补记完成时间，不在这里做反向清除 */
 export function checkRoute(){
   if(!state.data||!Array.isArray(state.data.routes))return;
-  state.data.routes.forEach(function(r){
-    if(!r||!Array.isArray(r.scene_ids))return;
-    var all=r.scene_ids.every(function(id){return isDone(id)});
-    var sub=(state.data.tasks||[]).some(function(t){return t.route_id===r.id&&state.results[t.id]});
-    if(all&&sub&&!state.routeDone[r.id])state.routeDone[r.id]=new Date().toISOString();
-  });
+  state.data.routes.forEach(function(r){if(routeSatisfied(r)&&!state.routeDone[r.id])state.routeDone[r.id]=new Date().toISOString()});
+}
+/* 撤销已不再成立的成果记录（F-12：清除场景进度后不能留下“没有浏览过但已完成”）；返回被撤销的路线名 */
+export function pruneRouteDone(){
+  var revoked=[];
+  routes().forEach(function(r){if(state.routeDone[r.id]&&!routeSatisfied(r)){delete state.routeDone[r.id];revoked.push(r.name||r.id)}});
+  return revoked;
 }
 export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
 export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}
