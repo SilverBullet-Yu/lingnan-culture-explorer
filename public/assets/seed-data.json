@@ -25,7 +25,7 @@
     {
       "id": "region-fs",
       "name": "佛山",
-      "status": "open",
+      "status": "planned",
       "description": "从传统饮食与街市生活认识佛山。",
       "culture_name": "广府文化",
       "icon": "市",
@@ -41,9 +41,9 @@
     },
     {
       "id": "region-cz",
-      "name": "潮州",
-      "status": "open",
-      "description": "从工夫茶、牌坊街与潮汕饮食认识潮州。",
+      "name": "潮汕",
+      "status": "planned",
+      "description": "从工夫茶、牌坊街与潮汕饮食认识潮汕。",
       "culture_name": "潮汕文化",
       "icon": "茗",
       "color": "#d4e2f2",
@@ -55,6 +55,20 @@
       "cover_image": "assets/chaozhou-paifang.jpg",
       "cover_caption": "潮州牌坊街 · 资料图",
       "source_url": "http://q4.itc.cn/q_70/images01/20250406/2e3cc06bf335440b8bcda906a04243df.jpeg"
+    },
+    {
+      "id": "region-mz",
+      "name": "梅州",
+      "status": "planned",
+      "description": "从围龙屋、酿豆腐与客家山歌，认识梅州的聚居生活与饮食记忆。",
+      "culture_name": "客家文化",
+      "icon": "客",
+      "color": "#d6e6c3",
+      "keywords": [
+        "围龙屋",
+        "酿豆腐",
+        "客家山歌"
+      ]
     },
     {
       "id": "region-hk",

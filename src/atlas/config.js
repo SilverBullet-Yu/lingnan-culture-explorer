@@ -2,7 +2,7 @@
 
 export const CULTURES = {
   guangfu: { name: '广府文化', color: '#F2994A', dark: '#D97E2B', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'yueju-stage.jpg', caption: '粤剧舞台表演 · 联合国教科文组织非遗档案', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
-  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: [], photo: 'hakka-unicorn.jpeg', caption: '香港西贡坑口客家舞麒麟 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
+  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: ['region-mz'], photo: 'hakka-unicorn.jpeg', caption: '香港西贡坑口客家舞麒麟 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
   chaoshan: { name: '潮汕文化', color: '#E05B4B', dark: '#C23E2E', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮州街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], photo: 'teochew-festival.jpeg', caption: '香港潮人盂兰胜会供桌 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
   other: { name: '其他文化区域', color: '#d7d9d2', dark: '#666e66', regions: [] }
 };

@@ -68,8 +68,21 @@ if (!d.theme || !nonEmpty(d.theme.id) || !nonEmpty(d.theme.name)) errors.push('t
   var label = 'regions[' + i + '](' + (r && r.id ? r.id : '缺 id') + ')';
   if (!r || !nonEmpty(r.id)) { errors.push('regions[' + i + '] 缺少 id'); return; }
   if (!REGION_STATUS[r.status]) errors.push(label + '.status 取值非法：' + JSON.stringify(r.status) + '（只允许 open/planned）');
-  checkCover(r, label);
+  /* 封面三件套仅强制已开放地区；未开放地区页是纯简介，可无封面（梅州筹备中暂无授权图片） */
+  if (r.status === 'open') checkCover(r, label);
+  else if (r.cover_image) checkAsset(r.cover_image, label + '.cover_image');
 });
+
+/* 内容边界护栏（交接文档 §6-2，2026-10-31 定案）：广州 1 个已开放；
+   佛山、潮汕、梅州（客家）、香港、澳门 5 个地区可见、不可进入。
+   调整边界时必须同步修改 MVP 功能设计方案的交付量表述与此处清单。 */
+var OPEN_EXPECTED = ['region-gz'];
+var PLANNED_EXPECTED = ['region-fs', 'region-cz', 'region-mz', 'region-hk', 'region-mo'];
+var openActual = (d.regions || []).filter(function (r) { return r && r.status === 'open'; }).map(function (r) { return r.id; }).sort();
+var plannedActual = (d.regions || []).filter(function (r) { return r && r.status === 'planned'; }).map(function (r) { return r.id; }).sort();
+function sameList(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
+if (!sameList(openActual, OPEN_EXPECTED.slice().sort())) errors.push('内容边界护栏：已开放地区应为 ' + OPEN_EXPECTED.join(', ') + '，实际 ' + (openActual.join(', ') || '（无）'));
+if (!sameList(plannedActual, PLANNED_EXPECTED.slice().sort())) errors.push('内容边界护栏：未开放地区应为 ' + PLANNED_EXPECTED.join(', ') + '，实际 ' + (plannedActual.join(', ') || '（无）'));
 
 /* routes：数组、5 场景/路线、场景不跨路线、next_route_id 真实存在 */
 if (!Array.isArray(d.routes) || !d.routes.length) {
@@ -123,7 +136,10 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
     if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失');
   });
   if (n.review_status !== 'reviewed' && n.review_status !== 'pending_review') errors.push(label + '.narrative.review_status 取值非法：' + JSON.stringify(n.review_status));
-  ['audio_url', 'ambient_url'].forEach(function (k) { if (n[k]) checkAsset(n[k], label + '.narrative.' + k); });
+  ['audio_url', 'ambient_url'].forEach(function (k) {
+    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（MVP 要求每场景旁白与环境声，见交接文档 §6-11 护栏①）');
+    else checkAsset(n[k], label + '.narrative.' + k);
+  });
   if (!AUDIO_SOURCE[n.audio_source]) errors.push(label + '.narrative.audio_source 取值非法：' + JSON.stringify(n.audio_source));
   if (n.audio_source === 'synthetic' && !(nonEmpty(n.audio_label) && n.audio_label.indexOf('非真人') >= 0)) {
     errors.push(label + '.narrative.audio_label 合成语音必须标注「非真人录音」');
@@ -163,6 +179,16 @@ if (readingsCount < 2) errors.push('MVP 要求至少 2 条方言表达提供多�
 var referencedPhrases = {};
 (d.scenes || []).forEach(function (s) { if (s && s.phrase_id) referencedPhrases[s.phrase_id] = true; });
 if (Object.keys(referencedPhrases).length < 10) errors.push('MVP 要求至少 10 条可场景到达的方言表达，当前 ' + Object.keys(referencedPhrases).length + ' 条');
+/* 未被任何场景引用的表达必须显式豁免（交接文档 §6-13），防止新表达写成后从界面漏挂 */
+var PHRASE_EXEMPT = {
+  'phrase-yue-07': '表达库候选，暂无场景引用（§6-13）',
+  'phrase-yue-08': '表达库候选，暂无场景引用（§6-13）'
+};
+(d.phrases || []).forEach(function (p) {
+  if (p && p.id && !referencedPhrases[p.id] && !PHRASE_EXEMPT[p.id]) {
+    errors.push('表达 ' + p.id + ' 未被任何场景引用且不在豁免清单：接入场景或加入 PHRASE_EXEMPT 并注明理由');
+  }
+});
 
 /* tasks：每条路线 5 题、五类题型各 1、每个场景恰好 1 题 */
 (d.tasks || []).forEach(function (t, i) {
@@ -214,4 +240,4 @@ if (errors.length) {
   errors.forEach(function (m) { console.error('  - ' + m); });
   process.exit(1);
 }
-console.log('[check-seed] 种子数据自查通过：' + (d.regions || []).length + ' 个区域、' + (d.routes || []).length + ' 条路线、' + (d.scenes || []).length + ' 个场景、' + (d.phrases || []).length + ' 条表达、' + (d.tasks || []).length + ' 个任务、' + qa.length + ' 条答疑；引用、音频与内容量检查通过。');
+console.log('[check-seed] 种子数据自查通过：' + (d.regions || []).length + ' 个区域（已开放 ' + openActual.length + ' / 未开放 ' + plannedActual.length + '）、' + (d.routes || []).length + ' 条路线、' + (d.scenes || []).length + ' 个场景、' + (d.phrases || []).length + ' 条表达、' + (d.tasks || []).length + ' 个任务、' + qa.length + ' 条答疑；引用、音频、内容量与内容边界检查通过。');
