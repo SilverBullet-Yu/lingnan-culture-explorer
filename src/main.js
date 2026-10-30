@@ -152,5 +152,13 @@ applyMotion(motionPref());
 document.getElementById('motion').onclick=function(){var on=!document.body.classList.contains('reduced-motion');applyMotion(on);setMotion(on)};
 
 render();
-window.addEventListener('hashchange',function(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}resetSession();render();window.scrollTo(0,0);var heading=app.querySelector('h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南游纪'}});
+/* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换走 startViewTransition，
+   同页重渲（收藏、笔记、释义切换等）不产生过渡；减少动效（手动开关或系统偏好）
+   或浏览器不支持时直接重渲，F-13 两条关闭通道不受影响 */
+function routeRender(){
+  var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced&&document.startViewTransition)document.startViewTransition(render);
+  else render();
+}
+window.addEventListener('hashchange',function(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}resetSession();routeRender();window.scrollTo(0,0);var heading=app.querySelector('h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南游纪'}});
 fetch('assets/seed-data.json').then(function(r){return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render()}).catch(function(){app.setAttribute('aria-busy','false');app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。</div>'});

@@ -90,6 +90,12 @@
 @media(max-width:520px){.home-sample{padding:12px}.home-sample-media,.home-sample-media img{min-height:220px}.qa-row{flex-direction:column}.qa-row .btn{width:100%}}
 footer a{text-decoration:underline;text-underline-offset:2px}
 
+/* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换由 JS 启用，
+   同页重渲不产生过渡；减少动效时 JS 直接跳过，这里再兜底媒体查询与类选择器两条通道 */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;animation-timing-function:ease-out}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+html.reduced-motion::view-transition-old(root),html.reduced-motion::view-transition-new(root){animation:none!important}
+
 /* 交互反馈：按压跟手约 80ms，颜色/边框过渡约 160ms；情绪反馈与层级动画分开设置 */
 .btn,.mini-btn,.fav-chip,.phrase-tools button,.rec-mini,.rec-btn,.qa-suggest-btn,.culture-topic-row button,header button,.atlas-controls button,.play{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,opacity .16s ease,transform .08s ease}
 .btn:hover{background:#39424f}
