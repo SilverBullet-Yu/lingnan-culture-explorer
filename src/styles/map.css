@@ -1,25 +1,25 @@
 /* 粤港澳文化地图：保留三色分区，统一绘制立体地块与直立标识。 */
-.replica-atlas{background:radial-gradient(ellipse at 20% 15%,#fbe4c747,transparent 45%),radial-gradient(ellipse at 80% 80%,#c8e5d646,transparent 50%),#fff8eb;color:#3a2e25;border:1px solid #eadfc9;border-radius:28px;overflow:hidden}
+.replica-atlas{background:radial-gradient(ellipse at 20% 15%,#fbe4c747,transparent 45%),radial-gradient(ellipse at 80% 80%,#c8e5d646,transparent 50%),#fff8eb;color:#3a2e25;border:1px solid var(--hairline);border-radius:28px;overflow:hidden}
 body:has(.replica-atlas){background:#fff7e8}
 main:has(.replica-atlas){max-width:1288px;padding-top:28px}
 .replica-header{text-align:center;padding:30px 20px 20px}
-.atlas-eyebrow{display:block;font-size:12px;letter-spacing:3px;color:#8d8066;margin-bottom:7px}
+.atlas-eyebrow{display:block;font-size:12px;letter-spacing:3px;color:#776c59;margin-bottom:7px}
 .replica-header h1{font-family:KaiTi,STKaiti,'Kaiti SC',serif;font-size:clamp(30px,4.2vw,48px);letter-spacing:5px;line-height:1.3;margin:0}
 .replica-dot{color:#b49a70;letter-spacing:0}
 .replica-sub{display:flex;justify-content:center;gap:17px;flex-wrap:wrap;font-size:13px;margin-top:17px}
 .replica-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .replica-tag i{display:block;width:10px;height:10px;border-radius:4px;box-shadow:0 2px 0 #63543120}
-.atlas-introduction{margin:13px 0 0;font-size:13px;color:#8c816e}
-.atlas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid #eee3cd;border-bottom:1px solid #e9dfcb;background:#fffcf4bd}
+.atlas-introduction{margin:13px 0 0;font-size:13px;color:#776c59}
+.atlas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);background:#fffcf4bd}
 .atlas-view-label{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
 .atlas-view-label>i{width:7px;height:7px;background:#88ad90;border-radius:50%;box-shadow:0 0 0 4px #88ad9019}
-.atlas-view-label small{color:#a0927b;font-size:11px;margin-left:8px}
+.atlas-view-label small{color:#756950;font-size:11px;margin-left:8px}
 .atlas-controls{display:flex;align-items:center;gap:5px}
 .atlas-controls button{border:1px solid #e4dac4;background:#fffdf7;color:#615a48;border-radius:8px;min-width:34px;min-height:34px;padding:4px 9px;font-size:13px;line-height:1.6;box-shadow:0 2px 0 #e4dac43d}
 .atlas-controls button:hover:not(:disabled){background:#f2ecde;border-color:#bfaf8d}
 .atlas-controls button:disabled{opacity:.35;cursor:default}
 .atlas-controls button[aria-pressed=true]{background:#eee6d4;border-color:#c9b68e;color:#615236}
-.atlas-controls output{font-size:11px;min-width:40px;text-align:center;color:#8c806a;font-variant-numeric:tabular-nums}
+.atlas-controls output{font-size:11px;min-width:40px;text-align:center;color:#6e624c;font-variant-numeric:tabular-nums}
 .control-divider{height:18px;width:1px;background:#e2d9c7;margin:0 4px}
 .replica-wrap{position:relative}
 #replica-map{position:relative;width:100%;height:clamp(570px,67vh,740px);overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#ecf2e58c,transparent 66%)}
@@ -30,44 +30,44 @@ main:has(.replica-atlas){max-width:1288px;padding-top:28px}
 .atlas-region:focus-visible .atlas-surface{stroke:#3a5949;stroke-width:3;filter:brightness(1.08)}
 .atlas-unavailable{cursor:default}.atlas-unavailable:hover .atlas-surface{filter:none;stroke-width:1.4}
 .atlas-city-label{font-size:12px;text-anchor:middle;fill:#604d37;stroke:#fff1d9e6;stroke-width:2.6;paint-order:stroke fill;font-weight:500}
-.atlas-unavailable .atlas-city-label,.atlas-city-label.is-unavailable{fill:#8a8e83}
-.atlas-sea-label{font-family:KaiTi,STKaiti,serif;font-size:25px;letter-spacing:14px;fill:#99b2a4}
+.atlas-unavailable .atlas-city-label,.atlas-city-label.is-unavailable{fill:#565b53}
+.atlas-sea-label{font-family:KaiTi,STKaiti,serif;font-size:25px;letter-spacing:14px;fill:#6f8878}
 .atlas-wave{fill:none;stroke:#afcabc;stroke-width:2.2;stroke-linecap:round}
-.atlas-compass{font-size:12px;fill:#8a8d73}
+.atlas-compass{font-size:12px;fill:#6f7259}
 #replica-stickers{position:absolute;inset:0;pointer-events:none;z-index:3}
 .replica-sticker{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;transition:transform .2s;line-height:1}
 .replica-sticker .badge{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--sc);background:#fffdf4;display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 0 #7d623c80,0 8px 13px #46523b28}
 .replica-sticker .badge img{display:block;width:100%;height:100%;object-fit:cover}
 .replica-sticker:hover{transform:translate(-50%,-50%) translateY(-5px) scale(1.08);z-index:8}
-.sticker-card{position:absolute;left:0;top:0;display:none;width:200px;padding:10px 12px;border-radius:12px;background:#fffdf5;border:1px solid #e8dfca;box-shadow:0 10px 24px #46523b2e;z-index:6;pointer-events:none;line-height:1.5}
+.sticker-card{position:absolute;left:0;top:0;display:none;width:200px;padding:10px 12px;border-radius:12px;background:#fffdf5;border:0;box-shadow:0 12px 28px #46523b38;z-index:6;pointer-events:none;line-height:1.5}
 .sticker-card.on{display:block}
 .sticker-card b{display:inline-block;font-size:14px;margin-right:6px;color:#4a3a2a}
-.sticker-card small{font-size:10px;font-weight:700}
+.sticker-card small{font-size:10px;font-weight:700;color:color-mix(in srgb,var(--sc,#8a5a3b) 55%,#2a2118)}
 .sticker-card p{margin:6px 0 0;font-size:12px;color:#6f6252}
 .atlas-region-pin{position:absolute;transform:translate(-50%,-50%);display:flex;gap:9px;align-items:center;pointer-events:auto;width:163px;min-height:70px;padding:7px 10px 7px 6px;border:1.5px solid var(--pin-color);border-radius:16px;background:#fffcf2;box-shadow:0 4px 0 var(--pin-color),0 12px 20px #5b6d5124;line-height:1.3;transition:background .2s,box-shadow .2s}
 .atlas-region-pin:hover{background:white;box-shadow:0 5px 0 var(--pin-color),0 15px 23px #5b6d5135}
 .territory-art{display:block;flex:none;width:37px;height:46px}.territory-art svg{display:block;width:100%;height:100%}
 .atlas-region-pin b{display:block;font-family:KaiTi,STKaiti,serif;font-size:21px;letter-spacing:2px;color:#48564e}
-.atlas-region-pin small{display:block;font-size:9px;color:#8c8a73;margin-top:3px;white-space:nowrap}
-.atlas-region-pin>i{font-style:normal;margin-left:auto;color:#83917d;font-size:12px}
-.atlas-hover-label{position:absolute;left:22px;top:17px;padding:7px 12px;background:#fffcf2d9;border:1px solid #e5dec9;border-radius:999px;color:#91816a;font-size:11px;pointer-events:none;z-index:2}
-.replica-legend{position:absolute;left:24px;bottom:18px;width:215px;background:#fffdf5ed;border:1px solid #e8dfca;border-radius:18px;padding:16px;box-shadow:0 10px 25px #61714513;z-index:4}
+.atlas-region-pin small{display:block;font-size:9px;color:#6f6b56;margin-top:3px;white-space:nowrap}
+.atlas-region-pin>i{font-style:normal;margin-left:auto;color:#66755f;font-size:12px}
+.atlas-hover-label{position:absolute;left:22px;top:17px;padding:7px 12px;background:#fffcf2d9;border:1px solid var(--hairline);border-radius:999px;color:#756950;font-size:11px;pointer-events:none;z-index:2}
+.replica-legend{position:absolute;left:24px;bottom:18px;width:215px;background:#fffdf5f2;border:0;border-radius:18px;padding:16px;box-shadow:var(--shadow-float);z-index:4}
 .replica-legend h3{font-family:KaiTi,STKaiti,serif;font-size:17px;letter-spacing:2px;margin:0 0 11px;color:#65543f}
 .replica-legend-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;min-height:25px;border-radius:5px}
 .replica-legend-row:hover{color:#916126}
 .replica-legend-row i,.legend-territories i,.legend-muted i{display:inline-block;flex:none;width:11px;height:11px;border-radius:4px}
-.replica-legend-row small{font-size:10px;color:#a5957a;margin-left:auto}
-.legend-territories{display:flex;gap:14px;border-top:1px solid #eee4d1;margin-top:9px;padding-top:10px;font-size:12px}
+.replica-legend-row small{font-size:10px;color:#756950;margin-left:auto}
+.legend-territories{display:flex;gap:14px;border-top:1px solid var(--hairline);margin-top:9px;padding-top:10px;font-size:12px}
 .legend-territories a{display:flex;align-items:center;gap:5px;min-height:26px}
-.legend-muted{display:flex;align-items:center;gap:6px;font-size:10px;color:#b1a48f;margin-top:7px}
-.replica-footer{margin:0;padding:16px 18px;text-align:center;background:#fffdf56b;border-top:1px solid #eee4d1;color:#a8997f;font-size:11px;line-height:1.8}
+.legend-muted{display:flex;align-items:center;gap:6px;font-size:10px;color:#756950;margin-top:7px}
+.replica-footer{margin:0;padding:16px 18px;text-align:center;background:#fffdf56b;border-top:1px solid var(--hairline);color:#7d6f5a;font-size:11px;line-height:1.8}
 :focus-visible{outline:3px solid #415c4c;outline-offset:5px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;left:12px;top:-70px;z-index:20;padding:10px 16px;background:#29313d;color:#fff;border-radius:8px}.skip-link:focus{top:8px}
 header{z-index:10}nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .culture-overview{--accent:#F2994A}.culture-overview h1{font-family:KaiTi,STKaiti,serif;font-size:42px;margin:0}.culture-overview .tag{background:color-mix(in srgb,var(--accent) 18%,white);color:#3a2e25}.culture-overview .culture-photo img{display:block;width:100%;height:270px;object-fit:cover;border-radius:18px}.culture-photo{margin:0}.culture-photo figcaption{font-size:12px;color:var(--muted);margin-top:8px}.culture-overview h2{font-size:24px}.culture-topic-row{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}.culture-topic-row button{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:8px 14px}.culture-topic-row button[aria-pressed=true]{background:var(--ink);color:white}.culture-keywords{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.culture-keywords span{padding:4px 12px;border-radius:999px;background:#f2e9dc;font-size:13px}.culture-empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--muted)}
 .region-cover-image{display:block;width:100%;height:140px;object-fit:cover;border-radius:14px;margin-bottom:14px}
-.region-overview h1{font-family:KaiTi,STKaiti,serif;font-size:44px;margin:10px 0 18px}.region-overview .columns{margin:0 0 30px}.region-overview .culture-photo img{display:block;width:100%;height:300px;object-fit:cover;border-radius:20px}.region-overview h2{font-size:24px}.region-coming-soon{padding:26px;border:1px solid var(--line);background:var(--card);border-radius:18px;margin-top:24px}.region-coming-soon p{color:var(--muted);font-size:14px;margin:8px 0 18px}.region-coming-soon h2{margin:0}
+.region-overview h1{font-family:KaiTi,STKaiti,serif;font-size:44px;margin:10px 0 18px}.region-overview .columns{margin:0 0 30px}.region-overview .culture-photo img{display:block;width:100%;height:300px;object-fit:cover;border-radius:20px}.region-overview h2{font-size:24px}.region-coming-soon{padding:26px;border:0;background:var(--card);border-radius:18px;margin-top:24px;box-shadow:var(--shadow-card)}.region-coming-soon p{color:var(--muted);font-size:14px;margin:8px 0 18px}.region-coming-soon h2{margin:0}
 @media(max-width:860px){.atlas-toolbar{padding:12px 16px;flex-wrap:wrap;gap:9px}.atlas-controls{margin-left:auto}.atlas-view-label small{margin-left:4px}.replica-legend{position:static;width:auto;margin:0 16px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px 12px}.replica-legend h3{grid-column:1/-1;margin-bottom:2px}.legend-territories{grid-column:1/-1}.legend-muted{grid-column:1/-1}.replica-legend-row small{display:none}.replica-header h1{font-size:34px;letter-spacing:3px}.replica-sub{gap:12px}#replica-map{height:540px}.replica-sticker .badge{width:42px;height:42px}.atlas-region-pin{width:143px;min-height:64px;gap:6px;padding:5px}.territory-art{width:31px;height:40px}.atlas-region-pin b{font-size:20px}.atlas-region-pin small{font-size:8px}}
 @media(max-width:800px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:12px}nav{display:flex;order:3;width:100%;justify-content:space-between;gap:8px;font-size:13px}header button{font-size:12px}main:has(.replica-atlas){padding:20px 10px 50px}.replica-header{padding:24px 12px 18px}.atlas-introduction{max-width:400px;margin:12px auto 0}.atlas-city-label{font-size:13px}.replica-footer{font-size:10px}.region-overview h1{font-size:36px}}
 @media(max-width:520px){.replica-atlas{border-radius:22px}.replica-header h1{font-size:29px;letter-spacing:2px}.atlas-eyebrow{font-size:10px}.replica-sub{gap:8px 12px;font-size:11px}.atlas-introduction{font-size:11px;line-height:1.9;max-width:270px}.atlas-toolbar{padding:11px 12px}.atlas-view-label{width:100%;font-size:12px}.atlas-view-label small{margin-left:auto;font-size:9px}.atlas-controls{width:100%;margin:0;justify-content:space-between;gap:3px}.atlas-controls button{min-width:30px;min-height:34px;padding:3px 7px;font-size:11px}.atlas-controls output{min-width:32px;font-size:10px}.control-divider{margin:0 1px}#replica-map{height:490px}.atlas-hover-label{left:12px;top:14px;font-size:10px;padding:6px 9px}.replica-sticker{gap:5px}.replica-sticker .badge{width:35px;height:35px;border-width:2px;box-shadow:0 3px 0 #7d623c80,0 6px 9px #46523b28}.atlas-region-pin{width:133px;min-height:62px}.replica-legend{padding:13px;margin:0 12px 12px;font-size:11px;gap:2px 8px}.replica-legend-row{font-size:11px}.replica-legend h3{font-size:16px}.region-overview .culture-photo img{height:220px}.region-cover-image{height:160px}}
@@ -82,8 +82,8 @@ header{z-index:10}nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .atlas-fallback>:last-child{margin-bottom:auto}
 .atlas-fallback-note{margin:0 0 12px;padding:9px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;background:#fffdf8}
 .atlas-fallback h3{margin:0 0 8px;font-family:KaiTi,STKaiti,serif;font-size:19px;letter-spacing:3px;color:#65543f}
-.atlas-fallback .replica-legend-row{width:min(260px,100%);min-height:30px;margin:0;padding:4px 10px;border:1px solid #eee4d1;border-radius:10px;background:#fffdf8;font-size:13px}
-.atlas-fallback .replica-legend-row small{color:#8c806a}
+.atlas-fallback .replica-legend-row{width:min(260px,100%);min-height:30px;margin:0;padding:4px 10px;border:1px solid var(--hairline);border-radius:10px;background:#fffdf8;font-size:13px}
+.atlas-fallback .replica-legend-row small{color:#6e624c}
 .atlas-fallback .legend-muted{margin:8px 0 0}
 .atlas-fallback .btn{margin-top:16px;font-size:13px}
 /* 降级后视角控件无效：标签灯变灰；图例内容已并入列表，隐藏桌面悬浮图例以免与列表重叠 */

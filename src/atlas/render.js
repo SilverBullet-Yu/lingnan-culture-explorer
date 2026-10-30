@@ -299,7 +299,7 @@ function mountDefaultAtlas(stage) {
 
   function showStickerCard(sticker, link) {
     const culture = CULTURES[sticker.culture];
-    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="color:' + culture.dark + '">' + esc(culture.name) + '</small><p>' + esc(sticker.note || '') + '</p>';
+    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="--sc:' + culture.dark + '">' + esc(culture.name) + '</small><p>' + esc(sticker.note || '') + '</p>';
     stickerCard.classList.add('on');
     const stageRect = stage.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();

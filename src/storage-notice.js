@@ -20,7 +20,7 @@
   }
 
   var CSS = [
-    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffdf8;border:1px solid #e7ddca;border-left:4px solid #a8dcc7;border-radius:16px;box-shadow:0 8px 24px #4c3f2b0a;color:#29313d;font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
+    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffdf8;border:0;border-left:4px solid #a8dcc7;border-radius:16px;box-shadow:0 10px 28px #4c3f2b10;color:#29313d;font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
     '#' + BAR_ID + ' p{margin:0;flex:1;min-width:220px;font:inherit;color:#29313d}',
     '#' + BAR_ID + ' p strong{font-weight:bold}',
     '#' + BAR_ID + ' button{flex:none;border:0;border-radius:999px;padding:7px 16px;background:#29313d;color:#fff;font:inherit;font-weight:bold;font-size:12.5px;cursor:pointer}',

@@ -6,7 +6,7 @@
 .rec-practice{margin-top:14px;padding:13px 14px;border:1px dashed var(--line);border-radius:13px;background:#fffdf8}
 .rec-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rec-head b{font-size:15px}
-.rec-chip{flex:none;padding:2px 9px;border-radius:999px;background:#edf5f0;color:#4f786a;font-size:11px}
+.rec-chip{flex:none;padding:2px 9px;border-radius:999px;background:#edf5f0;color:#476f61;font-size:11px}
 .rec-hint{margin:6px 0 0}
 .rec-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .rec-btn{border:0;border-radius:999px;padding:8px 16px;background:var(--ink);color:#fff;font-weight:bold}
