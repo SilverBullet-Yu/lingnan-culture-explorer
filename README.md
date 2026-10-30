@@ -14,6 +14,7 @@ npm run dev        # 开发模式（热更新），默认 http://localhost:5173�
 npm run build      # 生成 dist/ 纯静态产物（构建前自动重跑数据转换与种子校验）
 npm run check:seed # 单独校验种子数据引用、音频文件与内容量（build 会自动执行）
 npm run preview    # 本地预览构建产物，默认 http://localhost:4173
+npm run test:e2e   # Playwright 回归断言（tests/e2e.spec.js，自动 build+preview，用本机 Edge）
 ```
 
 种子数据位于 `public/assets/seed-data.json`，由页面通过相对路径读取，需经上述任一服务器访问，直接双击打开会加载失败。地图轮廓、九枚贴纸、实拍照片与音频均保存在本地；地图不依赖外部生成接口或联网绘制库。
@@ -22,12 +23,13 @@ npm run preview    # 本地预览构建产物，默认 http://localhost:4173
 
 - **Vite + ES modules**：源码在 `src/`（`main.js` 入口与 hash 路由、`store.js` 本机存储与多路线选择器、`pages/` 页面模块、`atlas/` 地图模块、`audio/recorder.js` 录音与音频事件委托、`audio/player.js` 播放器 markup），无前端框架；运行时库仅 topojson-client（已打包进产物，无外部 CDN 依赖）。
 - **构建期预计算地图**：`scripts/convert-geo.mjs` 把广东 21 市 + 港澳的 GeoJSON（243KB）转为 TopoJSON（94KB）；`scripts/generate-map.mjs` 把默认视角的投影坐标按紧凑点串预计算为 `src/generated/map-default.json`（148KB，gzip 48KB）。首屏直接拼装 path 绘制地图；用户第一次旋转/缩放/俯仰时才动态加载 TopoJSON（独立 chunk，gzip 33KB）现算。首屏渲染或 TopoJSON 回滚失败时，地图舞台自动切换为等价地区入口列表并禁用视角控件。
+- **回归断言（Playwright）**：`tests/e2e.spec.js` 固化核心流程断言（首屏样本、地区边界、路线/场景/任务/答疑、4 秒自动完成、跟读录音走伪麦克风、F-12 级联删除、清除全部、TopoJSON 懒加载等 13 组）；`npm run test:e2e` 会自动构建并起 preview，用本机 Edge（channel msedge）以 headless 运行。
 - **构建期种子校验**：`scripts/check-seed-refs.mjs` 校验 `regions/routes/scenes/phrases/tasks/qa` 的引用完整性、必填字段、路线场景数与题型分布、每场景任务数、答疑条数、多地区读音对照、封面/音频本地文件存在性、合成/拼接音频标注等；`npm run build` 先跑 `npm run check:seed`，不通过即阻断构建。
 - **数据再生成**：修改 `assets/guangdong.js`、`assets/hongkong-macao.js` 或地图配置（`src/atlas/config.js`）后运行 `npm run generate`；`npm run dev`（经 `predev` 钩子）与 `npm run build` 都会自动先跑一遍，避免留下陈旧的首屏预计算几何。地图贴纸 `sticker-0—8.jpg` 为 JPEG 插画（原图无透明通道），扩展名已在 2026-10-28 与真实编码对齐。
 
 ## 功能说明
 
-- **多路线**：`routes[]` 支持路线列表与 `#route/:id` 详情；广州/佛山/潮州已开放路线入口，香港/澳门为“未开放”简介页。路线页展示主题、地区、预计时长、场景序列、完成进度与断点续学。
+- **多路线**：`routes[]` 支持路线列表与 `#route/:id` 详情；仅广州开放路线入口，佛山、潮汕、梅州（客家）、香港、澳门为「未开放」简介页（可见不可进入）。路线页展示主题、地区、预计时长、场景序列、完成进度与断点续学。
 - **场景学习**：每个场景含地点、人物、物件、故事四要素，实拍封面与来源、内容审核状态、合成旁白与环境声、七字段方言卡、跟读练习、文化任务与场景答疑。停留阅读约 4 秒会自动记为完成，也可手动标记；可上一站/下一站切换。
 - **音频与跟读对比**：种子数据提供 `audio_url` 时启用播放/暂停、0.75× 慢速、重听；合成旁白与合成语音标注“非真人录音”，潮州话“食茶”为单字真人发音拼接并标注“非整句录音”。录音可回放、重录、保存到本机 IndexedDB，并支持“原声 → 我的跟读”连续对比；录音仅存本机、不上传、不评分。
 - **方言卡**：原文、读音说明、普通话/英文释义、说话人、使用对象、使用场合、来源地区七字段；支持中英释义切换；2 条表达提供广州/梅州/潮州多地区读音对照并附来源链接，读音仍待母语者复核。

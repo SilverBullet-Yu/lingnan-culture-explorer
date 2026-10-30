@@ -13,9 +13,11 @@
     "build": "npm run generate && npm run check:seed && vite build",
     "preview": "vite preview",
     "generate": "node scripts/convert-geo.mjs && node scripts/generate-map.mjs",
-    "check:seed": "node scripts/check-seed-refs.mjs"
+    "check:seed": "node scripts/check-seed-refs.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "topojson-server": "^3.0.1",
     "vite": "^7.1.0"
   },
