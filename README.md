@@ -15,6 +15,7 @@ npm run build      # 生成 dist/ 纯静态产物（构建前自动重跑数据�
 npm run check:seed # 单独校验种子数据引用、音频文件与内容量（build 会自动执行）
 npm run preview    # 本地预览构建产物，默认 http://localhost:4173
 npm run test:e2e   # Playwright 回归断言（tests/e2e.spec.js，自动 build+preview，用本机 Edge）
+npm run evidence   # Playwright 证据截图：现行界面整页 7 张写入 验证/v0.3.1回归/
 ```
 
 种子数据位于 `public/assets/seed-data.json`，由页面通过相对路径读取，需经上述任一服务器访问，直接双击打开会加载失败。地图轮廓、九枚贴纸、实拍照片与音频均保存在本地；地图不依赖外部生成接口或联网绘制库。
@@ -23,7 +24,7 @@ npm run test:e2e   # Playwright 回归断言（tests/e2e.spec.js，自动 build+
 
 - **Vite + ES modules**：源码在 `src/`（`main.js` 入口与 hash 路由、`store.js` 本机存储与多路线选择器、`pages/` 页面模块、`atlas/` 地图模块、`audio/recorder.js` 录音与音频事件委托、`audio/player.js` 播放器 markup），无前端框架；运行时库仅 topojson-client（已打包进产物，无外部 CDN 依赖）。
 - **构建期预计算地图**：`scripts/convert-geo.mjs` 把广东 21 市 + 港澳的 GeoJSON（243KB）转为 TopoJSON（94KB）；`scripts/generate-map.mjs` 把默认视角的投影坐标按紧凑点串预计算为 `src/generated/map-default.json`（148KB，gzip 48KB）。首屏直接拼装 path 绘制地图；用户第一次旋转/缩放/俯仰时才动态加载 TopoJSON（独立 chunk，gzip 33KB）现算。首屏渲染或 TopoJSON 回滚失败时，地图舞台自动切换为等价地区入口列表并禁用视角控件。
-- **回归断言（Playwright）**：`tests/e2e.spec.js` 固化核心流程断言（首屏样本、地区边界、路线/场景/任务/答疑、4 秒自动完成、跟读录音走伪麦克风、F-12 级联删除、清除全部、TopoJSON 懒加载等 13 组）；`npm run test:e2e` 会自动构建并起 preview，用本机 Edge（channel msedge）以 headless 运行。
+- **回归断言（Playwright）**：`tests/e2e.spec.js` 固化核心流程断言（首屏样本、地区边界、路线/场景/任务/答疑、4 秒自动完成、跟读录音走伪麦克风、F-12 级联删除、清除全部、TopoJSON 懒加载等 13 组）；`npm run test:e2e` 会自动构建并起 preview，用本机 Edge（channel msedge）以 headless 运行。`npm run evidence`（独立配置）按同一套基础设施生成现行界面的整页证据截图。页面切换柔转用 View Transitions API 渐进增强：仅 hash 路由切换启用，减少动效开关与系统偏好均可关闭。
 - **构建期种子校验**：`scripts/check-seed-refs.mjs` 校验 `regions/routes/scenes/phrases/tasks/qa` 的引用完整性、必填字段、路线场景数与题型分布、每场景任务数、答疑条数、多地区读音对照、封面/音频本地文件存在性、合成/拼接音频标注等；`npm run build` 先跑 `npm run check:seed`，不通过即阻断构建。
 - **数据再生成**：修改 `assets/guangdong.js`、`assets/hongkong-macao.js` 或地图配置（`src/atlas/config.js`）后运行 `npm run generate`；`npm run dev`（经 `predev` 钩子）与 `npm run build` 都会自动先跑一遍，避免留下陈旧的首屏预计算几何。地图贴纸 `sticker-0—8.jpg` 为 JPEG 插画（原图无透明通道），扩展名已在 2026-10-28 与真实编码对齐。
 
