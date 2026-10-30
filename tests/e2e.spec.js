@@ -50,18 +50,17 @@ test('导航与内容边界：1 个开放 + 5 个未开放（含梅州、潮汕�
   await page.goto('/#regions');
   await expect(page.locator('.region-card')).toHaveCount(6);
   await expect(page.locator('.region-card.region-locked')).toHaveCount(5);
-  /* 未开放地区页：可见简介、不可进入（无场景/路线链接） */
-  for (const rid of ['region-fs', 'region-cz', 'region-mz']) {
+  /* 未开放地区页：可见简介、不可进入（无场景/路线链接）。
+     先断言唯一 h1 等页面切换完成——VT 渲染晚一帧，旧列表页与地区页都有 .region-status，
+     直接断言 chip 会在旧页面上 strict violation 中断 */
+  for (const [rid, name] of [['region-fs', '佛山'], ['region-cz', '潮汕'], ['region-mz', '梅州']]) {
     await page.goto('/#region/' + rid);
+    await expect(page.locator('h1')).toContainText(name);
     await expect(page.locator('.region-status')).toHaveText('未开放');
     await expect(page.locator('.region-coming-soon')).toBeVisible();
     expect(await page.locator('a[href^="#scene/"]').count()).toBe(0);
     expect(await page.locator('a[href^="#route/"]').count()).toBe(0);
   }
-  await page.goto('/#region/region-cz');
-  await expect(page.locator('h1')).toContainText('潮汕');
-  await page.goto('/#region/region-mz');
-  await expect(page.locator('h1')).toContainText('梅州');
   /* 客家文化页列出梅州入口 */
   await page.goto('/#culture/kejia');
   await expect(page.locator('a[href*="region-mz"]')).toHaveCount(1);
