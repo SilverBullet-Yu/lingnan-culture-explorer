@@ -4,19 +4,34 @@
 function loadStore(key,fallback,kind){try{var v=JSON.parse(localStorage.getItem(key));if(kind==='array')return Array.isArray(v)?v:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
 
 /* 界面设置（跨刷新保留；清除学习记录时不清除） */
-var settings=loadStore('lingnan-settings',{});
-if(!settings||typeof settings!=='object'||Array.isArray(settings))settings={};
 var defaultSettings={phraseLang:'zh',motion:false};
-Object.keys(defaultSettings).forEach(function(k){if(settings[k]===undefined)settings[k]=defaultSettings[k]});
-function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
-
-export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:loadStore('lingnan-favorites',[],'array'),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+function loadSettings(){
+  var s=loadStore('lingnan-settings',{});
+  if(!s||typeof s!=='object'||Array.isArray(s))s={};
+  Object.keys(defaultSettings).forEach(function(k){if(s[k]===undefined)s[k]=defaultSettings[k]});
+  return s;
+}
 /* 收藏元素级净化：容器是数组但元素非字符串（改坏数据）时剔除，
    避免「我的探索」favGroup 对数字或对象取 indexOf 抛错 */
-state.favorites=state.favorites.filter(function(x){return typeof x==='string'});
+function sanitizeFavorites(list){return list.filter(function(x){return typeof x==='string'})}
+var settings=loadSettings();
+function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
+
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';
+/* 跨标签页一致性：另一页清除或改写本机数据后（storage 事件只在非改动页触发），
+   本页重读全部键并同步设置——否则旧内存状态会在下次 save() 时“复活”已被清除的记录 */
+export function reloadState(){
+  state.progress=loadStore('lingnan-progress',{});
+  state.favorites=sanitizeFavorites(loadStore('lingnan-favorites',[],'array'));
+  state.results=loadStore('lingnan-task-results',{});
+  state.notes=loadStore('lingnan-notes',{});
+  state.routeDone=loadStore('lingnan-route-completed',{});
+  settings=loadSettings();
+  phraseLang=settings.phraseLang==='en'?'en':'zh';
+}
 export var TASK_TYPES={listening:'听辨',choice:'选择',matching:'配对',relation:'人物关系',route:'路线判断'};
 export function setPhraseLang(v){phraseLang=v;settings.phraseLang=v;saveSettings()}
 export function setEditingNote(v){editingNote=v}

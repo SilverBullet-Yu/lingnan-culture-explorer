@@ -301,3 +301,25 @@ test('页面切换柔转下焦点与标题落在新页面 h1（VT 渲染晚一�
   expect(await page.title()).toBe('文化路线 · 岭南游纪');
   expect(await page.evaluate(() => document.activeElement && document.activeElement.tagName)).toBe('H1');
 });
+
+test('种子数据加载失败：页内提示 + 一键重试恢复', async ({ page }) => {
+  await page.route('**/seed-data.json', function (route) { return route.abort(); });
+  await page.goto('/');
+  await expect(page.getByText('种子数据加载失败')).toBeVisible({ timeout: 10000 });
+  await page.unroute('**/seed-data.json');
+  await page.locator('#seed-retry').click();
+  await expect(page.locator('.home-sample h2')).toContainText('一盅两件：广州早茶');
+});
+
+test('跨标签页一致性：一页清除全部后，另一页重读状态不再复活旧进度', async ({ page }) => {
+  await markDone(page, 'scene-gz-tea');
+  const p2 = await page.context().newPage();
+  await p2.goto('/#me');
+  await expect(p2.locator('.grid.cols4').getByText('1/10')).toBeVisible();
+  await page.goto('/#me');
+  acceptDialogs(page);
+  await page.locator('#clear-all').click();
+  /* storage 事件驱动另一页重读状态：无需手动刷新，统计回到 0/10 */
+  await expect(p2.locator('.grid.cols4').getByText('0/10')).toBeVisible({ timeout: 10000 });
+  await p2.close();
+});

@@ -5,7 +5,7 @@ import './styles/map.css';
 import './styles/photo.css';
 import './storage-notice.js';
 import './audio/recorder.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl } from './store.js';
+import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState } from './store.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 import { home } from './pages/home.js';
 import { regions } from './pages/regions.js';
@@ -170,4 +170,20 @@ function routeRender(){
   else{render();settlePage()}
 }
 window.addEventListener('hashchange',function(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}resetSession();routeRender()});
-fetch('assets/seed-data.json').then(function(r){return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render()}).catch(function(){app.setAttribute('aria-busy','false');app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。</div>'});
+/* 加载失败不逼用户整页刷新：页内一键重试（验收演示时直接恢复，不用碰开发者工具） */
+function loadSeedFailed(){
+  app.setAttribute('aria-busy','false');
+  app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。<br><button class="btn" id="seed-retry" style="margin-top:12px">重试加载</button></div>';
+  var retry=document.getElementById('seed-retry');if(retry)retry.onclick=loadSeed;
+}
+function loadSeed(){fetch('assets/seed-data.json').then(function(r){return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render()}).catch(loadSeedFailed)}
+loadSeed();
+loadSeed();
+/* 跨标签页一致性：其他标签页清除或改写本机数据（storage 事件不在改动页自身触发）时，
+   重读状态并重渲——否则本页旧内存状态会在下次保存时“复活”已被清除的记录 */
+window.addEventListener('storage',function(e){
+  if(e.key&&e.key.indexOf('lingnan-')!==0)return;
+  reloadState();
+  applyMotion(motionPref());
+  render();
+});

@@ -20,6 +20,7 @@ var rec=null,stream=null,startAt=0,timer=0,aborted=false;   /* 正在进行的�
 var starting=false,saving=false,gen=0;   /* 权限请求中 / 保存中 / 录音轮次（丢弃迟到的异步回调） */
 var pending=null;      /* 最近一次未保存的录音 {blob,duration_ms,url,saved} */
 var listUrls=[];       /* 「我的探索」列表正在使用的 blob URL，重渲前统一 revoke */
+var compareAudio=null; /* compareTake 动态创建的原声实例：不在 DOM 里，pauseOthers 管不到，需自持引用防连点叠音 */
 var takesById={};      /* 「我的探索」当前列表，供原声对比取 phrase_id */
 var MAX_MS=120000;     /* 单条最长 2 分钟，到时自动停止 */
 function recording(){return !!(rec&&rec.state==='recording')}
@@ -46,6 +47,7 @@ function cleanup(){
   stopTracks();
   if(pending&&pending.url)URL.revokeObjectURL(pending.url);
   pending=null;
+  if(compareAudio){try{compareAudio.pause()}catch(e){}compareAudio=null}
   listUrls.forEach(function(u){URL.revokeObjectURL(u)});listUrls=[];
 }
 function onAppSwap(){
@@ -178,7 +180,9 @@ function compareTake(id){
   if(!takeAudio)return;
   if(!p||!p.audio_url){announce('这条表达还没有示范音频，暂不能与原声对比。');return}
   pauseOthers(takeAudio);
+  if(compareAudio){try{compareAudio.pause()}catch(e){}}   /* 连点两次会叠出多路原声 */
   var original=new Audio(p.audio_url);
+  compareAudio=original;
   var minePlayed=false;
   function playMine(){if(minePlayed)return;minePlayed=true;try{takeAudio.currentTime=0}catch(e){}play(takeAudio)}
   original.addEventListener('ended',playMine,{once:true});
