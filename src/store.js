@@ -11,6 +11,9 @@ Object.keys(defaultSettings).forEach(function(k){if(settings[k]===undefined)sett
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
 export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:loadStore('lingnan-favorites',[],'array'),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+/* 收藏元素级净化：容器是数组但元素非字符串（改坏数据）时剔除，
+   避免「我的探索」favGroup 对数字或对象取 indexOf 抛错 */
+state.favorites=state.favorites.filter(function(x){return typeof x==='string'});
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';

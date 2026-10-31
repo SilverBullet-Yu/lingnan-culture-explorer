@@ -41,9 +41,10 @@ export function me(){
   var list=routes();
   var ids=allSceneIds();
   var doneIds=ids.filter(function(id){return isDone(id)});
-  var submittedTasks=state.data.tasks.filter(function(t){return state.results[t.id]}).length;
+  var submittedTasks=state.data.tasks.filter(function(t){var v=state.results[t.id];return v&&typeof v==='object'}).length;
   var doneRoutes=Object.keys(state.routeDone).filter(function(rid){return routeById(rid)});
-  var noteKeys=Object.keys(state.notes);
+  /* 统计口径与明细渲染一致：损坏的记录值不计入，也不进明细 */
+  var noteKeys=Object.keys(state.notes).filter(function(k){var n=state.notes[k];return n&&typeof n==='object'});
   var head='<div class="crumb"><a href="#home">首页</a> / 我的探索</div><h1>我的探索</h1><p class="muted">收藏、进度、任务结果、录音、笔记与成果都保存在这台设备的浏览器中，可在此集中查看与管理。</p>';
   var takesSection='<div class="head"><div><h2>跟读录音</h2><p>在场景页方言卡录制的跟读音频，仅保存在本机浏览器（IndexedDB），不会上传。</p></div><button class="btn secondary" id="takes-clear" hidden>清空全部录音</button></div><div class="card"><div id="takes-list" aria-live="polite"><p class="muted">正在加载录音记录…</p></div></div>';
   var stats='<div class="grid cols4" style="margin-top:18px"><div class="card"><span class="tag">完成场景</span><h2>'+doneIds.length+'/'+ids.length+'</h2><p>全部路线</p></div><div class="card"><span class="tag">任务提交</span><h2>'+submittedTasks+'</h2><p>可重做 · 不作考核</p></div><div class="card"><span class="tag">收藏内容</span><h2>'+state.favorites.length+'</h2><p>路线 · 场景 · 表达 · 图文卡</p></div><div class="card"><span class="tag">路线成果</span><h2>'+doneRoutes.length+'/'+list.length+'</h2><p>已完成路线</p></div></div>';

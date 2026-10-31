@@ -276,7 +276,7 @@ test('本机数据键被改坏：容器回到空值，页面照常渲染不崩�
   await page.goto('/');
   /* 模拟同源脚本/扩展写坏六键：类型不符 + notes/results 值损坏两种形态 */
   await page.evaluate(() => {
-    localStorage.setItem('lingnan-favorites', '"abc"');
+    localStorage.setItem('lingnan-favorites', '[1,{"x":1},2]');   // 容器合法、元素非字符串（上一版会崩「我的探索」）
     localStorage.setItem('lingnan-progress', '[1,2]');
     localStorage.setItem('lingnan-task-results', '5');
     localStorage.setItem('lingnan-route-completed', 'null');
@@ -287,6 +287,8 @@ test('本机数据键被改坏：容器回到空值，页面照常渲染不崩�
   await expect(page.locator('.home-sample h2')).toContainText('一盅两件');
   await page.goto('/#me');
   await expect(page.locator('h1')).toContainText('我的探索');
+  /* 非字符串收藏元素被净化剔除 + 全部记录为空：走顶层「还没有探索记录」空态而非崩页 */
+  await expect(page.getByText('还没有探索记录')).toBeVisible();
   await page.goto('/#scene/scene-gz-tea');
   await expect(page.locator('h1')).toContainText('一盅两件：广州早茶');
 });
