@@ -5,9 +5,9 @@
 | 文件 | 内容 |
 | --- | --- |
 | `spike-a1.html` | **A1**：ECharts 2D 地图 + CSS 倾斜假 2.5D（阶段2 同模式）。贴纸 `convertToPixel` 投影 + 反向 CSS 变换保持直立，georoam 实时重定位；滚轮缩放 0.9×—1.3×、拖拽平移 |
-| `spike-a2.html` | **A2**：echarts-gl `geo3D` 真挤出（`regionHeight` + `viewControl` 俯仰/旋转，与现行地图的旋转/俯视能力对齐）。贴纸只能 scatter3D 立牌（gl 系列无 `convertToPixel`，JPG 贴纸无法直接用） |
-| `shoot.mjs` | Playwright（msedge headless + swiftshader）截图脚本 |
-| `shot-a1.png` / `shot-a2.png` | 试点截图（1280×860） |
+| `spike-a2.html` | **A2+（结合 WebGL，2026-10-31 验证通过）**：echarts-gl `geo3D` 真挤出（`regionHeight` + `viewControl` 俯仰/旋转，与现行地图能力对齐）**+ DOM 贴纸层**——JPG 贴纸不走 gl 系列，而是经 geo3D 内部相机（`coordinateSystem.dataToPoint` + `camera.viewMatrix/projectionMatrix` 自投影）逐帧投影到屏幕坐标，视角变化实时跟随；内部 API 不可用时自动回退 scatter3D 立牌 |
+| `shoot.mjs` | Playwright（msedge headless + swiftshader）截图脚本（含程序化转视角与模拟拖拽） |
+| `shot-a1.png` / `shot-a2.png` / `shot-a2-rotated.png` / `shot-a2-dragged.png` | 试点截图（1280×860；rotated=alpha 28/beta 55 验证贴纸跟随，dragged=模拟拖拽后） |
 
 ## 怎么跑
 
@@ -21,7 +21,8 @@ node map-spike/shoot.mjs            # 或浏览器直接开 http://localhost:889
 
 ## 实测数据与结论要点
 
-- 体积（gzip -9 实测）：`echarts.min.js` 完整 UMD 368KB；`echarts-gl.min.js` 175KB。A1 按需引入（echarts/core）约 +120–150KB gz，且可删现行 48KB gz 的首屏预计算（`map-default.json`）部分抵消；A2 约 +500KB gz（约为现行主包 79KB gz 的 6 倍）。
-- 观感：A1 = 平面着色图 + 固定倾角，贴纸完整保留但无侧壁/底座；A2 = 真挤出 + 自由视角，最接近现行观感，但 JPG 贴纸退化为图钉立牌。
+- 体积（gzip -9 实测）：`echarts.min.js` 完整 UMD 368KB；`echarts-gl.min.js` 175KB。A1 按需引入（echarts/core）约 +120–150KB gz，且可删现行 48KB gz 的首屏预计算（`map-default.json`）部分抵消；A2+ 约 +500KB gz（约为现行主包 79KB gz 的 6 倍）。
+- 观感：A1 = 平面着色图 + 固定倾角，贴纸完整保留但无侧壁/底座；**A2+ = 真挤出 + 自由视角 + JPG 贴纸全保留（相机投影验证通过：默认视角落位正确，程序化旋转与模拟拖拽下贴纸实时跟随、保持直立），最接近现行观感**。
+- A2+ 关键实现：echarts-gl 内部相机 API 可用——`chart.getModel().getComponent('geo3D',0).coordinateSystem` 提供 `dataToPoint([lon,lat,h])` 与 `.camera.viewMatrix/projectionMatrix`（列主序 4×4，clip→NDC→屏幕含 y 翻转）；用 rAF 循环比对矩阵签名更新 DOM（9 张贴纸开销可忽略）。**内部 API 无稳定性承诺，正式迁移必须锁版本**。
 - 两方案共同代价：canvas 渲染没有逐地区 DOM 节点——现行 SVG 地图的每地区 `aria-label`/键盘焦点退化（R-08 相关），等价入口由地区/主题索引页承担；e2e 里依赖 SVG path / `data-adcode` 的断言需改写。
 - 授权口径不变：两方案用的仍是本地 DataV 来路数据，§6-12 现状原样保留（外部渲染引擎 ≠ 数据合规）。
