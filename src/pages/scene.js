@@ -1,13 +1,13 @@
 /* 场景页：叙事、环境声/旁白、方言卡、跟读对比、文化任务与场景答疑。
    播放与录音事件统一由 audio/recorder.js 在 document 级委托处理，本页不绑事件。 */
-import { state, phraseLang, TASK_TYPES, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, routeForScene } from '../store.js';
+import { state, phraseLang, TASK_TYPES, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, safeUrl, routeForScene } from '../store.js';
 import { missingPage } from './missing.js';
 import { playerMarkup } from '../audio/player.js';
 
 function readingsBlock(p){
   if(!p.readings||!p.readings.length)return '';
   return '<div class="readings"><div class="head"><h3>多地区读音对照</h3><span class="tag">来源可查 · 读音待母语者复核</span></div><div class="reading-grid">'+p.readings.map(function(r){
-    return '<div class="reading-item"><b>'+esc(r.region)+'</b><span class="reading-text">'+esc(r.text)+'</span><small>'+esc(r.reading)+'</small><p>'+esc(r.note||'')+'</p>'+(r.source_url?'<small class="muted"><a href="'+esc(r.source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.source||'来源')+' ↗</a></small>':'')+'</div>';
+    return '<div class="reading-item"><b>'+esc(r.region)+'</b><span class="reading-text">'+esc(r.text)+'</span><small>'+esc(r.reading)+'</small><p>'+esc(r.note||'')+'</p>'+(r.source_url?'<small class="muted"><a href="'+esc(safeUrl(r.source_url))+'" target="_blank" rel="noopener noreferrer">'+esc(r.source||'来源')+' ↗</a></small>':'')+'</div>';
   }).join('')+'</div></div>';
 }
 
@@ -43,7 +43,7 @@ export function scenePage(id){
   var aside='<aside><div class="card"><button class="btn" style="width:100%" data-fav="'+esc(id)+'">'+(fav(id)?'已收藏场景':'收藏场景')+'</button><button class="btn secondary" style="width:100%;margin-top:10px" id="done">'+(d?'已完成 ✓':'标记为完成')+'</button></div><div class="card" style="margin-top:16px"><h3>探索笔记</h3><p class="muted">'+(note?'最后更新：'+fmtDate(note.at):'笔记仅保存在本机浏览器。')+'</p><textarea class="note-area" id="note-text" aria-label="场景笔记" placeholder="记下这个场景里想留住的细节或疑问…">'+esc(note?note.text:'')+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div><div class="card" style="margin-top:16px"><h3>场景导航</h3><div class="scene-nav">'+prevLink+nextLink+'</div><a class="btn" href="#route/'+esc(rt.id)+'" style="width:100%;margin-top:10px">返回路线</a></div></aside>';
 
   var coverImg=s.cover_image?'<img class="scene-cover-image" src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'" width="1160" height="600">':'';
-  var coverSource=s.source_url?' · <a href="'+esc(s.source_url)+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'';
+  var coverSource=s.source_url?' · <a href="'+esc(safeUrl(s.source_url))+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'';
   var coverCaption=s.cover_caption?'<p class="scene-cover-caption">'+esc(s.cover_caption)+coverSource+'</p>':'';
   var cid='card:'+id;
   var coverFav='<button class="fav-chip scene-cover-fav'+(fav(cid)?' on':'')+'" data-fav="'+esc(cid)+'" aria-pressed="'+fav(cid)+'" aria-label="收藏图文卡：'+esc(s.title)+'">'+(fav(cid)?'★ 已收藏图文卡':'☆ 收藏图文卡')+'</button>';

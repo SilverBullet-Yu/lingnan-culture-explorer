@@ -5,7 +5,7 @@ import './styles/map.css';
 import './styles/photo.css';
 import './storage-notice.js';
 import './audio/recorder.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc } from './store.js';
+import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl } from './store.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 import { home } from './pages/home.js';
 import { regions } from './pages/regions.js';
@@ -61,10 +61,12 @@ function askQA(question){
   list.forEach(function(q){var s=scoreQA(q,question);if(s>bestScore){bestScore=s;best=q}});
   if(best&&bestScore>=2){
     box.className='qa-result good';
-    box.innerHTML='<b>回答</b><p>'+esc(best.answer)+'</p><p class="muted">来源：'+esc(best.source)+(best.source_url?' · <a href="'+esc(best.source_url)+'" target="_blank" rel="noopener noreferrer">场景图片来源 ↗</a>':'')+'</p>';
+    box.innerHTML='<b>回答</b><p>'+esc(best.answer)+'</p><p class="muted">来源：'+esc(best.source)+(best.source_url?' · <a href="'+esc(safeUrl(best.source_url))+'" target="_blank" rel="noopener noreferrer">场景图片来源 ↗</a>':'')+'</p>';
   }else{
     box.className='qa-result warn';
-    box.innerHTML='<b>当前内容暂未覆盖</b><p>这个问题还没有审核过的答案。可以回到上方场景图文卡，或换一个与场景有关的问题。</p><p class="muted"><a href="#scene/'+esc(id)+'">回到场景内容</a></p>';
+    /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
+    var back=scene(id)?'#scene/'+esc(id):'#route';
+    box.innerHTML='<b>当前内容暂未覆盖</b><p>这个问题还没有审核过的答案。可以回到上方场景图文卡，或换一个与场景有关的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
   }
 }
 
@@ -155,10 +157,17 @@ render();
 /* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换走 startViewTransition，
    同页重渲（收藏、笔记、释义切换等）不产生过渡；减少动效（手动开关或系统偏好）
    或浏览器不支持时直接重渲，F-13 两条关闭通道不受影响 */
+/* 回顶与焦点/标题更新必须等新 DOM 就绪：VT 下 render 异步执行，若跟在
+   routeRender() 调用之后同步执行，拿到的是即将被替换的旧页面 h1 */
+function settlePage(){
+  window.scrollTo(0,0);
+  var heading=app.querySelector('h1');
+  if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南游纪'}
+}
 function routeRender(){
   var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced&&document.startViewTransition)document.startViewTransition(render);
-  else render();
+  if(!reduced&&document.startViewTransition)document.startViewTransition(function(){render();settlePage()});
+  else{render();settlePage()}
 }
-window.addEventListener('hashchange',function(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}resetSession();routeRender();window.scrollTo(0,0);var heading=app.querySelector('h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南游纪'}});
+window.addEventListener('hashchange',function(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}resetSession();routeRender()});
 fetch('assets/seed-data.json').then(function(r){return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render()}).catch(function(){app.setAttribute('aria-busy','false');app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。</div>'});

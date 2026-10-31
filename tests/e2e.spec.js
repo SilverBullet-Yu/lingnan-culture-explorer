@@ -271,3 +271,31 @@ test('地图视角交互触发 TopoJSON 懒加载（独立 chunk）', async ({ p
   const names = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name));
   expect(names.some((n) => n.includes('geo.topo')), '视角交互后应懒加载 TopoJSON chunk').toBeTruthy();
 });
+
+test('本机数据键被改坏：容器回到空值，页面照常渲染不崩（漏洞排查加固回归）', async ({ page }) => {
+  await page.goto('/');
+  /* 模拟同源脚本/扩展写坏六键：类型不符 + notes/results 值损坏两种形态 */
+  await page.evaluate(() => {
+    localStorage.setItem('lingnan-favorites', '"abc"');
+    localStorage.setItem('lingnan-progress', '[1,2]');
+    localStorage.setItem('lingnan-task-results', '5');
+    localStorage.setItem('lingnan-route-completed', 'null');
+    localStorage.setItem('lingnan-settings', '[1,2]');
+    localStorage.setItem('lingnan-notes', JSON.stringify({ 'scene-gz-tea': null, 'route-food-street': 'bad' }));
+  });
+  await page.reload();
+  await expect(page.locator('.home-sample h2')).toContainText('一盅两件');
+  await page.goto('/#me');
+  await expect(page.locator('h1')).toContainText('我的探索');
+  await page.goto('/#scene/scene-gz-tea');
+  await expect(page.locator('h1')).toContainText('一盅两件：广州早茶');
+});
+
+test('页面切换柔转下焦点与标题落在新页面 h1（VT 渲染晚一帧回归）', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.home-sample h2')).toContainText('一盅两件');
+  await page.locator('nav a', { hasText: '文化路线' }).click();
+  await expect(page.locator('h1')).toContainText('文化路线');
+  expect(await page.title()).toBe('文化路线 · 岭南游纪');
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.tagName)).toBe('H1');
+});

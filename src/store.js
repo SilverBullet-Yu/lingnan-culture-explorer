@@ -1,14 +1,16 @@
 /* 全局状态与本地存储：localStorage 学习记录六键 + 界面设置单键。 */
-function loadStore(key,fallback){try{var v=JSON.parse(localStorage.getItem(key));return v==null?fallback:v}catch(e){return fallback}}
+/* 读出后按期望容器类型校验：键被改坏（旧版本残留、浏览器扩展或同源脚本写入）时
+   回到空容器，而不是让渲染链路对非对象/非数组取值抛错、每次刷新都白屏 */
+function loadStore(key,fallback,kind){try{var v=JSON.parse(localStorage.getItem(key));if(kind==='array')return Array.isArray(v)?v:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
 
 /* 界面设置（跨刷新保留；清除学习记录时不清除） */
 var settings=loadStore('lingnan-settings',{});
-if(!settings||typeof settings!=='object')settings={};
+if(!settings||typeof settings!=='object'||Array.isArray(settings))settings={};
 var defaultSettings={phraseLang:'zh',motion:false};
 Object.keys(defaultSettings).forEach(function(k){if(settings[k]===undefined)settings[k]=defaultSettings[k]});
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
-export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:loadStore('lingnan-favorites',[]),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:loadStore('lingnan-favorites',[],'array'),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';
@@ -41,7 +43,10 @@ export function pruneRouteDone(){
 export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
 export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}
 export function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-export function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+export function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+/* 外链地址白名单：只放行 http(s)/blob/mailto 与站内相对地址，其余（javascript:/data: 等
+   可执行 scheme）丢弃换 '#'。种子数据当前均为 https 与相对路径，这里挡住 scheme 从数据侧混入 */
+export function safeUrl(u){var s=String(u==null?'':u);return /^(https?:|blob:|mailto:|#|\/|\.{1,2}\/)/i.test(s)||s.indexOf(':')<0?s:'#'}
 export function scene(id){if(!state.data)return null;for(var i=0;i<state.data.scenes.length;i++)if(state.data.scenes[i].id===id)return state.data.scenes[i];return null}
 export function region(id){if(!state.data)return null;for(var i=0;i<state.data.regions.length;i++)if(state.data.regions[i].id===id)return state.data.regions[i];return null}
 export function phraseFor(id){if(!state.data)return null;for(var i=0;i<state.data.phrases.length;i++)if(state.data.phrases[i].id===id)return state.data.phrases[i];return null}

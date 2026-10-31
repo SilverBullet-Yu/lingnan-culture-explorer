@@ -1,5 +1,5 @@
 /* 首页：立体地图 + 可交互场景样本 + 图文卡 + 推荐路线 + 地区入口 */
-import { state, fav, esc, scene, phraseFor, defaultRoute, routes, isDone } from '../store.js';
+import { state, fav, esc, safeUrl, scene, phraseFor, defaultRoute, routes, isDone } from '../store.js';
 import { CULTURES } from '../atlas/config.js';
 import { atlasMarkup } from '../atlas/render.js';
 import { regionCard } from './region-card.js';
@@ -13,7 +13,7 @@ function sampleSection(){
   var p=phraseFor(s.phrase_id);if(!p)return '';
   var cid='card:'+s.id;
   var img=s.cover_image?'<img src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'" width="1160" height="600" loading="eager">':'';
-  var cap=s.cover_caption?'<figcaption>'+esc(s.cover_caption)+(s.source_url?' · <a href="'+esc(s.source_url)+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'')+'</figcaption>':'';
+  var cap=s.cover_caption?'<figcaption>'+esc(s.cover_caption)+(s.source_url?' · <a href="'+esc(safeUrl(s.source_url))+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'')+'</figcaption>':'';
   return '<section class="home-sample" aria-labelledby="sample-heading"><div class="home-sample-media">'+img+'<button class="fav-chip overlay'+(fav(cid)?' on':'')+'" data-fav="'+esc(cid)+'" aria-pressed="'+fav(cid)+'" aria-label="收藏图文卡：'+esc(s.title)+'">'+(fav(cid)?'★ 已收藏图文卡':'☆ 收藏图文卡')+'</button>'+cap+'</div><div class="home-sample-body"><span class="tag">先试一个场景</span><h2 id="sample-heading">'+esc(s.title)+'</h2><p>'+esc(s.narrative.story)+'</p><div class="sample-phrase"><b>'+esc(p.text)+'</b><span>'+esc(p.meaning_zh)+'</span><small>'+esc(p.reading)+'</small></div>'+playerMarkup(p.audio_url,'方言示范 · '+p.text,p.audio_url?(p.audio_label||'合成语音 · 非真人录音'):(p.audio_note||'音频待提供'),false,'phrase')+'<details class="sample-details"><summary>展开方言表达卡</summary><div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b>原文</b>'+esc(p.text)+'</div><div class="fact"><b>读音</b>'+esc(p.reading)+'</div><div class="fact"><b>普通话释义</b>'+esc(p.meaning_zh)+'</div><div class="fact"><b>英文释义</b>'+esc(p.meaning_en)+'</div><div class="fact"><b>说话人</b>'+esc(p.speaker)+'</div><div class="fact"><b>使用对象</b>'+esc(p.audience)+'</div><div class="fact"><b>使用场合</b>'+esc(p.occasion)+'</div><div class="fact"><b>来源地区</b>'+esc(p.source_region)+'</div></div></details><div class="actions"><a class="btn" href="#scene/'+esc(s.id)+'">进入完整场景 →</a><a class="btn secondary" href="#route/'+esc(r.id)+'">查看这条路线</a></div></div></section>';
 }
 

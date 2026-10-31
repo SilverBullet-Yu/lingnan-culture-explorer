@@ -1,5 +1,5 @@
 /* 地区详情页：地区介绍与路线入口；未开放地区只展示简介。 */
-import { state, esc, routes } from '../store.js';
+import { state, esc, safeUrl, routes } from '../store.js';
 import { missingPage } from './missing.js';
 
 export function regionPage(id){
@@ -9,7 +9,7 @@ export function regionPage(id){
     return (rt.scene_ids||[]).some(function(sid){var s=state.data.scenes.find(function(x){return x.id===sid});return s&&s.region_id===id});
   });
   var locked=r.status!=='open'||!scenes.length;
-  var photo=r.cover_image?'<figure class="culture-photo"><img src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" width="600" height="360"><figcaption>'+esc(r.cover_caption)+(r.source_url?' · <a href="'+esc(r.source_url)+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'')+'</figcaption></figure>':'';
+  var photo=r.cover_image?'<figure class="culture-photo"><img src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" width="600" height="360"><figcaption>'+esc(r.cover_caption)+(r.source_url?' · <a href="'+esc(safeUrl(r.source_url))+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'')+'</figcaption></figure>':'';
   var intro='<div class="'+(photo?'columns':'region-intro')+'"><div><span class="tag">'+esc(r.culture_name)+'</span>'+(locked?' <span class="region-status">未开放</span>':'')+'<h1>'+esc(r.name)+' · 文化探索</h1><p class="muted">'+esc(r.description)+'</p><div class="culture-keywords">'+r.keywords.map(function(word){return '<span>'+esc(word)+'</span>'}).join('')+'</div><a class="btn secondary" href="#home">← 返回文化地图</a></div>'+photo+'</div>';
   var content;
   if(locked){
