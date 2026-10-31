@@ -5,7 +5,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `spike-a1.html` | **A1**：ECharts 2D 地图 + CSS 倾斜假 2.5D（阶段2 同模式）。贴纸 `convertToPixel` 投影 + 反向 CSS 变换保持直立，georoam 实时重定位；滚轮缩放 0.9×—1.3×、拖拽平移 |
-| `spike-a2.html` | **A2+（结合 WebGL，2026-10-31 验证通过）**：echarts-gl `geo3D` 真挤出（`regionHeight` + `viewControl` 俯仰/旋转，与现行地图能力对齐）**+ DOM 贴纸层**——JPG 贴纸不走 gl 系列，而是经 geo3D 内部相机（`coordinateSystem.dataToPoint` + `camera.viewMatrix/projectionMatrix` 自投影）逐帧投影到屏幕坐标，视角变化实时跟随；内部 API 不可用时自动回退 scatter3D 立牌 |
+| `spike-a2.html` | **A2+（结合 WebGL，2026-10-31 验证通过 + 二轮改进）**：echarts-gl `geo3D` 真挤出（`regionHeight` + `viewControl`）**+ DOM 贴纸层**——JPG 贴纸经 geo3D 内部相机（`coordinateSystem.dataToPoint` + `camera.viewMatrix/projectionMatrix` 自投影）逐帧投影到屏幕坐标，视角变化实时跟随；内部 API 不可用时自动回退 scatter3D 立牌。**二轮改进（用户反馈）**：① 拖拽语义改平移——`viewControl.panMouseButton:'left'`、`rotateMouseButton:'middle'`（对齐现行地图「拖拽平移 + 独立视角控件」）；② 轮廓细腻度——`devicePixelRatio≥2` + `postEffect.FXAA` + `temporalSuperSampling` + 白边 1→0.6 + 倒角 0.6→0.25。**待实机复核**：swiftshader 截图颜色偏淡，疑似时间超采样未收敛，真 GPU 待确认 |
 | `shoot.mjs` | Playwright（msedge headless + swiftshader）截图脚本（含程序化转视角与模拟拖拽） |
 | `shot-a1.png` / `shot-a2.png` / `shot-a2-rotated.png` / `shot-a2-dragged.png` | 试点截图（1280×860；rotated=alpha 28/beta 55 验证贴纸跟随，dragged=模拟拖拽后） |
 
