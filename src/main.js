@@ -3,8 +3,8 @@
 import './styles/styles.css';
 import './styles/map.css';
 import './styles/photo.css';
-import './styles/polish.css';
 import './styles/atlas3d.css';
+import './styles/editorial.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState } from './store.js';

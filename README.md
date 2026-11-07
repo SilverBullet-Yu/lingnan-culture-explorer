@@ -1,30 +1,37 @@
 # 岭南游纪 · 网页原型（Vite 工程化版）
 
+> 现行版本 **v0.4.0（三维地图版，2026-11-04）**：首页与全站地图改为 Three.js r187 `WebGPURenderer` 真挤出三维地图（切路由即移动镜头），新增「我的探索变成地形」，原二维 SVG 地图保留为降级（URL 加 `?map=svg`）。
+
 这是基于阶段二需求定义与阶段三 MVP 方案的静态前端原型，覆盖：文化地图、地区/主题双索引、2 条文化路线、10 个场景、图文卡与实拍封面、合成音频与跟读对比、七字段方言卡、多地区读音对照、文化任务、场景答疑、收藏笔记、路线成果与“我的探索”记录中心。免注册，全部学习数据仅存本机。
 
 首页地图基于“作业/广东三大地区文化圈”的设计制作，保留广东市级边界、橙绿红文化分区和九枚插画贴纸，并加入香港、澳门的实际轮廓与独立地区入口。地图绘制顶面、侧壁、底座及阴影，形成二点五维效果；支持有限旋转、缩放、俯视和重置。图例、区域、贴纸与港澳名称标签支持键盘进入。小屏将图例放在地图下方，文字和标识保持朝向用户。
+
+在上述二维地图之上，2026-11 起叠加**三维地图层（阶段 1 · 镜头即路由）**：首页把 3D 画布嵌进地图舞台，切换路由时镜头俯冲到对应地点并把画布变成整屏低透明度底图，路线页还会生成一条贴地发光光带串起该路线的场景。三维层用 Three.js r187 的 `WebGPURenderer` 渲染（`three` 打进产物、不引 CDN），没有 WebGPU 时自动回退 WebGL 2；原 SVG 地图保留为底图与降级路径，地址栏加 `?map=svg` 可随时强制使用。
 
 ## 启动
 
 需要 Node.js 18+。进入“原型/”目录后：
 
 ```bash
-npm install        # 首次安装依赖（Vite、topojson）
+npm install        # 首次安装依赖（Vite、topojson、three）
 npm run dev        # 开发模式（热更新），默认 http://localhost:5173；启动前自动重算地图数据
 npm run build      # 生成 dist/ 纯静态产物（构建前自动重跑数据转换与种子校验）
 npm run check:seed # 单独校验种子数据引用、音频文件与内容量（build 会自动执行）
 npm run preview    # 本地预览构建产物，默认 http://localhost:4173
-npm run test:e2e   # Playwright 回归断言（tests/e2e.spec.js，自动 build+preview，用本机 Edge）
-npm run evidence   # Playwright 证据截图：现行界面整页 7 张写入 验证/v0.3.1回归/
+npm run test:e2e   # Playwright 回归断言（tests/e2e.spec.js，自动 build+preview，用本机 Edge；固定跑 ?map=svg）
+npm run evidence   # Playwright 证据截图：现行界面整页 10 张写入 验证/v0.4.0回归/
 ```
 
 种子数据位于 `public/assets/seed-data.json`，由页面通过相对路径读取，需经上述任一服务器访问，直接双击打开会加载失败。地图轮廓、九枚贴纸、实拍照片与音频均保存在本地；地图不依赖外部生成接口或联网绘制库。
 
+三维地图层默认开启，无需额外开关。要对照旧版二维地图或排查三维层问题时，在地址后加 `?map=svg` 强制走 SVG 地图（如 `http://localhost:5173/?map=svg`），此时三维 chunk 完全不加载；三维层初始化失败也会自动回退 SVG 地图。
+
 ## 技术架构
 
-- **Vite + ES modules**：源码在 `src/`（`main.js` 入口与 hash 路由、`store.js` 本机存储与多路线选择器、`pages/` 页面模块、`atlas/` 地图模块、`audio/recorder.js` 录音与音频事件委托、`audio/player.js` 播放器 markup），无前端框架；运行时库仅 topojson-client（已打包进产物，无外部 CDN 依赖）。
+- **Vite + ES modules**：源码在 `src/`（`main.js` 入口与 hash 路由、`store.js` 本机存储与多路线选择器、`pages/` 页面模块、`atlas/` 地图模块、`atlas3d/` 三维地图层、`audio/recorder.js` 录音与音频事件委托、`audio/player.js` 播放器 markup），无前端框架；运行时库为 topojson-client 与 three（均已打包进产物，无外部 CDN 依赖）。
 - **构建期预计算地图**：`scripts/convert-geo.mjs` 把广东 21 市 + 港澳的 GeoJSON（243KB）转为 TopoJSON（94KB）；`scripts/generate-map.mjs` 把默认视角的投影坐标按紧凑点串预计算为 `src/generated/map-default.json`（148KB，gzip 48KB）。首屏直接拼装 path 绘制地图；用户第一次旋转/缩放/俯仰时才动态加载 TopoJSON（独立 chunk，gzip 33KB）现算。首屏渲染或 TopoJSON 回滚失败时，地图舞台自动切换为等价地区入口列表并禁用视角控件。
-- **回归断言（Playwright）**：`tests/e2e.spec.js` 固化核心流程断言（首屏样本、地区边界、路线/场景/任务/答疑、4 秒自动完成、跟读录音走伪麦克风、F-12 级联删除、清除全部、TopoJSON 懒加载等 13 组）；`npm run test:e2e` 会自动构建并起 preview，用本机 Edge（channel msedge）以 headless 运行。`npm run evidence`（独立配置）按同一套基础设施生成现行界面的整页证据截图。页面切换柔转用 View Transitions API 渐进增强：仅 hash 路由切换启用，减少动效开关与系统偏好均可关闭。
+- **三维地图层（阶段 1 · 镜头即路由）**：新增 `src/atlas3d/scene.js`（Three.js r187 `WebGPURenderer` 场景、陆地挤出与 `Raycaster` 拾取）、`src/atlas3d/poses.js`（路由 → 镜头位姿表）、`src/atlas3d/index.js`（常驻层控制器与降级）、`src/styles/atlas3d.css`；`three`（^0.187.0）已进 `dependencies`（打进产物，不引 CDN）。三维代码是**动态导入**的独立 chunk：主入口 chunk 约 245 kB raw / **约 81.5 kB gzip**（与升级前 79 kB gzip 基本持平），三维 chunk 约 862 kB raw / **约 238 kB gzip**，`geo.topo` chunk 96 kB raw / 33 kB gzip（沿用原有懒加载）。渲染后端优先 WebGPU；本机 headless Edge + SwiftShader 没有 WebGPU，实测 `WebGPURenderer` 自动回退 WebGL 2（Chrome/Edge/Firefox 141+ 与 Safari 26 有 WebGPU）。首屏先渲染 SVG 地图，三维层就绪后接管，属渐进增强；路由切换只移动镜头，不重建画布与 WebGL 上下文；渲染按需触发（相机运动、悬停变化、尺寸变化时才重绘）。几何口径沿用 map-spike 试点结论：沙盘托盘、小岛平铺（外环最长边 <0.15° 不挤出）、东南远海岛礁不入图。
+- **回归断言（Playwright）**：`tests/e2e.spec.js` 固化核心流程断言（首屏样本、地区边界、路线/场景/任务/答疑、4 秒自动完成、跟读录音走伪麦克风、F-12 级联删除、清除全部、TopoJSON 懒加载等 13 组）；`npm run test:e2e` 会自动构建并起 preview，用本机 Edge（channel msedge）以 headless 运行。该文件现固定跑 `?map=svg`（SVG 路径断言、地区悬停与 TopoJSON 懒加载都依赖 SVG 地图本体），三维模式另由 `tests/e2e-3d.spec.js` 覆盖（首屏默认三维、`?map=svg` 降级、镜头随路由切换、地市悬停拾取、画布常驻不重建、减少动效下镜头立即到位共 6 组）；两条链路合跑共 23 组断言全通过。3D 的观感与手感仍需按 `实机验收清单.md` D 组人工逐条打勾。`npm run evidence`（独立配置）按同一套基础设施生成现行界面的整页证据截图。页面切换柔转用 View Transitions API 渐进增强：仅 hash 路由切换启用，减少动效开关与系统偏好均可关闭。
 - **构建期种子校验**：`scripts/check-seed-refs.mjs` 校验 `regions/routes/scenes/phrases/tasks/qa` 的引用完整性、必填字段、路线场景数与题型分布、每场景任务数、答疑条数、多地区读音对照、封面/音频本地文件存在性、合成/拼接音频标注等；`npm run build` 先跑 `npm run check:seed`，不通过即阻断构建。
 - **数据再生成**：修改 `assets/guangdong.js`、`assets/hongkong-macao.js` 或地图配置（`src/atlas/config.js`）后运行 `npm run generate`；`npm run dev`（经 `predev` 钩子）与 `npm run build` 都会自动先跑一遍，避免留下陈旧的首屏预计算几何。地图贴纸 `sticker-0—8.jpg` 为 JPEG 插画（原图无透明通道），扩展名已在 2026-10-28 与真实编码对齐。
 
@@ -40,7 +47,12 @@ npm run evidence   # Playwright 证据截图：现行界面整页 7 张写入 �
 - **收藏与笔记**：可收藏路线、场景、方言表达与图文卡；场景与路线均可记笔记，支持编辑、删除。
 - **路线成果**：“我的探索”集中展示收藏、进度、任务结果、跟读录音、笔记与成果六类记录；支持单条删除、一键清除全部学习记录（含录音），界面设置保留。移除单条场景进度时会先说明级联范围，确认后一并清除该场景的任务提交，并撤销因此不再满足完成条件的路线成果，不会出现“没有浏览过但已完成”的状态。
 - **首次使用提示**：首次访问说明学习记录存在本机、清除后会发生什么；页脚常驻“数据说明”入口。
-- **地图降级**：地图首屏渲染失败或视角重算数据加载失败时，自动切换为等价地区入口列表，避免白屏。
+- **三维地图层 · 镜头即路由**：全站只有一个 3D 画布并常驻。首页时画布嵌进地图舞台（`#replica-map` 内的 `#atlas3d-slot`），可拖拽平移、中/右键旋转、滚轮缩放；工具栏的旋转/缩放/俯视/重置按钮在三维模式下改为驱动 3D 相机。其它路由时画布变成整屏低透明度底图，镜头俯冲到对应地点（地区、文化圈、路线、场景各有不同位姿），页眉出现「当前镜头」指示牌（如「俯瞰广东」「地区 · 广州」「路线 · 街巷里的味道」）。路线页会生成一条贴地发光光带，把该路线的场景串起来。
+- **三维地图交互**：悬停地市块用原生 `Raycaster` 拾取，直接给出地市名并弹出对应插画贴纸卡（DOM 层，随相机投影跟随），同时更新 `#atlas-hover-label` 文案；点击地市块进入对应文化圈/地区页（与原 SVG 地图入口口径一致）。城市名仍是 DOM 文本而不是 canvas 文字，锚点取「最大外环内切圆极点」（polylabel 思路），澳门按制图惯例引出到海上（带引线与锚点），字号随缩放同步缩放。「减少动效」开关（手动或系统偏好）生效时不做镜头飞行，直接切换位姿。
+- **地图降级**：地图首屏渲染失败或视角重算数据加载失败时，自动切换为等价地区入口列表，避免白屏；三维层初始化失败时自动回退 SVG 地图，URL 带 `?map=svg` 也可随时强制使用 SVG 地图。
+- **页面展示取舍（3D 接入后）**：① 图例由压在地图上的浮层改为地图下方的横排条，二维/三维两种地图通用，不再遮挡地图；② 沙盘托盘按陆地实际范围收紧（不再用固定矩形），配合柔和投影，避免出现「一张贴歪的纸」；③ 非首页的整屏底图降到 20% 不透明度并去饱和，边界白线同步调暗，避免白线穿过封面照、看起来像渲染故障；④ 城市名标签加粗压深（13px / 600 / 深棕 + 暖白描边），在橙绿红地块上仍清晰；⑤ 路由切换后焦点会移到新页标题，原来的整块焦点描边在封面照上像误加的边框，改为标题左侧一道细竖条，既保留无障碍焦点提示又不破坏版面。
+- **全站视觉层（2026-11-06 定稿）**：现行界面观感由 `src/styles/editorial.css`（「纸墨地图志」）单层覆盖承担——在基线 `styles.css` 之上统一纸墨色阶、衬线标题、卡片阴影与悬停抬升、顶栏毛玻璃与地图纸书口，并把三维底图（`.atlas3d-host.is-ambient`）压成淡墨环境层；文件内置动效语义 token（`--ease-out-soft`、`--dur-press`/`--dur-lift`/`--dur-page`：跟手按压最快、悬停反馈居中、章节进入最缓，对应「去廉价感」报告的动效分组建议）。此前工作区曾同时挂载 `polish.css` + `editorial.css` 两层互相覆盖，定稿时把 polish 中仍在生效的规则（页面进入动画、footer 间距、表单聚焦过渡、reduce-motion 悬停豁免等 10 处）原样并入 editorial 末段后移除挂载，polish.css 移入 `backups/visual-optimization-20261104/` 留档；级联结果经六页整页截图与清理前基线像素对比验证不变（页面高度逐一相等）。删除该文件的 import 即整体回退到基线视觉。
+- **我的探索变成地形（方案 5）**：完成一个场景，该场景所属城市的地块就从地形里「长出来」——挤出高度随完成场景数递增（最多约 +55%），顶面向暖色提亮并叠一层暖金自发光，同时保留原本的文化分区本色；某条路线完成后，该路线的光带整条转为实心亮金，路线经过的城市再额外加亮一档。数据直接读现有 localStorage（`lingnan-progress`、`lingnan-route-completed`），不新增任何存储键，不引入评分或排行；在「我的探索」清除记录后地形会随之回落。
 
 所有学习数据仅保存在当前设备的浏览器中：进度、收藏、笔记、任务结果、路线完成状态与提示条关闭标记存于 localStorage，跟读录音存于 IndexedDB，刷新后不丢失，原型不会上传个人数据。localStorage 键：`lingnan-progress`、`lingnan-favorites`、`lingnan-notes`、`lingnan-task-results`、`lingnan-route-completed`、`lingnan-notice-dismissed`、`lingnan-settings`（释义语言、动效开关）；IndexedDB 为库 `lingnan-audio`、对象仓 `takes`。
 
@@ -52,3 +64,6 @@ npm run evidence   # Playwright 证据截图：现行界面整页 7 张写入 �
 - 音频共 27 个本地文件：10 段粤语合成旁白、11 条粤语合成方言示范、1 条潮州话单字真人发音拼接、5 段合成环境声。合成与拼接音频均在界面标注；潮州话单字发音来自公开方言词典，正式发布前需确认再发布授权。
 - 跟读录音不做示范音频对比评分；F-09 不接入生成式 AI；不采集精确位置；验收范围为 **PC 网页端**——布局保留响应式、手机浏览器可打开，但移动端不在交付范围，也不列入评审。
 - 当前浏览器回归在 Edge headless（含伪麦克风）下 55/55 通过；桌面浏览器实机（非 headless）的麦克风权限与音频播放策略仍建议人工复核；移动端不列入验收范围。
+- 三维地图层（阶段 1）是**渐进增强的展示层**：首屏先出现 SVG 地图，三维层就绪后切换，内容口径与入口与二维版一致。
+- **三维模式下的可达性取舍（刻意为之）**：SVG 地图的每地区 DOM 节点与键盘焦点在三维模式下不再存在（canvas 渲染），地区/主题索引页的入口列表承担键盘可达性。
+- **尚未验证的部分**：三维层的 WebGPU 真实路径还没有在带 GPU 的机器上验证——本机 headless Edge + SwiftShader 没有 WebGPU，实测走的是 WebGL 2 回退路径；3D 行为已有 `tests/e2e-3d.spec.js` 6 组自动化断言兜底，但观感与手感仍需按 `实机验收清单.md` D 组人工逐条打勾。移动端不在验收范围（PC 端）。
