@@ -3,10 +3,13 @@
 import './styles/styles.css';
 import './styles/map.css';
 import './styles/photo.css';
+import './styles/polish.css';
+import './styles/atlas3d.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState } from './store.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
+
 import { home } from './pages/home.js';
 import { regions } from './pages/regions.js';
 import { route } from './pages/route.js';
@@ -16,6 +19,21 @@ import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
+
+/* 三维地图层按需加载：three 单独成块（约 240KB gzip），首屏不等它；
+   层加载完成后由 syncAtlas3D 接管「路由 → 镜头位姿」 */
+var atlas3d=null, atlas3dRoute='home', atlas3dParam='';
+function syncAtlas3D(route,param){
+  atlas3dRoute=route||'home';atlas3dParam=param||'';
+  if(atlas3d)atlas3d.syncAtlas3D(atlas3dRoute,atlas3dParam);
+}
+import('./atlas3d/index.js').then(function(mod){
+  atlas3d=mod;
+  mod.initAtlas3D();
+  /* 三维层是异步加载的：加载期间发生的路由变化要先存着，层就绪后补一次，
+     否则带深链首开（例如 #route/route-food-street）会退回总览位姿 */
+  mod.syncAtlas3D(atlas3dRoute,atlas3dParam);
+}).catch(function(error){console.warn('[atlas3d] 模块加载失败，继续使用 SVG 地图：',error)});
 
 var app=document.getElementById('app');
 function shell(x){return '<div>'+x+'</div>'}
@@ -86,6 +104,7 @@ function render(){
     if(p[0]==='home'){
       app.innerHTML=shell(atlasMarkup()+'<p class="empty" style="margin-top:18px">正在展开岭南文化地图…</p>');
       mountAtlas();
+      syncAtlas3D(p[0],'');
       syncNav(p[0]);
     }else{
       app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
@@ -98,6 +117,7 @@ function render(){
   app.setAttribute('aria-busy','false');
   bind();
   mountAtlas();
+  syncAtlas3D(p[0],p[1]);
   syncNav(p[0]);
   if(p[0]==='scene')scheduleAutoDone(p[1]);
 }

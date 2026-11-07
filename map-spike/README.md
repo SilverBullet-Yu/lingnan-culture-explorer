@@ -27,3 +27,37 @@ node map-spike/shoot.mjs            # 或浏览器直接开 http://localhost:889
 - A2+ 关键实现：echarts-gl 内部相机 API 可用——`chart.getModel().getComponent('geo3D',0).coordinateSystem` 提供 `dataToPoint([lon,lat,h])` 与 `.camera.viewMatrix/projectionMatrix`（列主序 4×4，clip→NDC→屏幕含 y 翻转）；用 rAF 循环比对矩阵签名更新 DOM（9 张贴纸开销可忽略）。**内部 API 无稳定性承诺，正式迁移必须锁版本**。
 - 两方案共同代价：canvas 渲染没有逐地区 DOM 节点——现行 SVG 地图的每地区 `aria-label`/键盘焦点退化（R-08 相关），等价入口由地区/主题索引页承担；e2e 里依赖 SVG path / `data-adcode` 的断言需改写。
 - 授权口径不变：两方案用的仍是本地 DataV 来路数据，§6-12 现状原样保留（外部渲染引擎 ≠ 数据合规）。
+
+---
+
+## B1（2026-11-04）：Three.js WebGPURenderer 立体地图 —— 阶段 0 验证
+
+按「整站做成可穿行地图」的实验方案做阶段 0 验证：独立页跑通 Three.js 真挤出广东地图，**不动现有页面**。
+
+| 文件 | 内容 |
+| --- | --- |
+| `spike-b1.html` | **B1**：Three.js r187 `WebGPURenderer` 真挤出 + 沙盘托盘 + 小岛平铺 + 远海岛礁剔除；DOM 城市名/贴纸层随相机投影；自写相机控制（左键平移、中/右键旋转、滚轮缩放，俯仰 28°—90°）；原生 `Raycaster` 拾取直接命中挤出体 |
+| `shoot-b1.mjs` | Playwright（msedge headless + swiftshader）截图：默认俯视 / 悬停出贴纸卡 / 倾斜立体 / 拉近俯视，并打印后端与控制台错误 |
+| `check-labels-b1.mjs` | 城市名标签自检：默认 + 拉近双视角，标签包围盒「中心+4 角」逐点判定落区 + 字号随缩放断言 |
+| `shot-b1.png` / `shot-b1-hover.png` / `shot-b1-tilt.png` / `shot-b1-zoom.png` | 证据截图 |
+| `shoot-prod-3d.mjs` | 成品（生产构建）里的三维地图证据截图：首页总览 / 悬停出贴纸卡 / 地区·路线·场景路由俯冲 / 路线页光带 |
+
+> **B1 结论已落地到生产**：`spike-b1.html` 的场景与几何口径已生产化为 `src/atlas3d/scene.js`（Three.js WebGPURenderer + DOM 标签/贴纸投影 + 原生 Raycaster 拾取）、`src/atlas3d/poses.js`（路由→镜头位姿）、`src/atlas3d/index.js`（常驻层与降级）；本目录仅保留试点与证据，不再是运行路径。`?map=svg` 可强制回到二维 SVG 地图。
+
+### 实测结论
+
+- **可行**：Three.js r187 `WebGPURenderer` 在本项目里跑通广东挤出地图。**无 WebGPU 时自动回退 WebGL 2**（headless Edge + SwiftShader 实测 `backend = WebGLBackend`，页面零控制台报错）——方案里「一套代码覆盖两种环境」成立。
+- **拾取比 A2+ 简单一个量级**：Three.js 原生 `Raycaster` 直接命中挤出体并给出地市名；A2+ 要「相机逆矩阵射线 → 与 y=顶面平面求交 → (x,z)↔(lon,lat) 仿射反解 → 点在多边形」四步自算。
+- **标签落区全过**：`check-labels-b1.mjs` 实测默认视角与拉近视角，22 个陆地标签「中心+4 角」全部落在自身领地，澳门按制图惯例引出海上（设计例外）；字号随缩放 9px → 13.5px 自适应生效。
+- **体积**：真实 Vite 生产构建（`import * as THREE from 'three/webgpu'`）产物 **841 KB raw / 230 KB gzip**（Rollup 树摇后）。对照：echarts 完整 UMD 369 KB gz + echarts-gl 176 KB gz ≈ 545 KB gz，现行主包 79 KB gz。**Three.js 链路反而更小**，且额外拿到 TSL（纸墨材质）与计算着色器（粒子）。
+- **相机**：自动取景（按陆地包围盒算距离与目标点）取代 A2+ 的多轮手动调参；A2+ 的沙盘托盘、小岛平铺（<0.15°）、远海岛礁剔除、标签锚点（内切圆极点）、澳门引线等制图结论全部沿用。
+- **浏览器前提核对**：WebGPU 已在 Chrome 113+ / Edge 113+ / Firefox 141+（Windows）/ Safari 26 默认可用，但 MDN 仍标「Limited availability」而非 Baseline，Linux 覆盖不齐；CSS 滚动驱动动画随 Firefox 159（2026-10）达成 Baseline Newly Available（Chrome 115+ / Edge 115+ / Safari 26+ / Firefox 159+）。方案里的两条前提基本成立。
+
+### 依赖注意
+
+试点依赖 `three`、`echarts`、`echarts-gl` 均以 `npm install --no-save` 临时安装、不进 package.json。**npm 会在任一次 `--no-save` 安装时剪掉其它 extraneous 包**（本次实测：装 three 时 echarts/echarts-gl 被剪掉，旧试点页随即失效），必须一条命令装齐：
+
+```bash
+npm install --no-save three echarts echarts-gl
+```
+

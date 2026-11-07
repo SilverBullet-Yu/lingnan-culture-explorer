@@ -37,14 +37,15 @@ export function atlasMarkup() {
     '<button type="button" data-map-action="tilt" aria-pressed="true">立体视角</button>',
     '<button type="button" data-map-action="reset" aria-label="重置地图视角">重置</button></div></div>',
     '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">',
+    '<div id="atlas3d-slot" class="atlas3d-slot"></div>',
     '<div id="replica-stickers" aria-label="文化贴纸与港澳入口"></div>',
     '<div class="atlas-hover-label" id="atlas-hover-label" aria-hidden="true">点击地图或文化贴纸，开启探索</div>',
-    '</div><aside class="replica-legend" aria-label="文化圈和港澳地区入口"><h3>从这里出发</h3>',
+    '</div></div><aside class="replica-legend" aria-label="文化圈和港澳地区入口"><h3>从这里出发</h3>',
     '<a class="replica-legend-row" href="#culture/guangfu"><i style="background:#F2994A"></i>广府文化<small>进入 →</small></a>',
     '<a class="replica-legend-row" href="#culture/kejia"><i style="background:#6FBF73"></i>客家文化<small>进入 →</small></a>',
     '<a class="replica-legend-row" href="#culture/chaoshan"><i style="background:#E05B4B"></i>潮汕文化<small>进入 →</small></a>',
     '<div class="legend-territories"><a href="#region/region-hk"><i style="background:#86b5ce"></i>香港 ↗</a><a href="#region/region-mo"><i style="background:#d7bd83"></i>澳门 ↗</a></div>',
-    '<div class="legend-muted"><i style="background:#c9cdd2"></i>其他文化区域 · 暂未开放</div></aside></div>',
+    '<div class="legend-muted"><i style="background:#c9cdd2"></i>其他文化区域 · 暂未开放</div></aside>',
     '<p class="replica-footer">行政轮廓展示粤港澳地理关系 · 文化分区沿用参考图的展示性归类 · 港澳标签以引线连接真实位置</p>',
     '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>'
   ].join('');
