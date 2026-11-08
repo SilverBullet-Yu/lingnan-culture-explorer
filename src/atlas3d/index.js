@@ -138,6 +138,7 @@ export function syncAtlas3D(route, param){
     if (stage) stage.classList.remove('atlas3d-mode');
     atlas.setInteractive(false);
   }
+  atlas.clearHover();
   atlas.setRoutePath(pose.routePath || null);
   atlas.setPose(pose, instant);
   /* 进度 → 地形：每次渲染都同步一次（进度变化本身会触发重渲） */

@@ -327,7 +327,7 @@ export async function createAtlas3D(options = {}) {
     el.innerHTML = '<span class="badge"><img src="assets/' + STICKER_IMG[name] + '" alt="" width="44" height="44"></span>';
     el.style.display = 'none';
     stickerLayer.appendChild(el);
-    stickers.push({ name: name, city: city.name, coord: city.center || city.coord, el, visible: false });
+    stickers.push({ name: name, city: city.name, coord: city.coord, el, visible: false, shown: false });
   }
 
   /* —— 方案 5：进度 → 地形 —— */
@@ -601,13 +601,18 @@ export async function createAtlas3D(options = {}) {
     for (const sticker of stickers){
       const p = project(sticker.coord[0], sticker.coord[1], liftY(sticker.city));
       sticker.visible = p.z < 1 && p.x > -40 && p.x < w + 40 && p.y > -40 && p.y < h + 40;
-      if (sticker.visible){ sticker._ax = p.x; sticker._ay = p.y; items.push(sticker); }
+      /* 卡片只在悬停时亮出，且整屏底图模式（interactive=false）一律不显示——
+         否则跳页后悬停态残留，卡片会挂在背景底图上跟着镜头飞 */
+      sticker.shown = interactive && sticker.city === hoverName && sticker.visible;
+      if (sticker.shown){ sticker._ax = p.x; sticker._ay = p.y; items.push(sticker); }
     }
+    /* 防重叠只在真实显示的卡片之间推挤：隐藏贴纸不参与，
+       否则近邻城市（汕头/潮州、江门/广州）的隐形贴纸会把悬停卡推离它的城市 */
     resolveOverlaps(items);
     const cardCities = {};
-    for (const sticker of stickers) if (sticker.city === hoverName && sticker.visible) cardCities[sticker.city] = 1;
+    for (const sticker of stickers) if (sticker.shown) cardCities[sticker.city] = 1;
     for (const sticker of stickers){
-      const show = sticker.city === hoverName && sticker.visible;
+      const show = sticker.shown;
       const want = show ? '' : 'none';
       if (sticker.el.style.display !== want) sticker.el.style.display = want;
       if (!show) continue;
@@ -694,6 +699,8 @@ export async function createAtlas3D(options = {}) {
     routeGlow(){ return !!progress.routeCompleted; },
     setInteractive(on){ interactive = !!on; host.classList.toggle('is-interactive', !!on); },
     refresh(){ dirty = true; },
+    /* 路由切换时清掉悬停态：底图模式收不到指针事件，不清会导致提示条与卡片残留上一城 */
+    clearHover(){ setHover(null, null); },
     resize,
     info(){ return { backend: backend, frames: frames, pose: pose.key, hover: hoverName, ready: true,
       routeNodes: routeGroup ? routeGroup.children.length : 0, routePoints: routeGroup ? routeGroup.children[0].geometry.parameters.path.points.length : 0,
