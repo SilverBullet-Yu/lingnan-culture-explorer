@@ -17,7 +17,7 @@ function sanitizeFavorites(list){return list.filter(function(x){return typeof x=
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
-export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),sceneSteps:loadStore('lingnan-scene-steps',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';
@@ -25,6 +25,7 @@ export var editingNote='';
    本页重读全部键并同步设置——否则旧内存状态会在下次 save() 时“复活”已被清除的记录 */
 export function reloadState(){
   state.progress=loadStore('lingnan-progress',{});
+  state.sceneSteps=loadStore('lingnan-scene-steps',{});
   state.favorites=sanitizeFavorites(loadStore('lingnan-favorites',[],'array'));
   state.results=loadStore('lingnan-task-results',{});
   state.notes=loadStore('lingnan-notes',{});
@@ -38,14 +39,15 @@ export function setEditingNote(v){editingNote=v}
 export function setMotion(v){settings.motion=!!v;saveSettings()}
 export function motionPref(){return !!settings.motion}
 export function resetSession(){editingNote=''}
-export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone))}catch(e){/* 存储被禁或已满：保留会话内状态，不入库 */}}
+export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));return true}catch(e){/* 存储被禁或已满：保留会话内状态，但调用方必须显式处理失败 */return false}}
 
-/* 路线完成条件：5 个场景全部完成，且该路线至少提交 1 次任务。 */
+/* 路线完成条件：全部场景完成，且该路线 3 道任务均有提交记录。 */
 export function routeSatisfied(r){
   if(!r||!Array.isArray(r.scene_ids)||!state.data)return false;
   var all=r.scene_ids.every(function(id){return isDone(id)});
-  var sub=(state.data.tasks||[]).some(function(t){return t.route_id===r.id&&state.results[t.id]});
-  return all&&sub;
+  var tasks=(state.data.tasks||[]).filter(function(t){return t.route_id===r.id});
+  var submitted=tasks.length===3&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+  return all&&submitted;
 }
 /* 只在场景完成 / 任务提交后调用：达成就补记完成时间，不在这里做反向清除 */
 export function checkRoute(){

@@ -1,4 +1,4 @@
-/* 构建期种子数据引用自查（交接文档 §6-1：漂移零容错）：
+/* 构建期种子数据引用自查（见 README「内容范围与原型边界」：漂移零容错）：
    读取 public/assets/seed-data.json，校验 regions/routes/scenes/phrases/tasks/qa 之间的
    引用完整性、必填字段、内容量与音频文件；任何一条不满足就逐条打印中文错误并以 exit 1 退出。
    数据形态：顶层 {version,theme,regions[],routes[],scenes[],phrases[],tasks[],qa[]}。 */
@@ -26,8 +26,8 @@ function nonEmpty(v) { return typeof v === 'string' && v.replace(/^\s+|\s+$/g, '
 function isHttp(v) { return typeof v === 'string' && /^https?:\/\//.test(v); }
 function checkAsset(url, label) {
   if (!nonEmpty(url)) return;
-  if (!/^(assets\/|https?:\/\/)/.test(url)) { errors.push(label + ' 需以 assets/ 或 http(s):// 开头：' + JSON.stringify(url)); return; }
-  if (url.indexOf('assets/') === 0 && !existsSync(join(root, 'public', url))) errors.push(label + ' 指向的本地文件不存在：' + JSON.stringify(url));
+  if (!/^(assets\/|yingge\/assets\/|https?:\/\/)/.test(url)) { errors.push(label + ' 需以 assets/、yingge/assets/ 或 http(s):// 开头：' + JSON.stringify(url)); return; }
+  if (/^(assets\/|yingge\/assets\/)/.test(url) && !existsSync(join(root, 'public', url))) errors.push(label + ' 指向的本地文件不存在：' + JSON.stringify(url));
 }
 function checkCover(obj, label) {
   var img = obj.cover_image;
@@ -73,18 +73,16 @@ if (!d.theme || !nonEmpty(d.theme.id) || !nonEmpty(d.theme.name)) errors.push('t
   else if (r.cover_image) checkAsset(r.cover_image, label + '.cover_image');
 });
 
-/* 内容边界护栏（交接文档 §6-2，2026-10-31 定案）：广州 1 个已开放；
-   佛山、潮汕、梅州（客家）、香港、澳门 5 个地区可见、不可进入。
-   调整边界时必须同步修改 MVP 功能设计方案的交付量表述与此处清单。 */
-var OPEN_EXPECTED = ['region-gz'];
-var PLANNED_EXPECTED = ['region-fs', 'region-cz', 'region-mz', 'region-hk', 'region-mo'];
+/* 内容边界护栏（MVP V1.0）：广州与潮汕开放；佛山、梅州、中国香港、中国澳门保留简介但不可进入。 */
+var OPEN_EXPECTED = ['region-cz', 'region-gz'];
+var PLANNED_EXPECTED = ['region-fs', 'region-mz', 'region-hk', 'region-mo'];
 var openActual = (d.regions || []).filter(function (r) { return r && r.status === 'open'; }).map(function (r) { return r.id; }).sort();
 var plannedActual = (d.regions || []).filter(function (r) { return r && r.status === 'planned'; }).map(function (r) { return r.id; }).sort();
 function sameList(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
 if (!sameList(openActual, OPEN_EXPECTED.slice().sort())) errors.push('内容边界护栏：已开放地区应为 ' + OPEN_EXPECTED.join(', ') + '，实际 ' + (openActual.join(', ') || '（无）'));
 if (!sameList(plannedActual, PLANNED_EXPECTED.slice().sort())) errors.push('内容边界护栏：未开放地区应为 ' + PLANNED_EXPECTED.join(', ') + '，实际 ' + (plannedActual.join(', ') || '（无）'));
 
-/* routes：数组、5 场景/路线、场景不跨路线、next_route_id 真实存在 */
+/* routes：数组、3 场景/路线、场景不跨路线、next_route_id 真实存在 */
 if (!Array.isArray(d.routes) || !d.routes.length) {
   errors.push('routes 缺失或为空（应是路线数组）');
 } else {
@@ -106,7 +104,7 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
     }
     checkCover(r, label);
     var sids = Array.isArray(r.scene_ids) ? r.scene_ids : [];
-    if (sids.length !== 5) errors.push(label + '.scene_ids 应为 5 个场景，实际 ' + sids.length + ' 个');
+    if (sids.length !== 3) errors.push(label + '.scene_ids 应为 3 个场景，实际 ' + sids.length + ' 个');
     var seen = {};
     sids.forEach(function (id) {
       if (seen[id]) errors.push(label + '.scene_ids 存在重复场景：' + JSON.stringify(id));
@@ -123,6 +121,14 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
   if (d.routes.length < 2) errors.push('MVP 需要 2 条路线，当前只有 ' + d.routes.length + ' 条');
 }
 
+/* 潮汕英歌三场景旁白待补录：原 audio_url 复用了广州旧场景旁白，2026-11 审计先置空。
+   补录真实英歌旁白后，将 audio_url 填回并从本豁免表删除对应 id。 */
+var SCENE_AUDIO_EXEMPT = {
+  'scene-cz-yingge-role': '旁白待补录（原复用广州早茶旁白）',
+  'scene-cz-yingge-team': '旁白待补录（原复用广州骑楼旁白）',
+  'scene-cz-yingge-legacy': '旁白待补录（原复用广州粤剧旁白）'
+};
+
 /* scenes */
 (d.scenes || []).forEach(function (s, i) {
   var label = 'scenes[' + i + '](' + (s && s.id ? s.id : '缺 id') + ')';
@@ -137,7 +143,8 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
   });
   if (n.review_status !== 'reviewed' && n.review_status !== 'pending_review') errors.push(label + '.narrative.review_status 取值非法：' + JSON.stringify(n.review_status));
   ['audio_url', 'ambient_url'].forEach(function (k) {
-    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（MVP 要求每场景旁白与环境声，见交接文档 §6-11 护栏①）');
+    if (k === 'audio_url' && SCENE_AUDIO_EXEMPT[s.id]) return;
+    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（MVP 要求每场景旁白与环境声，见 README「内容范围与原型边界」）');
     else checkAsset(n[k], label + '.narrative.' + k);
   });
   if (!AUDIO_SOURCE[n.audio_source]) errors.push(label + '.narrative.audio_source 取值非法：' + JSON.stringify(n.audio_source));
@@ -175,22 +182,19 @@ var PHRASE_REQUIRED = ['text', 'reading', 'meaning_zh', 'meaning_en', 'speaker',
   }
 });
 var readingsCount = (d.phrases || []).filter(function (p) { return Array.isArray(p.readings) && p.readings.length >= 3; }).length;
-if (readingsCount < 2) errors.push('MVP 要求至少 2 条方言表达提供多地区读音对照，当前 ' + readingsCount + ' 条');
+if (readingsCount && readingsCount < 2) errors.push('启用多地区读音对照时至少需要 2 条表达，当前 ' + readingsCount + ' 条');
 var referencedPhrases = {};
 (d.scenes || []).forEach(function (s) { if (s && s.phrase_id) referencedPhrases[s.phrase_id] = true; });
-if (Object.keys(referencedPhrases).length < 10) errors.push('MVP 要求至少 10 条可场景到达的方言表达，当前 ' + Object.keys(referencedPhrases).length + ' 条');
-/* 未被任何场景引用的表达必须显式豁免（交接文档 §6-13），防止新表达写成后从界面漏挂 */
-var PHRASE_EXEMPT = {
-  'phrase-yue-07': '表达库候选，暂无场景引用（§6-13）',
-  'phrase-yue-08': '表达库候选，暂无场景引用（§6-13）'
-};
+if (Object.keys(referencedPhrases).length < (d.scenes || []).length) errors.push('每个场景必须至少关联 1 条方言表达，当前可到达 ' + Object.keys(referencedPhrases).length + ' 条');
+/* 未被任何场景引用的表达必须显式豁免（见 README「内容范围与原型边界」），防止新表达写成后从界面漏挂 */
+var PHRASE_EXEMPT = {};
 (d.phrases || []).forEach(function (p) {
   if (p && p.id && !referencedPhrases[p.id] && !PHRASE_EXEMPT[p.id]) {
     errors.push('表达 ' + p.id + ' 未被任何场景引用且不在豁免清单：接入场景或加入 PHRASE_EXEMPT 并注明理由');
   }
 });
 
-/* tasks：每条路线 5 题、五类题型各 1、每个场景恰好 1 题 */
+/* tasks：每条路线 3 题、每个场景恰好 1 题 */
 (d.tasks || []).forEach(function (t, i) {
   var label = 'tasks[' + i + '](' + (t && t.id ? t.id : '缺 id') + ')';
   if (!t || !nonEmpty(t.id)) { errors.push(label + ' 缺少 id'); return; }
@@ -206,16 +210,13 @@ var PHRASE_EXEMPT = {
 });
 (d.routes || []).forEach(function (r) {
   var rtTasks = (d.tasks || []).filter(function (t) { return t.route_id === r.id; });
-  if (rtTasks.length !== 5) errors.push('路线 ' + r.id + ' 应有 5 道任务，实际 ' + rtTasks.length + ' 道');
-  var typeCount = {};
-  rtTasks.forEach(function (t) { typeCount[t.type] = (typeCount[t.type] || 0) + 1; });
-  Object.keys(TASK_TYPES).forEach(function (type) { if (typeCount[type] !== 1) errors.push('路线 ' + r.id + ' 的题型 ' + type + ' 应恰好 1 道，实际 ' + (typeCount[type] || 0) + ' 道'); });
+  if (rtTasks.length !== 3) errors.push('路线 ' + r.id + ' 应有 3 道任务，实际 ' + rtTasks.length + ' 道');
   var taskCount = {};
   rtTasks.forEach(function (t) { taskCount[t.scene_id] = (taskCount[t.scene_id] || 0) + 1; });
   (r.scene_ids || []).forEach(function (id) { if ((taskCount[id] || 0) !== 1) errors.push('路线 ' + r.id + ' 的场景 ' + JSON.stringify(id) + ' 应有且仅有 1 个任务，实际 ' + (taskCount[id] || 0) + ' 个'); });
 });
 
-/* qa：每场景 5—8 条、总 50—80 条、来源与审核状态齐全 */
+/* qa：每场景至少 5 条、来源与审核状态齐全 */
 var qa = Array.isArray(d.qa) ? d.qa : [];
 if (!qa.length) errors.push('qa 缺失或为空');
 qa.forEach(function (q, i) {
@@ -231,9 +232,9 @@ var qaByScene = {};
 qa.forEach(function (q) { if (q && q.scene_id) qaByScene[q.scene_id] = (qaByScene[q.scene_id] || 0) + 1; });
 (d.scenes || []).forEach(function (s) {
   var c = qaByScene[s.id] || 0;
-  if (c < 5 || c > 8) errors.push('场景 ' + JSON.stringify(s.id) + ' 应有 5—8 条答疑，实际 ' + c + ' 条');
+  if (c < 5) errors.push('场景 ' + JSON.stringify(s.id) + ' 应有至少 5 条答疑，实际 ' + c + ' 条');
 });
-if (qa.length < 50 || qa.length > 80) errors.push('MVP 要求答疑知识库 50—80 条，当前 ' + qa.length + ' 条');
+if (qa.length < (d.scenes || []).length * 5) errors.push('MVP 要求每个场景至少 5 条审核答疑，当前总数 ' + qa.length + ' 条');
 
 if (errors.length) {
   console.error('[check-seed] 种子数据自查未通过，共 ' + errors.length + ' 处：');

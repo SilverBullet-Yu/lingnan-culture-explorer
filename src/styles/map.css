@@ -65,6 +65,8 @@ main:has(.replica-atlas){max-width:1288px;padding-top:28px}
 :focus-visible{outline:3px solid #415c4c;outline-offset:5px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;left:12px;top:-70px;z-index:20;padding:10px 16px;background:#29313d;color:#fff;border-radius:8px}.skip-link:focus{top:8px}
+/* 跳过链接的落点：主内容区用 tabindex="-1" 接收焦点，但不给整块页面加描边 */
+#main-content:focus,#main-content:focus-visible{outline:none}
 header{z-index:10}nav a[aria-current=page]{color:var(--ink);font-weight:700}
 .culture-overview{--accent:#F2994A}.culture-overview h1{font-family:KaiTi,STKaiti,serif;font-size:42px;margin:0}.culture-overview .tag{background:color-mix(in srgb,var(--accent) 18%,white);color:#3a2e25}.culture-overview .culture-photo img{display:block;width:100%;height:270px;object-fit:cover;border-radius:18px}.culture-photo{margin:0}.culture-photo figcaption{font-size:12px;color:var(--muted);margin-top:8px}.culture-overview h2{font-size:24px}.culture-topic-row{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}.culture-topic-row button{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:8px 14px}.culture-topic-row button[aria-pressed=true]{background:var(--ink);color:white}.culture-keywords{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.culture-keywords span{padding:4px 12px;border-radius:999px;background:#f2e9dc;font-size:13px}.culture-empty{border:1px dashed var(--line);border-radius:14px;padding:20px;color:var(--muted)}
 .region-cover-image{display:block;width:100%;height:140px;object-fit:cover;border-radius:14px;margin-bottom:14px}

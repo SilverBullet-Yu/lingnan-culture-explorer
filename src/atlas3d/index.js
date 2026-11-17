@@ -3,10 +3,9 @@
       路由切换 = 移动镜头，而不是重建页面。
    —— 降级：URL 带 ?map=svg 时强制走现有 SVG 地图；3D 初始化失败也自动回退 SVG。 */
 import { createAtlas3D } from './scene.js';
-import { poseFor } from './poses.js';
+import { poseFor, cityForRegion } from './poses.js';
 import { CULTURES } from '../atlas/config.js';
 import { state, scene as sceneById, routeById, region as regionById, isDone } from '../store.js';
-import { cityForRegion } from './poses.js';
 
 let atlas = null;
 let mode = 'pending';          /* pending | 3d | svg */
@@ -24,7 +23,7 @@ function reducedMotion(){
 }
 
 /* 方案 5「我的探索变成地形」：把本机进度换算成
-   ① 每个城市完成了几���场景（决定地块抬高量）② 哪些路线已完成（决定光带与加亮） */
+   ① 每个城市完成了几个场景（决定地块抬高量）② 哪些路线已完成（决定光带与加亮） */
 function progressSummary(){
   const scenes = (state.data && state.data.scenes) || [];
   const cities = {};
@@ -48,7 +47,7 @@ function progressSummary(){
       if (city) routeCities[city] = (routeCities[city] || 0) + 1;
     });
   });
-  return { cities: cities, routeCities: routeCities, routeCompleted: false };
+  return { cities: cities, routeCities: routeCities };
 }
 
 /* 悬停反馈：与 SVG 地图同一套文案与播报位置 */

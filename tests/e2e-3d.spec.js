@@ -1,4 +1,4 @@
-/* 岭南游纪 · 三维地图回归断言（Three.js r187 WebGPURenderer 真挤出 + 「镜头即路由」）。
+/* 岭南漫游 · 三维地图回归断言（Three.js r187 WebGPURenderer 真挤出 + 「镜头即路由」）。
    覆盖：首屏默认三维、?map=svg 强制降级、镜头随路由切换、地市悬停拾取、
    画布常驻不重建、减少动效下镜头立即到位。
    与 tests/e2e.spec.js（固定跑 ?map=svg 的 SVG 链路）互不干扰：这里走默认三维链路。
@@ -53,8 +53,13 @@ test('首屏默认三维：根类标记、画布唯一、已出帧，SVG 地图�
   await expect(page.locator('#replica-map path.atlas-surface').first()).not.toBeVisible();
 });
 
-test('?map=svg 强制降级：不建三维层，SVG 地图可见', async ({ page }) => {
+test('?map=svg 强制降级：不建三维层、不请求额外脚本，SVG 地图可见', async ({ page }) => {
   test.setTimeout(90000);
+  const scriptUrls = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (request.resourceType() === 'script' || /\.m?js$/.test(url.pathname)) scriptUrls.push(url.href);
+  });
   await page.goto('/?map=svg');
   await expect(page.locator('#replica-map path').first()).toBeAttached();
   expect(
@@ -62,6 +67,12 @@ test('?map=svg 强制降级：不建三维层，SVG 地图可见', async ({ page
     '降级模式不应有 atlas3d-on 标记',
   ).toBe(false);
   expect(await page.locator('canvas.atlas3d-canvas').count()).toBe(0);
+  const entryUrls = await page.locator('script[type="module"][src]').evaluateAll((scripts) =>
+    scripts.map((script) => new URL(script.src, location.href).href).filter((url) => !url.includes('/@vite/client')),
+  );
+  expect(entryUrls).toHaveLength(1);
+  const threeScripts = scriptUrls.filter((url) => url.includes('/assets/index-'));
+  expect(threeScripts, 'SVG 降级模式不应请求包含 Three.js 实现的独立构建 chunk').toEqual([]);
   /* SVG 地图本体可见（defs 里的纹样路径不算渲染内容，用地区面路径判定） */
   await expect(page.locator('#replica-map svg.atlas-svg')).toBeVisible();
   await expect(page.locator('#replica-map path.atlas-surface').first()).toBeVisible();
@@ -73,8 +84,8 @@ test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步',
   await wait3D(page);
   const cases = [
     ['#region/region-gz', 'region:region-gz', '地区 · 广州'],
-    ['#route/route-food-street', 'route:route-food-street', '路线 · 街巷里的味道'],
-    ['#scene/scene-gz-tea', 'scene:scene-gz-tea', '场景 · 广州'],
+    ['#route/route-arcade-market', 'route:route-arcade-market', '路线 · 骑楼与市井'],
+    ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou', '场景 · 广州'],
     ['#me', 'overview', '广东总览'],
   ];
   for (const [hash, pose, where] of cases) {
@@ -89,7 +100,8 @@ test('悬停拾取：按城市锚点移动指针，命中地市并更新提示�
   await page.goto(APP);
   await wait3D(page);
   /* 先把地图舞台滚进视口，再取锚点页面坐标（坐标随滚动位置变化） */
-  await page.locator('#replica-map').scrollIntoViewIfNeeded();
+  await page.locator('#replica-map').waitFor({ state: 'attached' });
+  await page.evaluate(() => window.scrollTo(0, document.querySelector('#replica-map').getBoundingClientRect().top + window.scrollY - 120));
   const point = await page.evaluate(() => window.__atlas3dProject('广州'));
   expect(point, '应能投影广州的城市锚点').not.toBeNull();
   await page.mouse.move(point[0], point[1]);
@@ -97,6 +109,26 @@ test('悬停拾取：按城市锚点移动指针，命中地市并更新提示�
     .poll(async () => (await info(page)).hover, { timeout: 15000, message: '指针应拾取到广州' })
     .toBe('广州');
   await expect(page.locator('#atlas-hover-label')).toContainText('广州');
+});
+
+test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto(APP);
+  await wait3D(page);
+  const point = await page.evaluate(() => window.__atlas3dProject('广州'));
+  expect(point, '应能投影广州的城市锚点').not.toBeNull();
+
+  const initialHash = await page.evaluate(() => location.hash);
+  await page.mouse.move(point[0], point[1]);
+  await page.mouse.down();
+  await page.mouse.move(point[0] + 24, point[1], { steps: 4 });
+  await page.mouse.move(point[0], point[1], { steps: 4 });
+  await page.mouse.up();
+
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe(initialHash);
+
+  await page.mouse.click(point[0], point[1]);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#culture/guangfu');
 });
 
 test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整屏底图', async ({ page }) => {
@@ -113,8 +145,8 @@ test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整�
   const before = await page.locator('canvas.atlas3d-canvas').elementHandle();
   for (const [hash, pose] of [
     ['#region/region-gz', 'region:region-gz'],
-    ['#route/route-food-street', 'route:route-food-street'],
-    ['#scene/scene-gz-tea', 'scene:scene-gz-tea'],
+    ['#route/route-arcade-market', 'route:route-arcade-market'],
+    ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou'],
   ]) {
     await page.goto(APP + hash);
     await waitPose(page, pose);
@@ -137,7 +169,8 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
   await page.goto(APP);
   await wait3D(page);
   await page.locator('#motion').click();
-  await expect(page.locator('body')).toHaveClass(/reduced-motion/);
+  await expect(page.locator('#motion')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => page.evaluate(() => document.body.classList.contains('reduced-motion'))).toBe(true);
   /* 先落到一个基准路由（广州），再切到同一城市的近景（场景），便于比较视距 */
   await page.goto(APP + '#region/region-gz');
   await waitPose(page, 'region:region-gz');
@@ -153,8 +186,8 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
   });
   /* 等记录器真的跑起来再切路由，保证「新位姿的第一帧」落在记录区间内 */
   await page.waitForFunction(() => window.__rec && window.__rec.length >= 3, null, { timeout: 15000 });
-  await page.evaluate(() => { window.location.hash = '#scene/scene-gz-tea'; });
-  await waitPose(page, 'scene:scene-gz-tea');
+  await page.evaluate(() => { window.location.hash = '#scene/scene-gz-qilou'; });
+  await waitPose(page, 'scene:scene-gz-qilou');
   /* 等镜头稳定：新位姿已入帧，且连续三帧数值一致 */
   await page.waitForFunction(
     (want) => {
@@ -168,11 +201,11 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
       const n = r.length;
       return r[n - 1].pose === want && same(r[n - 1], r[n - 2]) && same(r[n - 2], r[n - 3]);
     },
-    'scene:scene-gz-tea',
+    'scene:scene-gz-qilou',
     { timeout: 15000 },
   );
   const rec = await page.evaluate(() => window.__rec);
-  const first = rec.findIndex((s) => s.pose === 'scene:scene-gz-tea');
+  const first = rec.findIndex((s) => s.pose === 'scene:scene-gz-qilou');
   expect(first, '应记录到新位姿的帧').toBeGreaterThanOrEqual(3);
   const settled = rec[rec.length - 1];
   /* 第一帧就是最终位姿（没有过渡帧）→ 镜头立即到位 */
@@ -190,13 +223,13 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
   /* 写入本机进度：广州三站完成 + 一条路线完成（不新增存储键，读现有 localStorage） */
   await page.evaluate(() => {
     localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-gz-tea': { done: true, at: '2026-11-04T10:00:00.000Z' },
-      'scene-gz-arcade': { done: true, at: '2026-11-04T10:05:00.000Z' },
-      'scene-gz-bye': { done: true, at: '2026-11-04T10:10:00.000Z' },
-      'scene-fs-market': { done: true, at: '2026-11-04T10:15:00.000Z' },
-      'scene-cz-gongfu': { done: true, at: '2026-11-04T10:20:00.000Z' },
+      'scene-gz-qilou': { done: true, at: '2026-11-04T10:00:00.000Z' },
+      'scene-gz-xiguan': { done: true, at: '2026-11-04T10:05:00.000Z' },
+      'scene-gz-yueju': { done: true, at: '2026-11-04T10:10:00.000Z' },
+      'scene-cz-yingge-role': { done: true, at: '2026-11-04T10:15:00.000Z' },
+      'scene-cz-yingge-team': { done: true, at: '2026-11-04T10:20:00.000Z' },
     }));
-    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-food-street': '2026-11-04T10:25:00.000Z' }));
+    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-arcade-market': '2026-11-04T10:25:00.000Z' }));
   });
   await page.reload({ waitUntil: 'load' });
   await wait3D(page);
@@ -210,12 +243,12 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
     { timeout: 15000 },
   );
   expect(await page.evaluate(() => window.__atlas3dCityHeight('广州'))).toBeGreaterThan(1.3);
-  expect(await page.evaluate(() => window.__atlas3dCityHeight('佛山'))).toBeGreaterThan(1.1);
+  expect(await page.evaluate(() => window.__atlas3dCityHeight('潮州'))).toBeGreaterThan(1.1);
   /* 没去过的城市不受影响 */
   expect(await page.evaluate(() => window.__atlas3dCityHeight('深圳'))).toBeCloseTo(1, 2);
 
   /* 路线页：该路线已完成 → 光带整条亮起 */
-  await page.evaluate(() => { location.hash = '#route/route-food-street'; });
+  await page.evaluate(() => { location.hash = '#route/route-arcade-market'; });
   await page.waitForFunction(
     () => window.__atlas3dRouteGlow && window.__atlas3dRouteGlow() === true,
     null,

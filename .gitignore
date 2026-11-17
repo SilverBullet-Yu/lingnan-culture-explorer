@@ -7,8 +7,15 @@ test-results/
 playwright-report/
 # 本地备份留档（polish.css 等已随 git 历史留档，见提交 v0.4.0）
 backups/
-# 本轮视觉定稿的截图对比工作产物（结论已记交接文档 §5 第八批）
+# 本轮视觉定稿的截图对比工作产物（结论已记 README）
 map-spike/page-*.png
 map-spike/page-baseline/
 # ZCode 会话本地目录
 .zcode/
+# 本地工作日志与工具产物（不入库）
+.workbuddy/
+.playwright-cli/
+.trae/
+skills-lock.json
+# 2026-11-15 审计留档（旧构建产物/回滚备份，仅存工作区，见 审计报告-20261115.md §2）
+_archive_20261116/

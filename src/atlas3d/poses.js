@@ -50,8 +50,6 @@ export function poseFor(route, param, atlas){
     if (points.length){
       const lon = points.reduce(function (sum, p) { return sum + p[0]; }, 0) / points.length;
       const lat = points.reduce(function (sum, p) { return sum + p[1]; }, 0) / points.length;
-      const spread = points.reduce(function (max, p) { return Math.max(max, Math.abs(p[0] - lon)); }, 0);
-      void spread;
       return { key: 'route:' + param, target: [lon, lat], elev: 66, azim: -4,
         fitPoints: points, routePath: points };
     }

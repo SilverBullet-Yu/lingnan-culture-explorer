@@ -91,7 +91,7 @@ main h1{line-height:1.18}
 .crumb{margin-bottom:24px;color:var(--muted);font-size:12px;letter-spacing:.03em}
 .crumb a{text-decoration:underline;text-decoration-color:rgba(95,136,120,.48);text-underline-offset:3px}
 .grid{gap:20px}
-.card,.home-sample,.real-photo,.photo-story,.map-selection,.region-coming-soon{
+.card,.home-sample,.photo-story,.map-selection,.region-coming-soon{
   border:1px solid rgba(102,84,57,.12);
   box-shadow:var(--shadow-card);
 }
@@ -157,7 +157,7 @@ a.card:hover,.region-card:hover,.photo-story:hover{transform:translateY(-5px);bo
 .photo-journal{margin:64px 0 36px}
 .photo-story{border-radius:13px;background:rgba(255,253,248,.9)}
 .photo-story img{height:210px;filter:saturate(.9) contrast(1.02)}
-.photo-story>div{padding:18px 19px 20px}
+.photo-story-link>div{padding:18px 19px 20px}
 .photo-story h3{font-size:21px;margin:10px 0 8px}
 .photo-link{color:var(--accent-deep);font-size:12px;letter-spacing:.05em}
 .map-selection{margin:34px 0 38px;padding:26px 30px}

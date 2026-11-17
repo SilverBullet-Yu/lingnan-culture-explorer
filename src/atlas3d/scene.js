@@ -453,6 +453,7 @@ export async function createAtlas3D(options = {}) {
   }
   canvas.addEventListener('pointermove', (event) => {
     if (!interactive) return;
+    if (drag && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 3) drag.moved = true;
     if (!drag){
       const hit = pickAt(event.clientX, event.clientY);
       setHover(hit ? hit.name : null, hit);
@@ -474,7 +475,7 @@ export async function createAtlas3D(options = {}) {
   });
   canvas.addEventListener('pointerdown', (event) => {
     if (!interactive) return;
-    drag = { button: event.button, x: event.clientX, y: event.clientY, moved: false };
+    drag = { button: event.button, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointerup', (event) => {
