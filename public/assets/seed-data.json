@@ -175,36 +175,36 @@
       "understanding_answer": 0
     },
     {
-      "id": "scene-gz-yueju",
-      "title": "戏台：粤剧的一折戏",
+      "id": "scene-gz-street",
+      "title": "街区变迁：恩宁路的新与旧",
       "region_id": "region-gz",
-      "topic": "folk",
+      "topic": "architecture",
       "phrase_id": "phrase-yue-11",
-      "cover_image": "assets/yueju-stage.jpg",
-      "cover_caption": "粤剧舞台表演 · 联合国教科文组织非遗档案",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
+      "cover_image": "assets/guangzhou-qilou.jpg",
+      "cover_caption": "广州恩宁路永庆坊骑楼街夜景（本场景封面沿用骑楼街资料图，历史与当代对照图待补） · 广州日报花城新闻（资料图）",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html",
       "narrative": {
-        "story": "锣鼓一响，戏台就亮起来。花旦的水袖一抛一收，武生的靠旗随着身段翻动；乐队坐在台侧，锣、鼓、钹与高胡把唱腔托起来。台下的街坊看得入神，听到好句会轻声跟唱，看到精彩处就拍手叫好。一折戏唱完，戏台暗下去，掌声才慢慢散开。对许多广州街坊来说，粤剧不只是戏，也是节日与庙会里少不得的一段热闹。",
-        "place": "广州老城的戏台：台上挂着幔帐，台侧坐着乐队，台下是长凳与街坊。",
-        "people": "花旦、武生、乐队师傅与台下的街坊观众。",
-        "objects": "水袖、靠旗、锣鼓、高胡、戏服。",
-        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
-        "recording_plan": "环境声：锣鼓、掌声与戏台人声；方言语音：观众赞一句「好睇」。",
-        "audio_url": "assets/audio/narr-scene-gz-yueju.mp3",
+        "story": "同一条恩宁路，能同时看到旧时光和今天的日子。骑楼柱廊连成一气，麻石路被脚步磨得发亮，趟栊门后的老铺照旧做街坊生意。2016 年起，荔湾区把永庆坊作为旧城微改造项目分两期推进：不推倒重建，按「修旧如旧、建新如故」的思路，用「绣花」功夫修缮老建筑、保持街巷肌理。修缮后的街区里，咖啡店、文创店与非遗展示角开进骑楼古巷，与老铺同在一条柱廊下营业；老街坊照旧在骑楼下生活，游客举着相机拍「新旧同框」。街区变迁不是把旧街抹掉重来，而是让原来的骨架继续承载今天的生活。",
+        "place": "广州荔湾恩宁路·永庆坊骑楼街区：柱廊、麻石路与趟栊门连成的老街。",
+        "people": "做街坊生意的老铺主、在骑楼古巷开文创店与咖啡店的年轻店主、来看「新旧同框」的游客。",
+        "objects": "麻石路、趟栊门、骑楼柱廊、老瓦当与新招牌。",
+        "audio_note": "旁白待补录：将以粤语合成或真人录音呈现；当前可阅读文字稿完成学习。",
+        "recording_plan": "旁白：恩宁路的新与旧（约 1 分钟）；环境声：骑楼街人声与脚步；方言语音：街坊赞一句「好睇」。",
+        "audio_url": null,
         "audio_source": "synthetic",
         "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-opera.wav",
+        "ambient_url": "assets/audio/ambient-street.wav",
         "ambient_source": "synthetic",
         "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
+        "ambient_note": "环境声为合成示意（骑楼街人声），非现场录音；现场声待补录。",
         "review_status": "reviewed",
-        "source_note": "内容据联合国教科文组织粤剧非遗档案与场景图片整理；具体剧目与演员不详。"
+        "source_note": "场景事实依据人民网《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-17）等公开报道整理；封面沿用恩宁路骑楼街资料图，当代对照图待补。"
       },
-      "understanding_prompt": "观看演出时如何减少对戏台的干扰？",
+      "understanding_prompt": "关于恩宁路街区的变化，下面哪一句是材料里可以核实的事实，而不是个人感受？",
       "understanding_options": [
-        "轻声入场并从侧边就座",
-        "从台前穿行并大声交谈",
-        "要求演出暂停"
+        "恩宁路骑楼经过「修旧如旧」的微改造，老铺与新店在同一条柱廊下营业",
+        "我觉得新店太多，老街都不像老街了",
+        "麻石路比水泥路好看一百倍"
       ],
       "understanding_answer": 0
     },
@@ -375,12 +375,12 @@
       "region_name": "广州",
       "text": "好睇",
       "reading": "hou2 tai2（粤拼 Jyutping，待母语者复核）",
-      "reading_note": "「睇」是粤语讲「看」的常用字，读 tai2；「好睇」本义是好看，也常用来夸戏、夸人、夸景。",
+      "reading_note": "「睇」是粤语讲「看」的常用字，读 tai2；「好睇」本义是好看，夸戏、夸街、夸景都用得。",
       "meaning_zh": "好看；精彩",
       "meaning_en": "Good to watch / enjoyable",
-      "speaker": "看戏的街坊",
-      "audience": "同行的朋友或台上的演员",
-      "occasion": "看完一折戏、看到好看的景物时",
+      "speaker": "逛骑楼街的街坊与游客",
+      "audience": "同行的朋友",
+      "occasion": "看到骑楼街景、展览或好看的铺面时",
       "source_region": "广府地区（广州、佛山、港澳等地通用）",
       "review_status": "pending_review",
       "audio_status": "provided",
@@ -459,16 +459,16 @@
     {
       "id": "task-gz-3",
       "route_id": "route-arcade-market",
-      "scene_id": "scene-gz-yueju",
-      "type": "relation",
-      "prompt": "观看戏台演出时，观众怎样做更合适？",
+      "scene_id": "scene-gz-street",
+      "type": "choice",
+      "prompt": "恩宁路骑楼街区的更新方式，最贴近材料里提到的哪一种思路？",
       "options": [
-        "从侧门轻声入场并避免打断演出",
-        "穿过台前大声问路",
-        "要求乐队暂停"
+        "拆掉老骑楼，整体重建商业街",
+        "修旧如旧：保留骑楼骨架，让老铺与新店继续在同一条街生活",
+        "封闭整条街只做展览，禁止日常经营"
       ],
-      "answer": 0,
-      "explanation": "尊重台上演出，从侧门轻声入场可减少干扰。"
+      "answer": 1,
+      "explanation": "报道明确微改造「摒弃推倒重建」，按修旧如旧、新旧融合推进，老铺与新店在同一条柱廊下继续生活。"
     },
     {
       "id": "task-cz-1",
@@ -522,7 +522,7 @@
       "region_ids": [
         "region-gz"
       ],
-      "description": "沿骑楼柱廊、西关茶楼与粤剧戏台，认识广州街巷的建筑与民俗。",
+      "description": "沿骑楼柱廊、西关茶楼与恩宁路街巷，认识广州建筑、市井与街区变迁。",
       "estimated_minutes": 25,
       "cover_image": "assets/guangzhou-qilou.jpg",
       "cover_caption": "广州恩宁路永庆坊骑楼街夜景 · 广州日报花城新闻（资料图）",
@@ -530,7 +530,7 @@
       "scene_ids": [
         "scene-gz-qilou",
         "scene-gz-xiguan",
-        "scene-gz-yueju"
+        "scene-gz-street"
       ],
       "next_route_id": "route-yingge-before",
       "completion_rule": "3 个场景全部完成或降级完成，且完整提交 3 题路线任务"
@@ -715,86 +715,6 @@
       "answer": "清早开门，伙计把门趟开，茶客就顺着楼梯上二楼。",
       "source": "本场景叙事《西关茶楼：趟栊门后的早市》",
       "source_url": "http://www.52hrtt.com/yl/n/w/info/D1762154242939",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-yueju-1",
-      "scene_id": "scene-gz-yueju",
-      "question": "粤剧的乐队用什么乐器？",
-      "keywords": [
-        "乐队",
-        "锣",
-        "鼓",
-        "钹",
-        "高胡"
-      ],
-      "answer": "乐队坐在台侧，用锣、鼓、钹与高胡把唱腔托起来。",
-      "source": "本场景叙事《戏台：粤剧的一折戏》",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-yueju-2",
-      "scene_id": "scene-gz-yueju",
-      "question": "花旦和武生在台上有什么身段？",
-      "keywords": [
-        "花旦",
-        "武生",
-        "水袖",
-        "靠旗",
-        "身段"
-      ],
-      "answer": "花旦的水袖一抛一收，武生的靠旗随着身段翻动。",
-      "source": "本场景叙事《戏台：粤剧的一折戏》",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-yueju-3",
-      "scene_id": "scene-gz-yueju",
-      "question": "台下观众看戏时会有什么反应？",
-      "keywords": [
-        "观众",
-        "跟唱",
-        "拍手",
-        "叫好",
-        "街坊"
-      ],
-      "answer": "台下的街坊看得入神，听到好句会轻声跟唱，看到精彩处就拍手叫好。",
-      "source": "本场景叙事《戏台：粤剧的一折戏》",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-yueju-4",
-      "scene_id": "scene-gz-yueju",
-      "question": "对广州街坊来说，粤剧意味着什么？",
-      "keywords": [
-        "粤剧",
-        "意义",
-        "节日",
-        "庙会",
-        "热闹"
-      ],
-      "answer": "对许多广州街坊来说，粤剧不只是戏，也是节日与庙会里少不得的一段热闹。",
-      "source": "本场景叙事《戏台：粤剧的一折戏》",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-yueju-5",
-      "scene_id": "scene-gz-yueju",
-      "question": "一折戏唱完之后是什么情形？",
-      "keywords": [
-        "一折",
-        "唱完",
-        "戏台",
-        "暗",
-        "掌声"
-      ],
-      "answer": "一折戏唱完，戏台暗下去，掌声才慢慢散开。",
-      "source": "本场景叙事《戏台：粤剧的一折戏》",
-      "source_url": "https://ich.unesco.org/en/RL/cantonese-opera-00203",
       "review_status": "reviewed"
     },
     {
@@ -1006,6 +926,91 @@
       "source": "MVP功能设计方案",
       "source_url": "https://www.ihchina.cn/project_details/13957/",
       "review_status": "reviewed"
+    },
+    {
+      "review_status": "reviewed",
+      "scene_id": "scene-gz-street",
+      "id": "qa-gz-street-1",
+      "question": "永庆坊微改造是什么时候开始的？",
+      "keywords": [
+        "微改造",
+        "2016",
+        "永庆坊",
+        "试点",
+        "荔湾",
+        "什么时候"
+      ],
+      "answer": "2016 年起，广州荔湾区把恩宁路永庆坊作为旧城微改造项目分两期推进。",
+      "source": "人民网《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-17）",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+    },
+    {
+      "review_status": "reviewed",
+      "scene_id": "scene-gz-street",
+      "id": "qa-gz-street-2",
+      "question": "什么叫「修旧如旧」？",
+      "keywords": [
+        "修旧如旧",
+        "建新如故",
+        "推倒重建",
+        "绣花",
+        "什么意思",
+        "意思"
+      ],
+      "answer": "指不推倒重建，用「绣花」功夫按原貌修缮老建筑、保持街巷肌理，让老街在原来的骨架上继续生活。",
+      "source": "人民网《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-17）",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+    },
+    {
+      "review_status": "reviewed",
+      "scene_id": "scene-gz-street",
+      "id": "qa-gz-street-3",
+      "question": "改造后的恩宁路上有哪些「新与旧」同框的景象？",
+      "keywords": [
+        "新",
+        "旧",
+        "同框",
+        "老铺",
+        "咖啡",
+        "文创",
+        "展览"
+      ],
+      "answer": "咖啡店、文创店与非遗展示角开进骑楼古巷，与老铺同在一条柱廊下营业；新招牌与旧瓦当、老骑楼与新店铺同在一条街上。",
+      "source": "本场景叙事《街区变迁：恩宁路的新与旧》",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+    },
+    {
+      "review_status": "reviewed",
+      "scene_id": "scene-gz-street",
+      "id": "qa-gz-street-4",
+      "question": "年轻店主在恩宁路做什么？",
+      "keywords": [
+        "年轻",
+        "店主",
+        "工作室",
+        "咖啡",
+        "老宅",
+        "文创"
+      ],
+      "answer": "一些年轻店主把文创店和咖啡店开进骑楼古巷，与做街坊生意多年的老铺在同一条柱廊下营业。",
+      "source": "本场景叙事《街区变迁：恩宁路的新与旧》",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+    },
+    {
+      "review_status": "reviewed",
+      "scene_id": "scene-gz-street",
+      "id": "qa-gz-street-5",
+      "question": "街区变迁是把旧街拆掉重建吗？",
+      "keywords": [
+        "拆",
+        "重建",
+        "变迁",
+        "保留",
+        "更新"
+      ],
+      "answer": "不是。报道明确「摒弃推倒重建」，街区更新走的是修旧如旧、新旧融合的微改造路线。",
+      "source": "人民网《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-17）",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
     }
   ]
 }

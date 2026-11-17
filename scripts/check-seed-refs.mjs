@@ -121,12 +121,14 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
   if (d.routes.length < 2) errors.push('MVP 需要 2 条路线，当前只有 ' + d.routes.length + ' 条');
 }
 
-/* 潮汕英歌三场景旁白待补录：原 audio_url 复用了广州旧场景旁白，2026-11 审计先置空。
-   补录真实英歌旁白后，将 audio_url 填回并从本豁免表删除对应 id。 */
+/* 旁白待补录场景：潮汕三场景原 audio_url 复用了广州旧场景旁白（2026-11 审计置空）；
+   广州「街区变迁」为 2026-11-18 由「戏台粤剧」改造而来，旧粤剧旁白内容不符故置空。
+   补录真实旁白后，将 audio_url 填回并从本豁免表删除对应 id。 */
 var SCENE_AUDIO_EXEMPT = {
   'scene-cz-yingge-role': '旁白待补录（原复用广州早茶旁白）',
   'scene-cz-yingge-team': '旁白待补录（原复用广州骑楼旁白）',
-  'scene-cz-yingge-legacy': '旁白待补录（原复用广州粤剧旁白）'
+  'scene-cz-yingge-legacy': '旁白待补录（原复用广州粤剧旁白）',
+  'scene-gz-street': '旁白待补录（场景由戏台粤剧改造为街区变迁，旧粤剧旁白内容不符）'
 };
 
 /* scenes */

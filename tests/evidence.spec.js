@@ -71,7 +71,7 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
     localStorage.setItem('lingnan-progress', JSON.stringify({
       'scene-gz-qilou': { done: true, at: '2026-11-15T10:00:00.000Z' },
       'scene-gz-xiguan': { done: true, at: '2026-11-15T10:05:00.000Z' },
-      'scene-gz-yueju': { done: true, at: '2026-11-15T10:10:00.000Z' },
+      'scene-gz-street': { done: true, at: '2026-11-15T10:10:00.000Z' },
       'scene-cz-yingge-role': { done: true, at: '2026-11-15T10:15:00.000Z' },
       'scene-cz-yingge-team': { done: true, at: '2026-11-15T10:20:00.000Z' },
     }));

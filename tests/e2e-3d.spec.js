@@ -225,7 +225,7 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
     localStorage.setItem('lingnan-progress', JSON.stringify({
       'scene-gz-qilou': { done: true, at: '2026-11-04T10:00:00.000Z' },
       'scene-gz-xiguan': { done: true, at: '2026-11-04T10:05:00.000Z' },
-      'scene-gz-yueju': { done: true, at: '2026-11-04T10:10:00.000Z' },
+      'scene-gz-street': { done: true, at: '2026-11-04T10:10:00.000Z' },
       'scene-cz-yingge-role': { done: true, at: '2026-11-04T10:15:00.000Z' },
       'scene-cz-yingge-team': { done: true, at: '2026-11-04T10:20:00.000Z' },
     }));

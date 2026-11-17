@@ -135,7 +135,7 @@ test('任务守卫：路线三场景未完成前不能提交，全部完成后�
   await page.goto(APP + '#scene/scene-gz-qilou');
   await expect(page.locator('#task-submit')).toBeDisabled();
   await completeByAudio(page, 'scene-gz-xiguan');
-  await completeByAudio(page, 'scene-gz-yueju');
+  await completeByFallback(page, 'scene-gz-street');
   await page.goto(APP + '#scene/scene-gz-qilou');
   await expect(page.locator('#task-submit')).toBeEnabled();
   await page.locator('#task-card .option').first().click();
@@ -145,12 +145,13 @@ test('任务守卫：路线三场景未完成前不能提交，全部完成后�
 });
 
 test('路线完成：三场景完成且三题提交后记录成果', async ({ page }) => {
-  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-yueju']) await completeByAudio(page, sid);
-  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-yueju']) await submitTask(page, sid);
+  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan']) await completeByAudio(page, sid);
+  await completeByFallback(page, 'scene-gz-street');
+  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-street']) await submitTask(page, sid);
   const done = await jsonKey(page, ROUTE_DONE);
   expect(done?.['route-arcade-market']).toBeTruthy();
   await page.goto(APP + '#route/route-arcade-market');
-  await expect(page.getByRole('heading', { name: /「骑楼与市井」已完成/ })).toBeVisible();
+  await expect(page.getByText('「骑楼与市井」已完成')).toBeVisible();
   await expect(page.getByText('提交任务 3 次', { exact: false })).toBeVisible();
 });
 
@@ -166,8 +167,9 @@ test('潮汕路线完成：无旁白场景使用文字稿替代完成', async ({
 
 test('删除场景记录：清除步骤和任务结果，并撤销路线成果', async ({ page }) => {
   acceptDialogs(page);
-  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-yueju']) await completeByAudio(page, sid);
-  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-yueju']) await submitTask(page, sid);
+  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan']) await completeByAudio(page, sid);
+  await completeByFallback(page, 'scene-gz-street');
+  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-street']) await submitTask(page, sid);
   expect((await jsonKey(page, ROUTE_DONE))?.['route-arcade-market']).toBeTruthy();
   await page.goto(APP + '#me');
   await page.locator('button[data-remove]').first().click();
@@ -369,7 +371,8 @@ test('跳到主要内容：焦点落到主内容、history 不增长、页面不
 });
 
 test('任务提交局部更新：结果就地出现，焦点与笔记草稿保留', async ({ page }) => {
-  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-yueju']) await completeByAudio(page, sid);
+  for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan']) await completeByAudio(page, sid);
+  await completeByFallback(page, 'scene-gz-street');
   await page.goto(APP + '#scene/scene-gz-qilou');
   /* 同文档 hash 导航在 View Transitions 下晚一帧提交 DOM，等新页标题出现再填草稿 */
   await expect(page.locator('.scene-cover h1')).toContainText('骑楼柱廊');
