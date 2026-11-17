@@ -20,14 +20,14 @@ export function atlasMarkup() {
     '<section class="replica-atlas atlas-dimensional" aria-labelledby="atlas-heading">',
     '<div class="replica-header"><span class="atlas-eyebrow">岭南漫游 · 山海之间</span>',
     '<h1 id="atlas-heading">粤港澳<span class="replica-dot"> · </span>文化地图</h1>',
-    '<div class="replica-sub"><span class="replica-tag" style="color:#D97E2B"><i style="background:#F2994A"></i>广府文化</span>',
-    '<span class="replica-tag" style="color:#4E9A52"><i style="background:#6FBF73"></i>客家文化</span>',
+    '<div class="replica-sub"><span class="replica-tag" style="color:#8a4a10"><i style="background:#F2994A"></i>广府文化</span>',
+    '<span class="replica-tag" style="color:#2e7a33"><i style="background:#6FBF73"></i>客家文化</span>',
     '<span class="replica-tag" style="color:#C23E2E"><i style="background:#E05B4B"></i>潮汕文化</span>',
-    '<span class="replica-tag" style="color:#507d9d"><i style="background:#86b5ce"></i>香港</span>',
-    '<span class="replica-tag" style="color:#927540"><i style="background:#d7bd83"></i>澳门</span></div>',
+    '<span class="replica-tag" style="color:#33607f"><i style="background:#86b5ce"></i>香港</span>',
+    '<span class="replica-tag" style="color:#6a5322"><i style="background:#d7bd83"></i>澳门</span></div>',
     '<p class="atlas-introduction">一座城，一种生活。沿着饮食、街巷与声音，开启你的岭南文化之旅。</p></div>',
     '<div class="atlas-toolbar"><span class="atlas-view-label"><i></i><b id="atlas-view-name">立体漫游</b><small>广东 21 市 · 香港 · 澳门</small></span>',
-    '<div class="atlas-controls" aria-label="地图视角控制">',
+    '<div class="atlas-controls" role="group" aria-label="地图视角控制">',
     '<button type="button" data-map-action="rotate-left" aria-label="地图向左旋转">↶</button>',
     '<button type="button" data-map-action="rotate-right" aria-label="地图向右旋转">↷</button>',
     '<span class="control-divider"></span>',
@@ -38,7 +38,7 @@ export function atlasMarkup() {
     '<button type="button" data-map-action="reset" aria-label="重置地图视角">重置</button></div></div>',
     '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">',
     '<div id="atlas3d-slot" class="atlas3d-slot"></div>',
-    '<div id="replica-stickers" aria-label="文化贴纸与港澳入口"></div>',
+    '<div id="replica-stickers" role="group" aria-label="文化贴纸与港澳入口"></div>',
     '<div class="atlas-hover-label" id="atlas-hover-label" aria-hidden="true">点击地图或文化贴纸，开启探索</div>',
     '</div></div><aside class="replica-legend" aria-label="文化圈和港澳地区入口"><h3>从这里出发</h3>',
     '<a class="replica-legend-row" href="#culture/guangfu"><i style="background:#F2994A"></i>广府文化<small>进入 →</small></a>',
@@ -145,16 +145,6 @@ function mountDefaultAtlas(stage) {
     return node;
   }
 
-  function bindSpaceNavigation(link) {
-    link.addEventListener('keydown', function (event) {
-      if (event.key === ' ') {
-        event.preventDefault();
-        state.atlas.topic = 'all';
-        location.hash = link.getAttribute('href').slice(1);
-      }
-    });
-  }
-
   function mixColor(hex, amount) {
     return '#' + [1, 3, 5].map(function (offset) {
       const channel = parseInt(hex.slice(offset, offset + 2), 16);
@@ -251,9 +241,6 @@ function mountDefaultAtlas(stage) {
       link.append(surface);
       regionSurfaces[code] = surface;
       link.addEventListener('click', function () { state.atlas.topic = 'all'; });
-      link.addEventListener('keydown', function (event) {
-        if (event.key === ' ' && feature.href) { event.preventDefault(); state.atlas.topic = 'all'; location.hash = feature.href.slice(1); }
-      });
       link.addEventListener('pointerenter', function () { document.getElementById('atlas-hover-label').textContent = feature.name + (feature.href ? ' · 点击开启文化之旅' : ' · 其他文化区域，暂未开放'); });
       link.addEventListener('pointerleave', function () { document.getElementById('atlas-hover-label').textContent = '点击地图或文化贴纸，开启探索'; });
       tops.append(link);
@@ -286,7 +273,6 @@ function mountDefaultAtlas(stage) {
     link.addEventListener('pointerleave', hideStickerCard);
     link.addEventListener('focus', function () { showStickerCard(sticker, link); });
     link.addEventListener('blur', hideStickerCard);
-    bindSpaceNavigation(link);
     markers.append(link);
     return link;
   });
@@ -331,7 +317,6 @@ function mountDefaultAtlas(stage) {
     link.style.setProperty('--pin-color', profile.color);
     link.innerHTML = '<span class="territory-art">' + territoryIllustration(code) + '</span><span><b>' + profile.name + '</b><small>' + profile.label + '</small></span><i aria-hidden="true">↗</i>';
     link.setAttribute('aria-label', profile.name + '，查看地区介绍');
-    bindSpaceNavigation(link);
     markers.append(link);
     return { code: code, element: link };
   });
@@ -480,7 +465,6 @@ function mountDefaultAtlas(stage) {
   });
   document.querySelectorAll('.replica-legend a').forEach(function (link) {
     link.onclick = function () { state.atlas.topic = 'all'; };
-    bindSpaceNavigation(link);
   });
   drawMap();
   const observer = new ResizeObserver(placeMarkers);

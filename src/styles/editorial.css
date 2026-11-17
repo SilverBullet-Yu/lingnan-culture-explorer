@@ -6,9 +6,10 @@
   --card:#fffdf8;
   --ink:#22333d;
   --ink-soft:#334852;
-  --muted:#68777b;
+  --muted:#5a6a6e;
   --muted-strong:#4f6268;
   --line:#d9cfbe;
+  --line-strong:#8f887a;
   --hairline:rgba(54,48,39,.14);
   --accent:#c6624b;
   --accent-deep:#9e4839;
@@ -129,7 +130,7 @@ a.card:hover,.region-card:hover,.photo-story:hover{transform:translateY(-5px);bo
 
 /* 首页样本：左侧成为“开卷照片”，右侧是内容编排。 */
 .home-sample{grid-template-columns:1.04fr .96fr;gap:28px;margin:34px 0;padding:14px;border-radius:16px;background:rgba(255,253,248,.92)}
-.home-sample-media{min-height:360px}
+.home-sample-media{min-height:360px;margin:0}
 .home-sample-media img{min-height:360px;border-radius:10px;filter:saturate(.94) contrast(1.02)}
 .home-sample-media::after{content:"岭南 · 开卷样本";position:absolute;left:16px;bottom:16px;padding:5px 8px;border:1px solid rgba(255,249,236,.45);border-radius:2px;background:rgba(24,39,45,.62);color:#fff7e6;font:11px var(--font-body);letter-spacing:.12em}
 .home-sample-body{padding:18px 16px 14px 0}
@@ -180,12 +181,12 @@ a.card:hover,.region-card:hover,.photo-story:hover{transform:translateY(-5px);bo
 .reading{color:var(--muted-strong)}
 .readings{padding:16px;border:1px solid var(--line);border-radius:7px;background:rgba(255,253,248,.72)}
 .reading-item{background:var(--paper-deep);border-radius:5px;border-top:2px solid rgba(82,109,128,.42)}
-.option{border:1px solid var(--line);border-radius:6px;background:rgba(255,253,248,.86);padding:12px 14px;transition:border-color .16s ease,background-color .16s ease,transform .08s ease}
+.option{border:1px solid var(--line-strong);border-radius:6px;background:rgba(255,253,248,.86);padding:12px 14px;transition:border-color .16s ease,background-color .16s ease,transform .08s ease}
 .option:hover{border-color:var(--jade);background:#fff;transform:translateX(2px)}
 .option.selected{border-color:var(--ink);background:#e8efe9;box-shadow:0 0 0 1px var(--ink) inset}
 .result,.qa-result{border-radius:6px;border-left:3px solid var(--jade)}
 .qa-card{margin-top:18px}
-.qa-row input,.note-area{border:1px solid var(--line);border-radius:5px;background:rgba(255,253,248,.92)}
+.qa-row input,.note-area{border:1px solid var(--line-strong);border-radius:5px;background:rgba(255,253,248,.92)}
 .qa-row input:focus,.note-area:focus{outline:0;border-color:var(--jade);box-shadow:0 0 0 3px rgba(95,136,120,.18)}
 .rec-practice{border:1px solid rgba(95,136,120,.25);border-radius:7px;background:rgba(255,253,248,.62);padding:16px}
 .rec-chip{background:var(--jade-soft);color:#3c6d5b;border-radius:3px}

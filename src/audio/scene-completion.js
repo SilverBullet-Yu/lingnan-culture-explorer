@@ -34,7 +34,7 @@ document.addEventListener('click',function(event){
   var read=event.target.closest('[data-scene-read]');
   if(read){var id=read.dataset.sceneRead;if(!step(id,'read',true))return;read.disabled=true;read.textContent='图文已确认阅读';var status=document.querySelector('[data-step-state="read"]');if(status)status.textContent='已完成';return}
   var choice=event.target.closest('[data-understanding]');
-  if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected')});choice.classList.add('selected');return}
+  if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected');x.setAttribute('aria-checked','false')});choice.classList.add('selected');choice.setAttribute('aria-checked','true');return}
   var submit=event.target.closest('[data-understanding-submit]');
   if(submit){var picked=document.querySelector('#scene-interaction .option.selected');if(!picked){var status0=document.querySelector('[data-step-state="interaction"]');if(status0)status0.textContent='请先选择一项';return}var sceneId=submit.dataset.understandingSubmit;if(!step(sceneId,'interaction',true))return;submit.disabled=true;submit.textContent='理解动作已提交';var status1=document.querySelector('[data-step-state="interaction"]');if(status1)status1.textContent='已完成';return}
   var fallback=event.target.closest('[data-scene-fallback]');

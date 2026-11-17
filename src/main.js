@@ -255,7 +255,7 @@ function bind(){
     }
     syncTaskResult(t);
   };
-  document.querySelectorAll('#task-card .option').forEach(function(x){x.onclick=function(){document.querySelectorAll('#task-card .option').forEach(function(y){y.classList.remove('selected')});x.classList.add('selected')}});
+  document.querySelectorAll('#task-card .option').forEach(function(x){x.onclick=function(){document.querySelectorAll('#task-card .option').forEach(function(y){y.classList.remove('selected');y.setAttribute('aria-checked','false')});x.classList.add('selected');x.setAttribute('aria-checked','true')}});
   document.querySelectorAll('[data-note-edit]').forEach(function(x){x.onclick=function(){setEditingNote(x.dataset.noteEdit);render()}});
   document.querySelectorAll('[data-note-cancel]').forEach(function(x){x.onclick=function(){setEditingNote('');render()}});
   document.querySelectorAll('[data-note-del]').forEach(function(x){x.onclick=function(){if(confirm('删除这条笔记？删除后不可恢复。')){delete state.notes[x.dataset.noteDel];save();render()}}});

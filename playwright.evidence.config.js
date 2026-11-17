@@ -8,4 +8,6 @@ export default defineConfig({
   testIgnore: [],
   testMatch: /evidence\.spec\.js/,
   reporter: [['list']],
+  /* 10 张整页截图含两次 reload 与三维收敛等待，继承主配置的 30s 不够 */
+  timeout: 180000,
 });

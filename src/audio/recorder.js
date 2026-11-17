@@ -223,7 +223,7 @@ document.addEventListener('click',function(e){
   document.addEventListener(ev,function(e){
     var a=e.target;if(!a||!a.classList)return;
     if(a.classList.contains('rec-src')){var box=a.closest('[data-audio-player]');if(!box)return;
-      var b=box.querySelector('.play');if(b)b.textContent=ev==='play'?'❚❚':'▶';
+      var b=box.querySelector('.play');if(b){b.textContent=ev==='play'?'❚❚':'▶';b.setAttribute('aria-pressed',String(ev==='play'));b.setAttribute('aria-label',(ev==='play'?'暂停 ':'播放 ')+((box.querySelector('.player-row span')||{}).textContent||'音频'));}
       if(ev==='ended'){var bar=box.querySelector('.bar i');if(bar)bar.style.width='0%'}}
     else if(a.classList.contains('rec-take-audio')){var row=a.closest('.record');if(!row)return;
       var btn=row.querySelector('[data-take-act="play"]');if(btn)btn.textContent=ev==='play'?'❚❚ 暂停':'▶ 播放'}
@@ -239,5 +239,6 @@ document.addEventListener('error',function(e){
 document.addEventListener('timeupdate',function(e){
   var a=e.target;if(!a||!a.classList||!a.classList.contains('rec-src'))return;
   var box=a.closest('[data-audio-player]');var bar=box&&box.querySelector('.bar i');if(!bar)return;
-  var d=a.duration;bar.style.width=(d&&isFinite(d)&&d>0)?Math.min(100,a.currentTime/d*100)+'%':'0%';
+  var d=a.duration;var pct=(d&&isFinite(d)&&d>0)?Math.min(100,a.currentTime/d*100):0;bar.style.width=pct+'%';
+  var pbar=bar.parentElement;if(pbar&&pbar.hasAttribute('role'))pbar.setAttribute('aria-valuenow',String(Math.round(pct)));
 },true);

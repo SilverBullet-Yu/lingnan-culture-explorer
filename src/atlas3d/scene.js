@@ -123,15 +123,18 @@ export async function createAtlas3D(options = {}) {
 
   const host = document.createElement('div');
   host.className = 'atlas3d-host';
-  host.setAttribute('aria-hidden', 'true');
+  /* a11y：aria-hidden 只作用于画布与标签层；贴纸层包含可聚焦链接，保持对读屏可见（审计低-2） */
   const canvas = document.createElement('canvas');
   canvas.className = 'atlas3d-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
   const labelLayer = document.createElement('div');
   labelLayer.className = 'atlas3d-labels';
+  labelLayer.setAttribute('aria-hidden', 'true');
   const stickerLayer = document.createElement('div');
   stickerLayer.className = 'atlas3d-stickers';
   const leaderSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   leaderSvg.setAttribute('class', 'atlas3d-leaders');
+  leaderSvg.setAttribute('aria-hidden', 'true');
   host.append(canvas, leaderSvg, labelLayer, stickerLayer);
 
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: true });
