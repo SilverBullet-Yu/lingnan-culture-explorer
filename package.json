@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=18"
   },
-  "description": "岭南漫游 · 阶段2 原型（Vite 工程化版）· v0.5 统一应用：潮汕入口内嵌「英歌 · 上场之前」子应用",
+  "description": "岭南游纪 · 阶段2 原型（Vite 工程化版）· v0.5 统一应用：潮汕入口内嵌「英歌 · 上场之前」子应用",
   "scripts": {
     "predev": "npm run generate",
     "dev": "vite",

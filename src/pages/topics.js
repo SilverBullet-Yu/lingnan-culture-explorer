@@ -1,5 +1,6 @@
 /* 主题索引：七类主题与地区索引等价的入口；暂无路线的主题显示明确空态。 */
 import { state, esc, routeForScene, region } from '../store.js';
+import { assetBadge } from '../asset-badges.js';
 import { TOPICS, TOPIC_ORDER, SCENE_TOPICS } from '../atlas/config.js';
 import { missingPage } from './missing.js';
 
@@ -7,7 +8,7 @@ function topicOf(s){return s.topic||SCENE_TOPICS[s.id]||'other'}
 function scenesOf(key){return state.data.scenes.filter(function(s){return topicOf(s)===key})}
 function sceneCard(s){
   var rg=region(s.region_id);var rt=routeForScene(s.id);
-  return '<a class="card topic-scene" href="#scene/'+esc(s.id)+'">'+(s.cover_image?'<img class="region-cover-image" src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'" loading="lazy" width="600" height="360">':'')+'<span class="tag">'+esc(rg?rg.name:'')+(rt?' · '+esc(rt.name):'')+'</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.narrative&&s.narrative.story?s.narrative.story.slice(0,72)+'…':'')+'</p><div class="meta"><span>进入场景 →</span></div></a>';
+  return '<a class="card topic-scene" href="#scene/'+esc(s.id)+'">'+(s.cover_image?'<img class="region-cover-image" src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'" loading="lazy" width="600" height="360">'+assetBadge(s.cover_image):'')+'<span class="tag">'+esc(rg?rg.name:'')+(rt?' · '+esc(rt.name):'')+'</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.narrative&&s.narrative.story?s.narrative.story.slice(0,72)+'…':'')+'</p><div class="meta"><span>进入场景 →</span></div></a>';
 }
 function topicIndex(){
   var cards=TOPIC_ORDER.map(function(key){

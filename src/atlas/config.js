@@ -1,9 +1,10 @@
 /* 地图静态配置：从原 atlas.js 抽出的常量，构建期脚本与运行时共用。 */
 
 export const CULTURES = {
-  guangfu: { name: '广府文化', color: '#F2994A', dark: '#D97E2B', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'yueju-stage.jpg', caption: '粤剧舞台表演 · 联合国教科文组织非遗档案', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
-  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', cardTitle: '麒麟起舞，围村同庆', place: '香港', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: ['region-mz'], photo: 'hakka-unicorn.jpeg', caption: '香港西贡坑口客家舞麒麟 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
-  chaoshan: { name: '潮汕文化', color: '#E05B4B', dark: '#C23E2E', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮州街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], photo: 'teochew-festival.jpeg', caption: '香港潮人盂兰胜会供桌 · 香港非遗办', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
+  guangfu: { name: '广府文化', color: '#B4442F', dark: '#8E3324', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'opera.svg', caption: '粤剧戏服、水袖与折扇 · 项目原创教学插图', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
+  /* 客家系首版不启用：色值 #6FBF73 / #4E9A52 本轮保持不变，待客家站开工时另选（现值对页面底 #fff7e8 仅 2.10，不达图形级 3:1）。 */
+  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', cardTitle: '麒麟起舞，围村同庆', place: '香港', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: ['region-mz'], photo: 'qilin.svg', caption: '客家舞麒麟：头饰与披布 · 项目原创示意，非现场记录', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
+  chaoshan: { name: '潮汕文化', color: '#B87A1F', dark: '#8F5D17', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮汕街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], place: '香港', photo: 'yulan.svg', caption: '盂兰胜会供桌上的供果与寿桃 · 项目原创示意，非特定会场', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
   other: { name: '其他文化区域', color: '#d7d9d2', dark: '#666e66', regions: [] }
 };
 
@@ -19,9 +20,38 @@ export const TOPIC_ORDER = ['food','nature','architecture','folk','dialect','cra
 export const TOPICS = { all:'全部主题', food:'地方饮食', nature:'自然景观', architecture:'特色建筑与历史遗迹', folk:'节庆与民俗', dialect:'方言与地方词语', craft:'非遗技艺', history:'地方历史人物与故事' };
 
 export const ATLAS_TERRITORIES = {
-  810000: { name: '香港', color: '#86b5ce', dark: '#507d9d', href: '#region/region-hk', label: '粤语与城市街区', offset: [100, 72] },
-  820000: { name: '澳门', color: '#d7bd83', dark: '#9f824e', href: '#region/region-mo', label: '中西文化与街巷', offset: [-72, 142] }
+  810000: { name: '香港', color: '#86b5ce', dark: '#507d9d', offset: [100, 72] },
+  820000: { name: '澳门', color: '#B0A3BC', dark: '#8C7F99', offset: [-72, 142] }
 };
+
+/* 文化着色不决定入口。入口状态对应种子数据，首屏无需等待种子加载。 */
+export const MAP_HELP = '选择广州或潮汕进入学习，文化贴纸可查看文化介绍';
+export const MAP_DISPLAY_ONLY = '仅地图展示';
+export const MAP_CULTURE_LABEL = '文化介绍';
+export const MAP_REGION_ENTRIES = [
+  { id: 'region-gz', name: '广州', status: 'open', codes: [440100] },
+  { id: 'region-cz', name: '潮汕', status: 'open', codes: [440500, 441500, 445100, 445200] },
+  { id: 'region-fs', name: '佛山', status: 'planned', codes: [440600] },
+  { id: 'region-mz', name: '梅州', status: 'planned', codes: [441400] },
+  { id: 'region-hk', name: ATLAS_TERRITORIES[810000].name, status: 'planned', codes: [810000] },
+  { id: 'region-mo', name: ATLAS_TERRITORIES[820000].name, status: 'planned', codes: [820000] }
+].map(function (region) {
+  const code = region.codes[0];
+  return {
+    ...region,
+    href: '#region/' + region.id,
+    label: region.status === 'open' ? '进入学习' : '地区简介',
+    color: (ATLAS_TERRITORIES[code] || CULTURES[CITY_CULTURE[code]]).color
+  };
+});
+
+const entriesByCode = Object.fromEntries(MAP_REGION_ENTRIES.flatMap(function (entry) {
+  return entry.codes.map(function (code) { return [code, entry]; });
+}));
+
+export function mapEntryFor(code) {
+  return entriesByCode[code] || null;
+}
 
 export const ATLAS_STICKERS = [
   { name: '虾饺', culture: 'guangfu', coord: [113.75, 23.58], image: 'assets/sticker-0.jpg', note: '广式早茶「一盅两件」里最常见的点心之一，薄皮包着虾仁。' },

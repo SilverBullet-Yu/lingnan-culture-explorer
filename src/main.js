@@ -164,14 +164,14 @@ function renderYinggeEmbed(sub){
   var src='yingge/index.html'+(sub?('#'+sub):'');
   app.innerHTML=shell('<div class="yingge-embed" role="region" aria-label="英歌 · 上场之前（内嵌体验）">'
     +'<div class="yingge-embed-bar">'
-    +'<a class="yingge-embed-back" href="#home">← 返回岭南文化地图</a>'
-    +'<span class="yingge-embed-title">潮汕 · 英歌 · 上场之前</span>'
+    +'<a class="yingge-embed-back" href="#home">← 返回岭南游纪文化地图</a>'
+    +'<span class="yingge-embed-title">英歌上场前 · 普宁案例拓展</span>'
     +'<a class="yingge-embed-open" href="'+esc(src)+'" target="_blank" rel="noopener">在新标签打开 ↗</a>'
     +'</div>'
     +'<iframe class="yingge-embed-frame" src="'+esc(src)+'" title="英歌 · 上场之前 —— 英歌舞互动故事"></iframe>'
     +'</div>');
   app.setAttribute('aria-busy','false');
-  document.title='英歌 · 上场之前 · 岭南漫游';
+  document.title='英歌 · 上场之前 · 岭南游纪';
   syncNav('yingge');
   var back=app.querySelector('.yingge-embed-back');if(back)back.focus({preventScroll:true});
 }
@@ -314,7 +314,7 @@ render();
 function settlePage(){
   window.scrollTo(0,0);
   var heading=app.querySelector('h1');
-  if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南漫游'}
+  if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});document.title=heading.textContent+' · 岭南游纪'}
 }
 function routeRender(){
   var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;

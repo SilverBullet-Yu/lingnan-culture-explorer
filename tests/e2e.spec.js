@@ -73,7 +73,64 @@ async function submitTask(page, sceneId) {
   await expect(page.locator('#task-result')).toBeVisible();
 }
 
- test('首屏与地区边界：广州、潮汕开放，其余四地未开放', async ({ page }) => {
+const mapRegionLinks = {
+  440100: '#region/region-gz',
+  440500: '#region/region-cz', 441500: '#region/region-cz', 445100: '#region/region-cz', 445200: '#region/region-cz',
+  440600: '#region/region-fs', 441400: '#region/region-mz', 810000: '#region/region-hk', 820000: '#region/region-mo',
+};
+
+async function expectSvgEntries(page) {
+  const areas = page.locator('.atlas-svg .atlas-region');
+  await expect(areas).toHaveCount(23);
+  const entries = await areas.evaluateAll((nodes) => Object.fromEntries(nodes.filter((node) => node.hasAttribute('href'))
+    .map((node) => [node.getAttribute('data-adcode'), node.getAttribute('href')])));
+  expect(entries).toEqual(mapRegionLinks);
+  const displayOnly = page.locator('.atlas-svg [data-adcode="440300"]');
+  await expect(displayOnly).toHaveAttribute('aria-label', /仅地图展示/);
+  expect(await displayOnly.getAttribute('tabindex')).toBeNull();
+}
+
+test('SVG 首屏与首次旋转保留全部地块，只提供指定地区入口', async ({ page }) => {
+  await page.goto(APP);
+  await expect(page.locator('#app')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.atlas-eyebrow')).toHaveText('岭南游纪 · 山海之间');
+  await expectSvgEntries(page);
+  const before = await page.locator('.atlas-surface').first().getAttribute('d');
+  await page.locator('[data-map-action="rotate-right"]').click();
+  await expect(page.locator('.atlas-surface').first()).not.toHaveAttribute('d', before);
+  await expectSvgEntries(page);
+});
+
+test('地图图例区分学习与简介，文化圈入口不冒充地区学习', async ({ page }) => {
+  await page.goto(APP);
+  const legend = page.locator('.replica-legend');
+  for (const href of new Set(Object.values(mapRegionLinks))) {
+    const kind = /-(gz|cz)$/.test(href) ? '进入学习' : '地区简介';
+    await expect(legend.locator(`a[href="${href}"]`)).toContainText(kind);
+  }
+  await expect(legend.locator('a[href^="#culture/"]')).toHaveCount(3);
+  for (const link of await legend.locator('a[href^="#culture/"]').all()) {
+    await expect(link).toContainText('文化介绍');
+  }
+  const legendRows = await legend.locator('.replica-legend-row').evaluateAll((nodes) =>
+    nodes.map((node) => [node.getAttribute('href'), node.textContent]));
+
+  await page.addInitScript(() => {
+    const create = document.createElementNS.bind(document);
+    document.createElementNS = (namespace, tag, ...options) => {
+      if (namespace === 'http://www.w3.org/2000/svg' && tag === 'svg') throw new Error('模拟地图 SVG 初始化失败');
+      return create(namespace, tag, ...options);
+    };
+  });
+  await page.reload();
+  const fallback = page.locator('.atlas-fallback');
+  await expect(fallback).toBeVisible();
+  const fallbackRows = await fallback.locator('.replica-legend-row').evaluateAll((nodes) =>
+    nodes.map((node) => [node.getAttribute('href'), node.textContent]));
+  expect(fallbackRows).toEqual(legendRows);
+});
+
+test('首屏与地区边界：广州、潮汕开放，其余四地未开放', async ({ page }) => {
   await page.goto(APP);
   await expect(page.locator('.brand')).toContainText('岭南');
   await expect(page.locator('.home-sample h2')).toContainText('骑楼柱廊：一条有瓦遮头的街');
@@ -86,7 +143,7 @@ async function submitTask(page, sceneId) {
   await expect(page.locator('h1')).toContainText('潮汕');
   await expect(page.locator('.region-status')).toHaveCount(0);
   await expect(page.locator('a[href^="#route/"]')).toHaveCount(1);
-  await expect(page.getByText('英歌上场前')).toBeVisible();
+  await expect(page.getByText('英歌上场前', { exact: true })).toBeVisible();
 });
 
 test('路线详情：两条路线各 3 个场景和 3 道任务', async ({ page }) => {
@@ -162,7 +219,7 @@ test('潮汕路线完成：无旁白场景使用文字稿替代完成', async ({
   for (const sid of ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingge-legacy']) await submitTask(page, sid);
   expect((await jsonKey(page, ROUTE_DONE))?.['route-yingge-before']).toBeTruthy();
   await page.goto(APP + '#region/region-cz');
-  await expect(page.getByText('英歌上场前')).toBeVisible();
+  await expect(page.getByText('英歌上场前', { exact: true })).toBeVisible();
 });
 
 test('删除场景记录：清除步骤和任务结果，并撤销路线成果', async ({ page }) => {

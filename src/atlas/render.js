@@ -2,7 +2,8 @@
    首屏用预计算几何（src/generated/map-default.json，静态导入）直接拼装 path，
    不执行投影运算；用户第一次旋转/缩放/俯仰/重置时才动态加载 TopoJSON（src/data/geo.topo.json）
    用 geo.js 现算，此后交互都走现算路径。两条路径产出同一套 DOM 结构与事件。 */
-import { ATLAS_STICKERS, ATLAS_TERRITORIES, CITY_LABEL_OFFSETS, TERRITORY_OFFSET_NARROW, CULTURES, VIEWBOX } from './config.js';
+import { ATLAS_STICKERS, ATLAS_TERRITORIES, CITY_LABEL_OFFSETS, TERRITORY_OFFSET_NARROW, CULTURES, VIEWBOX,
+  MAP_CULTURE_LABEL, MAP_DISPLAY_ONLY, MAP_HELP, MAP_REGION_ENTRIES, mapEntryFor } from './config.js';
 import { allFeatures, createProjection, featureProfile, ringsTextToPaths, topPath, wallsPath } from './geo.js';
 import { esc, state } from '../store.js';
 import mapDefault from '../generated/map-default.json';
@@ -15,16 +16,31 @@ var regionSurfaces={};
 
 export function disposeAtlas(){if(activeObserver){activeObserver.disconnect();activeObserver=null}}
 
+/* 图例和既有列表视图共用链接、顺序与说明。 */
+function legendRows() {
+  function row(href, name, color, label) {
+    return '<a class="replica-legend-row" href="' + href + '"><i style="background:' + color + '"></i>' + esc(name) + '<small>' + label + ' →</small></a>';
+  }
+  const regions = MAP_REGION_ENTRIES.map(function (entry) {
+    return row(entry.href, entry.name, entry.color, entry.label);
+  });
+  const cultures = Object.entries(CULTURES).filter(function ([id]) { return id !== 'other'; }).map(function ([id, culture]) {
+    return row('#culture/' + id, culture.name, culture.color, MAP_CULTURE_LABEL);
+  });
+  return regions.concat(cultures).join('')
+    + '<div class="legend-muted">其余城市 · ' + MAP_DISPLAY_ONLY + '</div>';
+}
+
 export function atlasMarkup() {
   return [
     '<section class="replica-atlas atlas-dimensional" aria-labelledby="atlas-heading">',
-    '<div class="replica-header"><span class="atlas-eyebrow">岭南漫游 · 山海之间</span>',
+    '<div class="replica-header"><span class="atlas-eyebrow">岭南游纪 · 山海之间</span>',
     '<h1 id="atlas-heading">粤港澳<span class="replica-dot"> · </span>文化地图</h1>',
-    '<div class="replica-sub"><span class="replica-tag" style="color:#8a4a10"><i style="background:#F2994A"></i>广府文化</span>',
+    '<div class="replica-sub"><span class="replica-tag" style="color:#8E3324"><i style="background:#B4442F"></i>广府文化</span>',
     '<span class="replica-tag" style="color:#2e7a33"><i style="background:#6FBF73"></i>客家文化</span>',
-    '<span class="replica-tag" style="color:#C23E2E"><i style="background:#E05B4B"></i>潮汕文化</span>',
+    '<span class="replica-tag" style="color:#8F5D17"><i style="background:#B87A1F"></i>潮汕文化</span>',
     '<span class="replica-tag" style="color:#33607f"><i style="background:#86b5ce"></i>香港</span>',
-    '<span class="replica-tag" style="color:#6a5322"><i style="background:#d7bd83"></i>澳门</span></div>',
+    '<span class="replica-tag" style="color:#4A4152"><i style="background:#B0A3BC"></i>澳门</span></div>',
     '<p class="atlas-introduction">一座城，一种生活。沿着饮食、街巷与声音，开启你的岭南文化之旅。</p></div>',
     '<div class="atlas-toolbar"><span class="atlas-view-label"><i></i><b id="atlas-view-name">立体漫游</b><small>广东 21 市 · 香港 · 澳门</small></span>',
     '<div class="atlas-controls" role="group" aria-label="地图视角控制">',
@@ -39,20 +55,16 @@ export function atlasMarkup() {
     '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">',
     '<div id="atlas3d-slot" class="atlas3d-slot"></div>',
     '<div id="replica-stickers" role="group" aria-label="文化贴纸与港澳入口"></div>',
-    '<div class="atlas-hover-label" id="atlas-hover-label" aria-hidden="true">点击地图或文化贴纸，开启探索</div>',
-    '</div></div><aside class="replica-legend" aria-label="文化圈和港澳地区入口"><h3>从这里出发</h3>',
-    '<a class="replica-legend-row" href="#culture/guangfu"><i style="background:#F2994A"></i>广府文化<small>进入 →</small></a>',
-    '<a class="replica-legend-row" href="#culture/kejia"><i style="background:#6FBF73"></i>客家文化<small>进入 →</small></a>',
-    '<a class="replica-legend-row" href="#culture/chaoshan"><i style="background:#E05B4B"></i>潮汕文化<small>进入 →</small></a>',
-    '<div class="legend-territories"><a href="#region/region-hk"><i style="background:#86b5ce"></i>香港 ↗</a><a href="#region/region-mo"><i style="background:#d7bd83"></i>澳门 ↗</a></div>',
-    '<div class="legend-muted"><i style="background:#c9cdd2"></i>其他文化区域 · 暂未开放</div></aside>',
+    '<div class="atlas-hover-label" id="atlas-hover-label" aria-hidden="true">' + MAP_HELP + '</div>',
+    '</div></div><aside class="replica-legend" aria-label="地区学习与文化介绍"><h3>从这里出发</h3>',
+    legendRows(), '</aside>',
     '<p class="replica-footer">行政轮廓展示粤港澳地理关系 · 文化分区沿用参考图的展示性归类 · 港澳标签以引线连接真实位置</p>',
     '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>'
   ].join('');
 }
 
 /* SVG 同时绘制顶面、侧壁和底座；两条路径统一为 source：
-   features[{code,name,href,color,dark,isTerritory,top,walls,label}] + stickerPoints + anchors（均为 SVG 坐标）。 */
+   features[{code,name,color,dark,top,walls,label}] + stickerPoints + anchors（均为 SVG 坐标）。 */
 export function mountAtlas() {
   const stage = document.getElementById('replica-map');
   if (!stage) return;
@@ -65,40 +77,16 @@ export function mountAtlas() {
   }
 }
 
-/* 降级视图：地图不可用时在容器内渲染与图例等价的入口列表，首屏失败与 TopoJSON 回滚失败共用。
-   列表顺序与图例一致：三个文化圈 → 可进入的地区 → 港澳；种子数据未到达时退回静态地区名。 */
-var STATIC_REGION_NAMES = { 'region-gz': '广州', 'region-fs': '佛山', 'region-cz': '潮州' };
-
+/* 首屏失败与 TopoJSON 回滚失败共用既有列表视图。 */
 function fallbackView(stage, message) {
   disposeAtlas();
-  var names = Object.assign({}, STATIC_REGION_NAMES);
-  if (state.data && state.data.regions) {
-    state.data.regions.forEach(function (region) { names[region.id] = region.name; });
-  }
-  var rows = [];
-  Object.keys(CULTURES).forEach(function (id) {
-    if (id === 'other') return; /* “其他文化区域”没有独立页面，与图例一样只作说明文字 */
-    var culture = CULTURES[id];
-    rows.push('<a class="replica-legend-row" href="#culture/' + id + '"><i style="background:' + culture.color + '"></i>' + esc(culture.name) + '<small>进入 →</small></a>');
-  });
-  Object.keys(CULTURES).forEach(function (id) {
-    var culture = CULTURES[id];
-    (culture.regions || []).forEach(function (regionId) {
-      rows.push('<a class="replica-legend-row" href="#region/' + regionId + '"><i style="background:' + culture.color + '"></i>' + esc(names[regionId] || regionId) + '<small>' + esc(culture.name) + ' →</small></a>');
-    });
-  });
-  Object.keys(ATLAS_TERRITORIES).forEach(function (code) {
-    var territory = ATLAS_TERRITORIES[code];
-    rows.push('<a class="replica-legend-row" href="' + territory.href + '"><i style="background:' + territory.color + '"></i>' + esc(territory.name) + '<small>' + esc(territory.label) + ' →</small></a>');
-  });
   var box = document.createElement('div');
   box.className = 'atlas-fallback card';
   box.setAttribute('role', 'group');
   box.setAttribute('aria-labelledby', 'atlas-fallback-title');
   box.innerHTML = '<p class="atlas-fallback-note">' + message + '</p>'
     + '<h3 id="atlas-fallback-title">从这里出发</h3>'
-    + rows.join('')
-    + '<div class="legend-muted"><i style="background:#c9cdd2"></i>其他文化区域 · 暂未开放</div>'
+    + legendRows()
     + '<a class="btn secondary" href="#regions">查看全部探索地区 →</a>';
   /* 与图例链接一致：进入任意入口前清空主题筛选，避免沿用上一次文化页的筛选状态 */
   box.addEventListener('click', function (event) {
@@ -162,7 +150,7 @@ function mountDefaultAtlas(stage) {
       compassAngle: mapDefault.compassAngle,
       features: mapDefault.features.map(function (feature) {
         const paths = ringsTextToPaths(feature.rings, depth);
-        return { code: feature.code, name: feature.name, href: feature.href, color: feature.color, dark: feature.dark, isTerritory: feature.isTerritory, top: paths.top, walls: paths.walls, label: feature.label || null };
+        return { code: feature.code, name: feature.name, color: feature.color, dark: feature.dark, top: paths.top, walls: paths.walls, label: feature.label || null };
       }),
       stickerPoints: mapDefault.stickers.map(function (sticker) { return [sticker.x, sticker.y]; }),
       anchors: anchors
@@ -191,7 +179,7 @@ function mountDefaultAtlas(stage) {
         const center = project(feature.properties.center);
         const offset = CITY_LABEL_OFFSETS[profile.code] || [0, 0];
         return {
-          code: profile.code, name: profile.name, href: profile.href, color: profile.color, dark: profile.dark, isTerritory: profile.isTerritory,
+          code: profile.code, name: profile.name, color: profile.color, dark: profile.dark,
           top: topPath(feature, project), walls: wallsPath(feature, project, depth),
           label: profile.isTerritory ? null : { x: center[0] + offset[0], y: center[1] + offset[1], text: profile.name }
         };
@@ -234,16 +222,22 @@ function mountDefaultAtlas(stage) {
       defs.append(gradient);
       floor.append(makeSvg('path', { d: feature.top, transform: 'translate(0 ' + depth + ')', fill: feature.dark, 'fill-rule': 'evenodd' }));
       sides.append(makeSvg('path', { d: feature.walls, fill: feature.dark }));
-      const link = makeSvg(feature.href ? 'a' : 'g', { class: 'atlas-region' + (feature.href ? '' : ' atlas-unavailable'), 'data-adcode': code, 'aria-label': feature.name + (feature.href ? '，进入文化介绍' : '，暂未开放') });
-      if (feature.href) { link.setAttribute('href', feature.href); link.setAttribute('tabindex', '0'); }
-      link.append(makeSvg('title', {}, feature.name + (feature.href ? ' · 点击探索' : ' · 暂未开放')));
+      const entry = mapEntryFor(code);
+      const label = feature.name + ' · ' + (entry ? entry.label : MAP_DISPLAY_ONLY);
+      const area = makeSvg(entry ? 'a' : 'g', { class: 'atlas-region' + (entry ? '' : ' atlas-unavailable'), 'data-adcode': code, 'aria-label': label });
+      if (entry) {
+        area.setAttribute('href', entry.href);
+        area.addEventListener('click', function () { state.atlas.topic = 'all'; });
+      } else {
+        area.setAttribute('role', 'img');
+      }
+      area.append(makeSvg('title', {}, label));
       const surface = makeSvg('path', { d: feature.top, class: 'atlas-surface', fill: 'url(#' + gradientId + ')', 'fill-rule': 'evenodd' });
-      link.append(surface);
+      area.append(surface);
       regionSurfaces[code] = surface;
-      link.addEventListener('click', function () { state.atlas.topic = 'all'; });
-      link.addEventListener('pointerenter', function () { document.getElementById('atlas-hover-label').textContent = feature.name + (feature.href ? ' · 点击开启文化之旅' : ' · 其他文化区域，暂未开放'); });
-      link.addEventListener('pointerleave', function () { document.getElementById('atlas-hover-label').textContent = '点击地图或文化贴纸，开启探索'; });
-      tops.append(link);
+      area.addEventListener('pointerenter', function () { document.getElementById('atlas-hover-label').textContent = label; });
+      area.addEventListener('pointerleave', function () { document.getElementById('atlas-hover-label').textContent = MAP_HELP; });
+      tops.append(area);
     });
     const shadow = makeSvg('path', { d: source.features.map(function (feature) { return feature.top; }).join(' '), transform: 'translate(12 ' + (depth + 19) + ')', fill: '#56664e', opacity: 0.24, filter: 'url(#atlas-ground-shadow)', 'pointer-events': 'none', 'aria-hidden': 'true' });
     leaderLayer = makeSvg('g', { class: 'atlas-leaders', 'pointer-events': 'none', 'aria-hidden': 'true' });
@@ -251,7 +245,7 @@ function mountDefaultAtlas(stage) {
     labelNodes = [];
     source.features.forEach(function (feature) {
       if (!feature.label) return;
-      const text = makeSvg('text', { x: feature.label.x, y: feature.label.y, class: 'atlas-city-label' + (feature.href ? '' : ' is-unavailable') }, feature.label.text);
+      const text = makeSvg('text', { x: feature.label.x, y: feature.label.y, class: 'atlas-city-label' + (mapEntryFor(feature.code) ? '' : ' is-unavailable') }, feature.label.text);
       labelLayer.append(text);
       labelNodes.push({ el: text, code: feature.code });
     });
@@ -264,7 +258,7 @@ function mountDefaultAtlas(stage) {
     const link = document.createElement('a');
     link.className = 'replica-sticker';
     link.href = '#culture/' + sticker.culture;
-    link.setAttribute('aria-label', sticker.name + '，进入' + CULTURES[sticker.culture].name);
+    link.setAttribute('aria-label', sticker.name + ' · ' + CULTURES[sticker.culture].name + ' · ' + MAP_CULTURE_LABEL);
     link.style.setProperty('--sc', CULTURES[sticker.culture].color);
     link.setAttribute('aria-describedby', 'sticker-card');
     link.innerHTML = '<span class="badge"><img src="' + sticker.image + '" alt="" width="44" height="44"></span>';
@@ -286,7 +280,7 @@ function mountDefaultAtlas(stage) {
 
   function showStickerCard(sticker, link) {
     const culture = CULTURES[sticker.culture];
-    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="--sc:' + culture.dark + '">' + esc(culture.name) + '</small><p>' + esc(sticker.note || '') + '</p>';
+    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="--sc:' + culture.dark + '">' + esc(culture.name) + ' · ' + MAP_CULTURE_LABEL + '</small><p>' + esc(sticker.note || '') + '</p>';
     stickerCard.classList.add('on');
     const stageRect = stage.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();
@@ -304,19 +298,21 @@ function mountDefaultAtlas(stage) {
   }
 
   function territoryIllustration(code) {
+    // R-5 裁决（2026-11-19）：下面这张暖金 SVG 是所有非香港行政区共用的通用装饰插画，
+    // 与各地块色（广府 #B4442F、潮汕 #B87A1F、澳门 #B0A3BC 等）不联动，
+    // 因此本轮色相改版不调整其配色，沿用原暖金。
     if (code === '810000') return '<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M10 8h28v34H10Z" fill="#75a8be" stroke="#415f72" stroke-width="2"/><path d="M14 13h20v10H14ZM14 27h20v9H14Z" fill="#fff7dc"/><path d="M8 7h32M19 3h10M24 3v4" stroke="#415f72" stroke-width="2"/><circle cx="16" cy="44" r="4" fill="#415f72"/><circle cx="32" cy="44" r="4" fill="#415f72"/><path d="M5 49h38" stroke="#879d94" stroke-width="2"/></svg>';
     return '<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M7 46V20h34v26Z" fill="#ead7a5" stroke="#8e7957" stroke-width="2"/><path d="M5 20L24 5L43 20Z" fill="#d7bd83" stroke="#8e7957" stroke-width="2"/><path d="M20 46V33a4 4 0 0 1 8 0v13M13 25v6M35 25v6M13 37v6M35 37v6" fill="#faf0d8" stroke="#8e7957" stroke-width="2"/><circle cx="24" cy="19" r="3" fill="#faf0d8"/><path d="M3 48h42" stroke="#8e7957" stroke-width="2"/></svg>';
   }
 
   const territoryElements = Object.keys(ATLAS_TERRITORIES).map(function (code) {
-    const profile = ATLAS_TERRITORIES[code];
+    const entry = mapEntryFor(code);
     const link = document.createElement('a');
     link.className = 'atlas-region-pin';
-    link.dataset.region = code === '810000' ? 'region-hk' : 'region-mo';
-    link.href = profile.href;
-    link.style.setProperty('--pin-color', profile.color);
-    link.innerHTML = '<span class="territory-art">' + territoryIllustration(code) + '</span><span><b>' + profile.name + '</b><small>' + profile.label + '</small></span><i aria-hidden="true">↗</i>';
-    link.setAttribute('aria-label', profile.name + '，查看地区介绍');
+    link.dataset.region = entry.id;
+    link.href = entry.href;
+    link.style.setProperty('--pin-color', entry.color);
+    link.innerHTML = '<span class="territory-art">' + territoryIllustration(code) + '</span><span><b>' + entry.name + '</b><small>' + entry.label + '</small></span><i aria-hidden="true">↗</i>';
     markers.append(link);
     return { code: code, element: link };
   });

@@ -1,7 +1,7 @@
 /* 地图几何的纯函数层：不依赖 DOM，构建期脚本（scripts/generate-map.mjs）
    与浏览器运行时共用同一份投影与路径代码，保证预计算结果与交互重算一致。 */
 import { feature as topoFeature } from 'topojson-client';
-import { ATLAS_TERRITORIES, CITY_CULTURE, CULTURES } from './config.js';
+import { ATLAS_TERRITORIES, CITY_CULTURE, CULTURES, mapEntryFor } from './config.js';
 
 /* 解码 TopoJSON：{gd: 广东21市 features, hkmo: 港澳 features} */
 export function topoFeatures(topo) {
@@ -19,8 +19,10 @@ export function allFeatures(topo) {
 /* 每个行政区的渲染档案：颜色、跳转目标、是否港澳 */
 export function featureProfile(feature) {
   const code = feature.properties.adcode;
+  const entry = mapEntryFor(code);
+  const href = entry ? entry.href : null;
   if (ATLAS_TERRITORIES[code]) {
-    return Object.assign({ code, isTerritory: true }, ATLAS_TERRITORIES[code]);
+    return { code, isTerritory: true, ...ATLAS_TERRITORIES[code], href };
   }
   const key = CITY_CULTURE[code] || 'other';
   const culture = CULTURES[key];
@@ -30,7 +32,7 @@ export function featureProfile(feature) {
     name: feature.properties.name.replace('市', ''),
     color: culture.color,
     dark: culture.dark,
-    href: key === 'other' ? null : '#culture/' + key
+    href
   };
 }
 

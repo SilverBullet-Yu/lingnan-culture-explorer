@@ -108,13 +108,24 @@ test('悬停拾取：按城市锚点移动指针，命中地市并更新提示�
   await expect
     .poll(async () => (await info(page)).hover, { timeout: 15000, message: '指针应拾取到广州' })
     .toBe('广州');
-  await expect(page.locator('#atlas-hover-label')).toContainText('广州');
+  await expect(page.locator('#atlas-hover-label')).toHaveText('广州 · 进入学习');
+
+  for (const [name, label, href] of [['深圳', '仅地图展示', null], ['佛山', '地区简介', '#region/region-fs']]) {
+    const city = await page.evaluate((n) => window.__atlas3dProject(n), name);
+    expect(city).not.toBeNull();
+    await page.mouse.move(city[0], city[1]);
+    await expect(page.locator('#atlas-hover-label')).toHaveText(`${name} · ${label}`);
+    const before = await page.evaluate(() => location.hash);
+    await page.mouse.click(city[0], city[1]);
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe(href ?? before);
+  }
 });
 
 test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(APP);
   await wait3D(page);
+  await page.locator('#replica-map').scrollIntoViewIfNeeded();
   const point = await page.evaluate(() => window.__atlas3dProject('广州'));
   expect(point, '应能投影广州的城市锚点').not.toBeNull();
 
@@ -128,7 +139,7 @@ test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(initialHash);
 
   await page.mouse.click(point[0], point[1]);
-  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#culture/guangfu');
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#region/region-gz');
 });
 
 test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整屏底图', async ({ page }) => {

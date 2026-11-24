@@ -2,8 +2,8 @@
    读取 public/assets/seed-data.json，校验 regions/routes/scenes/phrases/tasks/qa 之间的
    引用完整性、必填字段、内容量与音频文件；任何一条不满足就逐条打印中文错误并以 exit 1 退出。
    数据形态：顶层 {version,theme,regions[],routes[],scenes[],phrases[],tasks[],qa[]}。 */
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 var here = dirname(fileURLToPath(import.meta.url));
@@ -238,9 +238,87 @@ qa.forEach(function (q) { if (q && q.scene_id) qaByScene[q.scene_id] = (qaByScen
 });
 if (qa.length < (d.scenes || []).length * 5) errors.push('MVP 要求每个场景至少 5 条审核答疑，当前总数 ' + qa.length + ' 条');
 
+/* 非遗来源归属护栏（史文 2026-11-18 逐条回源核验结论）：
+   英歌三场景与英歌路线的来源必须是 ihchina.cn/project_details/12902（英歌·普宁英歌）。
+   同站点其他项目号（例如 13957 剪纸·辉县剪纸）不得用作英歌依据——2026-11 实际发生过 19 处张冠李戴。
+   只约束已核验项，未核验场景不拦截，避免误报阻断构建。 */
+var ICH_SOURCE_SCOPE = {
+  'scene-cz-yingge-role': ['12902'],
+  'scene-cz-yingge-team': ['12902'],
+  'scene-cz-yingge-legacy': ['12902']
+};
+var ICH_ROUTE_SOURCE_SCOPE = { 'route-yingge-before': ['12902'] };
+function ichId(url) { var m = String(url || '').match(/project_details\/(\d+)/); return m ? m[1] : null; }
+function checkIchScope(url, allowed, label) {
+  if (!allowed || !allowed.length) return;
+  var id = ichId(url);
+  if (!id) return;
+  if (allowed.indexOf(id) < 0) errors.push(label + ' 的 ihchina 项目号 ' + id + ' 不在已核验范围 [' + allowed.join(',') + '] 内');
+}
+(d.scenes || []).forEach(function (s, i) {
+  if (!s || !s.id) return;
+  checkIchScope(s.source_url, ICH_SOURCE_SCOPE[s.id], 'scenes[' + i + '](' + s.id + ')');
+});
+(d.routes || []).forEach(function (r, i) {
+  if (!r || !r.id) return;
+  checkIchScope(r.source_url, ICH_ROUTE_SOURCE_SCOPE[r.id], 'routes[' + i + '](' + r.id + ')');
+});
+(d.qa || []).forEach(function (q, i) {
+  if (!q || !q.id) return;
+  checkIchScope(q.source_url, ICH_SOURCE_SCOPE[q.scene_id], 'qa[' + i + '](' + q.id + ')');
+});
+
+/* 未引用素材盘点：public/ 下的素材会被 Vite 原样复制进 dist/，
+   「界面不引用」不等于「未发布」。这里按「种子引用 + 源码引用」做差集，
+   把清单打印出来，供素材授权台账与发布前清理对账；只报告，不阻断构建。
+   判定为启发式：仅统计常见素材扩展名，路径拼接式引用可能漏判。 */
+var ASSET_EXT = /\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)$/i;
+function listFiles(dir, base, out) {
+  var entries = [];
+  try { entries = readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+  entries.forEach(function (entry) {
+    var full = join(dir, entry.name);
+    if (entry.isDirectory()) listFiles(full, base, out);
+    else out.push(relative(base, full).split(sep).join('/'));
+  });
+  return out;
+}
+function collectBasename(text, sink) {
+  var re = /[A-Za-z0-9_\-]+\.(?:jpg|jpeg|png|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)/gi;
+  var m;
+  while ((m = re.exec(text)) !== null) sink.add(m[0].toLowerCase());
+}
+function listSrcFiles(dir, out) {
+  var entries = [];
+  try { entries = readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+  entries.forEach(function (entry) {
+    var full = join(dir, entry.name);
+    if (entry.isDirectory()) listSrcFiles(full, out);
+    else if (/\.(js|css|html|mjs)$/i.test(entry.name)) out.push(full);
+  });
+  return out;
+}
+var referenced = new Set();
+collectBasename(JSON.stringify(d), referenced);
+listSrcFiles(join(root, 'src'), []).forEach(function (f) {
+  try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
+});
+var assetDirs = [join(root, 'public', 'assets'), join(root, 'public', 'yingge', 'assets')];
+var assetFiles = [];
+assetDirs.forEach(function (dir) { listFiles(dir, root, assetFiles); });
+var unreferenced = assetFiles.filter(function (rel) {
+  if (!ASSET_EXT.test(rel)) return false;
+  var base = rel.split('/').pop().toLowerCase();
+  return !referenced.has(base);
+}).sort();
+
 if (errors.length) {
   console.error('[check-seed] 种子数据自查未通过，共 ' + errors.length + ' 处：');
   errors.forEach(function (m) { console.error('  - ' + m); });
   process.exit(1);
 }
 console.log('[check-seed] 种子数据自查通过：' + (d.regions || []).length + ' 个区域（已开放 ' + openActual.length + ' / 未开放 ' + plannedActual.length + '）、' + (d.routes || []).length + ' 条路线、' + (d.scenes || []).length + ' 个场景、' + (d.phrases || []).length + ' 条表达、' + (d.tasks || []).length + ' 个任务、' + qa.length + ' 条答疑；引用、音频、内容量与内容边界检查通过。');
+if (unreferenced.length) {
+  console.log('[check-seed] 未引用素材盘点：' + unreferenced.length + ' 个（public/ 下会被原样复制进 dist/，仅报告不阻断）：');
+  unreferenced.forEach(function (f) { console.log('  - ' + f); });
+}

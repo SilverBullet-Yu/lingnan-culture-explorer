@@ -1,5 +1,6 @@
 /* 路线页：路线列表与单条路线详情（进度、场景时间线、任务入口与路线笔记） */
 import { state, isDone, scene, region, taskFor, fmtDate, fav, esc, TASK_TYPES, routes, routeById } from '../store.js';
+import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 
 function routeProgress(r){
@@ -10,7 +11,7 @@ function routeProgress(r){
 function routeCard(r){
   var p=routeProgress(r);var doneAt=state.routeDone[r.id];
   var status=doneAt?'已完成':p.done?'进行中':'未开始';
-  var cover=r.cover_image?'<img class="region-cover-image" src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" loading="lazy" width="600" height="360">':'';
+  var cover=r.cover_image?'<img class="region-cover-image" src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" loading="lazy" width="600" height="360">'+assetBadge(r.cover_image):'';
   return '<a class="card route-card" href="#route/'+esc(r.id)+'">'+cover+'<span class="tag">'+esc(r.theme_name||'文化路线')+'</span><h3>'+esc(r.name)+'</h3><p>'+esc(r.description||'')+'</p><div class="meta"><span>'+p.total+' 个场景 · 约 '+esc(r.estimated_minutes||30)+' 分钟</span><span>'+p.done+'/'+p.total+' · '+status+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></a>';
 }
 function routeList(){

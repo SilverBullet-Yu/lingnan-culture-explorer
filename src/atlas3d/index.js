@@ -4,7 +4,7 @@
    —— 降级：URL 带 ?map=svg 时强制走现有 SVG 地图；3D 初始化失败也自动回退 SVG。 */
 import { createAtlas3D } from './scene.js';
 import { poseFor, cityForRegion } from './poses.js';
-import { CULTURES } from '../atlas/config.js';
+import { CULTURES, MAP_DISPLAY_ONLY, MAP_HELP } from '../atlas/config.js';
 import { state, scene as sceneById, routeById, region as regionById, isDone } from '../store.js';
 
 let atlas = null;
@@ -54,15 +54,12 @@ function progressSummary(){
 function onHover(name, detail){
   const label = document.getElementById('atlas-hover-label');
   const status = document.getElementById('atlas-status');
-  let text = '点击地图或文化贴纸，开启探索';
-  if (name){
-    const entry = detail && detail.entry;
-    text = name + (entry && entry.href ? ' · 点击开启文化之旅' : ' · 其他文化区域，暂未开放');
-  }
+  const entry = detail && detail.entry;
+  const text = name ? name + ' · ' + (entry ? entry.label : MAP_DISPLAY_ONLY) : MAP_HELP;
   if (label) label.textContent = text;
   if (status) status.textContent = text;
 }
-/* 点击地市块 → 跳到该文化圈/地区页（与 SVG 地图的入口一致） */
+/* 仅有入口的地块可跳转地区页，与 SVG 地图一致。 */
 function onSelect(hit){
   if (!hit || !hit.entry || !hit.entry.href) return;
   window.location.hash = hit.entry.href.slice(1);

@@ -5,7 +5,7 @@
    区别于试点：DOM 标签/贴纸改用相机矩阵直接投影，不再需要 echarts-gl 那套内部相机 API。 */
 import * as THREE from 'three/webgpu';
 import { feature as topoFeature } from 'topojson-client';
-import { CULTURES, CITY_CULTURE, ATLAS_TERRITORIES } from '../atlas/config.js';
+import { CULTURES, CITY_CULTURE, ATLAS_TERRITORIES, ATLAS_STICKERS, MAP_CULTURE_LABEL, mapEntryFor } from '../atlas/config.js';
 
 /* 世界坐标：1° ≈ 8 单位；z 轴朝北为负 */
 const LON0 = 113.5, LAT0 = 23.1, S = 8;
@@ -22,8 +22,6 @@ const PLATE_BOUNDS = [109.3, 19.9, 117.75, 25.9];
 const LABEL_OFFSETS = { 820000: [30, 22] };   /* 澳门引出偏移 */
 const LEADER_SET = { 820000: 1 };
 const STICKER_CITY = { '虾饺':'广州', '肠粉':'江门', '烧鹅':'茂名', '酿豆腐':'河源', '盐焗鸡':'惠州', '围龙屋':'梅州', '工夫茶':'潮州', '牛肉丸':'汕头', '蚝烙':'汕尾' };
-const STICKER_IMG = { '虾饺':'sticker-0.jpg', '肠粉':'sticker-1.jpg', '烧鹅':'sticker-2.jpg', '酿豆腐':'sticker-3.jpg', '盐焗鸡':'sticker-4.jpg', '围龙屋':'sticker-5.jpg', '工夫茶':'sticker-6.jpg', '牛肉丸':'sticker-7.jpg', '蚝烙':'sticker-8.jpg' };
-const STICKER_CULTURE = { '虾饺':'guangfu', '肠粉':'guangfu', '烧鹅':'guangfu', '酿豆腐':'kejia', '盐焗鸡':'kejia', '围龙屋':'kejia', '工夫茶':'chaoshan', '牛肉丸':'chaoshan', '蚝烙':'chaoshan' };
 
 function stripName(n){ return String(n).replace(/特别行政区$/, '').replace(/市$/, ''); }
 function polysOf(geom){ return geom.type === 'MultiPolygon' ? geom.coordinates : [geom.coordinates]; }
@@ -82,15 +80,6 @@ function poleCenter(geom){
     }
   }
   return bestPt;
-}
-
-/* 地区档案：与 SVG 地图同一套入口口径（文化圈 → #culture/，港澳 → #region/，其余无入口） */
-function profileFor(code){
-  const territory = ATLAS_TERRITORIES[code];
-  if (territory) return { href: territory.href, label: territory.label, name: territory.name };
-  const key = CITY_CULTURE[code];
-  if (!key || key === 'other') return { href: null, label: '其他文化区域，暂未开放', name: '' };
-  return { href: '#culture/' + key, label: CULTURES[key].name, name: CULTURES[key].name };
 }
 
 function makeMaterial(color, opts){
@@ -320,14 +309,16 @@ export async function createAtlas3D(options = {}) {
   }
 
   /* —— 贴纸（DOM 层，跟随相机投影；悬停地市才亮出） —— */
-  for (const name of Object.keys(STICKER_CITY)){
+  for (const { name, culture, image } of ATLAS_STICKERS){
     const city = byName[STICKER_CITY[name]];
     if (!city) continue;
     const el = document.createElement('a');
     el.className = 'atlas3d-sticker';
-    el.href = '#culture/' + STICKER_CULTURE[name];
-    el.setAttribute('aria-label', name + '，进入' + CULTURES[STICKER_CULTURE[name]].name);
-    el.innerHTML = '<span class="badge"><img src="assets/' + STICKER_IMG[name] + '" alt="" width="44" height="44"></span>';
+    el.href = '#culture/' + culture;
+    const label = name + ' · ' + CULTURES[culture].name + ' · ' + MAP_CULTURE_LABEL;
+    el.setAttribute('aria-label', label);
+    el.title = label;
+    el.innerHTML = '<span class="badge"><img src="' + image + '" alt="" width="44" height="44"></span>';
     el.style.display = 'none';
     stickerLayer.appendChild(el);
     stickers.push({ name: name, city: city.name, coord: city.coord, el, visible: false, shown: false });
@@ -444,7 +435,7 @@ export async function createAtlas3D(options = {}) {
     const hits = raycaster.intersectObjects(landMeshes, false);
     if (!hits.length) return null;
     const hit = hits[0];
-    return { name: hit.object.userData.name, code: hit.object.userData.code, entry: profileFor(hit.object.userData.code),
+    return { name: hit.object.userData.name, code: hit.object.userData.code, entry: mapEntryFor(hit.object.userData.code),
       lon: hit.point.x / S + LON0, lat: LAT0 - hit.point.z / S };
   }
   function setHover(name, detail){
@@ -486,7 +477,7 @@ export async function createAtlas3D(options = {}) {
     drag = null;
     if (!interactive || wasDrag) return;
     const hit = pickAt(event.clientX, event.clientY);
-    if (hit) onSelect(hit);
+    if (hit?.entry) onSelect(hit);
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('pointerleave', () => setHover(null, null));
