@@ -5,7 +5,7 @@
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
     <rdf:Description>
       <dc:title xmlns:dc="http://purl.org/dc/elements/1.1/">岭南游纪 · 首页选站地图（重绘 r2）</dc:title>
-      <dc:source xmlns:dc="http://purl.org/dc/elements/1.1/">教学内部样机 assets/guangdong.js（上游发布者与许可待确认，见 素材来源.md）</dc:source>
+      <dc:source xmlns:dc="http://purl.org/dc/elements/1.1/">教学内部样机 assets/guangdong.js（上游发布者与许可待确认，见 docs/素材与授权/素材来源.md）</dc:source>
       <dc:rights xmlns:dc="http://purl.org/dc/elements/1.1/">内部演示用；公开前须完成来源与许可复核</dc:rights>
     </rdf:Description>
   </rdf:RDF>

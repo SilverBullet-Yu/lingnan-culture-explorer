@@ -3,6 +3,7 @@ import { state, esc, safeUrl, routes } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { yinggeEntry } from './yingge-entry.js';
+import { routeCard } from './route-card.js';
 
 export function regionPage(id){
   var r=state.data.regions.find(function(region){return region.id===id});if(!r)return missingPage('地区');
@@ -21,7 +22,7 @@ export function regionPage(id){
     content=(id==='region-cz'?yinggeEntry():'')+'<div class="head"><div><h2>从这里开始的路线</h2><p>选择一条路线，按场景顺序进入学习；每个场景包含图文卡、方言表达与文化任务。</p></div></div>'
       +(regionRoutes.length?'<div class="grid">'+regionRoutes.map(function(rt){
         var count=(rt.scene_ids||[]).filter(function(sid){var s=state.data.scenes.find(function(x){return x.id===sid});return s&&s.region_id===id}).length;
-        return '<a class="card route-card" href="#route/'+esc(rt.id)+'">'+(rt.cover_image?'<img class="region-cover-image" src="'+esc(rt.cover_image)+'" alt="'+esc(rt.cover_caption||rt.name)+'" loading="lazy" width="600" height="360">'+assetBadge(rt.cover_image):'')+'<span class="tag">'+esc(rt.theme_name||'文化路线')+'</span><h3>'+esc(rt.name)+'</h3><p>'+esc(rt.description||'')+'</p><div class="meta"><span>'+count+' 个'+esc(r.name)+'场景 · 约 '+esc(rt.estimated_minutes||30)+' 分钟</span><span>进入路线 →</span></div></a>';
+        return routeCard(rt, {regionName:r.name, sceneCount:count});
       }).join('')+'</div>':'<div class="empty">这里的路线正在筹备中。</div>');
   }
   return '<section class="region-overview"><div class="crumb"><a href="#home">文化地图</a> / <a href="#regions">探索地区</a> / '+esc(r.name)+'</div>'+intro+content+'</section>';

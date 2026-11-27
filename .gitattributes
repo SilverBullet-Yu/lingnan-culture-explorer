@@ -1,0 +1,7 @@
+# Keep copied classroom resources byte-identical on Windows and Linux.
+/public/**/*.svg text eol=lf
+/public/assets/seed-data.json text eol=lf
+/public/learning/index.html text eol=lf
+/public/yingge/assets/seed-data.json text eol=crlf
+/index.html text eol=crlf
+/yingge/index.html text eol=crlf

@@ -1,3 +1,4 @@
+import { journalHeading } from './journal-shell.js';
 /* 主题索引：七类主题与地区索引等价的入口；暂无路线的主题显示明确空态。 */
 import { state, esc, routeForScene, region } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
@@ -23,4 +24,13 @@ function topicDetail(key){
   return '<div class="crumb"><a href="#home">文化地图</a> / <a href="#topics">主题索引</a> / '+esc(TOPICS[key])+'</div><div class="head"><div><span class="tag">主题</span><h1>'+esc(TOPICS[key])+'</h1><p>'+(list.length?'这个主题下的场景来自不同路线，可按兴趣直接进入。':'该主题暂无路线。')+'</p></div><a class="btn secondary" href="#topics">← 返回主题索引</a></div>'
     +(list.length?'<div class="grid">'+list.map(sceneCard).join('')+'</div>':'<div class="empty"><h2>该主题暂无路线</h2><p>可以去建筑与民俗主题看看已有场景，或从地区索引进入。</p><a class="btn" href="#topics">换一个主题</a> <a class="btn secondary" href="#regions">按地区浏览</a></div>');
 }
-export function topicsPage(key){return key?topicDetail(key):topicIndex()}
+function journalIndex(){
+  const groups=TOPIC_ORDER.map(key=>({key,list:scenesOf(key)})),open=groups.filter(g=>g.list.length);
+  const strips=open.map(({key,list})=>{
+    const route=routeForScene(list[0].id),area=region(list[0].region_id),img=route?.cover_image||list[0].cover_image;
+    const rows=list.map((s,i)=>{const [title,...sub]=s.title.split('：');return '<a class="scene" href="#scene/'+esc(s.id)+'"><span class="idx">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(title)+'</strong><span class="subtitle">'+esc(sub.join('：'))+'</span><span aria-hidden="true">↗</span></a>'}).join('');
+    return '<article class="strip"><figure><img src="'+esc(img)+'" alt="'+esc(route?.cover_caption||list[0].cover_caption||list[0].title)+'"></figure><div class="subject"><small>'+esc(area?.name||'')+' · '+esc(area?.culture_name||'')+'</small><h2><a href="#topics/'+esc(key)+'">'+esc(TOPICS[key])+'</a></h2><p>'+esc(route?.name||'')+' · '+list.length+' 个场景</p></div><div class="sceneList">'+rows+'</div></article>';
+  }).join('');
+  return journalHeading('主题索引','按主题寻访','选一个感兴趣的场景，直接出发。')+'<div class="tagrow"><span>开放学习</span><small>'+open.length+' 个主题　/　'+open.reduce((n,g)=>n+g.list.length,0)+' 个场景</small></div>'+strips+'<div class="reserved"><b>筹备中的主题</b>'+groups.filter(g=>!g.list.length).map(g=>'<a href="#topics/'+esc(g.key)+'">'+esc(TOPICS[g.key])+'</a>').join('')+'</div>';
+}
+export function topicsPage(key,desktop=false){return key?topicDetail(key):desktop?journalIndex():topicIndex()}

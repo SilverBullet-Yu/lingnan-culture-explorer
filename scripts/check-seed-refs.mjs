@@ -268,7 +268,7 @@ function checkIchScope(url, allowed, label) {
   checkIchScope(q.source_url, ICH_SOURCE_SCOPE[q.scene_id], 'qa[' + i + '](' + q.id + ')');
 });
 
-/* 未引用素材盘点：public/ 下的素材会被 Vite 原样复制进 dist/，
+/* 未引用素材盘点：public/ 下的素材可能随构建分发（以复制过滤规则为准），
    「界面不引用」不等于「未发布」。这里按「种子引用 + 源码引用」做差集，
    把清单打印出来，供素材授权台账与发布前清理对账；只报告，不阻断构建。
    判定为启发式：仅统计常见素材扩展名，路径拼接式引用可能漏判。 */
@@ -300,7 +300,8 @@ function listSrcFiles(dir, out) {
 }
 var referenced = new Set();
 collectBasename(JSON.stringify(d), referenced);
-listSrcFiles(join(root, 'src'), []).forEach(function (f) {
+var entryFiles = ['index.html', 'yingge/index.html', 'public/learning/index.html', 'public/yingge/assets/seed-data.json'].map(function (f) { return join(root, f); });
+listSrcFiles(join(root, 'yingge', 'src'), listSrcFiles(join(root, 'src'), entryFiles)).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
 var assetDirs = [join(root, 'public', 'assets'), join(root, 'public', 'yingge', 'assets')];
@@ -319,6 +320,6 @@ if (errors.length) {
 }
 console.log('[check-seed] 种子数据自查通过：' + (d.regions || []).length + ' 个区域（已开放 ' + openActual.length + ' / 未开放 ' + plannedActual.length + '）、' + (d.routes || []).length + ' 条路线、' + (d.scenes || []).length + ' 个场景、' + (d.phrases || []).length + ' 条表达、' + (d.tasks || []).length + ' 个任务、' + qa.length + ' 条答疑；引用、音频、内容量与内容边界检查通过。');
 if (unreferenced.length) {
-  console.log('[check-seed] 未引用素材盘点：' + unreferenced.length + ' 个（public/ 下会被原样复制进 dist/，仅报告不阻断）：');
+  console.log('[check-seed] 未引用素材盘点：' + unreferenced.length + ' 个（按文件名未检出引用，不等同于未分发或可删除）：');
   unreferenced.forEach(function (f) { console.log('  - ' + f); });
 }

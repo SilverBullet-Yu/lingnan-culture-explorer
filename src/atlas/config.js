@@ -24,6 +24,20 @@ export const ATLAS_TERRITORIES = {
   820000: { name: '澳门', color: '#B0A3BC', dark: '#8C7F99', offset: [-72, 142] }
 };
 
+/* 完整地图的纸本色板：浅色用于地块与色标，深色用于侧壁、描边与标记。 */
+export const ATLAS_PAPER_PALETTE = {
+  guangfu: { color: '#ecd2bf', dark: '#966748' },
+  kejia: { color: '#d5e1c4', dark: '#677752' },
+  chaoshan: { color: '#ecdcb2', dark: '#927238' },
+  other: { color: '#dfe0d2', dark: '#686d5e' },
+  810000: { color: '#bfd4df', dark: '#536f88' },
+  820000: { color: '#d6c9df', dark: '#786185' },
+};
+
+export function atlasPaperFor(code) {
+  return ATLAS_PAPER_PALETTE[code] || ATLAS_PAPER_PALETTE[CITY_CULTURE[code] || 'other'];
+}
+
 /* 文化着色不决定入口。入口状态对应种子数据，首屏无需等待种子加载。 */
 export const MAP_HELP = '选择广州或潮汕进入学习，文化贴纸可查看文化介绍';
 export const MAP_DISPLAY_ONLY = '仅地图展示';

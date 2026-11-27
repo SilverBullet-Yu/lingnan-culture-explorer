@@ -9,6 +9,7 @@ export function regionCard(r){
   /* 首版不加载未开放地区的封面照片（授权未落地，且会随构建一并分发）：改纯色占位 + 图标 + 「未开放」标签。
      open 地区照常渲染 cover_image；planned 地区即使 seed 里配了 cover_image 也不输出 <img>。 */
   var cover=r.cover_image&&!locked?'<img class="region-cover-image" src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" loading="lazy" width="600" height="360">'+assetBadge(r.cover_image):'<div class="region" style="background:'+esc(r.color)+'" aria-hidden="true">'+esc(r.icon)+'</div>';
+  if(!locked&&r.cover_image&&r.cover_caption)cover+='<p class="muted">'+esc(r.cover_caption)+'</p>';
   var statusTag=locked?'<span class="region-status">未开放</span>':'';
   var meta=count?('<span>'+routeCount+' 条路线 · '+count+' 个学习场景</span>'):'<span>学习场景准备中</span>';
   var action=locked?'<a href="#region/'+esc(r.id)+'">查看简介 →</a>':'<a href="#region/'+esc(r.id)+'">进入 '+esc(r.name)+' →</a>';

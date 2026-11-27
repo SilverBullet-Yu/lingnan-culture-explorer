@@ -3,7 +3,7 @@
    不执行投影运算；用户第一次旋转/缩放/俯仰/重置时才动态加载 TopoJSON（src/data/geo.topo.json）
    用 geo.js 现算，此后交互都走现算路径。两条路径产出同一套 DOM 结构与事件。 */
 import { ATLAS_STICKERS, ATLAS_TERRITORIES, CITY_LABEL_OFFSETS, TERRITORY_OFFSET_NARROW, CULTURES, VIEWBOX,
-  MAP_CULTURE_LABEL, MAP_DISPLAY_ONLY, MAP_HELP, MAP_REGION_ENTRIES, mapEntryFor } from './config.js';
+  MAP_CULTURE_LABEL, MAP_DISPLAY_ONLY, MAP_HELP, MAP_REGION_ENTRIES, ATLAS_PAPER_PALETTE, atlasPaperFor, mapEntryFor } from './config.js';
 import { allFeatures, createProjection, featureProfile, ringsTextToPaths, topPath, wallsPath } from './geo.js';
 import { esc, state } from '../store.js';
 import mapDefault from '../generated/map-default.json';
@@ -16,31 +16,49 @@ var regionSurfaces={};
 
 export function disposeAtlas(){if(activeObserver){activeObserver.disconnect();activeObserver=null}}
 
+function swatch(key) {
+  const paper = atlasPaperFor(key);
+  return '<i style="background:' + paper.color + ';--swatch-line:' + paper.dark + '" aria-hidden="true"></i>';
+}
+
 /* 图例和既有列表视图共用链接、顺序与说明。 */
 function legendRows() {
-  function row(href, name, color, label) {
-    return '<a class="replica-legend-row" href="' + href + '"><i style="background:' + color + '"></i>' + esc(name) + '<small>' + label + ' →</small></a>';
+  function row(href, name, key, label) {
+    return '<a class="replica-legend-row" href="' + href + '">' + swatch(key) + esc(name) + '<small>' + label + ' →</small></a>';
   }
   const regions = MAP_REGION_ENTRIES.map(function (entry) {
-    return row(entry.href, entry.name, entry.color, entry.label);
+    return row(entry.href, entry.name, entry.codes[0], entry.label);
   });
   const cultures = Object.entries(CULTURES).filter(function ([id]) { return id !== 'other'; }).map(function ([id, culture]) {
-    return row('#culture/' + id, culture.name, culture.color, MAP_CULTURE_LABEL);
+    return row('#culture/' + id, culture.name, id, MAP_CULTURE_LABEL);
   });
   return regions.concat(cultures).join('')
     + '<div class="legend-muted">其余城市 · ' + MAP_DISPLAY_ONLY + '</div>';
 }
 
-export function atlasMarkup() {
+export function atlasMarkup({ immersive=false, heading='', markers='', overlays='' }={}) {
+  if (immersive) return '<section class="replica-atlas immersive-home" aria-labelledby="atlas-heading">'+heading+overlays+
+    '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">'+
+    '<div id="atlas3d-slot" class="atlas3d-slot"></div><div id="replica-stickers" hidden></div>'+markers+
+    '<div id="atlas-hover-label" aria-hidden="true" hidden>'+MAP_HELP+'</div></div></div>'+
+    '<div class="n-key"><button type="button" aria-expanded="false" aria-controls="home-legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>图例与地区</button>'+
+    '<aside class="n-key-list replica-legend" id="home-legend" aria-label="地区学习与文化介绍" hidden>'+legendRows()+'</aside></div>'+
+    '<div class="n-tools" role="group" aria-label="地图控制">'+
+    '<span id="atlas-view-name" class="sr-only">立体漫游</span>'+
+    '<button type="button" data-map-action="zoom-out" aria-label="缩小地图">−</button><output id="atlas-zoom" aria-label="地图缩放比例">100%</output>'+
+    '<button type="button" data-map-action="zoom-in" aria-label="放大地图">+</button><button type="button" data-map-action="reset" aria-label="重置地图视角">复位</button>'+
+    '<button type="button" class="n-more" aria-expanded="false" aria-controls="home-views">视角</button><div class="n-extra" id="home-views" hidden>'+
+    '<button type="button" data-map-action="rotate-left" aria-label="地图向左旋转">↶</button><button type="button" data-map-action="rotate-right" aria-label="地图向右旋转">↷</button>'+
+    '<button type="button" data-map-action="tilt" aria-pressed="true">立体视角</button></div></div>'+
+    '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>';
   return [
     '<section class="replica-atlas atlas-dimensional" aria-labelledby="atlas-heading">',
     '<div class="replica-header"><span class="atlas-eyebrow">岭南游纪 · 山海之间</span>',
     '<h1 id="atlas-heading">粤港澳<span class="replica-dot"> · </span>文化地图</h1>',
-    '<div class="replica-sub"><span class="replica-tag" style="color:#8E3324"><i style="background:#B4442F"></i>广府文化</span>',
-    '<span class="replica-tag" style="color:#2e7a33"><i style="background:#6FBF73"></i>客家文化</span>',
-    '<span class="replica-tag" style="color:#8F5D17"><i style="background:#B87A1F"></i>潮汕文化</span>',
-    '<span class="replica-tag" style="color:#33607f"><i style="background:#86b5ce"></i>香港</span>',
-    '<span class="replica-tag" style="color:#4A4152"><i style="background:#B0A3BC"></i>澳门</span></div>',
+    '<div class="replica-sub">' + ['guangfu', 'kejia', 'chaoshan', 810000, 820000].map(function (key) {
+      const name = (CULTURES[key] || ATLAS_TERRITORIES[key]).name;
+      return '<span class="replica-tag">' + swatch(key) + esc(name) + '</span>';
+    }).join('') + '</div>',
     '<p class="atlas-introduction">一座城，一种生活。沿着饮食、街巷与声音，开启你的岭南文化之旅。</p></div>',
     '<div class="atlas-toolbar"><span class="atlas-view-label"><i></i><b id="atlas-view-name">立体漫游</b><small>广东 21 市 · 香港 · 澳门</small></span>',
     '<div class="atlas-controls" role="group" aria-label="地图视角控制">',
@@ -94,6 +112,12 @@ function fallbackView(stage, message) {
   });
   var section = stage.closest('.replica-atlas');
   if (section) section.classList.add('atlas-fallback-active');
+  const notebook = stage.querySelector('.n-markers');
+  if(notebook?.childElementCount){
+    // 移动原节点，保留已绑定的手记行为与焦点返回目标。
+    for(const pin of notebook.querySelectorAll('.n-marker'))pin.hidden=false;
+    box.querySelector('h3').after(notebook);
+  }
   stage.replaceChildren(box);
   /* 视角控件此时无对象可操作：禁用避免空点击，文案同步为列表状态 */
   document.querySelectorAll('[data-map-action]').forEach(function (button) {
@@ -117,13 +141,14 @@ function fallbackView(stage, message) {
 
 /* 首屏默认路径：预计算数据 + SVG 构建，由 mountAtlas 兜底调用 */
 function mountDefaultAtlas(stage) {
+  const immersive = !!stage.closest('.immersive-home');
   const namespace = 'http://www.w3.org/2000/svg';
   const markers = document.getElementById('replica-stickers');
   const view = Object.assign({}, mapDefault.view);
   let source = defaultSource();
   let topoData = null;
   let leaderLayer;
-  const svg = makeSvg('svg', { viewBox: VIEWBOX, class: 'atlas-svg', role: 'group', 'aria-label': '粤港澳立体交互地图，含广东21市、香港与澳门' });
+  const svg = makeSvg('svg', { viewBox: VIEWBOX, class: 'atlas-svg', role: 'group', 'aria-label': (immersive ? '粤港澳文化地图，含广东21市、香港与澳门' : '粤港澳立体交互地图，含广东21市、香港与澳门') });
   stage.prepend(svg);
 
   function makeSvg(tag, attributes, text) {
@@ -181,7 +206,7 @@ function mountDefaultAtlas(stage) {
         return {
           code: profile.code, name: profile.name, color: profile.color, dark: profile.dark,
           top: topPath(feature, project), walls: wallsPath(feature, project, depth),
-          label: profile.isTerritory ? null : { x: center[0] + offset[0], y: center[1] + offset[1], text: profile.name }
+          label: profile.isTerritory && !immersive ? null : { x: center[0] + offset[0], y: center[1] + offset[1], text: profile.name }
         };
       }),
       stickerPoints: ATLAS_STICKERS.map(function (sticker) { return project(sticker.coord); }),
@@ -190,19 +215,20 @@ function mountDefaultAtlas(stage) {
   }
 
   function drawMap() {
+    if (!stage.isConnected) return;
     const depth = source.depth;
     const defs = makeSvg('defs');
     const filter = makeSvg('filter', { id: 'atlas-ground-shadow', x: '-20%', y: '-30%', width: '150%', height: '160%' });
     filter.append(makeSvg('feGaussianBlur', { stdDeviation: 10 }));
     defs.append(filter);
     const pattern = makeSvg('pattern', { id: 'atlas-sea-grid', width: 44, height: 28, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-10)' });
-    pattern.append(makeSvg('path', { d: 'M44 0H0V28', fill: 'none', stroke: '#a9cfc7', 'stroke-width': 0.7, opacity: 0.42 }));
+    pattern.append(makeSvg('path', { d: 'M44 0H0V28', fill: 'none', stroke: '#c6b89d', 'stroke-width': 0.7, opacity: 0.42 }));
     defs.append(pattern);
     const floor = makeSvg('g', { class: 'atlas-floor-layer', 'aria-hidden': 'true', 'pointer-events': 'none' });
     const sides = makeSvg('g', { class: 'atlas-side-layer', 'aria-hidden': 'true', 'pointer-events': 'none' });
     const tops = makeSvg('g', { class: 'atlas-top-layer' });
     const background = makeSvg('g', { 'aria-hidden': 'true', 'pointer-events': 'none' });
-    background.append(makeSvg('ellipse', { cx: 580, cy: 420, rx: 490, ry: 245, fill: '#e3eee5', opacity: 0.76 }));
+    background.append(makeSvg('ellipse', { cx: 580, cy: 420, rx: 490, ry: 245, fill: '#efe9d8', opacity: 0.48 }));
     background.append(makeSvg('ellipse', { cx: 580, cy: 420, rx: 490, ry: 245, fill: 'url(#atlas-sea-grid)' }));
     background.append(makeSvg('text', { x: 850, y: 652, class: 'atlas-sea-label' }, '南 海'));
     background.append(makeSvg('path', { d: 'M819 672q14-10 28 0t28 0M899 650q12-8 24 0t24 0', class: 'atlas-wave' }));
@@ -215,13 +241,14 @@ function mountDefaultAtlas(stage) {
     regionSurfaces = {};
     source.features.forEach(function (feature) {
       const code = feature.code;
+      const paper = atlasPaperFor(code);
       const gradientId = 'atlas-top-' + code;
       const gradient = makeSvg('linearGradient', { id: gradientId, x1: '0%', y1: '0%', x2: '40%', y2: '100%' });
-      gradient.append(makeSvg('stop', { offset: '0%', 'stop-color': mixColor(feature.color, 0.18) }));
-      gradient.append(makeSvg('stop', { offset: '100%', 'stop-color': feature.color }));
+      gradient.append(makeSvg('stop', { offset: '0%', 'stop-color': mixColor(paper.color, 0.08) }));
+      gradient.append(makeSvg('stop', { offset: '100%', 'stop-color': paper.color }));
       defs.append(gradient);
-      floor.append(makeSvg('path', { d: feature.top, transform: 'translate(0 ' + depth + ')', fill: feature.dark, 'fill-rule': 'evenodd' }));
-      sides.append(makeSvg('path', { d: feature.walls, fill: feature.dark }));
+      floor.append(makeSvg('path', { d: feature.top, transform: 'translate(0 ' + depth + ')', fill: paper.dark, 'fill-rule': 'evenodd' }));
+      sides.append(makeSvg('path', { d: feature.walls, fill: paper.dark }));
       const entry = mapEntryFor(code);
       const label = feature.name + ' · ' + (entry ? entry.label : MAP_DISPLAY_ONLY);
       const area = makeSvg(entry ? 'a' : 'g', { class: 'atlas-region' + (entry ? '' : ' atlas-unavailable'), 'data-adcode': code, 'aria-label': label });
@@ -244,12 +271,19 @@ function mountDefaultAtlas(stage) {
     const labelLayer = makeSvg('g', { class: 'atlas-label-layer', 'pointer-events': 'none', 'aria-hidden': 'true' });
     labelNodes = [];
     source.features.forEach(function (feature) {
-      if (!feature.label) return;
-      const text = makeSvg('text', { x: feature.label.x, y: feature.label.y, class: 'atlas-city-label' + (mapEntryFor(feature.code) ? '' : ' is-unavailable') }, feature.label.text);
+      let label = feature.label;
+      if (immersive && ATLAS_TERRITORIES[feature.code]) {
+        const [x,y]=source.anchors[feature.code], macau=String(feature.code)==='820000';
+        label={x:x+(macau?33:12),y:y+(macau?24:3),text:ATLAS_TERRITORIES[feature.code].name};
+        if(macau)leaderLayer.append(makeSvg('path',{ d:'M'+x+','+y+'L'+(x+24)+','+(y+20), fill:'none', stroke:'#5e6d62', 'stroke-width':1.3, 'vector-effect':'non-scaling-stroke' }));
+      }
+      if (!label) return;
+      const text = makeSvg('text', { x: label.x, y: label.y, class: 'atlas-city-label' + (mapEntryFor(feature.code) ? '' : ' is-unavailable') }, label.text);
       labelLayer.append(text);
       labelNodes.push({ el: text, code: feature.code });
     });
-    svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer, labelLayer);
+    if (immersive) svg.replaceChildren(defs, tops, leaderLayer, labelLayer);
+    else svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer, labelLayer);
     placeMarkers();
     updateControls();
   }
@@ -259,7 +293,7 @@ function mountDefaultAtlas(stage) {
     link.className = 'replica-sticker';
     link.href = '#culture/' + sticker.culture;
     link.setAttribute('aria-label', sticker.name + ' · ' + CULTURES[sticker.culture].name + ' · ' + MAP_CULTURE_LABEL);
-    link.style.setProperty('--sc', CULTURES[sticker.culture].color);
+    link.style.setProperty('--sc', ATLAS_PAPER_PALETTE[sticker.culture].dark);
     link.setAttribute('aria-describedby', 'sticker-card');
     link.innerHTML = '<span class="badge"><img src="' + sticker.image + '" alt="" width="44" height="44"></span>';
     link.addEventListener('click', function () { state.atlas.topic = 'all'; });
@@ -280,7 +314,7 @@ function mountDefaultAtlas(stage) {
 
   function showStickerCard(sticker, link) {
     const culture = CULTURES[sticker.culture];
-    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="--sc:' + culture.dark + '">' + esc(culture.name) + ' · ' + MAP_CULTURE_LABEL + '</small><p>' + esc(sticker.note || '') + '</p>';
+    stickerCard.innerHTML = '<b>' + esc(sticker.name) + '</b><small style="--sc:' + ATLAS_PAPER_PALETTE[sticker.culture].dark + '">' + esc(culture.name) + ' · ' + MAP_CULTURE_LABEL + '</small><p>' + esc(sticker.note || '') + '</p>';
     stickerCard.classList.add('on');
     const stageRect = stage.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();
@@ -311,7 +345,7 @@ function mountDefaultAtlas(stage) {
     link.className = 'atlas-region-pin';
     link.dataset.region = entry.id;
     link.href = entry.href;
-    link.style.setProperty('--pin-color', entry.color);
+    link.style.setProperty('--pin-color', atlasPaperFor(code).dark);
     link.innerHTML = '<span class="territory-art">' + territoryIllustration(code) + '</span><span><b>' + entry.name + '</b><small>' + entry.label + '</small></span><i aria-hidden="true">↗</i>';
     markers.append(link);
     return { code: code, element: link };
@@ -325,6 +359,17 @@ function mountDefaultAtlas(stage) {
     function screenPoint(xy) {
       const point = new DOMPoint(xy[0], xy[1]).matrixTransform(matrix);
       return [point.x - rectangle.left, point.y - rectangle.top];
+    }
+    if(immersive){
+      if(stage.classList.contains('atlas3d-mode'))return;
+      const points={};
+      for(const n of labelNodes){
+        if(n.code===440100||n.code===445200||n.code==='440100'||n.code==='445200'){
+          points[n.code]=screenPoint([+n.el.getAttribute('x'),+n.el.getAttribute('y')]);
+        }
+      }
+      stage.dispatchEvent(new CustomEvent('atlas:layout',{detail:{points,labels:labelNodes.map(n=>n.el),north:source.compassAngle}}));
+      return;
     }
     ATLAS_STICKERS.forEach(function (sticker, index) {
       const point = screenPoint(source.stickerPoints[index]);
@@ -342,9 +387,10 @@ function mountDefaultAtlas(stage) {
       const y = Math.min(rectangle.height - 42, anchor[1] + offset[1]);
       territory.element.style.left = x + 'px'; territory.element.style.top = y + 'px';
       const actual = source.anchors[territory.code];
+      const paper = atlasPaperFor(territory.code);
       const endpoint = new DOMPoint(rectangle.left + x, rectangle.top + y).matrixTransform(matrix.inverse());
-      leaderLayer.append(makeSvg('path', { d: 'M' + actual[0] + ',' + actual[1] + 'L' + endpoint.x + ',' + endpoint.y, fill: 'none', stroke: profile.dark, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': '4 4' }));
-      leaderLayer.append(makeSvg('circle', { cx: actual[0], cy: actual[1], r: 5.5, fill: profile.color, stroke: '#fffdf8', 'stroke-width': 2 }));
+      leaderLayer.append(makeSvg('path', { d: 'M' + actual[0] + ',' + actual[1] + 'L' + endpoint.x + ',' + endpoint.y, fill: 'none', stroke: paper.dark, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': '4 4' }));
+      leaderLayer.append(makeSvg('circle', { cx: actual[0], cy: actual[1], r: 5.5, fill: paper.color, stroke: '#fffdf8', 'stroke-width': 2 }));
     });
     placeCityLabels();
     /* 字体加载与首帧布局会改变贴纸名字行的高度，等它们稳定后补测一次，避免边缘漏判 */

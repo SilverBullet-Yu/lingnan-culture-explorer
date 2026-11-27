@@ -1,0 +1,145 @@
+/* 桌面手记：来自已确认的 desktop-route-journal 预览；所有规则仅作用于正式手记容器。 */
+.jdesk * {box-sizing:border-box}
+body:has(.jdesk) {margin:0;font:16px/1.5 'Microsoft YaHei','PingFang SC',sans-serif;background:radial-gradient(ellipse at 52% 36%,#f6f5e8b3,transparent 72%),repeating-linear-gradient(90deg,#566d4c14 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,#566d4c14 0 1px,transparent 1px 56px),#eaeedf;min-height:100vh}
+.jdesk a, .jdesk button, .jdesk summary {color:inherit;font:inherit}
+.jdesk a {text-decoration:none}
+.jdesk button, .jdesk summary {cursor:pointer}
+.jdesk a:focus-visible, .jdesk button:focus-visible, .jdesk summary:focus-visible {outline:3px solid #913f30;outline-offset:3px}
+.jdesk [hidden] {display:none!important}
+.jdesk {max-width:1600px;margin:auto;padding:30px clamp(30px,3.25vw,62px) 18px}
+.jdesk .jtop, .jdesk .controls, .jdesk .brand, .jdesk .foliohead, .jdesk .actionline, .jdesk .tagrow, .jdesk .jfoot {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.jdesk .brand {justify-content:flex-start;gap:10px;font-weight:700;letter-spacing:.09em}
+.jdesk .brand b {background:#913f30;color:#fff7e9;display:grid;place-items:center;width:31px;height:31px;font:700 20px KaiTi,serif;border-radius:2px}
+.jdesk .brand i {height:13px;border-left:1px solid #819680}
+.jdesk .controls {gap:10px}
+.jdesk .paperbtn {display:block;background:#fbf8eb;border:1px solid #a8b39c;border-radius:3px;padding:10px 15px;font-weight:700;box-shadow:0 3px 7px #304e2d12}
+.jdesk details {position:relative}
+.jdesk summary {list-style:none}
+.jdesk summary::-webkit-details-marker {display:none}
+.jdesk .jtop nav {position:absolute;z-index:8;right:0;min-width:145px;background:#fbf8eb;padding:7px 12px;border:1px solid #a8b39c;box-shadow:0 5px 12px #233d301c}
+.jdesk .jtop nav a {display:block;padding:8px;border-bottom:1px solid #d6d9c7}
+.jdesk .jtop nav [aria-current], .jdesk .here {color:#913f30;font-weight:700}
+.jdesk .hero {position:relative;display:flex;align-items:center;justify-content:space-between;margin:20px 0 18px;border-bottom:1px solid #899d86;padding:4px 0 16px;min-height:135px}
+.jdesk .kicker, .jdesk .foliohead, .jdesk .subject small, .jdesk .tagrow, .jdesk .idx {font-size:13px;letter-spacing:.10em}
+.jdesk .kicker, .jdesk .subject small, .jdesk .idx {color:#913f30;font-weight:700}
+.jdesk .kicker i {display:inline-block;width:30px;border-top:1px solid #aa796a;vertical-align:middle;margin:0 7px}
+.jdesk .hero h1, .jdesk h2, .jdesk h3 {font-family:KaiTi,STKaiti,SimSun,serif}
+.jdesk .hero h1 {font-size:clamp(48px,4.1vw,72px);letter-spacing:.06em;line-height:1.06;margin:6px 0 8px}
+.jdesk .hero p, .jdesk .subject p, .jdesk .it-body p, .jdesk .muted {color:#4e6254;margin:0}
+.jdesk .atlas {position:relative;width:162px;height:111px;margin-right:18px;opacity:.8}
+.jdesk .atlas img {width:100%;height:100%;object-fit:contain}
+.jdesk .atlas span {position:absolute;right:-4px;top:0;color:#334e40;font-size:12px;text-align:center}
+.jdesk .tagrow {margin:0 0 10px;font-weight:700}
+.jdesk .tagrow small {font-size:12px;color:#4e6254}
+.jdesk .strip {display:grid;grid-template-columns:20% 26% 1fr;background:#fbf8eb;border:1px solid #a8b39c;border-radius:2px;margin:10px 0;overflow:hidden}
+.jdesk .strip figure, .jdesk .itinerary figure {margin:0;position:relative;overflow:hidden}
+.jdesk .strip img, .jdesk .itinerary img, .jdesk .bookphoto img {width:100%;height:100%;display:block;object-fit:cover}
+.jdesk .strip figure {height:155px}
+.jdesk .subject {align-self:center;padding:10px 20px}
+.jdesk .subject h2, .jdesk .it-body h2 {font-size:clamp(23px,2.3vw,38px);line-height:1.1;margin:6px 0 8px}
+.jdesk .subject p {font-size:14px}
+.jdesk .sceneList {align-self:center;margin:0 18px;border-left:1px solid #c7cdbb;padding-left:18px}
+.jdesk .scene {display:grid;grid-template-columns:22px auto 1fr auto;align-items:center;gap:9px;min-height:42px;font-size:15px}
+.jdesk .scene+.scene {border-top:1px solid #c8cebb}
+.jdesk .scene:hover, .jdesk .records a:hover, .jdesk .jtop nav a:hover {color:#913f30}
+.jdesk .subtitle {color:#55685b;font-size:13px}
+.jdesk .reserved {padding:13px 0;color:#526459;font-size:14px;display:flex;gap:18px;flex-wrap:wrap}
+.jdesk .reserved b {color:#3e5346}
+.jdesk .pair {display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.jdesk .itinerary, .jdesk .bookmark {background:#fbf8eb;border:1px solid #a8b39c;box-shadow:3px 4px 0 #cdd6bf;border-radius:2px;overflow:hidden}
+.jdesk .itinerary figure {height:clamp(130px,13vw,195px)}
+.jdesk figcaption {font-size:11px}
+.jdesk .itinerary figcaption {position:absolute;bottom:0;left:0;background:#fbf8ebe8;padding:2px 7px;color:#394b3e}
+.jdesk .it-body {padding:16px 23px 18px}
+.jdesk .foliohead {font-weight:700;color:#596a5e;font-size:12px}
+.jdesk .it-body h2 {font-size:32px}
+.jdesk .stops {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0;border-block:1px solid #c8ceba;padding:11px 0}
+.jdesk .stops span {font-size:14px;font-weight:700}
+.jdesk .stops b {display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e0e7d6;color:#344e3f;font:12px Georgia,serif;margin-right:5px}
+.jdesk .actionline small {color:#55665b}
+.jdesk .cta {display:inline-flex;background:#2e4d3d;color:#fff9e9;padding:10px 14px;border-radius:2px;font-weight:700}
+.jdesk .cta:hover {background:#203d2f}
+.jdesk .rule {color:#4e6254;font-size:14px;margin:16px 0}
+.jdesk .bookmark {display:grid;grid-template-columns:minmax(180px,25%) 1fr;position:relative}
+.jdesk .bookphoto {margin:0;min-height:230px}
+.jdesk .bookphoto img {max-height:290px}
+.jdesk .bookbody {padding:20px 30px}
+.jdesk .bookbody h2 {font-size:34px;line-height:1.15;margin:8px 0}
+.jdesk .track {display:flex;align-items:center;margin:20px 0 18px;gap:14px}
+.jdesk .track span {font-size:14px}
+.jdesk .track span+span:before {content:'—';color:#a6b19c;margin-right:14px}
+.jdesk .track .now {color:#913f30;font-weight:bold}
+.jdesk .sample {border:1px solid #b6bda7;background:#eaf0df;padding:2px 8px;letter-spacing:0}
+.jdesk .records {display:flex;gap:30px;align-items:center;border-block:1px solid #aab69f;margin:20px 0 0;padding:14px 0;color:#526657;font-size:15px}
+.jdesk .records b {color:#293f33}
+.jdesk .records a {text-decoration:underline;margin-left:auto}
+.jdesk .jfoot {margin-top:18px;border-top:1px solid #a8b39c;padding-top:10px;color:#56685b;font-size:12px}
+.jdesk .tabs {display:flex;gap:18px}
+.jdesk .tabs a:hover {text-decoration:underline}
+.jdesk .compare {font-size:12px;color:#526657;text-decoration:underline}
+.jdesk .crumb2 {display:flex;gap:12px;align-items:center;margin:22px 0 12px;color:#526657;font-size:13px}
+.jdesk .crumb2 a {text-decoration:underline;text-underline-offset:4px}
+.jdesk .crumb2 i {font-style:normal;color:#9ba990}
+.jdesk .triphead, .jdesk .scenehead {padding:5px 0 16px;border-bottom:1px solid #899d86}
+.jdesk .triphead h1, .jdesk .scenehead h1 {font:700 clamp(38px,3.65vw,60px)/1.12 KaiTi,STKaiti,SimSun,serif;margin:8px 0;letter-spacing:.05em}
+.jdesk .triptitle, .jdesk .journeycap, .jdesk .waypoint, .jdesk .endcap, .jdesk .navigator {display:flex;align-items:center;gap:14px}
+.jdesk .triptitle {justify-content:space-between}
+.jdesk .triptitle span, .jdesk .journeycap small, .jdesk .working, .jdesk .specimen figcaption, .jdesk .msg {color:#526657;font-size:13px}
+.jdesk .triphead p, .jdesk .station p {margin:4px 0;color:#4e6254}
+.jdesk .journeycap {justify-content:space-between;margin:18px 0 6px}
+.jdesk .journey {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
+.jdesk .station {display:block;background:#fbf8eb;border:1px solid #acb79e;border-radius:2px;overflow:hidden}
+.jdesk .station:hover {border-color:#913f30}
+.jdesk .waypoint {padding:8px 14px;font-size:12px}
+.jdesk .waypoint b {color:#913f30;font:700 19px Georgia,serif}
+.jdesk .waypoint span {flex:1;border-top:1px dashed #a7b39a}
+.jdesk .station img {display:block;width:100%;height:clamp(105px,9vw,150px);object-fit:cover}
+.jdesk .stationcopy {padding:10px 15px 12px}
+.jdesk .station h2 {font-size:26px;margin:0}
+.jdesk .stationcopy strong {display:block;margin-top:8px;color:#36553f;font-size:13px}
+.jdesk .logbar {display:grid;grid-template-columns:1fr 1.4fr auto;align-items:center;gap:20px;background:#f8f6e9;border-block:1px solid #a8b39c;margin-top:18px;padding:14px 18px}
+.jdesk .logbar p {margin:4px 0;font-size:14px}
+.jdesk .logbar progress {height:7px;width:95%;accent-color:#36553f}
+.jdesk .working {margin:8px 0}
+.jdesk .navigator {flex-wrap:wrap;margin:12px 0 0}
+.jdesk .navigator a {font-size:13px;padding:5px 12px;border:1px solid #a9b49f;border-radius:2px}
+.jdesk .navigator [aria-current] {background:#2e4d3d;color:#fbf8eb}
+.jdesk .field {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:#fbf8eb;border:1px solid #a8b39c;margin:16px 0}
+.jdesk .specimen {margin:0;align-self:start;padding:15px}
+.jdesk .specimen img {display:block;width:100%;height:clamp(180px,16vw,285px);object-fit:contain;background:#e7eadc}
+.jdesk .specimen figcaption {margin-top:6px;font-size:12px}
+.jdesk .eyewitness {padding:16px 22px;border-left:1px solid #bbc4ae}
+.jdesk .eyewitness small {color:#913f30;letter-spacing:.12em}
+.jdesk .eyewitness h2, .jdesk .fieldnotes h2 {font-size:27px;margin:4px 0}
+.jdesk .eyewitness p {line-height:1.75;margin:6px 0}
+.jdesk .observe {margin:11px 0;padding-top:9px;border-top:1px dashed #bbc4ae;font-size:14px}
+.jdesk .observe b {color:#913f30;margin-right:12px}
+.jdesk .spage button {display:inline-block;font-size:14px}
+.jdesk .fieldnotes {display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.jdesk .fieldnotes article, .jdesk .quiz {padding:16px 19px;background:#fbf8eb;border:1px solid #acb79e}
+.jdesk .fieldnotes p {margin:6px 0}
+.jdesk .sound {display:grid;gap:3px;margin:9px 0}
+.jdesk .sound audio {max-width:100%;height:34px}
+.jdesk .sound small {font-size:12px;color:#526657}
+.jdesk .source {margin:10px 0}
+.jdesk .source summary, .jdesk .textbtn {color:#36553f;font-weight:700}
+.jdesk .textbtn {background:transparent;border:0;text-decoration:underline;padding:3px 0;text-underline-offset:4px}
+.jdesk .spage .q {font-size:22px}
+.jdesk .spage fieldset {border:0;padding:0;margin:8px 0}
+.jdesk .spage fieldset label {display:block;margin:4px 0;padding:4px 8px;background:#eef0e4;cursor:pointer}
+.jdesk .spage input {accent-color:#2e4d3d}
+.jdesk .quiz {margin-top:16px}
+.jdesk .endcap {margin:18px 0}
+.jdesk .msg {margin-left:8px}
+.jdesk .sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jdesk button:disabled {cursor:default;opacity:.7}
+body:has(.jdesk)>header, body:has(.jdesk)>footer{display:none}
+body:has(.jdesk)>main{max-width:none;width:100%;padding:0;margin:0}
+body:has(.jdesk) .atlas3d-host.is-ambient{visibility:hidden}
+.jdesk{color:#283c32;letter-spacing:normal;line-height:1.5;--ink:#283c32;--muted:#4e6254;--card:#fbf8eb;--line:#a8b39c;--line-strong:#8e9d87;--accent:#2e4d3d;--r-card:2px;--r-btn:2px}
+.jdesk .jtop{position:relative;z-index:4;background:none;box-shadow:none;border:0;height:auto;padding:0;backdrop-filter:none}
+.jdesk .jtop .brand{box-shadow:none;background:transparent;padding:0}.jdesk .jtop .brand b{margin:0}
+.jdesk .jtop nav{display:block;top:calc(100% + 5px);z-index:8}.jdesk .jtop nav a,.jdesk .jtop nav button{width:100%;text-align:left;margin:0;border-radius:0}.jdesk .jtop nav button{background:none;border:0;padding:8px}
+.jdesk .hero{display:flex;position:relative;top:auto;height:auto;min-height:135px;padding:4px 0 16px;background:none;box-shadow:none;backdrop-filter:none;z-index:auto;border:0;border-bottom:1px solid #899d86}.jdesk .hero h1:after{display:none}.jdesk .hero p{max-width:none;font-size:16px}.jdesk .hero .atlas{display:block;min-height:0;background:none;border:0;padding:0}
+.jdesk header.triphead,.jdesk header.scenehead{display:block;position:static;min-height:0;height:auto;background:transparent;backdrop-filter:none;box-shadow:none;border:0;border-bottom:1px solid #899d86;padding:5px 0 16px}.jdesk .triptitle h1{flex-shrink:0}
+.jdesk .jfoot{padding:10px 0 0;background:none}.jdesk .jfoot a{text-decoration:underline;text-underline-offset:3px}.jdesk .btn,.jdesk .mini-btn,.jdesk .option,.jdesk .card{border-radius:2px}.jdesk .btn.secondary{color:var(--ink)}.jdesk progress{accent-color:#36553f}.jdesk [hidden]{display:none!important}

@@ -5,7 +5,7 @@
    区别于试点：DOM 标签/贴纸改用相机矩阵直接投影，不再需要 echarts-gl 那套内部相机 API。 */
 import * as THREE from 'three/webgpu';
 import { feature as topoFeature } from 'topojson-client';
-import { CULTURES, CITY_CULTURE, ATLAS_TERRITORIES, ATLAS_STICKERS, MAP_CULTURE_LABEL, mapEntryFor } from '../atlas/config.js';
+import { CULTURES, CITY_CULTURE, ATLAS_TERRITORIES, atlasPaperFor, ATLAS_STICKERS, MAP_CULTURE_LABEL, mapEntryFor } from '../atlas/config.js';
 
 /* 世界坐标：1° ≈ 8 单位；z 轴朝北为负 */
 const LON0 = 113.5, LAT0 = 23.1, S = 8;
@@ -210,7 +210,8 @@ export async function createAtlas3D(options = {}) {
   const bounds = [minLon - PAD, minLat - PAD, maxLon + PAD, maxLat + PAD];
   const trayW = sx(bounds[2]) - sx(bounds[0]);
   const trayD = sy(bounds[3]) - sy(bounds[1]);
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(trayW, TRAY_H, trayD), makeMaterial('#e3d7bd', { flatShading: false }));
+  const trayColor = '#e3d7bd';
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(trayW, TRAY_H, trayD), makeMaterial(trayColor, { flatShading: false }));
   tray.position.set((sx(bounds[0]) + sx(bounds[2])) / 2, -TRAY_H / 2, -(sy(bounds[1]) + sy(bounds[3])) / 2);
   scene.add(tray);
   /* 沙盘落在海面上的柔和投影：canvas 透明 → 投影直接压在舞台的渐变海面上 */
@@ -236,6 +237,14 @@ export async function createAtlas3D(options = {}) {
      完成场景后该市地块抬高并提亮（t 为 0→1 的动画进度） */
   const landGroups = {};
   const cityLift = {};
+  let paperMap = false;
+  let surfaceOnly = false;
+  const markerCities = new Set([440100,445200]);
+  const warmLight = new THREE.Color('#fff0d2');
+  function landColors(color){
+    const cap = new THREE.Color(color), wall = new THREE.Color(darken(color, 0.7));
+    return { cap, wall, hotCap: cap.clone().lerp(warmLight, 0.3), hotWall: wall.clone().lerp(warmLight, 0.16) };
+  }
   for (const f of features){
     const code = f.properties.adcode;
     const culture = CULTURES[CITY_CULTURE[code]] || CULTURES.other;
@@ -247,10 +256,7 @@ export async function createAtlas3D(options = {}) {
     const wallMat = makeMaterial(darken(color, 0.7));
     const group = landGroups[code] || (landGroups[code] = {
       code: code, name: f.properties.name, parts: [],
-      baseColor: new THREE.Color(color), wallBase: new THREE.Color(darken(color, 0.7)),
-      /* 提亮保留文化分区本色：只向暖白轻推，再叠一层暖金自发光（避免洗成白色块） */
-      hotColor: new THREE.Color(color).lerp(new THREE.Color('#fff0d2'), 0.3),
-      wallHot: new THREE.Color(darken(color, 0.7)).lerp(new THREE.Color('#fff0d2'), 0.16),
+      colors: landColors(color), paper: landColors(atlasPaperFor(code).color),
       t: 0, targetT: 0, lift: 1, maxLift: 0.55
     });
     for (const poly of polysOf(f.geometry)){
@@ -258,15 +264,51 @@ export async function createAtlas3D(options = {}) {
         depth, bevelEnabled: !flat, bevelSize: 0.1, bevelThickness: 0.08, bevelSegments: 1, curveSegments: 1
       });
       geo.rotateX(-Math.PI / 2);
+      // ExtrudeGeometry 的首组由等量的下盖和上盖组成；第二组为侧壁与倒角。
+      // 首页只提交上盖给渲染器/拾取器；完整顶点仍用于原有相机取景。
+      const fullGroups=geo.groups.slice();
+      const lids=fullGroups[0], topCount=lids.count/2;
+      const topStart=lids.start+topCount;
+      const position=geo.getAttribute('position'), normal=geo.getAttribute('normal');
+      const topY=position.getY(topStart);
+      if (fullGroups.length!==2 || lids.materialIndex!==0 || lids.count%6 || fullGroups[1].materialIndex!==1 || geo.index) throw new Error('Unexpected atlas extrusion groups');
+      for(let i=topStart;i<topStart+topCount;i++){
+        if(Math.abs(position.getY(i)-topY)>1e-5 || normal.getY(i)<.999)throw new Error('Unexpected atlas top face');
+      }
       const mesh = new THREE.Mesh(geo, [capMat, wallMat]);
       mesh.position.y = flat ? 0 : -EMBED;
       mesh.userData = { name: f.properties.name, code: code, flat: flat };
       scene.add(mesh);
       allMeshes.push(mesh);
-      group.parts.push({ mesh: mesh, capMat: capMat, wallMat: wallMat });
+      group.parts.push({ mesh, capMat, wallMat, fullGroups, topStart, topCount });
       if (!flat) landMeshes.push(mesh);
     }
   }
+
+  function strokeGeometry(points){
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    return geo;
+  }
+  const homeOutline = [], homeBoundaries = [], homeSegments = new Map();
+  const coordKey = p => p[0].toFixed(7)+','+p[1].toFixed(7);
+  for(const f of features){
+    const y=f.properties.flat ? FLAT_H+.06 : LAND_H-EMBED+.16;
+    for(const poly of polysOf(f.geometry))for(const ring of poly)for(let i=1;i<ring.length;i++){
+      const a=ring[i-1], b=ring[i], ka=coordKey(a), kb=coordKey(b);
+      const key=ka<kb?ka+'/'+kb:kb+'/'+ka;
+      let edge=homeSegments.get(key);
+      if(!edge){ edge={a,b,y,codes:new Set()};homeSegments.set(key,edge); }
+      edge.y=Math.max(edge.y,y);edge.codes.add(f.properties.adcode);
+    }
+  }
+  for(const {a,b,y,codes} of homeSegments.values()){
+    (codes.size>1?homeBoundaries:homeOutline).push(sx(a[0]),y,-sy(a[1]),sx(b[0]),y,-sy(b[1]));
+  }
+  const homeStrokes=[[homeOutline,'#776b54',.73],[homeBoundaries,'#71634d',.46]].map(([points,color,opacity])=>{
+    const line=new THREE.LineSegments(strokeGeometry(points),new THREE.LineBasicMaterial({color,opacity,transparent:true,depthWrite:false}));
+    line.visible=false;scene.add(line);return line;
+  });
 
   /* —— 地区边界白线 —— */
   const borderPts = [];
@@ -282,7 +324,8 @@ export async function createAtlas3D(options = {}) {
   const borderGeo = new THREE.BufferGeometry();
   borderGeo.setAttribute('position', new THREE.Float32BufferAttribute(borderPts, 3));
   const borderMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 });
-  scene.add(new THREE.LineSegments(borderGeo, borderMat));
+  const originalStrokes=new THREE.LineSegments(borderGeo,borderMat);
+  scene.add(originalStrokes);
 
   /* —— 城市名标签（DOM 层） —— */
   const byName = {};
@@ -405,10 +448,11 @@ export async function createAtlas3D(options = {}) {
         moving = true;
       }
       g.lift = 1 + g.maxLift * g.t;
+      const colors = paperMap ? g.paper : g.colors;
       g.parts.forEach(function (part){
         part.mesh.scale.y = g.lift;
-        part.capMat.color.copy(g.baseColor).lerp(g.hotColor, g.t);
-        part.wallMat.color.copy(g.wallBase).lerp(g.wallHot, g.t);
+        part.capMat.color.copy(colors.cap).lerp(colors.hotCap, g.t);
+        part.wallMat.color.copy(colors.wall).lerp(colors.hotWall, g.t);
         if (part.capMat.emissive){
           part.capMat.emissive.set('#ffb14d');
           part.capMat.emissiveIntensity = 0.34 * g.t;
@@ -598,7 +642,7 @@ export async function createAtlas3D(options = {}) {
       sticker.visible = p.z < 1 && p.x > -40 && p.x < w + 40 && p.y > -40 && p.y < h + 40;
       /* 卡片只在悬停时亮出，且整屏底图模式（interactive=false）一律不显示——
          否则跳页后悬停态残留，卡片会挂在背景底图上跟着镜头飞 */
-      sticker.shown = interactive && sticker.city === hoverName && sticker.visible;
+      sticker.shown = !surfaceOnly && interactive && sticker.city === hoverName && sticker.visible;
       if (sticker.shown){ sticker._ax = p.x; sticker._ay = p.y; items.push(sticker); }
     }
     /* 防重叠只在真实显示的卡片之间推挤：隐藏贴纸不参与，
@@ -643,6 +687,20 @@ export async function createAtlas3D(options = {}) {
     }
   }
 
+  function syncHomeMarkers(){
+    if(!surfaceOnly)return;
+    const stage=host.closest('.atlas-stage');
+    if(!stage?.isConnected)return;
+    const points={};
+    for(const c of cities){
+      if(!markerCities.has(Number(c.code)))continue;
+      const h=LAND_H-EMBED+((cityLift[c.name]||1)-1)*LAND_H;
+      const p=project(c.coord[0],c.coord[1],h);
+      points[c.code]=[p.x,p.y];
+    }
+    stage.dispatchEvent(new CustomEvent('atlas:layout',{detail:{points,labels:cities.map(c=>c.el),north:cur.azim}}));
+  }
+
   /* —— 渲染循环（按需渲染） —— */
   let last = performance.now();
   renderer.setAnimationLoop(() => {
@@ -672,6 +730,7 @@ export async function createAtlas3D(options = {}) {
     camera.lookAt(cur.target);
     camera.updateMatrixWorld();
     updateOverlays();
+    syncHomeMarkers();
     renderer.render(scene, camera);
     frames++;
   });
@@ -684,8 +743,27 @@ export async function createAtlas3D(options = {}) {
     backend: backend,
     setPose: applyPose,
     setRoutePath: setRoutePath,
-    /* 整屏底图模式：边界白线调暗，避免像渲染故障；舞台模式保持清晰 */
-    setAmbient(on){ borderMat.opacity = on ? 0.26 : 0.92; borderMat.needsUpdate = true; dirty = true; },
+    /* 画布跨路由复用；纸本材质只在完整地图舞台启用。 */
+    setAmbient(on, paper = false, topOnly = false){
+      if(surfaceOnly!==topOnly){
+        surfaceOnly=topOnly;
+        for(const g of Object.values(landGroups))for(const {mesh,fullGroups,topStart,topCount} of g.parts){
+          const geo=mesh.geometry;geo.clearGroups();
+          if(topOnly){geo.addGroup(topStart,topCount,0);geo.setDrawRange(topStart,topCount);}
+          else{fullGroups.forEach(g=>geo.addGroup(g.start,g.count,g.materialIndex));geo.setDrawRange(0,Infinity);}
+        }
+        tray.visible=shadowPlane.visible=originalStrokes.visible=!topOnly;
+        homeStrokes.forEach(line=>{line.visible=topOnly;});
+      }
+      if (paperMap !== paper){
+        paperMap = paper;
+        tray.material.color.set(paper ? '#eee6d3' : trayColor);
+        borderMat.color.set(paper ? '#887a62' : '#ffffff');
+      }
+      borderMat.opacity = on ? 0.26 : paper ? 0.78 : 0.92;
+      borderMat.needsUpdate = true;
+      dirty = true;
+    },
     setProgress: setProgress,
     cityHeight(name){
       for (const code in landGroups) if (landGroups[code].name === name) return +landGroups[code].lift.toFixed(3);
@@ -697,7 +775,7 @@ export async function createAtlas3D(options = {}) {
     /* 路由切换时清掉悬停态：底图模式收不到指针事件，不清会导致提示条与卡片残留上一城 */
     clearHover(){ setHover(null, null); },
     resize,
-    info(){ return { backend: backend, frames: frames, pose: pose.key, hover: hoverName, ready: true,
+    info(){ return { backend: backend, frames: frames, surfaceOnly, pose: pose.key, hover: hoverName, ready: true,
       routeNodes: routeGroup ? routeGroup.children.length : 0, routePoints: routeGroup ? routeGroup.children[0].geometry.parameters.path.points.length : 0,
       camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) },
       target: { x: +cur.target.x.toFixed(2), z: +cur.target.z.toFixed(2) }, radius: +cur.radius.toFixed(2), elev: +cur.elev.toFixed(2) }; },

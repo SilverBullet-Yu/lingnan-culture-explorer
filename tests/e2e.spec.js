@@ -90,8 +90,8 @@ async function expectSvgEntries(page) {
   expect(await displayOnly.getAttribute('tabindex')).toBeNull();
 }
 
-test('SVG 首屏与首次旋转保留全部地块，只提供指定地区入口', async ({ page }) => {
-  await page.goto(APP);
+test('完整地图 SVG 首次进入与旋转保留全部地块，只提供指定地区入口', async ({ page }) => {
+  await page.goto(APP + '#atlas');
   await expect(page.locator('#app')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.atlas-eyebrow')).toHaveText('岭南游纪 · 山海之间');
   await expectSvgEntries(page);
@@ -102,7 +102,7 @@ test('SVG 首屏与首次旋转保留全部地块，只提供指定地区入口'
 });
 
 test('地图图例区分学习与简介，文化圈入口不冒充地区学习', async ({ page }) => {
-  await page.goto(APP);
+  await page.goto(APP + '#atlas');
   const legend = page.locator('.replica-legend');
   for (const href of new Set(Object.values(mapRegionLinks))) {
     const kind = /-(gz|cz)$/.test(href) ? '进入学习' : '地区简介';
@@ -133,12 +133,12 @@ test('地图图例区分学习与简介，文化圈入口不冒充地区学习',
 test('首屏与地区边界：广州、潮汕开放，其余四地未开放', async ({ page }) => {
   await page.goto(APP);
   await expect(page.locator('.brand')).toContainText('岭南');
-  await expect(page.locator('.home-sample h2')).toContainText('骑楼柱廊：一条有瓦遮头的街');
-  await expect(page.locator('#replica-map path').first()).toBeAttached();
+  await expect(page.locator('.immersive-home .atlas-region')).toHaveCount(23);
   await page.goto(APP + '#regions');
-  await expect(page.locator('.region-card')).toHaveCount(6);
-  await expect(page.locator('.region-card.region-locked')).toHaveCount(4);
-  await expect(page.locator('.region-card:not(.region-locked)')).toHaveCount(2);
+  const index = page.getByRole('group', { name: '地区索引' });
+  await expect(index.getByRole('button')).toHaveCount(6);
+  await expect(index.getByRole('button', { name: /可看简介/ })).toHaveCount(4);
+  await expect(index.getByRole('button', { name: /已开放/ })).toHaveCount(2);
   await page.goto(APP + '#region/region-cz');
   await expect(page.locator('h1')).toContainText('潮汕');
   await expect(page.locator('.region-status')).toHaveCount(0);
@@ -151,8 +151,9 @@ test('路线详情：两条路线各 3 个场景和 3 道任务', async ({ page 
     await page.goto(APP + '#route/' + routeId);
     await expect(page.locator('h1')).toContainText(name);
     await expect(page.locator('.timeline').first()).toBeVisible();
-    await expect(page.locator('.timeline a[href^="#scene/"]')).toHaveCount(6);
-    await expect(page.getByRole('heading', { name: '3 个场景', exact: true })).toBeVisible();
+    await expect(page.locator('.journey a.station')).toHaveCount(3);
+    await expect(page.locator('[data-route-task]')).toHaveCount(3);
+    await expect(page.locator('.journey')).toBeVisible();
     await expect(page.getByText('本路线共 3 道任务', { exact: false })).toBeVisible();
     expect(await page.locator('a[href^="#scene/"]').count()).toBeGreaterThanOrEqual(6);
   }
@@ -164,14 +165,15 @@ test('场景完成门槛：图文、理解动作、完整声音可持久化', as
   await expect(page.locator('[data-step-state="read"]')).toHaveText('已完成');
   await page.locator('#scene-interaction [data-understanding]').first().click();
   await page.locator('[data-understanding-submit]').click();
-  await expect(page.locator('[data-step-state="interaction"]')).toHaveText('已完成');
+  await expect(page.locator('[data-step-state="interaction"]')).toContainText('正确');
+  expect((await jsonKey(page, STEPS))['scene-gz-qilou']).toMatchObject({interaction:true, understandingChoice:0});
   expect((await jsonKey(page, PROGRESS))?.['scene-gz-qilou']).toBeFalsy();
   await page.locator('audio[data-audio-kind="required"]').evaluate((audio) => audio.dispatchEvent(new Event('ended')));
   await expect.poll(async () => Boolean((await jsonKey(page, PROGRESS))?.['scene-gz-qilou'])).toBeTruthy();
   await page.reload();
   await expect(page.locator('[data-scene-read]')).toBeDisabled();
   await expect(page.locator('[data-step-state="audio"]')).toContainText('已播放完整');
-  await expect(page.locator('.scene-status-tag')).toContainText('已完成');
+  await expect(page.locator('[data-scene-status]')).toContainText('已完成');
 });
 
 test('场景降级：先读图文，再用文字稿替代声音', async ({ page }) => {
@@ -244,7 +246,7 @@ test('刷新恢复与清空：步骤状态和路线结果可清除，设置保�
   await completeByFallback(page, 'scene-cz-yingge-role');
   await page.goto(APP + '#me');
   await page.locator('#clear-all').click();
-  await expect(page.locator('.grid.cols4').getByText('0/6')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: '0 / 6 个场景', exact: true })).toBeVisible({ timeout: 10000 });
   expect(Object.keys((await jsonKey(page, PROGRESS)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, STEPS)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, RESULTS)) || {})).toHaveLength(0);
@@ -268,8 +270,8 @@ test('场景答疑与异常地址：审核回答、范围兜底和空提交提�
 test('收藏局部更新：Tab 到按钮、Enter 触发后焦点仍在原按钮', async ({ page }) => {
   await page.goto(APP + '#scene/scene-gz-qilou');
   const favBtn = page.locator('[data-fav="scene-gz-qilou"]');
-  await expect(favBtn).toHaveText('收藏场景');
-  await page.locator('.crumb a').first().focus();
+  await expect(favBtn).toHaveAttribute('aria-pressed','false');
+  await page.locator('.crumb2 a').first().focus();
   let reached = false;
   for (let i = 0; i < 80; i++) {
     if (await favBtn.evaluate((el) => el === document.activeElement)) {
@@ -280,7 +282,7 @@ test('收藏局部更新：Tab 到按钮、Enter 触发后焦点仍在原按钮'
   }
   expect(reached).toBe(true);
   await page.keyboard.press('Enter');
-  await expect(favBtn).toHaveText('已收藏场景');
+  await expect(favBtn).toHaveAttribute('aria-pressed','true');
   await expect(favBtn).toBeFocused();
   expect(await jsonKey(page, FAVORITES)).toContain('scene-gz-qilou');
 });
@@ -306,6 +308,8 @@ test('笔记局部更新：收藏与保存不丢草稿和光标，保存提示�
 test('播放中收藏：音频元素未被重建，播放不中断', async ({ page }) => {
   await page.goto(APP + '#scene/scene-gz-qilou');
   const player = page.locator('[data-audio-player]').filter({ has: page.locator('audio[data-audio-kind="required"]') });
+  const disclosure=player.locator('xpath=ancestor::details[1]');
+  if(await disclosure.count() && !(await disclosure.evaluate(el=>el.open)))await disclosure.locator('summary').first().click();
   await player.locator('.play').click();
   await expect.poll(async () => page.evaluate(() => {
     const a = document.querySelector('audio[data-audio-kind="required"]');
@@ -348,41 +352,23 @@ test('我的探索：移除收藏与保存笔记均为局部更新', async ({ pa
   await expect(page.locator('[data-note-save="scene-gz-qilou"]')).toHaveCount(0);
 });
 
-/* 首页照片卡：收藏按钮从链接里移出，两者并列；结构合法、链接名不含「收藏」 */
-test('首页照片卡：链接与收藏按钮并列，点收藏不跳转', async ({ page }) => {
-  await page.goto(APP);
-  await expect(page.locator('.photo-grid .photo-story')).toHaveCount(3);
-  /* 等价于 HTML 校验的「交互元素不得相互嵌套」检查：对整页做一次扫描 */
-  const nested = await page.evaluate(() => {
-    const out = [];
-    document.querySelectorAll('a button, a a, button a, button button').forEach((el) => {
-      out.push(el.tagName + ' 位于 ' + el.parentElement.tagName + ' 内');
-    });
-    return out;
-  });
-  expect(nested).toEqual([]);
-  const card = page.locator('.photo-grid .photo-story').first();
-  const link = card.locator('a.photo-story-link');
-  const favBtn = card.locator('button[data-fav]');
-  /* 链接名只来自图片与文字，不含「收藏」 */
-  await expect(link).toHaveAccessibleName(/广府文化/);
-  await expect(link).not.toHaveAccessibleName(/收藏/);
-  await expect(favBtn).toHaveAccessibleName(/收藏图文卡：广府文化/);
-  /* Tab 顺序：卡片链接 → 收藏按钮，按钮拿到可见焦点 */
-  await link.focus();
+test('文化圈图片：收藏不跳转或丢失焦点，并在我的探索保留入口', async ({ page }) => {
+  await page.goto(APP + '#culture/guangfu');
+  const photo = page.locator('.culture-photo');
+  const source = photo.getByRole('link', { name: /文化资料/ });
+  const favorite = photo.getByRole('button', { name: /收藏图片/ });
+  await expect(source).toBeVisible();
+  await expect(photo.locator('a button, button a')).toHaveCount(0);
+  await source.focus();
   await page.keyboard.press('Tab');
-  await expect(favBtn).toBeFocused();
-  expect(await favBtn.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
-  /* 点收藏：状态切换、不跳转、焦点留在按钮 */
-  const hashBefore = await page.evaluate(() => location.hash);
-  await favBtn.click();
-  await expect(favBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(favBtn).toHaveText('★ 已收藏');
-  await expect(favBtn).toBeFocused();
-  expect(await page.evaluate(() => location.hash)).toBe(hashBefore);
-  /* 点卡片其它区域（图片）正常跳转 */
-  await card.locator('img').click();
-  await expect.poll(async () => page.evaluate(() => location.hash)).toBe('#culture/guangfu');
+  await expect(favorite).toBeFocused();
+  await page.keyboard.press('Enter');
+  const saved = photo.getByRole('button', { name: /已收藏/ });
+  await expect(saved).toBeFocused();
+  await expect(saved).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#culture\/guangfu$/);
+  await page.goto(APP + '#me');
+  await expect(page.getByRole('link', { name: '广府文化 · 图文卡' })).toHaveAttribute('href', '#culture/guangfu');
 });
 
 test('跳到主要内容：焦点落到主内容、history 不增长、页面不重渲', async ({ page }) => {
@@ -432,7 +418,7 @@ test('任务提交局部更新：结果就地出现，焦点与笔记草稿保�
   await completeByFallback(page, 'scene-gz-street');
   await page.goto(APP + '#scene/scene-gz-qilou');
   /* 同文档 hash 导航在 View Transitions 下晚一帧提交 DOM，等新页标题出现再填草稿 */
-  await expect(page.locator('.scene-cover h1')).toContainText('骑楼柱廊');
+  await expect(page.locator('#app h1')).toContainText('骑楼柱廊');
   const note = page.locator('#note-text');
   await note.fill('任务草稿');
   await note.evaluate((el) => el.setSelectionRange(2, 2));

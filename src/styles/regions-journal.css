@@ -1,0 +1,69 @@
+/* 只作用于探索地区，不覆盖首页、完整地图或地区详情。 */
+body:has(.regions-spread){background:radial-gradient(ellipse at 53% 45%,#f7f5e283,transparent 74%),repeating-linear-gradient(90deg,#52694813 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#52694813 0 1px,transparent 1px 64px),#eaeddd}
+body:has(.regions-spread)>header,body:has(.regions-spread)>footer{display:none}
+body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:0}
+.regions-spread{--regions-ink:#25392f;--regions-muted:#4e6254;--regions-line:#a8b39c;--regions-paper:#fbf8eb;--regions-red:#913f30;max-width:1920px;margin:auto;padding:clamp(24px,2.8vw,54px) clamp(25px,3.25vw,62px) 30px;color:var(--regions-ink)}
+.regions-top,.regions-tools,.regions-brand{display:flex;align-items:center;gap:12px}
+.regions-top{justify-content:space-between}
+.regions-brand{font-size:15px;font-weight:700;letter-spacing:.1em;color:inherit}
+.regions-brand span{display:grid;place-items:center;width:31px;height:31px;flex:none;background:var(--regions-red);color:#fff7e9;border-radius:2px;font:700 20px KaiTi,serif}
+.regions-paper-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:var(--regions-paper);border:1px solid var(--regions-line);border-radius:3px;padding:0 15px;color:inherit;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px #1b362410}
+.regions-directory{position:relative}
+.regions-directory summary{list-style:none}
+.regions-directory summary::-webkit-details-marker{display:none}
+.regions-directory nav{position:absolute;z-index:8;right:0;top:calc(100% + 7px);width:160px;background:var(--regions-paper);border:1px solid var(--regions-line);box-shadow:0 3px 12px #1b362426;padding:8px 12px}
+.regions-directory nav a,.regions-directory nav button{display:block;width:100%;min-height:42px;padding:8px 2px;text-align:left;color:inherit;border:0;border-bottom:1px solid #bfc8b0;background:none}
+.regions-directory nav [aria-current]{font-weight:750;color:var(--regions-red)}
+.regions-layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(32px,3.65vw,70px);max-width:1550px;margin:30px auto 0}
+.regions-kicker{display:flex;align-items:center;gap:12px;margin:0;color:var(--regions-red);font-size:13px;font-weight:700;letter-spacing:.17em}
+.regions-kicker:after{content:'';width:58px;border-top:1px solid #ad7769}
+.regions-spread h1,.regions-spread h2{font-family:KaiTi,STKaiti,SimSun,serif;font-weight:700;letter-spacing:.06em;color:var(--regions-ink)}
+.regions-spread h1{font-size:clamp(48px,4.1vw,84px);line-height:1.06;margin:6px 0 8px}
+.regions-intro{margin:0;color:var(--regions-muted)}
+.regions-map{position:relative;container-type:inline-size;max-width:734px;margin:5px auto 0;aspect-ratio:478/362}
+.regions-map>img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0}
+.regions-compass{position:absolute;top:1%;right:3%;display:grid;justify-items:center;font-size:12px;pointer-events:none}
+.regions-compass svg{width:42px;height:42px}
+.regions-pin{--dot-size:max(14px,3.25cqw);--dot-color:#34624d;position:absolute;left:var(--x);top:var(--y);display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:4px;min-height:44px;min-width:52px;transform:translate(-50%,calc(-100% + var(--dot-size)/2));background:transparent;border:0;padding:0;color:inherit;font-weight:750;white-space:nowrap;cursor:pointer}
+.regions-pin span{background:var(--regions-paper);border:1px solid var(--regions-line);border-radius:2px;padding:1px 7px;box-shadow:0 2px 4px #25392f20;font-size:13px}
+.regions-pin:after{content:'';width:var(--dot-size);height:var(--dot-size);border:0;border-radius:50%;background:radial-gradient(circle,var(--dot-color) 42%,#526957 44% 49%,#fbf8eb 51%)}
+.regions-pin[aria-pressed=true]{--dot-color:var(--regions-red);color:var(--regions-red)}
+.regions-pin[aria-pressed=true]:after{outline:2px solid #9d544660}
+.regions-ledger{border-top:1px solid #819680;max-width:800px;margin:4px auto 0;padding-top:10px}
+.regions-index-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.regions-index-head small{color:var(--regions-muted)}
+.regions-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
+.regions-tab{background:transparent;border:0;border-bottom:1px solid #afbaa4;border-radius:0;min-height:61px;text-align:left;padding:4px 7px;color:inherit;cursor:pointer}
+.regions-tab+.regions-tab{border-left:1px solid #a9b49f80}
+.regions-tab b,.regions-tab small{display:block}
+.regions-tab small{margin-top:3px;color:var(--regions-muted);font-size:12px}
+.regions-tab[aria-pressed=true]{background:#f9f5e6;border-bottom:2px solid var(--regions-red);color:var(--regions-red)}
+.regions-tab:hover{background:#f9f5e6}
+.regions-folio{min-width:0;align-self:start;position:relative;margin-top:26px;background:var(--regions-paper);border:1px solid var(--regions-line);border-radius:3px;padding:28px 32px 24px;box-shadow:0 12px 24px #344b3220,6px 6px 0 -2px #eff0df,6px 6px 0 -1px #aeb9a3}
+.regions-folio:before{position:absolute;content:'';width:76px;height:19px;background:#e0d4ad90;left:calc(50% - 38px);top:-10px;transform:rotate(-4deg);pointer-events:none}
+.regions-note-head,.regions-note-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--regions-muted);font-size:13px}
+.regions-note-head{padding-bottom:11px;border-bottom:1px solid #bbbfaa;letter-spacing:.05em}
+.regions-note-head b,.regions-hint b{color:var(--regions-red)}
+.regions-spread h2{font-size:clamp(44px,4vw,76px);line-height:1;margin:17px 0 7px}
+.regions-keywords{margin:0 0 16px;color:var(--regions-muted);font-weight:700}
+.regions-photo{margin:0}
+.regions-photo img,.regions-placeholder{display:block;width:100%;aspect-ratio:2.03/1;object-fit:cover;border:1px solid #b8b8a1;border-radius:0}
+.regions-photo figcaption{color:var(--regions-muted);font-size:12px;margin-top:6px}
+.regions-placeholder{display:grid;place-items:center;background:#ededdc;border-style:dashed;color:#546752;font:700 42px KaiTi,serif}
+.regions-hint{margin:16px 0 0;border-block:1px solid #c3c9b1;padding:14px 0}
+.regions-hint b{margin-right:9px;font-size:13px}
+.regions-note-foot{padding-top:14px;flex-wrap:wrap}
+.regions-observation{box-sizing:border-box;width:min(760px,calc(100% - 32px));max-height:90vh;margin:auto;padding:clamp(16px,3vw,32px);overflow:auto;background:var(--regions-paper);color:var(--regions-ink);border:1px solid var(--regions-line);border-radius:3px}
+.regions-observation::backdrop{background:#182b24ad}
+.regions-observation form{text-align:right}
+.regions-observation h2{margin:0 0 12px;font-size:clamp(32px,4vw,50px)}
+.regions-observation .regions-photo img{width:100%;height:auto;max-height:46vh;aspect-ratio:auto;object-fit:contain;background:#edeadb}
+.regions-observation details{margin-top:14px;border-top:1px solid var(--regions-line);padding-top:8px}
+.regions-observation summary{width:fit-content;padding:8px 0;color:var(--regions-red);font-weight:700;cursor:pointer}
+.regions-entry{display:inline-grid;place-items:center;min-height:44px;padding:8px 14px;background:#2e4d3d;color:#fff9e9;border-radius:2px;font-weight:700;white-space:nowrap}
+.regions-entry:hover{color:#fff9e9;background:#203e30}
+.regions-end{max-width:1550px;margin:35px auto 0;display:flex;justify-content:space-between;gap:9px;border-top:1px solid var(--regions-line);padding-top:10px;color:var(--regions-muted);font-size:12px}
+.regions-spread :focus-visible{outline:2px solid var(--regions-red);outline-offset:3px}
+@media(max-width:1250px){.regions-folio{padding:24px}}
+@media(max-width:850px){.regions-layout{grid-template-columns:minmax(0,1fr);gap:12px}.regions-folio{margin-top:12px}.regions-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.regions-end{margin-top:24px}}
+@media(max-width:500px){.regions-spread{padding:20px 18px 26px}.regions-top,.regions-tools,.regions-brand{gap:6px}.regions-brand{font-size:11px;letter-spacing:0}.regions-brand span{width:22px;height:22px;font-size:14px}.regions-paper-button{min-height:44px;padding:0 7px;font-size:12px}.regions-spread h1{font-size:49px}.regions-intro{font-size:13px}.regions-compass svg{width:29px;height:29px}.regions-folio{padding:16px}.regions-index-head small,.regions-end{font-size:11px}.regions-note-foot{font-size:12px}.regions-pin span{font-size:11px}}

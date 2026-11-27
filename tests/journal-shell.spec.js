@@ -1,0 +1,16 @@
+import {test,expect} from '@playwright/test';
+const pages=['route/route-arcade-market','route/route-yingge-before',...['gz-qilou','gz-xiguan','gz-street','cz-yingge-role','cz-yingge-team','cz-yingge-legacy'].map(s=>'scene/scene-'+s)];
+test('8 个桌面详情页保留手记页框；页框可通过目录导航',async({page})=>{
+ await page.setViewportSize({width:1366,height:768});
+ for(const path of pages){await page.goto('/?map=svg#'+path);await expect(page.locator('.jdesk h1')).toHaveCount(1);await expect(page.locator('.jdesk summary').first()).toBeVisible();}
+ await page.locator('.jtop summary').click();await page.locator('.jtop nav a[href="#topics"]').click();await expect(page.locator('.h5-stage h1')).toHaveText('选择一类文化挑战');
+ for(const path of ['home','regions','topics/architecture','scene/no-such-scene']){await page.goto('/?map=svg#'+path);await expect(page.locator('#app h1').first()).toBeVisible();await expect(page.locator('.jdesk')).toHaveCount(0);}
+});
+test('桌面正式页保留已有笔记收藏，并可在场景录音后到我的探索回放管理',async({page})=>{
+ const sid='scene-gz-qilou';await page.goto('/?map=svg#home');await page.locator('.immersive-home').waitFor();await page.evaluate(id=>{localStorage.setItem('lingnan-notes',JSON.stringify({[id]:{text:'来自旧版的观察笔记',at:'2026-11-25T10:00:00Z'}}));localStorage.setItem('lingnan-favorites',JSON.stringify([id]));},sid);
+ await page.reload();await page.goto('/?map=svg#scene/'+sid);await expect(page.locator('#note-text')).toHaveValue('来自旧版的观察笔记');
+ const toggle=page.locator('[data-rec-act="toggle"]');await toggle.click();await expect(toggle).toContainText('停止录音');await expect(page.locator('#rec-status')).toContainText('00:01',{timeout:6000});await toggle.click();await page.locator('[data-rec-act="save"]').click();await expect(page.locator('#rec-status')).toContainText('已保存');
+ await page.goto('/?map=svg#me');await page.reload();await expect(page.locator('#takes-list [data-take-act="play"]')).toBeVisible();await expect(page.locator('#fav-count')).toHaveText('1');await expect(page.getByText('来自旧版的观察笔记',{exact:true}).first()).toBeVisible();
+ await page.locator('#takes-list [data-take-act="play"]').click();page.once('dialog',d=>d.accept());await page.locator('#takes-list [data-take-act="del"]').click();await expect(page.locator('#takes-list [data-take-act="play"]')).toHaveCount(0);
+});
+test('手机仍用原导航和页面而非手记桌面布局',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/?map=svg#route');await expect(page.locator('body>header nav')).toBeVisible();await expect(page.locator('.jdesk')).toHaveCount(0)});

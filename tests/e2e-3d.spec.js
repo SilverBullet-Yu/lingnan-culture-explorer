@@ -1,5 +1,5 @@
 /* 岭南漫游 · 三维地图回归断言（Three.js r187 WebGPURenderer 真挤出 + 「镜头即路由」）。
-   覆盖：首屏默认三维、?map=svg 强制降级、镜头随路由切换、地市悬停拾取、
+   覆盖：完整地图页默认三维、?map=svg 强制降级、镜头随路由切换、地市悬停拾取、
    画布常驻不重建、减少动效下镜头立即到位。
    与 tests/e2e.spec.js（固定跑 ?map=svg 的 SVG 链路）互不干扰：这里走默认三维链路。
    约定：三维层按需异步加载，等 html.atlas3d-on 且渲染过首帧才算就绪；
@@ -7,6 +7,7 @@
 import { test, expect } from '@playwright/test';
 
 const APP = '/';
+const ATLAS = APP + '#atlas';
 
 /* 等三维层就绪：根类标记出现 + 至少渲染过一帧 */
 async function wait3D(page) {
@@ -35,9 +36,9 @@ function info(page) {
   return page.evaluate(() => window.__atlas3dInfo());
 }
 
-test('首屏默认三维：根类标记、画布唯一、已出帧，SVG 地图保留但隐藏', async ({ page }) => {
+test('完整地图页默认三维：根类标记、画布唯一、已出帧，SVG 地图保留但隐藏', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   const state = await info(page);
   expect(state.mode).toBe('3d');
@@ -60,7 +61,7 @@ test('?map=svg 强制降级：不建三维层、不请求额外脚本，SVG 地�
     const url = new URL(request.url());
     if (request.resourceType() === 'script' || /\.m?js$/.test(url.pathname)) scriptUrls.push(url.href);
   });
-  await page.goto('/?map=svg');
+  await page.goto('/?map=svg#atlas');
   await expect(page.locator('#replica-map path').first()).toBeAttached();
   expect(
     await page.evaluate(() => document.documentElement.classList.contains('atlas3d-on')),
@@ -80,7 +81,7 @@ test('?map=svg 强制降级：不建三维层、不请求额外脚本，SVG 地�
 
 test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   const cases = [
     ['#region/region-gz', 'region:region-gz', '地区 · 广州'],
@@ -97,7 +98,7 @@ test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步',
 
 test('悬停拾取：按城市锚点移动指针，命中地市并更新提示条', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   /* 先把地图舞台滚进视口，再取锚点页面坐标（坐标随滚动位置变化） */
   await page.locator('#replica-map').waitFor({ state: 'attached' });
@@ -123,7 +124,7 @@ test('悬停拾取：按城市锚点移动指针，命中地市并更新提示�
 
 test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   await page.locator('#replica-map').scrollIntoViewIfNeeded();
   const point = await page.evaluate(() => window.__atlas3dProject('广州'));
@@ -144,9 +145,9 @@ test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
 
 test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整屏底图', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
-  /* 首页：画布嵌在地图舞台的插槽里 */
+  /* 完整地图页：画布嵌在地图舞台的插槽里 */
   const home = await page.evaluate(() => {
     const el = document.querySelector('.atlas3d-host');
     return { slot: el.parentElement.id, stage: el.classList.contains('is-stage') };
@@ -166,7 +167,7 @@ test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整�
   /* 仍是同一个 DOM 节点（只是换了宿主位置，没有重建） */
   const after = await page.locator('canvas.atlas3d-canvas').elementHandle();
   expect(await page.evaluate((pair) => pair[0] === pair[1], [before, after])).toBe(true);
-  /* 非首页：宿主是 body 的直接子元素并带 is-ambient（整屏底图、低透明度） */
+  /* 场景页：宿主是 body 的直接子元素并带 is-ambient（整屏底图、低透明度） */
   const away = await page.evaluate(() => {
     const el = document.querySelector('.atlas3d-host');
     return { parent: el.parentElement.tagName, ambient: el.classList.contains('is-ambient') };
@@ -177,7 +178,7 @@ test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整�
 
 test('减少动效：切换路由时镜头立即到位，不做飞行动画', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   await page.locator('#motion').click();
   await expect(page.locator('#motion')).toHaveAttribute('aria-pressed', 'true');
@@ -226,7 +227,7 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
 
 test('进度 → 地形：完成场景的城市地块抬高，路线完成后光带整条亮起', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(APP);
+  await page.goto(ATLAS);
   await wait3D(page);
   /* 基线：没探索过的城市地块高度为 1 */
   expect(await page.evaluate(() => window.__atlas3dCityHeight('广州'))).toBeCloseTo(1, 2);

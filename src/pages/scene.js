@@ -1,9 +1,10 @@
 /* 场景页：叙事、环境声/旁白、方言卡、跟读对比、文化任务与场景答疑。
    播放与录音事件统一由 audio/recorder.js 在 document 级委托处理，本页不绑事件。 */
-import { state, phraseLang, TASK_TYPES, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, safeUrl, routeForScene } from '../store.js';
+import { understandingFeedback, state, phraseLang, TASK_TYPES, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, safeUrl, routeForScene } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { playerMarkup } from '../audio/player.js';
+import '../styles/journal-scenes.css';
 
 function readingsBlock(p){
   if(!p.readings||!p.readings.length)return '';
@@ -19,7 +20,7 @@ function qaBlock(id){
   return '<div class="card qa-card" id="qa-card"><span class="tag">场景答疑</span><h2>有疑问？问问这个场景</h2><p class="muted">回答只来自本场景的审核知识库，不接入生成式 AI，也不会调用外部服务。</p><form id="qa-form"><label class="sr-only" for="qa-input">输入你的问题</label><div class="qa-row"><input id="qa-input" type="text" autocomplete="off" placeholder="例如：为什么茶楼要搭台？" maxlength="120"><button class="btn" type="submit">提问</button></div></form><div class="qa-suggest" role="group" aria-label="可以这样问">'+suggests+'</div><div id="qa-result" class="qa-result" role="status" aria-live="polite"></div><p class="muted" style="margin:10px 0 0">本场景知识库共 '+list.length+' 条审核问答。超出范围的问题会统一答复「当前内容暂未覆盖」。</p></div>';
 }
 
-export function scenePage(id){
+function mobileScenePage(id){
   var s=scene(id);if(!s)return missingPage('场景');
   var rg=region(s.region_id);if(!rg)return missingPage('场景');
   var p=phraseFor(s.phrase_id);if(!p)return missingPage('场景');
@@ -35,7 +36,7 @@ export function scenePage(id){
 
   var langCard='<div class="language"><div class="phrase-head"><strong>'+esc(p.text)+'</strong><span class="phrase-tools"><button class="fav-chip'+(fav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" data-fav-off="☆ 收藏这句表达" data-fav-on="★ 已收藏这句表达" aria-pressed="'+fav(p.id)+'">'+(fav(p.id)?'★ 已收藏这句表达':'☆ 收藏这句表达')+'</button><button id="phrase-lang" aria-pressed="'+en+'">'+(en?'中文释义':'英文释义')+'</button></span></div><p class="reading"><b>读音：</b>'+esc(p.reading)+'</p><p class="reading-note">'+esc(p.reading_note)+'</p><p class="phrase-meaning">'+(en?'<b>Meaning (EN)：</b>'+esc(p.meaning_en):'<b>普通话释义：</b>'+esc(p.meaning_zh))+'</p><div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b>说话人</b>'+esc(p.speaker)+'</div><div class="fact"><b>使用对象</b>'+esc(p.audience)+'</div><div class="fact"><b>使用场合</b>'+esc(p.occasion)+'</div><div class="fact"><b>来源地区</b>'+esc(p.source_region)+'</div></div><p style="margin:10px 0 0"><small class="muted">状态：'+(p.review_status==='pending_review'?'待母语者复核':'已由母语者复核')+' · 音频'+(p.audio_url?'已提供（'+esc(p.audio_label||(p.audio_source==='synthetic'?'合成语音 · 非真人录音':p.audio_source==='spliced'?'真人单字发音拼接':'真人录音'))+'）':'待提供')+'</small></p>'+playerMarkup(p.audio_url,(p.audio_url?(p.audio_label||'合成语音 · 非真人录音')+' · ':'示范音频 · ')+p.text,p.audio_url?((p.audio_note?p.audio_note+' ':'')+'可切换 0.75× 慢速或重听，再录下自己的跟读做对比。'):(p.audio_note||'示范音频待提供，可先阅读读音与释义。'),false,'phrase')+readingsBlock(p)+'<div class="rec-practice" data-rec data-scene="'+esc(id)+'" data-phrase="'+esc(p.id)+'" role="group" aria-label="跟读练习"><div class="rec-head"><b>跟读练习</b><span class="rec-chip">仅保存在本机</span></div><p class="muted rec-hint">'+(p.audio_url?'先播放上方示范音频（可慢速），再录下自己的跟读；录音结束后可用「原声 → 我的跟读」连续对比。':'示范音频待提供，可先自己录一句跟读，回放练习。')+'</p><div class="rec-row"><button class="rec-btn" data-rec-act="toggle">● 开始录音</button><span class="rec-status" id="rec-status" role="status">未开始</span></div><div class="rec-result" id="rec-result" hidden><audio class="rec-playback" controls></audio><div class="rec-row" style="margin-top:8px"><button class="rec-mini" data-rec-act="rerecord">重录</button><button class="rec-mini" data-rec-act="save">保存到本机</button>'+(p.audio_url?'<button class="rec-mini" data-rec-act="compare">原声 → 我的跟读</button>':'')+'</div></div><p class="muted rec-legal">录音仅保存在本机浏览器（IndexedDB），不会上传，也不做任何评分。</p></div></div>';
 
-  var interaction='<div class="card scene-interaction" id="scene-interaction"><span class="tag">场景理解动作</span><h2>'+esc(s.understanding_prompt||'观察这个场景后，选择最能概括你发现的一项。')+'</h2>'+'<div role="radiogroup" aria-label="理解动作选项">'+(s.understanding_options||[]).map(function(o,i){return '<button type="button" class="option" role="radio" aria-checked="false" data-understanding="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'" '+(steps.interaction?'disabled':'')+'>'+(steps.interaction?'理解动作已提交':'提交理解动作')+'</button><span data-step-state="interaction">'+(steps.interaction?'已完成':'待完成')+'</span></div></div>';
+  var interaction='<div class="card scene-interaction" id="scene-interaction"><span class="tag">场景理解动作</span><h2>'+esc(s.understanding_prompt||'观察这个场景后，选择最能概括你发现的一项。')+'</h2>'+'<div role="radiogroup" aria-label="理解动作选项">'+(s.understanding_options||[]).map(function(o,i){return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" data-understanding="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button><span role="status" data-step-state="interaction">'+esc(understandingFeedback(s,steps))+'</span></div></div>';
   var routeReady=rt.scene_ids.every(function(sceneId){return isDone(sceneId)});
   var taskCard='';
   if(t){var res=state.results[t.id];var ok=res&&res.answer===t.answer;
@@ -53,4 +54,169 @@ export function scenePage(id){
   var cover='<div class="scene-cover'+(s.cover_image?' has-image':'')+'">'+coverImg+coverFav+'<div class="scene-cover-body"><span class="tag scene-status-tag" data-scene-status="'+esc(id)+'">'+esc(rg.name)+' · 场景 · '+(d?'已完成':'未完成')+'</span><h1>'+esc(s.title)+'</h1>'+coverCaption+'</div></div>';
 
   return '<div class="crumb"><a href="#route">文化路线</a> / <a href="#route/'+esc(rt.id)+'">'+esc(rt.name)+'</a> / '+esc(s.title)+'</div>'+cover+'<div class="columns"><article>'+storyCard+langCard+interaction+taskCard+qaBlock(id)+'</article>'+aside+'</div>';
+}
+
+/* ---------- 桌面手记版式（对照 design-preview/desktop-route-journal.html） ----------
+   只在主审于桌面传入 desktop=true 时启用。类名沿用预览原样（.scenehead/.navigator/
+   .field/.fieldnotes/.quiz 等），便于 .jdesk 的样式直接生效；版式之下装的是正式产品
+   那一套内容与控件：真实种子数据、真实事件委托（读图文 / 理解动作 / 声音 / 跟读 /
+   释义 / 收藏 / 笔记 / 答疑 / 路线任务），不移植预览里的示例文案与示例逻辑。 */
+function shortTitle(title){
+  var t=String(title||'');var i=t.indexOf('：');return i>0?t.slice(0,i):t;
+}
+/* 复用旧控件片段 facts/fact，只换容器与列数 */
+function journalFacts(rows,cols){
+  if(!rows||!rows.length)return '';
+  return '<div class="facts journal-facts" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))">'+rows.map(function(r){
+    return '<div class="fact"><b>'+esc(r[0])+'</b>'+esc(r[1])+'</div>';
+  }).join('')+'</div>';
+}
+function desktopScenePage(id){
+  var s=scene(id);if(!s)return missingPage('场景');
+  var rg=region(s.region_id);if(!rg)return missingPage('场景');
+  var p=phraseFor(s.phrase_id);if(!p)return missingPage('场景');
+  var rt=routeForScene(id);if(!rt)return missingPage('场景');
+  var t=taskFor(id);
+  var steps=state.sceneSteps[id]||{};var note=state.notes[id];
+  var done=isDone(id);var en=phraseLang==='en';
+  var ids=(rt.scene_ids||[]).filter(function(x){return !!scene(x)});
+  var idx=ids.indexOf(id);
+  var nextS=idx>=0&&idx<ids.length-1?scene(ids[idx+1]):null;
+  var doneCount=ids.filter(function(x){return isDone(x)}).length;
+  var routeReady=ids.length>0&&doneCount===ids.length;
+  var routeTasks=(state.data&&state.data.tasks||[]).filter(function(x){return x.route_id===rt.id});
+  var taskIndex=routeTasks.map(function(x){return x.scene_id}).indexOf(id)+1;
+  var res=t?state.results[t.id]:null;
+  var mode=state.progress[id]&&typeof state.progress[id]==='object'?state.progress[id].mode:'';
+  var review=s.narrative.review_status==='reviewed'?'已审核（课程原型）':'待复核';
+  var cid='card:'+id;
+
+  /* 场景头：站序 + 同路线相邻场景 */
+  var crumb='<div class="crumb2"><a href="#route">文化路线</a> <i>／</i> <a href="#route/'+esc(rt.id)+'">'+esc(rt.name)+'</a> <i>／</i> '+esc(s.title)+'</div>';
+  var nav=ids.map(function(x,i){
+    var cur=x===id;
+    return '<a'+(cur?' aria-current="step"':'')+' href="#scene/'+esc(x)+'">'+String(i+1).padStart(2,'0')+' '+esc(shortTitle((scene(x)||{}).title||x))+'</a>';
+  }).join('');
+  var scenehead='<div class="scenehead"><div class="kicker">场景手记 <i></i> 第 '+(idx+1)+' 站 / 共 '+ids.length+' 站</div>'
+    +'<h1>'+esc(s.title)+'</h1>'
+    +'<div class="navigator" aria-label="本站及相邻场景">'+nav+'</div></div>';
+
+  /* 现场：图与文字稿 */
+  var coverImg=s.cover_image?'<img src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'">':'';
+  var coverSource=s.source_url?' · <a href="'+esc(safeUrl(s.source_url))+'" target="_blank" rel="noopener noreferrer">阅读背景资料 ↗</a>':'';
+  var field='<div class="field">'
+    +'<figure class="specimen">'+coverImg+'<figcaption>'+assetBadge(s.cover_image)+esc(s.cover_caption||s.title)+coverSource+'</figcaption></figure>'
+    +'<div class="eyewitness">'
+      +'<small>现场观察　／　'+esc(rt.name)+'</small>'
+      +'<h2>先看懂这个场景</h2>'
+      +'<p>'+esc(s.narrative.story)+'</p>'
+      +'<div class="observe"><b>观察问题</b>'+esc(s.understanding_prompt||'观察这个场景后，选择最能概括你发现的一项。')+'</div>'
+      +'<div class="journal-read"><button class="paperbtn" data-scene-read="'+esc(id)+'"'+(steps.read?' disabled':'')+'>'+(steps.read?'图文已确认阅读':'确认已读图文卡')+'</button>'
+      +'<span class="msg" data-step-state="read">'+(steps.read?'已完成':'待完成')+'</span></div>'
+      +'<details class="journal-more"><summary>更多现场信息（地点 · 人物 · 物件 · 出处 · 环境声）</summary>'
+        +journalFacts([['地点',s.narrative.place],['人物',s.narrative.people],['物件',s.narrative.objects]],3)
+        +'<p class="muted journal-source">内容状态：'+review+(s.narrative.source_note?' · '+esc(s.narrative.source_note):'')+'</p>'
+        +'<div class="sound"><small>'+esc(s.narrative.ambient_label||'环境声')+'</small>'+playerMarkup(s.narrative.ambient_url,s.narrative.ambient_label||'环境声',s.narrative.ambient_note,true)+'</div>'
+      +'</details>'
+    +'</div></div>';
+
+  /* 声音手记：读音、释义、示范录音、场景声音与文字稿 */
+  var phraseLabel=(p.audio_url?(p.audio_label||(p.audio_source==='synthetic'?'合成语音 · 非真人录音':p.audio_source==='spliced'?'真人单字发音拼接':'真人录音'))+' · ':'示范音频 · ')+p.text;
+  var phraseNote=p.audio_url?((p.audio_note?p.audio_note+' ':'')+'可切换 0.75× 慢速或重听，再录下自己的跟读做对比。'):(p.audio_note||'示范音频待提供，可先阅读读音与释义。');
+  var rec='<div class="rec-practice" data-rec data-scene="'+esc(id)+'" data-phrase="'+esc(p.id)+'" role="group" aria-label="跟读练习">'
+    +'<div class="rec-head"><b>跟读练习</b><span class="rec-chip">仅保存在本机</span></div>'
+    +'<p class="muted rec-hint">'+(p.audio_url?'先播放上方示范音频（可慢速），再录下自己的跟读；录音结束后可用「原声 → 我的跟读」连续对比。':'示范音频待提供，可先自己录一句跟读，回放练习。')+'</p>'
+    +'<div class="rec-row"><button class="rec-btn" data-rec-act="toggle">● 开始录音</button><span class="rec-status" id="rec-status" role="status">未开始</span></div>'
+    +'<div class="rec-result" id="rec-result" hidden><audio class="rec-playback" controls></audio>'
+    +'<div class="rec-row" style="margin-top:8px"><button class="rec-mini" data-rec-act="rerecord">重录</button>'
+    +'<button class="rec-mini" data-rec-act="save">保存到本机</button>'
+    +(p.audio_url?'<button class="rec-mini" data-rec-act="compare">原声 → 我的跟读</button>':'')+'</div></div>'
+    +'<p class="muted rec-legal">录音仅保存在本机浏览器（IndexedDB），不会上传，也不做任何评分。</p></div>';
+  var sound='<article class="journal-sound">'
+    +'<div class="kicker">声音手记</div>'
+    +'<h2>'+esc(p.text)+'</h2>'
+    +'<p class="reading"><b>读音：</b>'+esc(p.reading)+'</p>'
+    +'<p class="reading-note">'+esc(p.reading_note)+'</p>'
+    +'<p class="phrase-meaning">'+(en?'<b>Meaning (EN)：</b>':'<b>普通话释义：</b>')+esc(en?p.meaning_en:p.meaning_zh)+'</p>'
+    +'<div class="journal-tools">'
+      +'<button id="phrase-lang" aria-pressed="'+en+'">'+(en?'中文释义':'英文释义')+'</button>'
+      +'<button class="fav-chip'+(fav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" data-fav-off="☆ 收藏这句表达" data-fav-on="★ 已收藏这句表达" aria-pressed="'+fav(p.id)+'">'+(fav(p.id)?'★ 已收藏这句表达':'☆ 收藏这句表达')+'</button>'
+    +'</div>'
+    +'<div class="sound"><small>'+esc(p.audio_url?(p.audio_label||'示范音频'):'示范音频待提供')+'</small>'+playerMarkup(p.audio_url,phraseLabel,phraseNote,false,'phrase')+'</div>'
+    +journalFacts([['说话人',p.speaker],['使用对象',p.audience],['使用场合',p.occasion],['来源地区',p.source_region]],2)
+    +'<p class="muted journal-status">状态：'+(p.review_status==='pending_review'?'待母语者复核':'已由母语者复核')+' · 音频'+(p.audio_url?'已提供（'+esc(p.audio_label||'真人录音')+'）':'待提供')+'</p>'
+    +readingsBlock(p)
+    +rec
+    +'<details class="source"><summary>场景声音与文字稿</summary>'
+      +'<p>'+esc(s.narrative.story)+'</p>'
+      +(s.narrative.audio_url?'<div class="sound"><small>'+esc(s.narrative.audio_label||'旁白音频')+'</small>'+playerMarkup(s.narrative.audio_url,s.narrative.audio_label||'旁白音频',s.narrative.audio_note,false,'required')+'</div>'
+        :'<p class="muted">本场景暂无旁白，可使用文字稿替代声音。</p>')
+    +'</details>'
+    +'<button class="textbtn" data-scene-fallback="'+esc(id)+'"'+(steps.audio||steps.fallback?' disabled':'')+'>'+(steps.fallback?'已使用文字稿替代':(steps.audio?'声音已完成':'使用文字稿替代声音'))+'</button>'
+    +'<span class="msg" data-step-state="audio">声音：'+(steps.audio?'已播放完整':steps.fallback?'已使用文字稿替代':'待完成')+'</span>'
+  +'</article>';
+
+  /* 理解动作：选项、提交与反馈 */
+  var interaction='<article id="scene-interaction" class="journal-understanding">'
+    +'<div class="kicker">理解动作</div>'
+    +'<h2 class="q">'+esc(s.understanding_prompt||'观察这个场景后，选择最能概括你发现的一项。')+'</h2>'
+    +'<div role="radiogroup" aria-label="理解动作选项" class="journal-options">'
+    +(s.understanding_options||[]).map(function(o,i){
+      return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" data-understanding="'+i+'">'+esc(o)+'</button>';
+    }).join('')
+    +'</div>'
+    +'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button>'
+    +'<span class="msg" role="status" data-step-state="interaction">'+esc(understandingFeedback(s,steps))+'</span></div>'
+  +'</article>';
+
+  /* 路线任务：未解锁时禁用提交，解锁后与移动端同一套控件 */
+  var taskCard='';
+  if(t){
+    var ok=res&&res.answer===t.answer;
+    taskCard='<section class="quiz" id="task-card">'
+      +'<div class="kicker">路线任务 <i></i> '+taskIndex+' / '+routeTasks.length+'</div>'
+      +'<h2 class="q">'+esc(t.prompt)+'</h2>'
+      +'<div role="radiogroup" aria-label="任务答案选项" class="journal-options">'
+      +t.options.map(function(o,i){return '<button type="button" class="option" role="radio" aria-checked="false" data-a="'+i+'">'+esc(o)+'</button>'}).join('')
+      +'</div>'
+      +'<div class="actions"><button class="btn" id="task-submit"'+(!routeReady?' disabled':'')+'>'+(res?'重新提交':'提交路线任务')+'</button>'
+      +(routeReady?'':'<span class="muted">完成本路线 '+ids.length+' 个场景后开放（当前 '+doneCount+'/'+ids.length+'）</span>')+'</div>'
+      +'<div id="task-result" class="result'+(res?(ok?' good':' bad'):'')+'" role="status"'+(res?'':' hidden')+'>'
+      +(res?'<b>'+(ok?'回答正确':'回答错误，再想想')+'</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])
+        +(ok?'':'<br>正确答案：'+esc(t.options[t.answer])+'<br>'+esc(t.explanation)):'')+'</div>'
+      +'</section>';
+  }
+
+  /* 收尾：返回行程、当前状态、下一站 */
+  var endcap='<div class="actionline endcap">'
+    +'<a class="paperbtn" href="#route/'+esc(rt.id)+'">← 返回'+esc(rt.name)+'行程</a>'
+    +'<span class="journal-state"><span class="tag" data-scene-status="'+esc(id)+'">'+esc(rg.name)+' · 场景 · '+(done?(mode==='fallback'?'降级完成':'已完成'):'未完成')+'</span>'
+    +'<b data-scene-completion data-done role="status">'+esc(done?(mode==='fallback'?'降级完成：已阅读文字稿并提交理解动作。':'已完成：图文、理解动作和声音均已完成。'):'完成条件：图文已读、理解动作已提交、声音已播放或使用替代')+'</b></span>'
+    +(nextS?'<a class="cta" href="#scene/'+esc(nextS.id)+'">下一站：'+esc(shortTitle(nextS.title))+' →</a>':'<a class="cta" href="#route/'+esc(rt.id)+'">查看行程进度 →</a>')
+    +'</div>';
+
+  /* 收藏、答疑与笔记 */
+  var extras='<div class="journal-extras">'
+    +qaBlock(id)
+    +'<div class="journal-side">'
+      +'<div class="card journal-collect"><span class="tag">收藏</span><h3>把这个场景留下</h3>'
+      +'<p class="muted">收藏、笔记与跟读录音都只保存在本机浏览器。</p>'
+      +'<div class="journal-chips">'
+      +'<button class="fav-chip'+(fav(id)?' on':'')+'" data-fav="'+esc(id)+'" data-fav-off="☆ 收藏场景" data-fav-on="★ 已收藏场景" aria-pressed="'+fav(id)+'">'+(fav(id)?'★ 已收藏场景':'☆ 收藏场景')+'</button>'
+      +'<button class="fav-chip'+(fav(cid)?' on':'')+'" data-fav="'+esc(cid)+'" data-fav-off="☆ 收藏图文卡" data-fav-on="★ 已收藏图文卡" aria-pressed="'+fav(cid)+'" aria-label="收藏图文卡：'+esc(s.title)+'">'+(fav(cid)?'★ 已收藏图文卡':'☆ 收藏图文卡')+'</button>'
+      +'</div></div>'
+      +'<div class="card journal-note"><h3>探索笔记</h3>'
+      +'<p class="muted">'+(note?'最后更新：'+fmtDate(note.at):'笔记仅保存在本机浏览器。')+'</p>'
+      +'<textarea class="note-area" id="note-text" aria-label="场景笔记" placeholder="记下这个场景里想留住的细节或疑问…">'+esc(note?note.text:'')+'</textarea>'
+      +'<button class="btn secondary" data-note="'+esc(id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div>'
+    +'</div></div>';
+
+  return '<div class="spage scene-journal scene-learning-card">'+crumb+scenehead+field
+    +'<div class="fieldnotes">'+sound+interaction+'</div>'+taskCard+endcap+extras+'</div>';
+}
+
+/* 主审在桌面传入 desktop=true；移动端输出保持原样不变。 */
+export function scenePage(id,desktop){
+  if(desktop)return desktopScenePage(id);
+  return mobileScenePage(id);
 }

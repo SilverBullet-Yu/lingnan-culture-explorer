@@ -1,4 +1,4 @@
-import { state, save, checkRoute, isDone, routeForScene } from '../store.js';
+import { scene, understandingFeedback, state, save, checkRoute, isDone, routeForScene } from '../store.js';
 
 function routeSceneCompletion(id){
   var steps=state.sceneSteps[id]||{};
@@ -18,9 +18,10 @@ function routeSceneCompletion(id){
     if(hint)hint.remove();
   }
 }
-function step(id,key,value){
+function step(id,key,value,extra){
   state.sceneSteps[id]=state.sceneSteps[id]||{};
   state.sceneSteps[id][key]=value;
+  if(extra)Object.assign(state.sceneSteps[id],extra);
   if(!save()){
     var storageNotice=document.querySelector('[data-scene-completion]');
     if(storageNotice)storageNotice.textContent='本机存储不可用：步骤已暂存在当前页面，请检查浏览器存储权限后重试。';
@@ -36,7 +37,15 @@ document.addEventListener('click',function(event){
   var choice=event.target.closest('[data-understanding]');
   if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected');x.setAttribute('aria-checked','false')});choice.classList.add('selected');choice.setAttribute('aria-checked','true');return}
   var submit=event.target.closest('[data-understanding-submit]');
-  if(submit){var picked=document.querySelector('#scene-interaction .option.selected');if(!picked){var status0=document.querySelector('[data-step-state="interaction"]');if(status0)status0.textContent='请先选择一项';return}var sceneId=submit.dataset.understandingSubmit;if(!step(sceneId,'interaction',true))return;submit.disabled=true;submit.textContent='理解动作已提交';var status1=document.querySelector('[data-step-state="interaction"]');if(status1)status1.textContent='已完成';return}
+  if(submit){
+    var picked=document.querySelector('#scene-interaction .option.selected'),status1=document.querySelector('[data-step-state="interaction"]');
+    if(!picked){if(status1)status1.textContent='请先选择一项';return}
+    var sceneId=submit.dataset.understandingSubmit;
+    if(!step(sceneId,'interaction',true,{understandingChoice:Number(picked.dataset.understanding)}))return;
+    submit.textContent='重新提交理解动作';
+    if(status1)status1.textContent=understandingFeedback(scene(sceneId),state.sceneSteps[sceneId]);
+    return;
+  }
   var fallback=event.target.closest('[data-scene-fallback]');
   if(fallback){var fallbackId=fallback.dataset.sceneFallback;if(!state.sceneSteps[fallbackId]||!state.sceneSteps[fallbackId].read){var completion=document.querySelector('[data-scene-completion]');if(completion)completion.textContent='请先确认已阅读图文卡，再使用文字稿替代。';return}if(!step(fallbackId,'fallback',true))return;fallback.disabled=true;fallback.textContent='已使用文字稿替代';var audioState=document.querySelector('[data-step-state="audio"]');if(audioState)audioState.textContent='声音：已使用文字稿替代';return}
 });

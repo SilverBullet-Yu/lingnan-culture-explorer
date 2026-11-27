@@ -60,6 +60,12 @@ export function pruneRouteDone(){
   routes().forEach(function(r){if(state.routeDone[r.id]&&!routeSatisfied(r)){delete state.routeDone[r.id];revoked.push(r.name||r.id)}});
   return revoked;
 }
+export function understandingFeedback(s,steps){
+  if(!steps.interaction)return '待提交';
+  var choice=steps.understandingChoice,options=s.understanding_options||[];
+  if(!Number.isInteger(choice)||options[choice]===undefined)return '已提交（旧记录未记录选项，可重新选择）';
+  return choice===s.understanding_answer?'正确：'+options[choice]:'再想想：对照图文，留意「'+options[s.understanding_answer]+'」。可以修改后再提交。';
+}
 export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
 export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}
 export function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}

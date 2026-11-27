@@ -27,7 +27,8 @@ test('整合链路：潮汕入口 → 全屏内嵌英歌 → 主题/存储隔离
 
   /* 岭南本机状态先落一笔（关闭提示条），用于验证英歌往返后不被污染 */
   await page.goto(APP);
-  await page.locator('#lingnan-storage-notice button').click();
+  await page.getByRole('button', {name:'学习记录仅存本机'}).click();
+  await page.getByRole('button', {name:'知道了',exact:true}).click();
   await expect(page.locator('#lingnan-storage-notice')).toHaveCount(0);
   const before = await lingnanKeys(page);
   expect(before['lingnan-notice-dismissed']).toBeTruthy();
@@ -63,18 +64,28 @@ test('整合链路：潮汕入口 → 全屏内嵌英歌 → 主题/存储隔离
   expect(frameKeys.some((k) => k.startsWith('yingge-'))).toBe(true);
   expect(await lingnanKeys(page)).toEqual(before);
 
-  /* 深链：父 hash 带子路径 → iframe 落到对应章节（第一章剧情有「开始关卡」） */
+  /* 课堂演示路径：从潮汕详情进入，返回按钮应还原来源页，而非首页。 */
+  const backToRegion = page.locator('.yingge-embed-back');
+  await expect(backToRegion).toHaveAttribute('href', '#region/region-cz');
+  await backToRegion.click();
+  await expect(page).toHaveURL(/#region\/region-cz$/);
+  await expect(page.locator(FRAME)).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveClass(/is-yingge-embed/);
+  await expect(page.getByRole('heading', { name: '潮汕 · 文化探索', exact: true })).toBeVisible();
+
+  /* 直接打开章节深链：没有入口卡来源，返回时应回退到首页。 */
   await page.goto(APP + '#yingge/story/ch1');
   await expect(page.frameLocator(FRAME).getByRole('button', { name: /开始关卡/ })).toBeVisible({ timeout: 15000 });
   expect(yinggeFrame(page).url()).toContain('#story/ch1');
 
-  /* 返回岭南：卸载 iframe、顶栏复原、本机状态留存 */
+  /* 返回岭南：卸载 iframe、沉浸首页复原、本机状态留存 */
   await page.locator('.yingge-embed-back').click();
   await expect(page).toHaveURL(/#home$/);
   await expect(page.locator('body')).not.toHaveClass(/is-yingge-embed/);
   await expect(page.locator(FRAME)).toHaveCount(0);
-  await expect(page.locator('header')).toBeVisible();
-  await expect(page.locator('.brand')).toContainText('岭南');
+  await expect(page.locator('header')).toBeHidden();
+  await expect(page.locator('.immersive-home #atlas-heading')).toHaveText('岭南游纪');
+  await expect(page.locator('.immersive-home .atlas-region')).toHaveCount(23);
   expect(await lingnanKeys(page)).toEqual(before);
 
   /* 内嵌资源全部加载成功，全链路无未捕获异常 */

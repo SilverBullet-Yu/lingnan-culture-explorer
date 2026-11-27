@@ -1,9 +1,9 @@
 /* 现行界面证据截图（v0.5：2 条路线 / 6 个场景）。
-   仅经 `npm run evidence` 运行；产物写入 原型/验证/20261115-现行界面证据/，
-   不覆盖 验证/v0.4.0回归/ 历史截图。 */
+   仅经 `npm run evidence` 运行；产物写入 原型/资料区/验证/20261115-现行界面证据/，
+   不覆盖 资料区/验证/v0.4.0回归/ 历史截图。 */
 import { test, expect } from '@playwright/test';
 
-const DIR = '验证/20261115-现行界面证据';
+const DIR = '资料区/验证/20261115-现行界面证据';
 
 async function shot(page, name) {
   /* 整页截图前把懒加载图强制 eager 并等全部加载完成——
@@ -19,12 +19,12 @@ async function shot(page, name) {
 
 test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索/三维地图）', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.home-sample h2')).toContainText('骑楼柱廊');
+  await expect(page.locator('.immersive-home #atlas3d-slot canvas')).toBeVisible({ timeout: 30000 });
   await shot(page, '01-首页.png');
 
-  await page.getByText('展开方言表达卡').click();
-  await expect(page.locator('.home-sample .fact b').filter({ hasText: '说话人' })).toBeVisible();
-  await shot(page, '02-首页-展开方言卡.png');
+  await page.getByRole('button', { name: '普宁 · 英歌', exact: true }).press('Enter');
+  await expect(page.locator('#home-location-note h2')).toHaveText('英歌上场前');
+  await shot(page, '02-首页-选中普宁英歌.png');
 
   await page.goto('/#topics');
   await expect(page.locator('h1')).toContainText('主题索引');
@@ -55,8 +55,8 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await expect(page.locator('h1')).toContainText('我的探索');
   await shot(page, '07-我的探索.png');
 
-  /* 08 三维地图：首页悬停广州 → 插画贴纸卡（原生 Raycaster 拾取） */
-  await page.goto('/');
+  /* 08 三维地图：完整地图页悬停广州（原生 Raycaster 拾取） */
+  await page.goto('/#atlas');
   await page.waitForFunction('document.documentElement.classList.contains("atlas3d-on")', { timeout: 30000 });
   await page.waitForTimeout(2500);
   const gz = await page.evaluate(() => (window.__atlas3dProject ? window.__atlas3dProject('广州') : null));
@@ -83,7 +83,7 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await shot(page, '09-三维地图-进度地形.png');
 
   /* 10 二维降级对照：?map=svg 强制回到原 SVG 地图 */
-  await page.goto('/?map=svg', { waitUntil: 'load' });
+  await page.goto('/?map=svg#atlas', { waitUntil: 'load' });
   await page.waitForTimeout(2200);
   await shot(page, '10-二维降级对照.png');
 });

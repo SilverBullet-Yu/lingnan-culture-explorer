@@ -19,7 +19,7 @@
         "街坊生活"
       ],
       "cover_image": "assets/gz-teahouse.webp",
-      "cover_caption": "西关茶楼门面：半开的横栅与门上彩窗 · 项目原创示意，非陶陶居实景",
+      "cover_caption": "西关茶楼门面：半开的趟栊门与门上彩窗。图源：岭南游纪项目原创空间示意，非陶陶居实景。",
       "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html"
     },
     {
@@ -51,7 +51,7 @@
         "潮汕饮食"
       ],
       "cover_image": "assets/cz-paifang.webp",
-      "cover_caption": "牌坊四柱三间与两侧街廊 · 项目原创空间示意，非特定牌坊复原",
+      "cover_caption": "潮州牌坊街：四柱三间的牌坊横跨街道，两侧是连续柱廊。图源：岭南游纪项目原创空间示意，非特定牌坊复原。",
       "source_url": "https://www.chaozhou.gov.cn/czzjj/gkmlpt/content/3/3771/mpost_3771701.html"
     },
     {
@@ -106,7 +106,7 @@
       "region_id": "region-gz",
       "topic": "architecture",
       "phrase_id": "phrase-yue-09",
-      "cover_image": "assets/gz-arcade.webp",
+      "cover_image": "assets/gz-arcade.png",
       "cover_caption": "广州骑楼廊下：临街柱与退后铺门 · 项目原创空间示意，非特定店面实景",
       "source_url": "https://www.gz.gov.cn/zlgz/whgz/content/post_8564096.html",
       "narrative": {
@@ -141,7 +141,7 @@
       "topic": "architecture",
       "phrase_id": "phrase-yue-10",
       "cover_image": "assets/gz-teahouse.webp",
-      "cover_caption": "西关茶楼门面：半开的横栅与门上彩窗 · 项目原创示意，非陶陶居实景",
+      "cover_caption": "西关茶楼门面：半开的趟栊门与门上彩窗。图源：岭南游纪项目原创空间示意，非陶陶居实景。",
       "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
       "narrative": {
         "story": "西关的茶楼，门面常常是一道趟栊门：几根圆木横向推拉，开一半，留一半，既通风又挡人。清早开门，伙计把门趟开，茶客就顺着楼梯上二楼。窗上装的是岭南花窗，日光透过彩色玻璃，落在卡座的云石台面上。满洲窗是岭南常见的彩色玻璃窗做法；本场景的窗样参照陶陶居总店 2021 年升级修缮后所设的岭南花窗（含红蓝满洲窗），属修缮新装，不是老茶楼的原构物。熟客不用看点心纸，开口就是惯常那几样；生客学着邻座，先叫一壶茶，再慢慢睇下先。",
@@ -174,7 +174,7 @@
       "region_id": "region-gz",
       "topic": "architecture",
       "phrase_id": "phrase-yue-11",
-      "cover_image": "assets/gz-arcade.webp",
+      "cover_image": "assets/gz-arcade.png",
       "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
       "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html",
       "narrative": {
@@ -208,8 +208,8 @@
       "region_id": "region-cz",
       "topic": "folk",
       "phrase_id": "phrase-cz-yingge-01",
-      "cover_image": "yingge/assets/yg-role.svg",
-      "cover_caption": "练习纸上的两种脸谱纹样与一对短槌 · 项目原创教学插图，不指认具体角色",
+      "cover_image": "yingge/assets/pn-yingge-costume.jpg",
+      "cover_caption": "泥沟乡英歌表演者的脸谱、头饰与双槌 · 来源：深圳民俗摄影学会；非剧情人物",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "narrative": {
         "story": "上场前，队员先整理脸谱和一对英歌槌。表演者按梁山泊英雄的形象勾画风格独特的角色脸谱，着武士服、紧身短打，每个人扮相不同；服饰与手持木槌共同构成舞者的角色形象。观察脸谱颜色、眉眼和槌的形制，再判断哪一组装备能帮助观众认出角色。",
@@ -241,11 +241,11 @@
       "region_id": "region-cz",
       "topic": "folk",
       "phrase_id": "phrase-cz-yingge-02",
-      "cover_image": "yingge/assets/yg-team.svg",
-      "cover_caption": "英歌队列：六名队员此刻的相邻位置 · 项目原创示意，不表示变阵顺序",
+      "cover_image": "yingge/assets/pn-yingge-team.jpg",
+      "cover_caption": "普宁英歌表演：观察哪些队员位于画面前排；单帧不表示变阵顺序 · 来源：普宁市人民政府门户网站",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "narrative": {
-        "story": "锣鼓点和吆喝一起响起，舞者随节奏叩击英歌槌并同步行进。英歌节奏分慢板、中板、快板三类；队伍行进中还会变换队列图形，官方资料列出双龙出海、猛虎下山、麦穗花、田螺圈几种。变阵时，队员要留意相邻位置和队列间距，跟随共同的节奏提示一起移动。试着判断队员怎样从整齐的一列转为队形变化。",
+        "story": "锣鼓点和吆喝一起响起，舞者随节奏叩击英歌槌并同步行进。英歌节奏分慢板、中板、快板三类；队伍行进中还会变换队列图形，官方资料列出双龙出海、猛虎下山、麦穗花、田螺圈几种。变阵时，队员要留意相邻位置和队列间距，跟随共同的节奏提示一起移动。看看照片中哪些队员位于前排，他们身旁还有谁；一张照片不能说明队伍怎样变阵。",
         "place": "普宁英歌队排练场",
         "people": "击鼓者、领队与相邻协作的舞者",
         "objects": "英歌槌、鼓、队列标记",
@@ -257,7 +257,7 @@
         "ambient_source": "synthetic",
         "ambient_label": "合成环境声 · 示意",
         "ambient_note": "环境声为合成示意，非现场录音。",
-        "source_note": "节奏与队列依据中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；画面与互动为本项目教学设计。",
+        "source_note": "节奏与队列依据中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；封面为公开报道配图，互动为本项目教学设计。",
         "review_status": "reviewed"
       },
       "understanding_prompt": "锣鼓、吆喝与相邻队员的观察怎样共同帮助变阵？",
@@ -274,8 +274,8 @@
       "region_id": "region-cz",
       "topic": "folk",
       "phrase_id": "phrase-cz-01",
-      "cover_image": "yingge/assets/yg-legacy.svg",
-      "cover_caption": "两名练习者手持短槌的局部 · 项目原创情境，非传承人肖像或标准握法图解",
+      "cover_image": "yingge/assets/yg-train.png",
+      "cover_caption": "多人英歌练习场景：观察持槌、站位与协作 · 背景参考图，非特定传承人记录",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "narrative": {
         "story": "一场表演背后有反复排练和代际传承。队员从观察、学槌到参与队伍，需要在练习中熟悉节奏、位置与动作。回看一次排练记录，分辨哪些是公开资料记载，哪些是教学情境中的观察提示。",
@@ -518,7 +518,7 @@
       ],
       "description": "沿骑楼柱廊、西关茶楼与恩宁路街巷，认识广州建筑、市井与街区变迁。",
       "estimated_minutes": 25,
-      "cover_image": "assets/gz-arcade.webp",
+      "cover_image": "assets/gz-arcade.png",
       "cover_caption": "广州骑楼廊下：临街柱与退后铺门 · 项目原创空间示意，非特定店面实景",
       "source_url": "https://www.gz.gov.cn/zlgz/whgz/content/post_8564096.html",
       "scene_ids": [
@@ -539,8 +539,8 @@
       ],
       "description": "以普宁英歌为例，从角色与装备、声音与协作到排练与传承，观察一场英歌表演如何准备就绪。",
       "estimated_minutes": 25,
-      "cover_image": "yingge/assets/yingge-hero.svg",
-      "cover_caption": "排练前的鼓与成对短槌 · 项目原创静物示意",
+      "cover_image": "yingge/assets/pn-yingge-performance.png",
+      "cover_caption": "普宁英歌表演者持双槌腾跃 · 来源：普宁市人民政府门户网站",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "scene_ids": [
         "scene-cz-yingge-role",

@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import {
   PUBLIC_BUILD_EXCLUDE,
+  isExcluded,
   PUBLIC_BUILD_EXCLUDE_CONFIRMED,
   PUBLIC_BUILD_EXCLUDE_RETIRED,
 } from './build-public-filter.mjs';
@@ -167,23 +168,24 @@ check(leaked.length === 0, '产物中不存在任何排除件同名文件', leak
 console.log('[verify] 核查项 2：正向对照（保留件必须齐备且字节一致）');
 var missing = [];
 var mismatched = [];
+var excludedCount = 0;
 publicBefore.forEach(function (hash, rel) {
-  if (PUBLIC_BUILD_EXCLUDE.indexOf(rel) >= 0) return;
+  if (isExcluded(rel, PUBLIC_BUILD_EXCLUDE)) { excludedCount++; return; }
   if (!outFiles.has(rel)) missing.push(rel);
   else if (outFiles.get(rel) !== hash) mismatched.push(rel);
 });
-check(missing.length === 0, 'public 中除排除项外的 ' + (publicBefore.size - PUBLIC_BUILD_EXCLUDE.length) + ' 件全部进入产物', missing.join('、'));
+check(missing.length === 0, 'public 中除排除项外的 ' + (publicBefore.size - excludedCount) + ' 件全部进入产物', missing.join('、'));
 check(mismatched.length === 0, '产物中保留件与源文件逐字节一致', mismatched.join('、'));
 
 var required = [
-  'assets/gz-arcade.webp',
+  'assets/gz-arcade.png',
   'assets/gz-teahouse.webp', 'assets/cz-paifang.webp',
   'assets/opera.svg', 'assets/qilin.svg', 'assets/yulan.svg',
-  'yingge/assets/yg-role.svg', 'yingge/assets/yg-team.svg', 'yingge/assets/yg-legacy.svg',
+  'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/favicon.svg', 'assets/seed-data.json',
   'assets/sticker-0.jpg', 'assets/sticker-8.jpg',
-  'yingge/assets/seed-data.json', 'yingge/assets/yingge-hero.svg', 'yingge/assets/favicon.svg',
-  'index.html', 'yingge/index.html',
+  'yingge/assets/seed-data.json', 'yingge/assets/pn-yingge-performance.png', 'yingge/assets/favicon.svg',
+  'index.html', 'learning/index.html', 'yingge/index.html',
 ];
 required.forEach(function (rel) { check(outFiles.has(rel), '产物中含 ' + rel); });
 
@@ -210,7 +212,7 @@ outFiles.forEach(function (v, k) {
 check(hasJs, '产物含打包后的 js');
 check(hasCss, '产物含打包后的 css');
 
-console.log('[verify] 产物文件总数：' + outFiles.size + '（public ' + publicBefore.size + ' − 排除 ' + PUBLIC_BUILD_EXCLUDE.length + ' + bundle）');
+console.log('[verify] 产物文件总数：' + outFiles.size + '（public ' + publicBefore.size + ' − 实际排除 ' + excludedCount + ' + bundle）');
 if (failures.length) {
   console.error('[verify] 核查未通过，共 ' + failures.length + ' 项：');
   failures.forEach(function (f) { console.error('  - ' + f); });
