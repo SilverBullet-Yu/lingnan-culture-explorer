@@ -25,7 +25,7 @@ import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
-import { h5Section } from './pages/h5-sections.js';
+import { h5Section, bindField } from './pages/h5-sections.js';
 
 /* 三维地图层按需加载：three 单独成块（约 240KB gzip），首屏不等它；
    层加载完成后由 syncAtlas3D 接管「路由 → 镜头位姿」 */
@@ -215,6 +215,7 @@ function render(){
   bind();
   bindHome(app.querySelector('.immersive-home'));
   bindRegions(app.querySelector('.regions-spread'));
+  bindField(app.querySelector('.field-section'));
   mountAtlas();
   syncAtlas3D(p[0],p[1]);
   syncNav(p[0]);

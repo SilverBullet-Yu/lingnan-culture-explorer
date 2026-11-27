@@ -1,25 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 const inner = '/?map=svg#route';
-const primaryNav = page => page.getByRole('navigation', { name: '主要导航' });
-
-test('手机顶栏：五个入口保留，位于独立导航行', async ({ page }) => {
+test('手机手记目录：五个入口可达，不超出视口', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(inner);
-  const nav = primaryNav(page);
+  const directory = page.locator('.regions-top .regions-directory');
+  await directory.locator('summary').press('Enter');
+  const nav = directory.getByRole('navigation');
   await expect(nav.getByRole('link')).toHaveCount(5);
-  const boxes = await nav.evaluate(el => ({
-    navTop: el.getBoundingClientRect().top,
-    brandBottom: el.parentElement.querySelector('.brand').getBoundingClientRect().bottom,
-    lastLinkRight: el.lastElementChild.getBoundingClientRect().right,
-    viewportWidth: innerWidth,
-    overflow: document.documentElement.scrollWidth - innerWidth,
-  }));
-  expect(boxes.navTop).toBeGreaterThanOrEqual(boxes.brandBottom);
-  expect(boxes.lastLinkRight).toBeLessThanOrEqual(boxes.viewportWidth);
-  expect(boxes.overflow).toBeLessThanOrEqual(0);
+  for (const link of await nav.getByRole('link').all()) await expect(link).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await nav.getByRole('link', { name: '主题索引' }).click();
-  await expect(page.getByRole('heading', { name: '选择一类文化挑战', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '主题索引', exact: true })).toBeVisible();
 });
 
 for (const [width,height] of [[1440,900],[390,844]]) {
@@ -43,6 +35,7 @@ for (const [width,height] of [[1440,900],[390,844]]) {
 
 test('路线列表与广州详情共用卡片，保留各自的状态和场景数量', async ({ page }) => {
   await page.goto('/?map=svg#route');
+  await page.locator('details.field-catalog summary').click();
   const list = page.getByRole('link', { name: /骑楼与市井.*未开始/ });
   await expect(list).toContainText('0/3');
   await expect(list).toHaveClass(/route-card/);

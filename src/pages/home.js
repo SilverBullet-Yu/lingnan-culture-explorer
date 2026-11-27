@@ -1,3 +1,4 @@
+import { directoryPanel } from './directory.js';
 /* 首页专用地图图志。#atlas 仍由既有完整版页面承载。 */
 import { atlasMarkup } from '../atlas/render.js';
 import { esc, routeById } from '../store.js';
@@ -9,12 +10,11 @@ const stations = [
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="'+path+'"/></svg>';
 const book = icon('M4 5.5h13.5a2 2 0 0 1 2 2V20H6.5A2.5 2.5 0 0 1 4 17.5zm0 12A2.5 2.5 0 0 1 6.5 15H20M8 9h8m-8 3h5');
 const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="#8a9b83"/><path d="M24 1v46M1 24h46" stroke="#8a9b83" stroke-width=".7"/><path d="m24 6 6 18-6-3-6 3z" fill="#315645"/><path d="m24 42 6-18-6 3-6-3z" stroke="#315645"/></svg>';
-const navItems = [['home','文化地图'],['regions','探索地区'],['topics','主题索引'],['route','文化路线'],['me','我的探索']];
 const info = '学习记录仅保存在这台设备的浏览器中。进度、收藏、任务结果与笔记存于 localStorage，跟读录音存于 IndexedDB；两者都不上传。清除浏览器数据，或在「我的探索」中清除全部本机数据后，记录不可恢复（界面设置保留）。';
 
 export function home(){
   const heading = '<div class="n-ink"><div class="n-kicker"><span class="n-stamp" aria-hidden="true">岭</span>田野手记 · 地图总览</div><h1 id="atlas-heading">岭南游纪</h1><p>粤港澳文化地图 <span>／</span> 广东 21 市、香港、澳门</p><a class="n-learning-entry" href="./learning/index.html">进入学习主线</a></div>';
-  const menu = '<button type="button" class="n-dir" aria-expanded="false" aria-controls="home-directory">'+book+'目录</button><nav class="n-menu" id="home-directory" aria-label="手记目录" hidden><strong>手记目录</strong>'+navItems.map(([hash,label],i)=>'<a href="#'+hash+'">'+label+'<small aria-hidden="true">'+(i?'→':'当前')+'</small></a>').join('')+'</nav>';
+  const menu = '<button type="button" class="n-dir" aria-expanded="false" aria-controls="home-directory">'+book+'目录</button>'+directoryPanel('home',true);
   const markers = '<div class="n-markers" role="group" aria-label="地点手记入口">'+stations.filter(s=>routeById(s.id)).map(s=>'<button type="button" class="n-marker" data-city="'+s.city+'" data-code="'+s.code+'" aria-label="'+s.region+' · '+s.tag+'" aria-controls="home-location-note" aria-pressed="false" hidden><span class="n-mark-label">'+s.tag+'</span><span class="n-pin-dot" aria-hidden="true"></span></button>').join('')+'</div>';
   const note = '<aside class="n-note" id="home-location-note" aria-labelledby="home-note-title" hidden><div class="n-note-tag"></div><button type="button" class="n-note-close" aria-label="关闭地点手记">×</button><img alt=""><small class="n-photo-credit" hidden></small><h2 id="home-note-title"></h2><p></p><div class="n-note-meta"><span></span><a>进入路线 →</a></div></aside>';
   const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail"><b>点选地图标记，翻看地点手记</b><small><span class="n-gesture-svg">用下方按钮调整地图</span><span class="n-gesture-3d">拖动平移<span class="n-gesture-wheel"> · 滚轮缩放</span></span></small></div>';
@@ -27,7 +27,7 @@ export function bindHome(section){
   const q = selector => section.querySelector(selector);
   const note = q('.n-note');
   const markers = [...section.querySelectorAll('.n-marker')];
-  const pairs = ['.n-dir','.n-key>button','.n-more','.n-data>button'].map(selector=>{
+  const pairs = ['.n-dir','.n-more','.n-data>button'].map(selector=>{
     const button=q(selector);
     return [button, section.querySelector('#'+button.getAttribute('aria-controls'))];
   });
@@ -79,8 +79,8 @@ export function bindHome(section){
   q('.n-note-close').onclick=closeNote;
   q('.n-ack').onclick=()=>{
     document.querySelector('#lingnan-storage-notice button')?.click();
-    expand(...pairs[3],false);
-    pairs[3][0].focus();
+    expand(...pairs[2],false);
+    pairs[2][0].focus();
   };
   markers.forEach(marker=>{
     marker.onclick=event=>{pairs.forEach(([b,p])=>expand(b,p,false));select(marker,event.detail===0);};

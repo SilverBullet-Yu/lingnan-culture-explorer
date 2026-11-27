@@ -1,3 +1,4 @@
+import { directoryPanel } from './directory.js';
 /* 探索地区：地图选站与地区索引共用一个手记。 */
 import '../styles/regions-journal.css';
 import { state, esc, routes, scene } from '../store.js';
@@ -10,7 +11,6 @@ const observations = {
   'region-gz': { title:'骑楼柱廊', image:stations['region-gz'].image, alt:'广州骑楼沿街柱廊与后退的铺门', credit:'项目原创空间示意 · 非特定店面实景', question:'雨天不进店，行人可以走在哪里？', hint:'先找临街的一排柱子，再找退后的店门。看一看，两者之间留出了什么。', answer:'柱子和店门之间是廊下的人行道。沿街商铺的廊道彼此相接，人可以一路走在遮雨处。' },
   'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 内部演示，公开使用授权待核验', question:'目光从脸移到手，你发现了哪两种线索？', hint:'先看脸上的色块与线条，再分别找出左右手握着的器物。', answer:'脸谱提示角色形象，双手所持的英歌槌是表演装备。仅凭这一帧，不能断定整队的节奏或动作顺序。' },
 };
-const directory = [['home','文化地图'],['regions','探索地区'],['topics','主题索引'],['route','文化路线'],['me','我的探索']];
 const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="#879980"/><path d="M24 1v46M1 24h46" stroke="#879980" stroke-width=".7"/><path d="m24 6 6 18-6-3-6 3z" fill="#315645"/><path d="m24 42 6-18-6 3-6-3z" stroke="#315645"/></svg>';
 
 function entries(){
@@ -31,7 +31,7 @@ function journal(region,index,total){
     +'<p class="regions-hint"><b>'+(station?.question?'观察提示':'地区手记')+'</b>'+esc(station?.question||region.description)+'</p>'
     +'<div class="regions-note-foot"><span>'+(region.open?routeCount+' 条路线 · '+region.count+' 个学习场景':'暂无开放学习场景')+'</span>'
     +(region.open&&observations[region.id]?'<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">进入观察</button>':'')
-    +'<a class="regions-entry" href="#region/'+encodeURIComponent(region.id)+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
+    +'<a class="regions-entry" href="'+(region.open&&region.id==='region-gz'?'#route/route-arcade-market':region.open&&region.id==='region-cz'?'#route/route-yingge-before':'#region/'+encodeURIComponent(region.id))+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
 }
 
 export function regions(){
@@ -41,14 +41,13 @@ export function regions(){
     const {x,y}=stations[r.id];
     return '<button type="button" class="regions-pin" style="--x:'+x+'%;--y:'+y+'%" data-select-region="'+esc(r.id)+'" aria-controls="regions-journal" aria-pressed="'+(r===current)+'"><span>'+esc(r.name)+'</span></button>';
   }).join('');
-  const links=directory.map(([key,label])=>'<a href="#'+key+'"'+(key==='regions'?' aria-current="page"':'')+'>'+label+'</a>').join('');
   return '<section class="regions-spread" aria-labelledby="regions-heading"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 田野手记</a>'
-    +'<div class="regions-tools"><a class="regions-paper-button" href="#home" aria-label="返回文化地图">← 文化地图</a><details class="regions-directory"><summary class="regions-paper-button"><span aria-hidden="true">▤</span> 目录</summary><nav aria-label="手记目录">'+links+'<button type="button" data-regions-motion>减少动效</button></nav></details></div></div>'
+    +'<div class="regions-tools"><a class="regions-paper-button" href="#home" aria-label="返回文化地图">← 文化地图</a><details class="regions-directory"><summary class="regions-paper-button"><span aria-hidden="true">▤</span> 目录</summary>'+directoryPanel('regions')+'</details></div></div>'
     +'<div class="regions-layout"><div class="regions-left"><p class="regions-kicker">田野手记 / 01</p><h1 id="regions-heading">探索地区</h1><p class="regions-intro">从一座城的生活细节开始，选择你的第一站。</p>'
     +'<div class="regions-map"><img src="assets/home-provincial-map.svg" alt="广东文化分区示意图"><div class="regions-compass" aria-hidden="true">北'+compass+'</div><div role="group" aria-label="地图选站">'+pins+'</div></div>'
     +'<div class="regions-ledger"><div class="regions-index-head"><b>地区索引</b><small>已开放可进入学习 · 其余可查看简介</small></div><div class="regions-tabs" role="group" aria-label="地区索引">'+tabs+'</div></div></div>'
     +'<article class="regions-folio" id="regions-journal" aria-label="地区手记" aria-live="polite">'+(current?journal(current,0,list.length):'<p>暂无地区手记。</p>')+'</article></div>'
-    +'<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><span>内部演示版 · 素材待授权</span></div></section>';
+    +'<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
 }
 
 export function bindRegions(section){
@@ -57,7 +56,7 @@ export function bindRegions(section){
   const panel=section.querySelector('#regions-journal');
   const menu=section.querySelector('.regions-directory');
   const summary=menu.querySelector('summary');
-  const motion=menu.querySelector('[data-regions-motion]');
+  const motion=section.querySelector('[data-regions-motion]');
   const globalMotion=document.getElementById('motion');
   const syncMotion=()=>{
     motion.textContent=globalMotion.textContent;

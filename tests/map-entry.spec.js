@@ -23,13 +23,14 @@ test('隐藏目录支持键盘关闭、焦点归还和真实导航', async ({ pa
   await expect(nav).toBeHidden();
   await directory(page).press('Enter');
   await expect(nav.getByRole('link')).toHaveCount(5);
+  await expect(nav.getByRole('link', { name: '地区资料', exact: true })).toHaveAttribute('href', '#regions');
   await expect(nav.getByRole('link', { name: '文化地图' })).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Escape');
   await expect(nav).toBeHidden();
   await expect(directory(page)).toBeFocused();
   await directory(page).click();
   await nav.getByRole('link', { name: '主题索引' }).click();
-  await expect(page.getByRole('heading', { name: '选择一类文化挑战', exact: true })).toBeFocused();
+  await expect(page.getByRole('heading', { name: '主题索引', exact: true })).toBeFocused();
 });
 
 test('独立完整地图深链仍可直接打开并返回首页', async ({ page }) => {

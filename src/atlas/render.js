@@ -41,8 +41,6 @@ export function atlasMarkup({ immersive=false, heading='', markers='', overlays=
     '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">'+
     '<div id="atlas3d-slot" class="atlas3d-slot"></div><div id="replica-stickers" hidden></div>'+markers+
     '<div id="atlas-hover-label" aria-hidden="true" hidden>'+MAP_HELP+'</div></div></div>'+
-    '<div class="n-key"><button type="button" aria-expanded="false" aria-controls="home-legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>图例与地区</button>'+
-    '<aside class="n-key-list replica-legend" id="home-legend" aria-label="地区学习与文化介绍" hidden>'+legendRows()+'</aside></div>'+
     '<div class="n-tools" role="group" aria-label="地图控制">'+
     '<span id="atlas-view-name" class="sr-only">立体漫游</span>'+
     '<button type="button" data-map-action="zoom-out" aria-label="缩小地图">−</button><output id="atlas-zoom" aria-label="地图缩放比例">100%</output>'+

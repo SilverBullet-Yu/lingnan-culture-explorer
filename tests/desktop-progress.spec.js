@@ -41,7 +41,8 @@ function progressCard(page) {
 
 test('路线列表与详情分开显示场景数与任务数', async ({ page }) => {
   await page.goto(APP + '#route');
-  const card = page.getByRole('link', { name: /骑楼与市井/ }).first();
+  await page.locator('details.field-catalog summary').click();
+  const card = page.locator('details.field-catalog [data-route-card=route-arcade-market]');
   await expect(card).toContainText('3 个场景');
   await expect(card).toContainText('3 道任务');
   await expect(card).toContainText('场景 0/3');
@@ -60,7 +61,8 @@ test('路线完成度按场景与任务合并计算：3/3 场景 + 0/3 任务不
   await expect(progressCard(page).locator('b').first()).toHaveText('50%');
 
   await page.goto(APP + '#route');
-  const card = page.getByRole('link', { name: /骑楼与市井/ }).first();
+  await page.locator('details.field-catalog summary').click();
+  const card = page.locator('details.field-catalog [data-route-card=route-arcade-market]');
   await expect(card).toContainText('场景 3/3');
   await expect(card).toContainText('任务 0/3');
   await expect(card.locator('.bar i')).toHaveAttribute('style', /width:\s*50%/);
@@ -70,7 +72,8 @@ test('只完成部分步骤时：我的探索显示学习中并可回到原场�
   await seed(page, { 'lingnan-scene-steps': { 'scene-gz-qilou': { read: true } } });
 
   await page.goto(APP + '#route');
-  const card = page.getByRole('link', { name: /骑楼与市井/ }).first();
+  await page.locator('details.field-catalog summary').click();
+  const card = page.locator('details.field-catalog [data-route-card=route-arcade-market]');
   await expect(card).toContainText('学习中');
   await expect(card).not.toContainText('未开始');
 
@@ -79,6 +82,7 @@ test('只完成部分步骤时：我的探索显示学习中并可回到原场�
   await expect(row).toContainText('学习中');
   await expect(row).toContainText('骑楼柱廊');
   await expect(row.getByRole('link', { name: '继续学习 →' })).toHaveAttribute('href', '#scene/scene-gz-qilou');
+  await expect(page.locator('#takes-list')).toBeVisible();
   await expect(page.locator('#clear-all')).toBeVisible();
 });
 

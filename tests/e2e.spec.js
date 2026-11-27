@@ -246,6 +246,7 @@ test('刷新恢复与清空：步骤状态和路线结果可清除，设置保�
   await completeByFallback(page, 'scene-cz-yingge-role');
   await page.goto(APP + '#me');
   await page.locator('#clear-all').click();
+  await page.locator('details.field-record-management summary').click();
   await expect(page.getByRole('heading', { name: '0 / 6 个场景', exact: true })).toBeVisible({ timeout: 10000 });
   expect(Object.keys((await jsonKey(page, PROGRESS)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, STEPS)) || {})).toHaveLength(0);

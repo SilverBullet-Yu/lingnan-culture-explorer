@@ -1,5 +1,5 @@
 /* 桌面手记版路线页回归（route(id, true)）：
-   1) 列表：两张 .itinerary 并排在 .pair 内，标题、主题、场景数、任务数、进度都取真实路线数据；
+   1) 列表：两条路线可切换，折叠目录保留两张 .itinerary，标题、主题、场景数、任务数、进度都取真实路线数据；
    2) 详情：三张 .station + 一条 .logbar，进度文案与继续 / 任务入口按真实进度计算；
    3) 详情保留收藏、笔记、任务行（含未解锁口径）、三维 slot 与 #scene/<id>/task 深链；
    4) route(id) 不传 desktop 时旧版结构原样保留，桌面版类名不外泄；
@@ -27,12 +27,28 @@ async function render(page,id,desktop){
 }
 const probe=page=>page.locator('#app');
 
-test('桌面路线列表：两张 .itinerary 并排，数据取自真实路线', async ({ page }) => {
+test('桌面路线列表：切换手记三站，展开目录保留两张真实数据卡', async ({ page }) => {
   await render(page, '', true);
-  await expect(probe(page).locator('.pair')).toHaveCount(1);
-  await expect(probe(page).locator('.pair > .itinerary')).toHaveCount(2);
+  const section = probe(page).locator('.regions-spread.field-section[data-h5-page=route]');
+  const rows = section.locator('button.field-row[aria-pressed]');
+  const folio = section.locator('.regions-folio');
+  await expect(rows).toHaveCount(2);
+  for (const [i,title,id,scenes] of [[0,'骑楼与市井','route-arcade-market',GZ_SCENES],[1,'英歌上场前','route-yingge-before',['scene-cz-yingge-role','scene-cz-yingge-team','scene-cz-yingge-legacy']]]) {
+    await expect(rows.nth(i)).toContainText(title);
+    await rows.nth(i).press('Enter');
+    await expect(rows.nth(i)).toHaveAttribute('aria-pressed','true');
+    await expect(rows.nth(1-i)).toHaveAttribute('aria-pressed','false');
+    await expect(folio.getByRole('heading',{name:title,exact:true})).toBeVisible();
+    const stops = folio.locator('.field-journey a');
+    await expect(stops).toHaveCount(3);
+    for (const [j,sid] of scenes.entries()) await expect(stops.nth(j)).toHaveAttribute('href','#scene/'+sid);
+    await expect(folio.locator('a.regions-entry')).toHaveAttribute('href','#route/'+id);
+  }
+  const catalog = section.locator('details.field-catalog');
+  await catalog.locator('summary').click();
+  await expect(catalog.locator('.itinerary')).toHaveCount(2);
 
-  const gz = probe(page).locator('.itinerary').first();
+  const gz = catalog.locator('.itinerary').first();
   await expect(gz).toHaveAttribute('href', '#route/route-arcade-market');
   await expect(gz).toContainText('骑楼与市井');
   await expect(gz).toContainText('特色建筑与历史遗迹');
@@ -49,7 +65,7 @@ test('桌面路线列表：两张 .itinerary 并排，数据取自真实路线',
   await expect(gz.locator('.bar i')).toHaveAttribute('style', /width:\s*0%/);
   await expect.poll(() => gz.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
 
-  const cz = probe(page).locator('.itinerary').nth(1);
+  const cz = catalog.locator('.itinerary').nth(1);
   await expect(cz).toHaveAttribute('href', '#route/route-yingge-before');
   await expect(cz).toContainText('英歌上场前');
   await expect(cz).toContainText('节庆与民俗');
@@ -134,17 +150,21 @@ test('旧版保持：route(id) 不传 desktop 时仍是旧结构，桌面版类�
 
 test('窄屏 H5 列表保持两条可进入的路线', async ({ page }) => {
   await render(page, '', false);
-  await expect(probe(page).locator('.h5-stage [data-route-card]')).toHaveCount(2);
-  await expect(probe(page).locator('.itinerary')).toHaveCount(2);
-  await expect(probe(page).locator('.hero')).toHaveCount(0);
+  const rows = probe(page).locator('button.field-row[aria-pressed]');
+  await expect(rows).toHaveCount(2);
+  for (const [i,id] of ['route-arcade-market','route-yingge-before'].entries()) {
+    await rows.nth(i).click();
+    await expect(probe(page).locator('.regions-folio .regions-entry')).toHaveAttribute('href','#route/'+id);
+  }
 });
 
 test('应用在桌面宽度直接渲染桌面版路线页', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(APP);
-  await expect(page.locator('#app .pair > .itinerary')).toHaveCount(2);
-  await expect(page.locator('#app .itinerary.route-card').first()).toHaveAttribute('href', '#route/route-arcade-market');
-  await page.goto('/?map=svg#route/route-arcade-market');
+  const entry = page.locator('.regions-folio a.regions-entry');
+  await expect(entry).toHaveAttribute('href','#route/route-arcade-market');
+  await entry.click();
+  await expect(page).toHaveURL(/#route\/route-arcade-market$/);
   await expect(page.locator('#app .journey .station')).toHaveCount(3);
   await expect(page.locator('#app .logbar[data-route-progress]')).toHaveCount(1);
   await expect(page.locator('#app .logbar b[data-route-pct]').first()).toHaveText('0%');

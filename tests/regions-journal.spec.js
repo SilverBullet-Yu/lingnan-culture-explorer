@@ -26,9 +26,10 @@ test('地图与地区索引联动，只展开一份手记并进入开放地区',
     await expect(index(page).getByRole('button', { name: new RegExp(name) })).toHaveAttribute('aria-pressed','true');
     await expect(note(page).getByRole('heading')).toHaveText(name);
     await note(page).getByRole('link', { name: new RegExp('进入'+name) }).click();
-    await expect(page).toHaveURL(new RegExp('#region/region-'+id+'$'));
-    await expect(page.getByRole('heading', { name: name+' · 文化探索' })).toBeVisible();
-    await page.getByRole('link', { name: '探索地区', exact: true }).last().click();
+    const gz=id==='gz';
+    await expect(page).toHaveURL(gz?/#route\/route-arcade-market$/:/#route\/route-yingge-before$/);
+    await expect(page.getByRole('heading',{name:gz?'骑楼与市井':'英歌上场前',exact:true}).first()).toBeVisible();
+    await page.goBack();
   }
 });
 

@@ -1,23 +1,36 @@
-import {state,esc,isDone,routes,routeForScene} from '../store.js';
+import { directoryPanel } from './directory.js';
+import {state,esc,isDone,routes,scene} from '../store.js';
 import {TOPICS,TOPIC_ORDER,SCENE_TOPICS} from '../atlas/config.js';
 import {desktopItinerary} from './route.js';
-import {me} from './me.js';
+import {fieldMe} from './field-me.js';
+import '../styles/regions-journal.css';
 import '../styles/h5-sections.css';
 
-const headings={topics:['主题关卡 / 挑战选择','选择一类文化挑战','从一个感兴趣的问题出发，跟着场景寻找证据。'],route:['路线选择 / 主线任务','完成一条文化路线','选一条路线，逐站探索，再提交沿途的观察任务。'],me:['我的探索 / 个人档案','你的岭南探险档案','从上次停下的地方继续，回看留下的笔记与收藏。']};
-const meter=(n,total)=>'<progress aria-label="完成进度" value="'+n+'" max="'+(total||1)+'"></progress>';
-function topics(){
-  const scenes=state.data.scenes,groups=TOPIC_ORDER.map(key=>({key,items:scenes.filter(s=>(s.topic||SCENE_TOPICS[s.id])===key)}));
-  const active=groups.filter(g=>g.items.length),done=scenes.filter(s=>isDone(s.id)).length;
-  const cards=active.map(({key,items})=>'<article class="h5-card"><span class="h5-tag">'+items.length+' 关</span><h2><a href="#topics/'+esc(key)+'">'+esc(TOPICS[key])+'</a></h2><p>'+esc(routeForScene(items[0].id)?.name||'场景挑战')+'</p><ul class="h5-stops">'+items.map((s,i)=>'<li><a href="#scene/'+esc(s.id)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(s.title.split('：')[0])+'　›</a></li>').join('')+'</ul></article>').join('');
-  const reserved=groups.filter(g=>!g.items.length).map(g=>'<a href="#topics/'+esc(g.key)+'">'+esc(TOPICS[g.key])+' ›</a>').join('');
-  return '<div class="h5-layout"><div><div class="h5-grid">'+cards+'</div><div class="h5-panel reserved"><h3>筹备中的主题</h3>'+reserved+'</div></div><aside class="h5-side"><div class="h5-panel"><span class="h5-tag">挑战进度</span><h2>已完成 '+done+' / '+scenes.length+' 关</h2>'+meter(done,scenes.length)+'<p>打开任一场景可以查看观察任务。完成后，这里会更新。</p></div><a class="h5-panel h5-next" href="#regions">换个角度，按地区探索 →</a></aside></div>';
+const pages={topics:['02','主题索引','从一个生活里的问题出发，去现场寻找证据。'],route:['03','文化路线','选一条路线，按顺序读懂三处现场。'],me:['04','我的探索','']};
+const prompts=[['空间与生活','雨天，行人为什么可以沿街走？','柱廊下的雨天','不进店，行人为什么也能从楼下走过？','scene-gz-qilou'],['声音与协作','英歌队怎样跟上同一个节拍？','锣鼓里的队形','听一听，队员如何借锣鼓声配合动作？','scene-cz-yingge-team'],['街区与记忆','一条老街里，哪些地方变了？','恩宁路的新与旧','哪些街区细节留下了过去的痕迹？','scene-gz-street']];
+const num=n=>String(n+1).padStart(2,'0');
+const row=(i,mark,title,sub)=>'<button type="button" class="field-row" data-field-choice="'+i+'" aria-controls="field-sheet" aria-pressed="'+(i===0)+'"><i>'+mark+'</i><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><em aria-hidden="true">›</em></button>';
+const noteHead=(a,b)=>'<div class="regions-note-head"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>';
+const foot=(href,label)=>'<div class="regions-note-foot"><span>岭南游纪 / 田野手记</span><a class="regions-entry" href="'+esc(href)+'">'+label+'　→</a></div>';
+function sheet(key,i){
+  if(key==='topics'){
+    const [, ,title,question,id]=prompts[i],s=scene(id);
+    return noteHead('观察选题 / '+num(i),i===1?'普宁 · 英歌':'广州 · 街区')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+esc(s.cover_image)+'" alt="'+esc(s.title)+'"><figcaption>'+esc(s.cover_caption)+'</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot('#scene/'+id,'进入观察');
+  }
+  const r=routes()[i],ids=r.scene_ids;
+  return noteHead('路线手记 / '+num(i),(i===0?'广州':'普宁')+' · '+ids.length+'站')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((id,k)=>{const [t,sub]=scene(id).title.split('：');return '<a href="#scene/'+esc(id)+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div>'+foot('#route/'+r.id,'查看路线');
 }
-function itinerary(){
-  const list=routes(),count=list.filter(r=>state.routeDone[r.id]).length;
-  return '<div class="h5-layout"><div class="h5-grid pair">'+(list.map(desktopItinerary).join('')||'路线正在筹备中。')+'</div><aside class="h5-side"><div class="h5-panel"><span class="h5-tag">路线成果</span><h2>已点亮 '+count+' / '+list.length+' 条</h2>'+meter(count,list.length)+'<a href="#me">回看我的探索 →</a></div><div class="h5-panel"><h3>完成条件</h3><p>完成所选路线的全部场景，并提交这条路线的全部任务。任务可重做，不计排名。</p></div></aside></div>';
+function catalog(key){
+  if(key==='route')return '<details class="field-catalog"><summary>路线进度与完成条件</summary><p>完成所选路线的全部场景并提交全部任务，可点亮路线。已点亮 '+routes().filter(r=>state.routeDone[r.id]).length+' / '+routes().length+' 条。</p>'+routes().map(desktopItinerary).join('')+'<a href="#me">回看我的探索 →</a></details>';
+  const items=state.data.scenes;return '<details class="field-catalog"><summary>全部主题与场景</summary><p>已完成 '+items.filter(s=>isDone(s.id)).length+' / '+items.length+' 个场景</p>'+TOPIC_ORDER.map(k=>{const ss=items.filter(s=>(s.topic||SCENE_TOPICS[s.id])===k);return '<div class="field-topic-group"><a href="#topics/'+k+'">'+esc(TOPICS[k])+(ss.length?'':' · 筹备中')+'</a>'+ss.map(s=>'<a href="#scene/'+esc(s.id)+'">'+esc(s.title)+'</a>').join('')+'</div>'}).join('')+'<a href="#regions">地区资料 →</a></details>';
 }
 export function h5Section(key){
-  const [label,title,intro]=headings[key];
-  return '<section class="h5-stage" data-h5-page="'+key+'"><div class="h5-intro"><span>'+label+'</span><h1>'+title+'</h1><p>'+intro+'</p></div>'+(key==='topics'?topics():key==='route'?itinerary():me('h5'))+'</section>';
+  const [n,t,intro]=pages[key];const rows=key==='topics'?prompts.map(([a,b],i)=>row(i,num(i),a,b)).join(''):key==='route'?routes().map((r,i)=>row(i,i?'潮':'广',r.name,i?'普宁　/　角色、锣鼓与排练':'广州　/　建筑、早茶与街区')).join(''):'';
+  const inner=key==='me'?fieldMe():'<div class="regions-left"><p class="regions-kicker">田野手记 / '+n+'</p><h1>'+t+'</h1><p class="regions-intro">'+intro+'</p><div class="field-rows">'+rows+'</div>'+(key==='route'?'<p class="field-margin">路线按地点串联观察，不计关卡与积分。</p>':'')+catalog(key)+'</div><article class="regions-folio" id="field-sheet" aria-live="polite">'+sheet(key,0)+'</article>';
+  return '<section class="regions-spread field-section" data-h5-page="'+key+'"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 田野手记</a><div class="regions-tools"><a class="regions-paper-button" href="#home">← 文化地图</a><details class="regions-directory"><summary class="regions-paper-button">▤　目录</summary>'+directoryPanel(key)+'</details></div></div><div class="regions-layout">'+inner+'</div><div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
 }
+export function bindField(root){if(!root)return;
+  // 复用实际续学书签，不复制节点、记录 ID 或操作事件。
+  const records=root.querySelector('.regions-layout > .field-records');
+  if(records){const bookmark=records.querySelector('.bookmark');if(bookmark)root.querySelector('.regions-left').append(bookmark);}
+  root.addEventListener('click',e=>{const b=e.target.closest('button[data-field-choice]');if(!b||b.getAttribute('aria-pressed')==='true')return;root.querySelectorAll('[data-field-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));root.querySelector('#field-sheet').innerHTML=sheet(root.dataset.h5Page,Number(b.dataset.fieldChoice));});}
