@@ -252,13 +252,7 @@ function bind(){
     syncNote(id);
   }});
   var b=document.getElementById('phrase-lang');
-  if(b)b.onclick=function(){
-    var s=scene(location.hash.split('/')[1]),p=s&&phraseFor(s.phrase_id),meaning=document.querySelector('.phrase-meaning');
-    if(!p||!meaning)return;
-    var en=phraseLang!=='en';setPhraseLang(en?'en':'zh');
-    meaning.innerHTML='<b>'+(en?'Meaning (EN)：':'普通话释义：')+'</b>'+esc(en?p.meaning_en:p.meaning_zh);
-    b.textContent=en?'中文释义':'英文释义';b.setAttribute('aria-pressed',String(en));
-  };
+  if(b)b.onclick=function(){setPhraseLang(phraseLang==='en'?'zh':'en');syncPhrase()};
   var sub=document.getElementById('task-submit');
   if(sub)sub.onclick=function(){
     var t=taskFor(location.hash.split('/')[1]);
@@ -322,6 +316,14 @@ function bind(){
   document.querySelectorAll('[data-qa-suggest]').forEach(function(x){x.onclick=function(){var input=document.getElementById('qa-input');if(input)input.value=x.dataset.qaSuggest;askQA(x.dataset.qaSuggest)}});
 }
 
+function syncPhrase(){
+  var b=document.getElementById('phrase-lang'),meaning=document.querySelector('.phrase-meaning');
+  if(!b||!meaning)return;
+  var s=scene(location.hash.split('/')[1]),p=s&&phraseFor(s.phrase_id),en=phraseLang==='en';
+  if(!p)return;
+  meaning.innerHTML='<b>'+(en?'Meaning (EN)：':'普通话释义：')+'</b>'+esc(en?p.meaning_en:p.meaning_zh);
+  b.textContent=en?'中文释义':'英文释义';b.setAttribute('aria-pressed',String(en));
+}
 function applyMotion(on){document.body.classList.toggle('reduced-motion',on);var btn=document.getElementById('motion');if(btn){btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'恢复动效':'减少动效'}}
 applyMotion(motionPref());
 document.getElementById('motion').onclick=function(){var on=!document.body.classList.contains('reduced-motion');applyMotion(on);setMotion(on)};
@@ -357,11 +359,41 @@ function loadSeedFailed(){
 }
 function loadSeed(){fetch('/api/seed-data').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
 loadSeed();
-/* 跨标签页一致性：其他标签页清除或改写本机数据（storage 事件不在改动页自身触发）时，
-   重读状态并重渲——否则本页旧内存状态会在下次保存时“复活”已被清除的记录 */
+/* 跨标签页重读存储，避免下次保存旧数据；界面偏好和详情页收藏不重建编辑器或录音节点。 */
 window.addEventListener('storage',function(e){
-  if(e.key&&e.key.indexOf('lingnan-')!==0)return;
+  if(e.storageArea!==localStorage||(e.key&&e.key.indexOf('lingnan-')!==0))return;
+  var editor=document.querySelector('[data-note], [data-note-save]');
+  var id=editor&&(editor.dataset.note||editor.dataset.noteSave);
+  var oldNote=state.notes[id];
   reloadState();
   applyMotion(motionPref());
+  document.querySelectorAll('[data-jmotion], [data-regions-motion]').forEach(function(btn){
+    btn.textContent=document.getElementById('motion').textContent;btn.setAttribute('aria-pressed',String(motionPref()));
+  });
+  syncPhrase();
+  // clear() 或整键删除即使原来没有这条笔记，也要丢弃未保存草稿。
+  var cleared=!e.key||(e.key==='lingnan-notes'&&e.newValue===null);
+  var conflict=cleared||JSON.stringify(oldNote)!==JSON.stringify(state.notes[id]);
+  var input=document.querySelector('#note-text, #edit-note-text');
+  if(input&&conflict){input.value=state.notes[id]?.text||'';syncNote(id)}
+  if(e.key==='lingnan-settings'||e.key==='lingnan-notice-dismissed')return;
+  if(input&&input.id==='note-text'&&!cleared&&(e.key==='lingnan-notes'||e.key==='lingnan-favorites')){
+    // 详情页保留原控件与媒体节点；即使其他键的事件先送到，也用存储中的最新收藏。
+    if(e.key==='lingnan-favorites')new Set(Array.from(app.querySelectorAll('[data-fav]'),function(b){return b.dataset.fav})).forEach(function(k){syncFavorite(k,fav(k))});
+    return;
+  }
+  if(input&&input.id==='edit-note-text'&&e.key==='lingnan-favorites'&&!conflict){
+    // 编辑中的个人页已有记录，仅替换收藏明细，不碰正在输入的记录行。
+    var fresh=document.createElement('template');fresh.innerHTML=me('h5');
+    var groups=document.querySelector('.field-records .grid.cols2');
+    if(groups){groups.replaceWith(fresh.content.querySelector('.grid.cols2'));document.getElementById('fav-count').textContent=String(state.favorites.length);
+      document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});bind();return}
+  }
+  // 进度、记录列表等结构变化仍重绘；仅还原同一条未冲突的编辑，不写入存储。
+  var focused=input&&input===document.activeElement;
+  var start=input?.selectionStart,end=input?.selectionEnd,direction=input?.selectionDirection;
+  if(input&&input.id==='edit-note-text'&&!state.notes[id])setEditingNote('');
   render();
+  var next=input&&!conflict&&document.getElementById(input.id);
+  if(next){next.value=input.value;if(focused)next.focus({preventScroll:true});next.setSelectionRange(start,end,direction)}
 });
