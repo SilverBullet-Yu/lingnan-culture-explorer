@@ -23,6 +23,8 @@ import { scenePage } from './pages/scene.js';
 import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
+import { buildingPage, bindBuildingPage, bindGuangzhouArchitecture } from './pages/guangzhou-architecture.js';
+import { arcadeOverviewHash, guangzhouRegionHash } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
@@ -160,8 +162,8 @@ function askQA(question){
 }
 
 /* 业务路由名；静态骨架内的锚点（如 index.html 的“跳到主要内容”→ #main-content）不属于它们 */
-var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','yingge'];
-var lastRoute='';
+var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','yingge','building'];
+var lastRoute='', cleanupBuilding=null;
 
 /* #yingge：全屏内嵌「英歌 · 上场之前」子应用（iframe 原样运行，独立主题/存储/路由）。
    岭南只负责挂载与返回；sub 透传为英歌初始 hash，支持 #yingge/story/ch1 之类深链。 */
@@ -185,6 +187,8 @@ function renderYinggeEmbed(sub){
 }
 
 function render(){
+  /* 旧骑楼详情深链沿用当前查询参数，不额外占用一个后退记录。 */
+  if(location.hash===arcadeOverviewHash)history.replaceState(history.state,'',guangzhouRegionHash);
   var h=location.hash.slice(1)||'home';var p=h.split('/');
   /* 命中 #main-content / #app 这类页面内锚点时回到上一个有效路由：
      直接走 dispatch 会被当成无效地址渲染成引导页，把整页内容（含焦点目标）替换掉 */
@@ -198,6 +202,7 @@ function render(){
   if(p[0]==='regions')document.title='探索地区 · 岭南游纪';
   if(p[0]==='home'||p[0]==='atlas')document.title=p[0]==='home'?'岭南游纪 · 文化地图':'粤港澳 · 文化地图 · 岭南游纪';
   disposeAtlas();
+  if(cleanupBuilding){cleanupBuilding();cleanupBuilding=null}
   if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
   if(!state.data){
     app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
@@ -208,13 +213,21 @@ function render(){
   }
   var desktop=matchMedia('(min-width: 901px)').matches && ((p[0]==='topics'&&!p[1])||p[0]==='me'||(p[0]==='route'&&(!p[1]||routes().some(r=>r.id===p[1])))||(p[0]==='scene'&&!!scene(p[1])));
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?route(p[1],desktop):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?regionPage(p[1]):missingPage('页面');
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?route(p[1],desktop):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?regionPage(p[1]):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
   app.innerHTML=shell(desktop&&!h5?journalShell(html):html);
   bindJournal(app.querySelector('.jdesk'));
   app.setAttribute('aria-busy','false');
   bind();
   bindHome(app.querySelector('.immersive-home'));
   bindRegions(app.querySelector('.regions-spread'));
+  if(p[0]==='region'&&p[1]==='region-gz'){
+    bindGuangzhouArchitecture(app);
+    document.title=app.querySelector('h1').textContent+' · 岭南游纪';
+  }
+  if(p[0]==='building'){
+    cleanupBuilding=bindBuildingPage(app);
+    document.title=app.querySelector('h1').textContent+' · 岭南游纪';
+  }
   bindField(app.querySelector('.field-section'));
   mountAtlas();
   syncAtlas3D(p[0],p[1]);
@@ -340,17 +353,21 @@ function focusTask(){
   if(!task||!submit||submit.disabled)return false;
   task.setAttribute('tabindex','-1');task.focus({preventScroll:true});task.scrollIntoView({block:'center'});return true;
 }
-function settlePage(){
+function settlePage(previousHash){
   window.scrollTo(0,0);
+  if(previousHash?.startsWith('#building/')&&location.hash===guangzhouRegionHash){
+    const entry=app.querySelector('[data-gz-building]');
+    if(entry){document.title=app.querySelector('h1').textContent+' · 岭南游纪';entry.focus();return;}
+  }
   var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
   if(heading){heading.setAttribute('tabindex','-1');if(!focusTask())heading.focus({preventScroll:true});if(!document.body.classList.contains('is-immersive-home'))document.title=heading.textContent+' · 岭南游纪'}
 }
-function routeRender(){
+function routeRender(previousHash){
   var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced&&document.startViewTransition)document.startViewTransition(function(){render();settlePage()});
-  else{render();settlePage()}
+  if(!reduced&&document.startViewTransition)document.startViewTransition(function(){render();settlePage(previousHash)});
+  else{render();settlePage(previousHash)}
 }
-window.addEventListener('hashchange',function(){resetSession();routeRender()});
+window.addEventListener('hashchange',function(event){resetSession();routeRender(new URL(event.oldURL).hash)});
 /* 加载失败不逼用户整页刷新：页内一键重试（验收演示时直接恢复，不用碰开发者工具） */
 function loadSeedFailed(){
   app.setAttribute('aria-busy','false');
@@ -389,6 +406,7 @@ window.addEventListener('storage',function(e){
     if(groups){groups.replaceWith(fresh.content.querySelector('.grid.cols2'));document.getElementById('fav-count').textContent=String(state.favorites.length);
       document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});bind();return}
   }
+  if(location.hash.startsWith('#building/'))return; // 建筑观察不依赖记录，保留视角和拆解状态。
   // 进度、记录列表等结构变化仍重绘；仅还原同一条未冲突的编辑，不写入存储。
   var focused=input&&input===document.activeElement;
   var start=input?.selectionStart,end=input?.selectionEnd,direction=input?.selectionDirection;

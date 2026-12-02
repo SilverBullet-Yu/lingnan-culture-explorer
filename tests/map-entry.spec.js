@@ -78,7 +78,7 @@ test('首页本机数据说明可展开，确认后回到其他页面不重复�
 });
 
 
-test('强制 SVG 时地图上的两枚地点标记仍可进入路线', async ({ page }) => {
+test('强制 SVG 时地点标记可打开广州分组与普宁路线', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for(const [label,title,id] of [['广州 · 骑楼','骑楼与市井','route-arcade-market'],['普宁 · 英歌','英歌上场前','route-yingge-before']]){
     await page.goto('/?map=svg');
@@ -89,7 +89,7 @@ test('强制 SVG 时地图上的两枚地点标记仍可进入路线', async ({ 
     const note=page.locator('#home-location-note');
     await expect(note.getByRole('heading')).toHaveText(title);
     await note.getByRole('link',{name:/进入路线/}).click();
-    await expect(page).toHaveURL(new RegExp('#route/'+id+'$'));
+    await expect(page).toHaveURL(new RegExp((id==='route-arcade-market'?'#region/region-gz':'#route/'+id)+'$'));
   }
 });
 
@@ -109,5 +109,5 @@ test('SVG 初始化失败时仍能在备选列表打开并进入地点手记路�
   await expect(atlas(page).locator('.atlas-fallback').getByRole('button',{name:'普宁 · 英歌',exact:true})).toBeVisible();
   await pin.press('Enter');
   await page.locator('#home-location-note').getByRole('link',{name:/进入路线/}).click();
-  await expect(page).toHaveURL(/#route\/route-arcade-market$/);
+  await expect(page).toHaveURL(/#region\/region-gz$/);
 });

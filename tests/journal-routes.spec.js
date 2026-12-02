@@ -21,7 +21,7 @@ async function seed(page, entries) {
 /* 直接访问正式 hash，桌面与手机均使用同一份生产数据。 */
 async function render(page,id,desktop){
   await page.setViewportSize({width:desktop?1366:390,height:desktop?768:844});
-  await page.goto('about:blank');await page.goto(APP+(id?'/'+id:''));
+  await page.goto('about:blank');await page.goto(APP+(id?'/'+id:'')+(id==='route-arcade-market'?'/learning':''));
   await expect(page.locator('#app h1').first()).toBeVisible();
   return page.locator('#app').innerHTML();
 }
@@ -158,13 +158,16 @@ test('窄屏 H5 列表保持两条可进入的路线', async ({ page }) => {
   }
 });
 
-test('应用在桌面宽度直接渲染桌面版路线页', async ({ page }) => {
+test('文化路线入口先打开广州分组，再进入桌面续学页', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(APP);
   const entry = page.locator('.regions-folio a.regions-entry');
   await expect(entry).toHaveAttribute('href','#route/route-arcade-market');
   await entry.click();
-  await expect(page).toHaveURL(/#route\/route-arcade-market$/);
+  await expect(page).toHaveURL(/#region\/region-gz$/);
+  await expect(page.getByRole('region',{name:'建筑与街巷'})).toBeVisible();
+  await page.getByRole('link',{name:/骑楼与市井.*进入路线/}).click();
+  await expect(page).toHaveURL(/#route\/route-arcade-market\/learning$/);
   await expect(page.locator('#app .journey .station')).toHaveCount(3);
   await expect(page.locator('#app .logbar[data-route-progress]')).toHaveCount(1);
   await expect(page.locator('#app .logbar b[data-route-pct]').first()).toHaveText('0%');

@@ -18,13 +18,13 @@ function learningScene(ids){
   });
 }
 
-export function routeCard(r, {index, regionName, sceneCount}={}){
+export function routeCard(r, {index, regionName, sceneCount, href='#route/'+r.id}={}){
   var ids=Array.isArray(r.scene_ids)?r.scene_ids:[];
   var total=ids.length;
   var task=taskStat(r);
   var taskText=task.total?' · '+task.total+' 道任务':'';
   var minutes='约 '+esc(r.estimated_minutes||30)+' 分钟';
-  var href='#route/'+esc(r.id);
+  href=esc(href);
   var title='<h3>'+esc(r.name)+'</h3>';
   var theme=esc(r.theme_name||'文化路线');
   if(index!==undefined){

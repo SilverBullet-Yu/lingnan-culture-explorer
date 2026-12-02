@@ -4,6 +4,8 @@ import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { yinggeEntry } from './yingge-entry.js';
 import { routeCard } from './route-card.js';
+import { guangzhouArchitecture } from './guangzhou-architecture.js';
+import { arcadeRouteId, routeLearningHash } from '../route-links.js';
 
 export function regionPage(id){
   var r=state.data.regions.find(function(region){return region.id===id});if(!r)return missingPage('地区');
@@ -19,10 +21,11 @@ export function regionPage(id){
   if(locked){
     content='<div class="region-coming-soon"><span class="tag">内容准备中</span><h2>'+esc(r.name)+'的学习内容暂未开放</h2><p>这里先展示地区简介。可以前往广州或潮汕，开始已有的学习路线。</p><a class="btn" href="#regions">查看其他地区 →</a></div>';
   }else{
-    content=(id==='region-cz'?yinggeEntry():'')+'<div class="head"><div><h2>从这里开始的路线</h2><p>选择一条路线，按场景顺序进入学习；每个场景包含图文卡、方言表达与文化任务。</p></div></div>'
+    var isGuangzhou=id==='region-gz';
+    content=(isGuangzhou?guangzhouArchitecture():id==='region-cz'?yinggeEntry():'')+'<div class="head"><div><h2>'+(isGuangzhou?'继续路线学习':'从这里开始的路线')+'</h2><p>'+(isGuangzhou?'原「骑楼与市井」的三站、方言与任务仍可继续，已保存的进度、收藏和笔记不变。':'选择一条路线，按场景顺序进入学习；每个场景包含图文卡、方言表达与文化任务。')+'</p></div></div>'
       +(regionRoutes.length?'<div class="grid">'+regionRoutes.map(function(rt){
         var count=(rt.scene_ids||[]).filter(function(sid){var s=state.data.scenes.find(function(x){return x.id===sid});return s&&s.region_id===id}).length;
-        return routeCard(rt, {regionName:r.name, sceneCount:count});
+        return routeCard(rt, {regionName:r.name, sceneCount:count, href:rt.id===arcadeRouteId?routeLearningHash(rt.id):undefined});
       }).join('')+'</div>':'<div class="empty">这里的路线正在筹备中。</div>');
   }
   return '<section class="region-overview"><div class="crumb"><a href="#home">文化地图</a> / <a href="#regions">探索地区</a> / '+esc(r.name)+'</div>'+intro+content+'</section>';

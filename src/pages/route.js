@@ -3,6 +3,7 @@ import { state, isDone, scene, region, taskFor, fmtDate, fav, esc, TASK_TYPES, r
 import { routeCard } from './route-card.js';
 import { missingPage } from './missing.js';
 import { assetBadge } from '../asset-badges.js';
+import { arcadeRouteId, guangzhouRegionHash } from '../route-links.js';
 import '../styles/journal-routes.css';
 
 function routeList(){
@@ -11,6 +12,9 @@ function routeList(){
   return '<div class="crumb"><a href="#home">文化地图</a> / 文化路线</div><div class="head"><div><span class="tag">按路线探索</span><h1>文化路线</h1><p>先比较主题、时长、场景与任务数量，再选一条开始；学习进度保存在本机浏览器。</p></div><a class="btn secondary" href="#topics">按主题浏览</a></div>'
     +(list.length?'<div class="grid route-grid">'+list.map(function(r){return routeCard(r)}).join('')+'</div>':'<div class="empty">路线正在筹备中，请稍后再来。</div>')
     +'<div class="card" style="margin-top:22px"><div class="head"><div><h3>路线完成判定</h3><p>每条路线 3 个场景全部完成，并完整提交 3 题路线任务，即记为完成。任务不计分、不排名，可重做。</p></div><span class="tag">已完成 '+doneCount+'/'+list.length+' 条</span></div><a class="btn secondary" href="#me">查看我的探索 →</a></div>';
+}
+function architectureBack(r){
+  return r.id===arcadeRouteId?' <a class="btn secondary" href="'+guangzhouRegionHash+'">← 返回建筑与街巷</a>':'';
 }
 function routeDetail(r){
   var data=state.data||{};
@@ -70,7 +74,7 @@ function routeDetail(r){
   var noteLine=note&&note.at?'最后更新：'+esc(fmtDate(note.at)):'笔记仅保存在本机浏览器。';
   var primary=next?'<a class="btn" href="#scene/'+esc(next)+'">'+(done?'继续探索':'开始第一站')+'</a>':(total?'':'<span class="muted">首个场景正在筹备中</span>');
   var themeName=esc(r.theme_name||'岭南文化');
-  return '<div class="crumb"><a href="#home">首页</a> / <a href="#route">文化路线</a> / '+esc(r.name||'路线')+'</div>'+banner+guide+'<div class="columns"><div><span class="tag">'+themeName+'</span><h1>'+esc(r.name||'当前路线')+'</h1><p class="muted">'+esc(r.description||'')+'</p><div class="actions">'+primary+'<button class="btn secondary" data-fav="'+esc(r.id)+'" data-fav-off="收藏路线" data-fav-on="已收藏 ✓">'+(isFav(r.id)?'已收藏 ✓':'收藏路线')+'</button></div>'+progressCard+routeMap+'</div><aside><div class="card"><h3>路线信息</h3><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>主题</b>'+themeName+'</div><div class="fact"><b>地区</b>'+regionText+'</div><div class="fact"><b>预计时长</b>'+(r.estimated_minutes?'约 '+esc(r.estimated_minutes)+' 分钟':'待定')+'</div><div class="fact"><b>场景数量</b>'+total+' 个场景</div><div class="fact"><b>任务数量</b>'+tasksAll.length+' 道任务</div><div class="fact"><b>学习方式</b>图文 · 方言 · 任务</div></div></div><div class="card" style="margin-top:16px"><h3>路线笔记</h3><p class="muted">'+noteLine+'</p><textarea class="note-area" id="note-text" aria-label="路线笔记" placeholder="记下这条路线的安排，或想比较的地点…">'+esc(noteText)+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(r.id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div></aside></div><div class="head"><div><h2>'+total+' 个场景</h2><p>先理解场景，再接触语言，最后完成任务。</p></div></div><div class="timeline">'+list+'</div>'+taskCard+(completedAt?'':'<div class="card" style="margin-top:18px"><b>如何完成这条路线？</b><p style="margin:6px 0 0">'+rule+'。每个场景需确认已读图文卡、提交理解动作，并完整播放声音或使用文字稿替代；随后完成本路线对应的 3 道任务。</p></div>');
+  return '<div class="crumb"><a href="#home">首页</a> / <a href="#route">文化路线</a> / '+esc(r.name||'路线')+architectureBack(r)+'</div>'+banner+guide+'<div class="columns"><div><span class="tag">'+themeName+'</span><h1>'+esc(r.name||'当前路线')+'</h1><p class="muted">'+esc(r.description||'')+'</p><div class="actions">'+primary+'<button class="btn secondary" data-fav="'+esc(r.id)+'" data-fav-off="收藏路线" data-fav-on="已收藏 ✓">'+(isFav(r.id)?'已收藏 ✓':'收藏路线')+'</button></div>'+progressCard+routeMap+'</div><aside><div class="card"><h3>路线信息</h3><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>主题</b>'+themeName+'</div><div class="fact"><b>地区</b>'+regionText+'</div><div class="fact"><b>预计时长</b>'+(r.estimated_minutes?'约 '+esc(r.estimated_minutes)+' 分钟':'待定')+'</div><div class="fact"><b>场景数量</b>'+total+' 个场景</div><div class="fact"><b>任务数量</b>'+tasksAll.length+' 道任务</div><div class="fact"><b>学习方式</b>图文 · 方言 · 任务</div></div></div><div class="card" style="margin-top:16px"><h3>路线笔记</h3><p class="muted">'+noteLine+'</p><textarea class="note-area" id="note-text" aria-label="路线笔记" placeholder="记下这条路线的安排，或想比较的地点…">'+esc(noteText)+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(r.id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div></aside></div><div class="head"><div><h2>'+total+' 个场景</h2><p>先理解场景，再接触语言，最后完成任务。</p></div></div><div class="timeline">'+list+'</div>'+taskCard+(completedAt?'':'<div class="card" style="margin-top:18px"><b>如何完成这条路线？</b><p style="margin:6px 0 0">'+rule+'。每个场景需确认已读图文卡、提交理解动作，并完整播放声音或使用文字稿替代；随后完成本路线对应的 3 道任务。</p></div>');
 }
 /* —— 桌面手记版（desktop=true）——
    结构对齐 design-preview/desktop-route-journal.html，类名沿用预览稿，视觉由主审的 .jdesk 样式承接；
@@ -251,7 +255,7 @@ function desktopRouteDetail(r){
   var routeMap='<div class="atlas3d-route-map"><div class="atlas3d-route-map-head"><b>这条路线在地图上</b><span>光带串起 '+total+' 个场景</span></div><div id="atlas3d-route-slot" class="atlas3d-route-slot"></div></div>';
   var noteCard='<div class="card"><h3>路线笔记</h3><p class="muted">'+noteLine+'</p><textarea class="note-area" id="note-text" aria-label="路线笔记" placeholder="记下这条路线的安排，或想比较的地点…">'+esc(noteText)+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(r.id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div>';
 
-  return '<div class="crumb2"><a href="#home">首页</a> <i>／</i> <a href="#route">文化路线</a> <i>／</i> 路线手记</div>'
+  return '<div class="crumb2"><a href="#home">首页</a> <i>／</i> <a href="#route">文化路线</a> <i>／</i> 路线手记'+architectureBack(r)+'</div>'
     +banner+guide
     +'<header class="triphead"><div class="kicker">行程手记 <i></i> '+regionLine(r)+'</div>'
     +'<div class="triptitle"><h1>'+esc(r.name||'当前路线')+'</h1><span>'+themeName+'　/　'+(r.estimated_minutes?'约 '+esc(r.estimated_minutes)+' 分钟':'时长待定')+'</span></div>'

@@ -1,0 +1,33 @@
+/* 广州新增分组与观察舞台；不覆盖其他地区或现有观察弹层。 */
+.gz-architecture,.gz-building{--gz-paper:#fbf8eb;--gz-ink:#25392f;--gz-line:#a8b39c;--gz-red:#913f30;color:var(--gz-ink)}
+.gz-architecture{margin:26px 0;padding:clamp(16px,2.1vw,32px);border:1px solid var(--gz-line);border-radius:3px;background:var(--gz-paper)}
+.gz-architecture h2,.gz-building h1{font:700 clamp(30px,3vw,48px)/1.12 KaiTi,STKaiti,SimSun,serif;margin:4px 0 8px;color:var(--gz-ink)}
+.gz-architecture p,.gz-building p{margin:0;line-height:1.6}
+.gz-kicker{font-size:13px;font-weight:700;color:var(--gz-red);letter-spacing:.06em}
+.gz-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;list-style:none;padding:0;margin:16px 0 0}
+.gz-cases li{padding:12px 0 0;border-top:1px solid var(--gz-line)}
+.gz-cases h3{font:700 22px/1.25 KaiTi,STKaiti,SimSun,serif;margin:4px 0}
+.gz-action{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--gz-line);border-radius:3px;background:var(--gz-paper);color:var(--gz-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gz-cases .gz-action{margin-top:8px}
+.gz-action:hover{color:var(--gz-red);border-color:var(--gz-red)}
+.gz-architecture :focus-visible,.gz-building :focus-visible{outline:2px solid var(--gz-red);outline-offset:3px}
+body:has(.gz-building)>header,body:has(.gz-building)>footer{display:none}
+body:has(.gz-building)>main{width:100%;max-width:none;margin:0;padding:0}
+body:has(.gz-building) #app>*{animation:none}
+body:has(.gz-building) .atlas3d-host{display:none}
+.gz-building{min-height:100dvh;background:var(--gz-paper);padding:12px clamp(14px,2vw,32px) 22px}
+.gz-building-bar,.gz-building-tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.gz-building-brief{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:10px 28px;align-items:start;margin:12px 0}
+.gz-building h1{font-size:clamp(32px,3vw,48px);margin:0 0 4px}
+.gz-building .gz-evidence,.gz-building-figures figcaption,.gz-building-tools p{font-size:13px}
+.gz-question{padding-left:14px;border-left:2px solid var(--gz-line)}
+.gz-question summary{width:fit-content;color:var(--gz-red);font-weight:700;cursor:pointer}
+.gz-question details p{padding:4px 0}
+.gz-building-tools button[hidden],.gz-building-figures[hidden]{display:none}
+.gz-building [data-gz-stage] iframe{display:block;width:100%;height:max(680px,calc(100dvh - 204px));margin:8px 0 0;border:1px solid var(--gz-line);border-radius:3px;background:#211f1a}
+.gz-building-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.gz-building-figures figure{margin:0;min-width:0}
+.gz-building-figures img{display:block;width:100%;height:auto;border:1px solid var(--gz-line)}
+.gz-building-figures figcaption{margin-top:6px}
+@media(max-width:900px){.gz-building-brief{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.gz-cases,.gz-building-figures{grid-template-columns:minmax(0,1fr)}}

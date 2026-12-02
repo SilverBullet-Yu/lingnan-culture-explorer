@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const scene = '/?map=svg#scene/scene-gz-qilou';
-const route = '/?map=svg#route/route-arcade-market';
+const route = '/?map=svg#route/route-arcade-market/learning';
 const fav = '[data-fav="scene-gz-qilou"]';
 
 async function tabs(page, context, path) {

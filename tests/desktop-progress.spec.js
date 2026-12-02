@@ -48,7 +48,7 @@ test('路线列表与详情分开显示场景数与任务数', async ({ page }) 
   await expect(card).toContainText('场景 0/3');
   await expect(card).toContainText('任务 0/3');
 
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(page.locator('.fact', { hasText: '场景数量' })).toContainText('3 个场景');
   await expect(page.locator('.fact', { hasText: '任务数量' })).toContainText('3 道任务');
   await expect(progressCard(page)).toContainText('场景 0/3 已完成');
@@ -57,7 +57,7 @@ test('路线列表与详情分开显示场景数与任务数', async ({ page }) 
 
 test('路线完成度按场景与任务合并计算：3/3 场景 + 0/3 任务不是 100%', async ({ page }) => {
   await seed(page, allDone());
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(progressCard(page).locator('b').first()).toHaveText('50%');
 
   await page.goto(APP + '#route');
@@ -87,7 +87,7 @@ test('只完成部分步骤时：我的探索显示学习中并可回到原场�
 });
 
 test('任务未解锁时不出现去作答按钮，只给缺项与下一场景', async ({ page }) => {
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(page.getByRole('link', { name: /去作答/ })).toHaveCount(0);
   await expect(page.locator('a[href$="/task"]')).toHaveCount(0);
 
@@ -101,7 +101,7 @@ test('任务未解锁时不出现去作答按钮，只给缺项与下一场景',
 
 test('解锁后去作答与续学剩题入口指向 #scene/<id>/task', async ({ page }) => {
   await seed(page, allDone());
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(page.locator('[data-route-task="task-gz-1"]')).toHaveAttribute('href', '#scene/scene-gz-qilou/task');
   await expect(page.locator('[data-route-task="task-gz-2"]')).toHaveAttribute('href', '#scene/scene-gz-xiguan/task');
   await expect(page.locator('[data-route-task="task-gz-3"]')).toHaveAttribute('href', '#scene/scene-gz-street/task');
@@ -115,7 +115,7 @@ test('全部提交后不再把第一站推荐成继续', async ({ page }) => {
     'lingnan-task-results': allSubmitted(),
     'lingnan-route-completed': { 'route-arcade-market': '2026-01-05T00:00:00.000Z' },
   });
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(page.getByText('「骑楼与市井」已完成')).toBeVisible();
   await expect(page.getByRole('link', { name: '继续探索' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '开始第一站' })).toHaveCount(0);

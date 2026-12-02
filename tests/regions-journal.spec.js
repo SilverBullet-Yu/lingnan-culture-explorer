@@ -27,8 +27,8 @@ test('地图与地区索引联动，只展开一份手记并进入开放地区',
     await expect(note(page).getByRole('heading')).toHaveText(name);
     await note(page).getByRole('link', { name: new RegExp('进入'+name) }).click();
     const gz=id==='gz';
-    await expect(page).toHaveURL(gz?/#route\/route-arcade-market$/:/#route\/route-yingge-before$/);
-    await expect(page.getByRole('heading',{name:gz?'骑楼与市井':'英歌上场前',exact:true}).first()).toBeVisible();
+    await expect(page).toHaveURL(gz?/#region\/region-gz$/:/#route\/route-yingge-before$/);
+    await expect(page.getByRole('heading',{name:gz?'建筑与街巷':'英歌上场前',exact:true}).first()).toBeVisible();
     await page.goBack();
   }
 });

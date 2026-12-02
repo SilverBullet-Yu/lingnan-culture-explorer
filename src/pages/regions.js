@@ -31,7 +31,7 @@ function journal(region,index,total){
     +'<p class="regions-hint"><b>'+(station?.question?'观察提示':'地区手记')+'</b>'+esc(station?.question||region.description)+'</p>'
     +'<div class="regions-note-foot"><span>'+(region.open?routeCount+' 条路线 · '+region.count+' 个学习场景':'暂无开放学习场景')+'</span>'
     +(region.open&&observations[region.id]?'<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">进入观察</button>':'')
-    +'<a class="regions-entry" href="'+(region.open&&region.id==='region-gz'?'#route/route-arcade-market':region.open&&region.id==='region-cz'?'#route/route-yingge-before':'#region/'+encodeURIComponent(region.id))+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
+    +'<a class="regions-entry" href="'+(region.open&&region.id==='region-cz'?'#route/route-yingge-before':'#region/'+encodeURIComponent(region.id))+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
 }
 
 export function regions(){
@@ -48,6 +48,21 @@ export function regions(){
     +'<div class="regions-ledger"><div class="regions-index-head"><b>地区索引</b><small>已开放可进入学习 · 其余可查看简介</small></div><div class="regions-tabs" role="group" aria-label="地区索引">'+tabs+'</div></div></div>'
     +'<article class="regions-folio" id="regions-journal" aria-label="地区手记" aria-live="polite">'+(current?journal(current,0,list.length):'<p>暂无地区手记。</p>')+'</article></div>'
     +'<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
+}
+
+export function showRegionObservation(id, entry, section, closeLabel='返回观察案例'){
+  const item=observations[id];
+  if(!item)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='regions-observation';
+  dialog.setAttribute('aria-labelledby','regions-observation-title');
+  dialog.innerHTML='<form method="dialog"><button class="regions-paper-button" autofocus>'+esc(closeLabel)+'</button></form>'
+    +'<h2 id="regions-observation-title">'+esc(item.title)+'</h2><p><strong>'+esc(item.question)+'</strong> '+esc(item.hint)+'</p>'
+    +'<figure class="regions-photo"><img src="'+esc(item.image)+'" alt="'+esc(item.alt)+'"><figcaption>'+esc(item.credit)+'</figcaption></figure>'
+    +'<details><summary>查看观察线索</summary><p>'+esc(item.answer)+'</p></details>';
+  section.append(dialog);
+  dialog.addEventListener('close',()=>{dialog.remove();entry.focus();},{once:true});
+  dialog.showModal();
 }
 
 export function bindRegions(section){
@@ -72,18 +87,7 @@ export function bindRegions(section){
     if(event.target.closest('[aria-current="page"]')){menu.open=false;summary.focus();return;}
     const entry=event.target.closest('[data-observe]');
     if(entry){
-      const item=observations[entry.dataset.observe];
-      if(!item)return;
-      const dialog=document.createElement('dialog');
-      dialog.className='regions-observation';
-      dialog.setAttribute('aria-labelledby','regions-observation-title');
-      dialog.innerHTML='<form method="dialog"><button class="regions-paper-button" autofocus>返回选站</button></form>'
-        +'<h2 id="regions-observation-title">'+esc(item.title)+'</h2><p><strong>'+esc(item.question)+'</strong> '+esc(item.hint)+'</p>'
-        +'<figure class="regions-photo"><img src="'+esc(item.image)+'" alt="'+esc(item.alt)+'"><figcaption>'+esc(item.credit)+'</figcaption></figure>'
-        +'<details><summary>查看观察线索</summary><p>'+esc(item.answer)+'</p></details>';
-      section.append(dialog);
-      dialog.addEventListener('close',()=>{dialog.remove();entry.focus();},{once:true});
-      dialog.showModal();
+      showRegionObservation(entry.dataset.observe,entry,section,'返回选站');
       return;
     }
     const button=event.target.closest('[data-select-region]');

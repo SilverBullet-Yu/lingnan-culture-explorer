@@ -1,6 +1,7 @@
 /* 场景页：叙事、环境声/旁白、方言卡、跟读对比、文化任务与场景答疑。
    播放与录音事件统一由 audio/recorder.js 在 document 级委托处理，本页不绑事件。 */
 import { understandingFeedback, state, phraseLang, TASK_TYPES, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, safeUrl, routeForScene } from '../store.js';
+import { routeLearningHash } from '../route-links.js';
 import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { playerMarkup } from '../audio/player.js';
@@ -44,7 +45,7 @@ function mobileScenePage(id){
   }
   var prevLink=prevS?'<a class="btn secondary" href="#scene/'+esc(prevS.id)+'">← 上一站：'+esc(prevS.title)+'</a>':'';
   var nextLink=nextS?'<a class="btn secondary" href="#scene/'+esc(nextS.id)+'">下一站：'+esc(nextS.title)+' →</a>':'';
-  var aside='<aside><div class="card"><button class="btn" style="width:100%" data-fav="'+esc(id)+'" data-fav-off="收藏场景" data-fav-on="已收藏场景">'+(fav(id)?'已收藏场景':'收藏场景')+'</button><p class="muted" data-step-state="audio">声音：'+(steps.audio?'已播放完整':steps.fallback?'已使用文字稿替代':'待完成')+'</p><button class="btn secondary" style="width:100%;margin-top:10px" data-scene-fallback="'+esc(id)+'" '+(steps.audio||steps.fallback?'disabled':'')+'>使用文字稿替代声音</button><p class="muted" data-scene-completion>'+(d?(state.progress[id].mode==='fallback'?'降级完成':'已完成'):'完成条件：图文已读、理解动作已提交、声音已播放或使用替代')+'</p></div><div class="card" style="margin-top:16px"><h3>探索笔记</h3><p class="muted">'+(note?'最后更新：'+fmtDate(note.at):'笔记仅保存在本机浏览器。')+'</p><textarea class="note-area" id="note-text" aria-label="场景笔记" placeholder="记下这个场景里想留住的细节或疑问…">'+esc(note?note.text:'')+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div><div class="card" style="margin-top:16px"><h3>场景导航</h3><div class="scene-nav">'+prevLink+nextLink+'</div><a class="btn" href="#route/'+esc(rt.id)+'" style="width:100%;margin-top:10px">返回路线</a></div></aside>';
+  var aside='<aside><div class="card"><button class="btn" style="width:100%" data-fav="'+esc(id)+'" data-fav-off="收藏场景" data-fav-on="已收藏场景">'+(fav(id)?'已收藏场景':'收藏场景')+'</button><p class="muted" data-step-state="audio">声音：'+(steps.audio?'已播放完整':steps.fallback?'已使用文字稿替代':'待完成')+'</p><button class="btn secondary" style="width:100%;margin-top:10px" data-scene-fallback="'+esc(id)+'" '+(steps.audio||steps.fallback?'disabled':'')+'>使用文字稿替代声音</button><p class="muted" data-scene-completion>'+(d?(state.progress[id].mode==='fallback'?'降级完成':'已完成'):'完成条件：图文已读、理解动作已提交、声音已播放或使用替代')+'</p></div><div class="card" style="margin-top:16px"><h3>探索笔记</h3><p class="muted">'+(note?'最后更新：'+fmtDate(note.at):'笔记仅保存在本机浏览器。')+'</p><textarea class="note-area" id="note-text" aria-label="场景笔记" placeholder="记下这个场景里想留住的细节或疑问…">'+esc(note?note.text:'')+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div><div class="card" style="margin-top:16px"><h3>场景导航</h3><div class="scene-nav">'+prevLink+nextLink+'</div><a class="btn" href="'+esc(routeLearningHash(rt.id))+'" style="width:100%;margin-top:10px">返回路线</a></div></aside>';
 
   var coverImg=s.cover_image?'<img class="scene-cover-image" src="'+esc(s.cover_image)+'" alt="'+esc(s.cover_caption||s.title)+'" width="1160" height="600">':'';
   var coverSource=s.source_url?' · <a href="'+esc(safeUrl(s.source_url))+'" target="_blank" rel="noopener noreferrer">阅读背景资料 ↗</a>':'';
@@ -53,7 +54,7 @@ function mobileScenePage(id){
   var coverFav='<button class="fav-chip scene-cover-fav'+(fav(cid)?' on':'')+'" data-fav="'+esc(cid)+'" data-fav-off="☆ 收藏图文卡" data-fav-on="★ 已收藏图文卡" aria-pressed="'+fav(cid)+'" aria-label="收藏图文卡：'+esc(s.title)+'">'+(fav(cid)?'★ 已收藏图文卡':'☆ 收藏图文卡')+'</button>';
   var cover='<div class="scene-cover'+(s.cover_image?' has-image':'')+'">'+coverImg+coverFav+'<div class="scene-cover-body"><span class="tag scene-status-tag" data-scene-status="'+esc(id)+'">'+esc(rg.name)+' · 场景 · '+(d?'已完成':'未完成')+'</span><h1>'+esc(s.title)+'</h1>'+coverCaption+'</div></div>';
 
-  return '<div class="crumb"><a href="#route">文化路线</a> / <a href="#route/'+esc(rt.id)+'">'+esc(rt.name)+'</a> / '+esc(s.title)+'</div>'+cover+'<div class="columns"><article>'+storyCard+langCard+interaction+taskCard+qaBlock(id)+'</article>'+aside+'</div>';
+  return '<div class="crumb"><a href="#route">文化路线</a> / <a href="'+esc(routeLearningHash(rt.id))+'">'+esc(rt.name)+'</a> / '+esc(s.title)+'</div>'+cover+'<div class="columns"><article>'+storyCard+langCard+interaction+taskCard+qaBlock(id)+'</article>'+aside+'</div>';
 }
 
 /* ---------- 桌面手记版式（对照 design-preview/desktop-route-journal.html） ----------
@@ -92,7 +93,7 @@ function desktopScenePage(id){
   var cid='card:'+id;
 
   /* 场景头：站序 + 同路线相邻场景 */
-  var crumb='<div class="crumb2"><a href="#route">文化路线</a> <i>／</i> <a href="#route/'+esc(rt.id)+'">'+esc(rt.name)+'</a> <i>／</i> '+esc(s.title)+'</div>';
+  var crumb='<div class="crumb2"><a href="#route">文化路线</a> <i>／</i> <a href="'+esc(routeLearningHash(rt.id))+'">'+esc(rt.name)+'</a> <i>／</i> '+esc(s.title)+'</div>';
   var nav=ids.map(function(x,i){
     var cur=x===id;
     return '<a'+(cur?' aria-current="step"':'')+' href="#scene/'+esc(x)+'">'+String(i+1).padStart(2,'0')+' '+esc(shortTitle((scene(x)||{}).title||x))+'</a>';
@@ -189,10 +190,10 @@ function desktopScenePage(id){
 
   /* 收尾：返回行程、当前状态、下一站 */
   var endcap='<div class="actionline endcap">'
-    +'<a class="paperbtn" href="#route/'+esc(rt.id)+'">← 返回'+esc(rt.name)+'行程</a>'
+    +'<a class="paperbtn" href="'+esc(routeLearningHash(rt.id))+'">← 返回'+esc(rt.name)+'行程</a>'
     +'<span class="journal-state"><span class="tag" data-scene-status="'+esc(id)+'">'+esc(rg.name)+' · 场景 · '+(done?(mode==='fallback'?'降级完成':'已完成'):'未完成')+'</span>'
     +'<b data-scene-completion data-done role="status">'+esc(done?(mode==='fallback'?'降级完成：已阅读文字稿并提交理解动作。':'已完成：图文、理解动作和声音均已完成。'):'完成条件：图文已读、理解动作已提交、声音已播放或使用替代')+'</b></span>'
-    +(nextS?'<a class="cta" href="#scene/'+esc(nextS.id)+'">下一站：'+esc(shortTitle(nextS.title))+' →</a>':'<a class="cta" href="#route/'+esc(rt.id)+'">查看行程进度 →</a>')
+    +(nextS?'<a class="cta" href="#scene/'+esc(nextS.id)+'">下一站：'+esc(shortTitle(nextS.title))+' →</a>':'<a class="cta" href="'+esc(routeLearningHash(rt.id))+'">查看行程进度 →</a>')
     +'</div>';
 
   /* 收藏、答疑与笔记 */

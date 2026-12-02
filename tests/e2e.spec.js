@@ -148,7 +148,7 @@ test('首屏与地区边界：广州、潮汕开放，其余四地未开放', as
 
 test('路线详情：两条路线各 3 个场景和 3 道任务', async ({ page }) => {
   for (const [routeId, name] of [['route-arcade-market', '骑楼与市井'], ['route-yingge-before', '英歌上场前']]) {
-    await page.goto(APP + '#route/' + routeId);
+    await page.goto(APP + '#route/' + routeId + (routeId === 'route-arcade-market' ? '/learning' : ''));
     await expect(page.locator('h1')).toContainText(name);
     await expect(page.locator('.timeline').first()).toBeVisible();
     await expect(page.locator('.journey a.station')).toHaveCount(3);
@@ -209,7 +209,7 @@ test('路线完成：三场景完成且三题提交后记录成果', async ({ pa
   for (const sid of ['scene-gz-qilou', 'scene-gz-xiguan', 'scene-gz-street']) await submitTask(page, sid);
   const done = await jsonKey(page, ROUTE_DONE);
   expect(done?.['route-arcade-market']).toBeTruthy();
-  await page.goto(APP + '#route/route-arcade-market');
+  await page.goto(APP + '#route/route-arcade-market/learning');
   await expect(page.getByText('「骑楼与市井」已完成')).toBeVisible();
   await expect(page.getByText('提交任务 3 次', { exact: false })).toBeVisible();
 });

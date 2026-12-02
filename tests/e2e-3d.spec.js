@@ -85,7 +85,7 @@ test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步',
   await wait3D(page);
   const cases = [
     ['#region/region-gz', 'region:region-gz', '地区 · 广州'],
-    ['#route/route-arcade-market', 'route:route-arcade-market', '路线 · 骑楼与市井'],
+    ['#route/route-arcade-market/learning', 'route:route-arcade-market', '路线 · 骑楼与市井'],
     ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou', '场景 · 广州'],
     ['#me', 'overview', '广东总览'],
   ];
@@ -157,7 +157,7 @@ test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整�
   const before = await page.locator('canvas.atlas3d-canvas').elementHandle();
   for (const [hash, pose] of [
     ['#region/region-gz', 'region:region-gz'],
-    ['#route/route-arcade-market', 'route:route-arcade-market'],
+    ['#route/route-arcade-market/learning', 'route:route-arcade-market'],
     ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou'],
   ]) {
     await page.goto(APP + hash);
@@ -260,7 +260,7 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
   expect(await page.evaluate(() => window.__atlas3dCityHeight('深圳'))).toBeCloseTo(1, 2);
 
   /* 路线页：该路线已完成 → 光带整条亮起 */
-  await page.evaluate(() => { location.hash = '#route/route-arcade-market'; });
+  await page.evaluate(() => { location.hash = '#route/route-arcade-market/learning'; });
   await page.waitForFunction(
     () => window.__atlas3dRouteGlow && window.__atlas3dRouteGlow() === true,
     null,

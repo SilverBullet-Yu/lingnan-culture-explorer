@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-const pages=['route/route-arcade-market','route/route-yingge-before',...['gz-qilou','gz-xiguan','gz-street','cz-yingge-role','cz-yingge-team','cz-yingge-legacy'].map(s=>'scene/scene-'+s)];
+const pages=['route/route-arcade-market/learning','route/route-yingge-before',...['gz-qilou','gz-xiguan','gz-street','cz-yingge-role','cz-yingge-team','cz-yingge-legacy'].map(s=>'scene/scene-'+s)];
 test('8 个桌面详情页保留手记页框；页框可通过目录导航',async({page})=>{
  await page.setViewportSize({width:1366,height:768});
  for(const path of pages){await page.goto('/?map=svg#'+path);await expect(page.locator('.jdesk h1')).toHaveCount(1);await expect(page.locator('.jdesk summary').first()).toBeVisible();}

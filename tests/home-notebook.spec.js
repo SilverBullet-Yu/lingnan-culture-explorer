@@ -6,7 +6,7 @@ const routes = [
 ];
 
 for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
-  test('地点手记可点选、切换并实际进入两条路线 '+width, async ({ browser, baseURL }) => {
+  test('地点手记可点选，广州进入地区分组、普宁进入英歌路线 '+width, async ({ browser, baseURL }) => {
     test.setTimeout(65000);
     const mobile=width===390;
     const page=await browser.newPage({baseURL,viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
@@ -31,8 +31,10 @@ for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
         expect(box.x+box.width).toBeLessThanOrEqual(width);
         expect(box.y+box.height).toBeLessThanOrEqual(height);
         await link.click();
-        await expect(page).toHaveURL(new RegExp('#route/'+id+'$'));
-        await expect(page.locator('main h1')).toContainText(title);
+        const guangzhou=id==='route-arcade-market';
+        await expect(page).toHaveURL(new RegExp((guangzhou?'#region/region-gz':'#route/'+id)+'$'));
+        if(guangzhou)await expect(page.getByRole('region',{name:'建筑与街巷'})).toBeVisible();
+        else await expect(page.locator('main h1')).toContainText(title);
         await page.goBack();
         await expect(page.locator('.immersive-home')).toBeVisible();
         await expect(note).toBeHidden();

@@ -37,7 +37,7 @@ for(const from of ['region/region-cz','culture/chaoshan']) test('英歌拓展返
 });
 test('广州路线：中断后续学，解锁后逐题提交，刷新保留成果', async ({page})=>{
   test.setTimeout(60000);
-  await page.goto('/?map=svg#route/route-arcade-market');
+  await page.goto('/?map=svg#route/route-arcade-market/learning');
   await page.getByRole('link',{name:'开始第一站'}).click();
   await page.locator('[data-scene-read]').click(); await page.locator('.jtop summary').click(); await page.locator('.jtop nav a[href="#me"]').click();
   const resume=page.locator('#app a[href="#scene/scene-gz-qilou"]').first(); await resume.click();
@@ -48,13 +48,13 @@ test('广州路线：中断后续学，解锁后逐题提交，刷新保留成�
     await page.locator('[data-scene-fallback]').click();
     if(i<2) await page.locator('.endcap a').filter({hasText:'下一站'}).click();
   }
-  await page.locator('.endcap .paperbtn[href="#route/route-arcade-market"]').click();
+  await page.locator('.endcap .paperbtn[href="#route/route-arcade-market/learning"]').click();
   for(let i=0;i<3;i++){
     await page.getByRole('link',{name:'去作答任务 →',exact:true}).first().click();
     await expect(page.locator('#task-card')).toBeFocused();
     await page.locator('#task-card [data-a="0"]').click();await page.locator('#task-submit').click();
     await expect(page.locator('#task-result')).toContainText('你的选择');
-    await page.locator('.endcap .paperbtn[href="#route/route-arcade-market"]').click();
+    await page.locator('.endcap .paperbtn[href="#route/route-arcade-market/learning"]').click();
   }
   await page.locator('.banner a[href="#me"]').click();await page.reload();
   await expect(page.locator('#app .record').first()).toContainText('骑楼与市井 · 已完成');

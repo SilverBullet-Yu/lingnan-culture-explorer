@@ -42,5 +42,5 @@ test('路线列表与广州详情共用卡片，保留各自的状态和场景�
   await page.goto('/?map=svg#region/region-gz');
   const region = page.getByRole('link', { name: /骑楼与市井.*进入路线/ });
   await expect(region).toContainText('3 个广州场景');
-  await expect(region).toHaveAttribute('href', '#route/route-arcade-market');
+  await expect(region).toHaveAttribute('href', '#route/route-arcade-market/learning');
 });
