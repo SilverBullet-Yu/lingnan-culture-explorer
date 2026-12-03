@@ -142,7 +142,7 @@ function refreshTakes(){
       var text=tk.phrase_text||'';
       var url=URL.createObjectURL(tk.blob);listUrls.push(url);
       var compare=tkPhrase&&tkPhrase.audio_url?'<button class="mini-btn" data-take-act="compare" data-id="'+esc(tk.id)+'">原声对比</button>':'';
-      return '<div class="record"><div class="info"><b>'+esc(title)+' · 跟读录音</b><audio class="rec-take-audio" data-take-id="'+esc(tk.id)+'" src="'+esc(url)+'" preload="none"></audio><p>'+(text?esc(text)+' · ':'')+'<span class="muted">'+fmtDate(tk.at)+' · 时长 '+fmtDur(tk.duration_ms)+' · 仅本机保存</span></p></div><div class="record-actions"><button class="mini-btn" data-take-act="play" data-id="'+esc(tk.id)+'">▶ 播放</button>'+compare+'<a class="mini-btn" href="#scene/'+encodeURIComponent(tk.scene_id||'')+'">去场景</a><button class="mini-btn" data-take-act="del" data-id="'+esc(tk.id)+'">删除</button></div></div>';
+      return '<div class="record"><div class="info"><b>'+esc(title)+' · 跟读录音</b><audio class="rec-take-audio" data-take-id="'+esc(tk.id)+'" src="'+esc(url)+'" preload="none"></audio><p>'+(text?esc(text)+' · ':'')+'<span class="muted">'+fmtDate(tk.at)+' · 时长 '+fmtDur(tk.duration_ms)+' · 仅本机保存</span></p></div><div class="record-actions"><button class="mini-btn" data-take-act="play" data-id="'+esc(tk.id)+'">▶ 播放</button>'+compare+(scene(tk.scene_id)?'<a class="mini-btn" href="#scene/'+encodeURIComponent(tk.scene_id)+'">去场景</a>':'')+'<button class="mini-btn" data-take-act="del" data-id="'+esc(tk.id)+'">删除</button></div></div>';
     }).join('');
   }).catch(function(){var box3=document.getElementById('takes-list');if(box3)box3.innerHTML='<p class="muted">录音记录读取失败：此浏览器可能不支持或已禁用 IndexedDB。</p>'});
 }
