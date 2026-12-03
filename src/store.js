@@ -17,7 +17,7 @@ function sanitizeFavorites(list){return list.filter(function(x){return typeof x=
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
-export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),sceneSteps:loadStore('lingnan-scene-steps',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{})};
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),sceneSteps:loadStore('lingnan-scene-steps',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{}),phraseAssess:loadStore('lingnan-phrase-assess',{}),trace:loadStore('lingnan-trace',[],'array')};
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';
@@ -30,6 +30,8 @@ export function reloadState(){
   state.results=loadStore('lingnan-task-results',{});
   state.notes=loadStore('lingnan-notes',{});
   state.routeDone=loadStore('lingnan-route-completed',{});
+  state.phraseAssess=loadStore('lingnan-phrase-assess',{});
+  state.trace=loadStore('lingnan-trace',[],'array');
   settings=loadSettings();
   phraseLang=settings.phraseLang==='en'?'en':'zh';
 }
@@ -39,14 +41,53 @@ export function setEditingNote(v){editingNote=v}
 export function setMotion(v){settings.motion=!!v;saveSettings()}
 export function motionPref(){return !!settings.motion}
 export function resetSession(){editingNote=''}
-export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));return true}catch(e){/* 存储被禁或已满：保留会话内状态，但调用方必须显式处理失败 */return false}}
+export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));localStorage.setItem('lingnan-phrase-assess',JSON.stringify(state.phraseAssess));localStorage.setItem('lingnan-trace',JSON.stringify((state.trace||[]).slice(0,30)));return true}catch(e){/* 存储被禁或已满：保留会话内状态，但调用方必须显式处理失败 */return false}}
+export function recordTrace(type,text,hash){
+  if(!text)return;
+  if(!Array.isArray(state.trace))state.trace=[];
+  var top=state.trace[0];
+  if(top&&top.type===type&&top.text===text&&top.hash===(hash||''))return;
+  state.trace.unshift({at:new Date().toISOString(),type:type||'visit',text:text,hash:hash||''});
+  if(state.trace.length>30)state.trace.length=30;
+  save();
+}
 
-/* 路线完成条件：全部场景完成，且该路线 3 道任务均有提交记录。 */
+/* 英歌子应用同源完成桥：读取 yingge-progress / yingge-result，读满 4 章或完成 3 道回顾题即标记 embed:yingge 完成 */
+export function syncYinggeBridge(){
+  try{
+    var prog=JSON.parse(localStorage.getItem('yingge-progress')||'null');
+    var res=JSON.parse(localStorage.getItem('yingge-result')||'null');
+    var chapters=prog&&prog.chapters&&typeof prog.chapters==='object'?Object.keys(prog.chapters).length:0;
+    var reviews=res&&res.review&&typeof res.review==='object'?Object.keys(res.review).length:0;
+    if((chapters>=4||reviews>=3)&&!isDone('embed:yingge')){
+      state.progress['embed:yingge']={done:true,at:prog&&prog.updatedAt?prog.updatedAt:new Date().toISOString()};
+      checkRoute();
+      save();
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+/* 路线完成条件：支持混合站点 stops[]（scene / building-3d / embed）与传统 scene_ids[] */
 export function routeSatisfied(r){
-  if(!r||!Array.isArray(r.scene_ids)||!state.data)return false;
-  var all=r.scene_ids.every(function(id){return isDone(id)});
+  if(!r||!state.data)return false;
   var tasks=(state.data.tasks||[]).filter(function(t){return t.route_id===r.id});
-  var submitted=tasks.length===3&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+  if(Array.isArray(r.stops)&&r.stops.length){
+    var stopsOk=r.stops.every(function(st){
+      if(!st||!st.id)return false;
+      if(st.optional)return true;
+      if(st.type==='building-3d')return isDone(st.progress_key||('route-gz-architecture:'+st.id));
+      if(st.type==='embed')return isDone(st.progress_key||('embed:'+st.id));
+      return isDone(st.id);
+    });
+    var sceneStops=r.stops.filter(function(st){return !st.type||st.type==='scene'});
+    var tasksOk=tasks.length===sceneStops.length&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+    return stopsOk&&tasksOk;
+  }
+  if(!Array.isArray(r.scene_ids)||!r.scene_ids.length)return false;
+  var all=r.scene_ids.every(function(id){return isDone(id)});
+  var submitted=tasks.length===r.scene_ids.length&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
   return all&&submitted;
 }
 /* 只在场景完成 / 任务提交后调用：达成就补记完成时间，不在这里做反向清除 */
@@ -64,7 +105,10 @@ export function understandingFeedback(s,steps){
   if(!steps.interaction)return '待提交';
   var choice=steps.understandingChoice,options=s.understanding_options||[];
   if(!Number.isInteger(choice)||options[choice]===undefined)return '已提交（旧记录未记录选项，可重新选择）';
-  return choice===s.understanding_answer?'正确：'+options[choice]:'再想想：对照图文，留意「'+options[s.understanding_answer]+'」。可以修改后再提交。';
+  if(choice===s.understanding_answer)return '正确：'+options[choice];
+  var attempts=steps.understandingAttempts||1;
+  if(attempts<2)return '再想想（第 1 次尝试）：请回看上方图文与现场细节线索后再试一次；再次答错将给出参考答案。';
+  return '再想想：对照图文，留意「'+options[s.understanding_answer]+'」。可以修改后再提交。';
 }
 export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
 export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}

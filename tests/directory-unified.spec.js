@@ -1,4 +1,38 @@
-import {test,expect} from '@playwright/test';
-const keys=['home','regions','topics','route','me'];
-for(const width of [1422,390])test('手记目录沿用首页内容和版式 '+width,async({page})=>{await page.setViewportSize({width,height:844});let reference;
- for(const key of [...keys,...(width>900?['route/route-arcade-market/learning','scene/scene-gz-qilou']:[])]){await page.goto('/?map=svg#'+key);const open=page.locator(key==='home'?'.n-dir':key.includes('/')?'.jtop summary':'.regions-directory summary');await open.click();const n=page.getByRole('navigation',{name:'手记目录'});await expect(n.locator('strong')).toHaveText('手记目录');const current=key.includes('/')?'route':key;await expect(n.locator('a[aria-current=page]')).toHaveAttribute('href','#'+current);await expect(n.locator('a small')).toHaveText(keys.map(k=>k===current?'当前':'→'));await expect(n.locator('a')).toHaveText(['文化地图','地区资料','主题索引','文化路线','我的探索'].map((t,i)=>t+(keys[i]===current?'当前':'→')));await expect(n.locator('button')).toHaveCount(0);const box=await n.boundingBox();const dims=[box.width,box.height];if(!reference)reference=dims;expect(dims).toEqual(reference);await expect(n.locator('a').last()).toBeInViewport();await page.keyboard.press('Escape');await expect(n).toBeHidden();await expect(open).toBeFocused();}});
+import { test, expect } from '@playwright/test';
+
+const keys = ['home', 'regions', 'route', 'me'];
+for (const width of [1422, 390]) {
+  test('常驻 HUD 顶栏、进度条与个人中心抽屉在各页一致 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const key of [...keys, 'route/route-gz-city-life', 'scene/scene-gz-xiguan']) {
+      await page.goto('/?map=svg#' + key);
+      const hud = page.locator('.lingnan-hud');
+      await expect(hud).toBeVisible();
+      await expect(page.locator('#lh-progress')).toBeVisible();
+      const backBtn = page.locator('#lh-back-map');
+      if (key === 'home') await expect(backBtn).toBeHidden();
+      else await expect(backBtn).toBeVisible();
+
+      const profileBtn = page.locator('#lh-profile-btn');
+      await profileBtn.click();
+      const drawer = page.locator('#lh-drawer');
+      await expect(drawer).toHaveClass(/open/);
+      await expect(drawer.getByRole('heading', { name: '个人中心' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(drawer).not.toHaveClass(/open/);
+    }
+  });
+}
+
+test('页面进度与探索足迹在刷新后持续保留', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await expect(page.locator('.lh-steps')).toBeVisible();
+  await page.locator('[data-fav="scene-gz-xiguan"]').first().click();
+  await page.reload();
+  await page.locator('#lh-profile-btn').click();
+  const drawer = page.locator('#lh-drawer');
+  await expect(drawer).toHaveClass(/open/);
+  await expect(drawer).toContainText('西关茶楼');
+  await expect(drawer).toContainText('探索足迹追踪');
+});

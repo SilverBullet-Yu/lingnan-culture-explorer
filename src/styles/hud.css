@@ -1,0 +1,126 @@
+/* 常驻田野手记顶栏、进度条与个人中心抽屉 */
+body.has-lingnan-hud:not(:has(.replica-atlas:not(.immersive-home))) > header { display: none !important; }
+body.has-lingnan-hud.is-yingge-embed .lingnan-hud { display: none !important; }
+body.has-lingnan-hud:not(.is-immersive-home):not(.is-yingge-embed) { padding-top: 62px; }
+.lingnan-hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px clamp(16px, 2.6vw, 36px);
+  background: linear-gradient(to bottom, #eaeedff5 78%, #eaeedf00);
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #25392f;
+}
+.lingnan-hud > * { pointer-events: auto; }
+.lh-left { display: flex; align-items: center; gap: 10px; flex: none; }
+.lh-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  text-decoration: none; color: #25392f; font-weight: 700; font-size: 14px; letter-spacing: .1em; white-space: nowrap;
+}
+.lh-stamp {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  background: #8e4737; color: #fff7e9; border-radius: 2px;
+  font: 700 17px KaiTi, STKaiti, SimSun, serif; letter-spacing: 0;
+}
+.lh-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 13px; background: #fffaf0; border: 1px solid #a8b39c; border-radius: 3px;
+  color: #25392f; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 8px #1b362412; white-space: nowrap;
+}
+.lh-btn:hover { background: #f5f0df; border-color: #849477; }
+.lh-btn.primary { background: #2e4d3d; color: #fffaf0; border-color: #2e4d3d; }
+.lh-btn.primary:hover { background: #1f3b2d; }
+.lh-btn[hidden] { display: none; }
+.lh-progress {
+  flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
+  height: 38px; padding: 0 14px; background: #fffaf0; border: 1px solid #a8b39c; border-radius: 3px;
+  box-shadow: 0 3px 8px #1b362412, 3px 3px 0 -1px #eff0df, 3px 3px 0 0 #b8c2ae;
+  overflow-x: auto; scrollbar-width: none;
+}
+.lh-progress::-webkit-scrollbar { display: none; }
+.lh-global { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #4e6254; white-space: nowrap; }
+.lh-global strong { font-family: KaiTi, STKaiti, SimSun, serif; font-size: 15px; color: #25392f; letter-spacing: .04em; }
+.lh-track { width: clamp(64px, 9vw, 124px); height: 6px; background: #e3e6d6; border: 1px solid #c5ccb8; border-radius: 1px; overflow: hidden; flex: none; }
+.lh-fill { height: 100%; background: #2e4d3d; transition: width .3s ease; }
+.lh-continue {
+  border: 0; border-left: 1px solid #d4d8c5; background: transparent;
+  color: #8e4737; font-size: 12px; font-weight: 700; text-decoration: none;
+  padding: 2px 0 2px 10px; cursor: pointer; white-space: nowrap;
+}
+.lh-continue:hover { text-decoration: underline; }
+.lh-steps { display: flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+.lh-route-name {
+  font-family: KaiTi, STKaiti, SimSun, serif; font-size: 15px; font-weight: 700; color: #8e4737;
+  padding-right: 10px; margin-right: 4px; border-right: 1px solid #d4d8c5; text-decoration: none;
+}
+.lh-step {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px;
+  border: 1px solid transparent; border-radius: 2px; color: #4e6254;
+  font-size: 12px; font-weight: 600; text-decoration: none;
+}
+.lh-step:hover { background: #f3efe0; color: #25392f; }
+.lh-step.is-active { background: #edf3ed; border-color: #93ad9c; color: #25392f; font-weight: 700; }
+.lh-step.is-done { color: #2e4d3d; }
+.lh-dot {
+  display: inline-grid; place-items: center; width: 16px; height: 16px;
+  border-radius: 50%; border: 1px solid #a8b39c; background: #fbf8eb; font-size: 10px; line-height: 1;
+}
+.lh-step.is-done .lh-dot { background: #2e4d3d; border-color: #2e4d3d; color: #fffaf0; }
+.lh-step.is-active .lh-dot { border-color: #8e4737; color: #8e4737; font-weight: 700; }
+.lh-line { width: 12px; height: 1px; background: #b8c2ad; flex: none; }
+.lh-profile {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+  background: #fffaf0; border: 1px solid #a8b39c; border-radius: 3px;
+  color: #25392f; font-size: 13px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 3px 8px #1b362412; white-space: nowrap;
+}
+.lh-profile:hover { background: #f5f0df; }
+.lh-profile[aria-expanded="true"] { background: #2e4d3d; color: #fffaf0; border-color: #2e4d3d; }
+.lh-profile[aria-expanded="true"] .lh-seal { border-color: #fffaf0; color: #fffaf0; }
+.lh-profile[aria-expanded="true"] .lh-count { background: #fffaf0; color: #2e4d3d; }
+.lh-seal {
+  display: grid; place-items: center; width: 20px; height: 20px;
+  border: 1px solid #8e4737; color: #8e4737; border-radius: 2px; font: 700 12px KaiTi, STKaiti, SimSun, serif;
+}
+.lh-count { padding: 1px 6px; border-radius: 2px; background: #e8ede0; color: #2e4d3d; font: 700 11px ui-monospace, monospace; }
+/* 个人中心抽屉 */
+.lh-backdrop { position: fixed; inset: 0; z-index: 70; background: #182b246e; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.lh-backdrop.open { opacity: 1; pointer-events: auto; }
+.lh-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(430px, 92vw);
+  background: #fbf8eb; border-left: 4px solid #8e4737; box-shadow: -14px 0 36px #182b2434;
+  transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column; color: #25392f;
+}
+.lh-drawer.open { transform: translateX(0); }
+.lh-dhead { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 14px; border-bottom: 1px solid #d4d8c5; background: #fffaf0; }
+.lh-dhead h2 { margin: 4px 0 0; font: 700 28px/1.1 KaiTi, STKaiti, SimSun, serif; letter-spacing: .06em; }
+.lh-kicker { display: flex; align-items: center; gap: 10px; margin: 0; color: #8e4737; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; }
+.lh-kicker::after { content: ""; width: 34px; border-top: 1px solid #ad7769; }
+.lh-dbody { flex: 1; overflow: auto; padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+.lh-summary { padding: 16px; background: #fffaf0; border: 1px solid #a8b39c; border-radius: 3px; box-shadow: 4px 4px 0 -1px #eff0df, 4px 4px 0 0 #b8c2ae; }
+.lh-sum-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.lh-sum-top span { font-size: 12.5px; color: #4e6254; font-weight: 700; }
+.lh-sum-top strong { font: 700 26px/1 KaiTi, STKaiti, SimSun, serif; color: #2e4d3d; }
+.lh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.lh-stat { background: #fbf8eb; border: 1px solid #d4d8c5; border-radius: 2px; padding: 9px 6px; text-align: center; }
+.lh-stat b { display: block; font: 700 22px/1.1 KaiTi, STKaiti, SimSun, serif; color: #25392f; }
+.lh-stat small { display: block; margin-top: 3px; font-size: 11px; color: #4e6254; }
+.lh-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.lh-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 13px; background: #fffaf0; border: 1px solid #d4d8c5; border-radius: 2px;
+  font-size: 12.5px; color: #25392f; text-decoration: none;
+}
+.lh-item:hover { border-color: #2e4d3d; background: #f7f4e6; }
+.lh-item small { display: block; font-size: 11px; color: #4e6254; margin-top: 2px; }
+.lh-tag-done { font-size: 11px; font-weight: 700; color: #2e4d3d; background: #e6efe8; padding: 2px 7px; border-radius: 2px; white-space: nowrap; }
+.lh-tag-todo { font-size: 11px; color: #4e6254; background: #eceee2; padding: 2px 7px; border-radius: 2px; white-space: nowrap; }
+.lh-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.lh-chips span { padding: 3px 9px; border: 1px dashed #a8b39c; border-radius: 2px; font-size: 11.5px; color: #4e6254; background: #fffaf0; }
+.lh-dfoot { padding: 11px 22px; border-top: 1px solid #d4d8c5; background: #fffaf0; display: flex; justify-content: space-between; font-size: 11px; color: #4e6254; }
+/* 首页配合 HUD 微调：避免左上标题与右上隐私按钮与常驻顶栏重叠 */
+body.has-lingnan-hud.is-immersive-home .n-ink { top: 68px; }
+body.has-lingnan-hud.is-immersive-home .n-data { top: 68px; right: 36px; }
+body.has-lingnan-hud.is-immersive-home .n-compass { top: 122px; }
+@media (max-width: 780px) { .lh-brand span:last-child { display: none; } }

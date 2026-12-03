@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+
+const circles = [
+  ['guangfu', '一盅两件，街巷有人情', ['region-gz', 'region-fs']],
+  ['kejia', '围屋里的家，山歌里的乡', ['region-mz']],
+  ['chaoshan', '一席工夫茶，慢慢道来', ['region-cz']],
+];
+
+for (const width of [1600, 390]) {
+  test.describe(width + 'px 文化圈', () => {
+    test.use({ viewport: { width, height: 900 }, hasTouch: width === 390, reducedMotion: 'reduce' });
+
+    test('三页共用常驻 HUD 并返回文化地图', async ({ page }) => {
+      test.setTimeout(70000);
+      const activate = el => width === 390 ? el.tap() : el.click();
+      for (const [key, title, regions] of circles) {
+        const hash = '#culture/' + key;
+        await page.goto('/?map=svg&circle=' + key + '#atlas');
+        await activate(page.locator('.replica-legend a[href="' + hash + '"]'));
+        await expect(page).toHaveURL(new RegExp(hash + '$'));
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        const top = page.locator('.regions-top');
+        const back = top.getByRole('link', { name: '← 返回文化地图', exact: true });
+        await expect(back).toBeVisible();
+        await expect(back).toHaveAttribute('href', '#home');
+        await expect(page.locator('.lingnan-hud')).toBeVisible();
+        await expect(page.locator('.culture-overview .region-card a')).toHaveCount(regions.length);
+        for (const id of regions) await expect(page.locator('.culture-overview .region-card a[href="#region/' + id + '"]')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        await activate(back);
+        await expect(page.getByRole('heading', { name: '岭南游纪', exact: true })).toBeVisible();
+        await expect(page).toHaveURL(/#home$/);
+      }
+    });
+
+    test('潮汕英歌拓展退出后仍回到文化圈', async ({ page }) => {
+      const activate = el => width === 390 ? el.tap() : el.click();
+      await page.goto('/?map=svg#culture/chaoshan');
+      await activate(page.locator('.yingge-entry-card'));
+      await expect(page).toHaveURL(/#yingge$/);
+      await expect(page.frameLocator('.yingge-embed-frame').getByRole('heading', { name: '潮汕 · 英歌地图' })).toBeVisible({ timeout: 15000 });
+      await activate(page.getByRole('link', { name: '← 返回潮汕文化圈', exact: true }));
+      await expect(page).toHaveURL(/#culture\/chaoshan$/);
+      await expect(page.locator('.yingge-embed-frame')).toHaveCount(0);
+      await expect(page.locator('.lingnan-hud')).toBeVisible();
+    });
+  });
+}
+
+test('广府筛选仍更新场景列表并保留地区卡', async ({ page }) => {
+  await page.goto('/?map=svg#culture/guangfu');
+  const food = page.getByRole('button', { name: '地方饮食', exact: true });
+  await food.click();
+  await expect(food).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.culture-overview a[href^="#scene/"]')).toHaveCount(1);
+  await expect(page.locator('.culture-overview a[href="#scene/scene-gz-xiguan"]')).toBeVisible();
+  await expect(page.locator('.culture-overview .region-card')).toHaveCount(2);
+});

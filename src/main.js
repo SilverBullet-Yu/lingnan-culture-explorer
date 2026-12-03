@@ -11,7 +11,8 @@ import './styles/immersive-home.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, checkRoute, pruneRouteDone, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState, fmtDate } from './store.js';
+import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, checkRoute, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
+import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 
 import './styles/desktop-journal.css';
@@ -23,8 +24,9 @@ import { scenePage } from './pages/scene.js';
 import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
-import { buildingPage, bindBuildingPage, bindGuangzhouArchitecture } from './pages/guangzhou-architecture.js';
-import { arcadeOverviewHash, guangzhouRegionHash } from './route-links.js';
+import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes } from './pages/guangzhou-architecture.js';
+import { bindPaperNavigation } from './pages/directory.js';
+import { architectureRouteHash, architectureRouteId, replacementHash, observationId } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
@@ -57,8 +59,12 @@ function shell(x){return '<div>'+x+'</div>'}
 function toggle(id){
   var on=!fav(id);
   if(on)state.favorites.push(id);else state.favorites=state.favorites.filter(function(x){return x!==id});
+  var favScene=scene(id);
+  recordTrace('fav',(on?'收藏':'取消收藏')+'「'+(favScene?favScene.title.split('：')[0]:id)+'」',favScene?'#scene/'+id:'');
   save();
   syncFavorite(id,on);
+  var hp=(location.hash.slice(1)||'home').split('/');
+  syncHud(hp[0],hp[1]);
 }
 /* 收藏状态：同一 id 在页面上可能出现在多个位置（收藏按钮、图文卡角标、我的探索列表） */
 function syncFavorite(id,on){
@@ -102,15 +108,23 @@ function syncNote(id){
   if(meta)meta.textContent=note&&note.at?'最后更新：'+fmtDate(note.at):'笔记仅保存在本机浏览器。';
   btn.textContent=note?'更新笔记':'保存笔记';
 }
-/* 任务提交：只更新结果区与按钮文案，选项、焦点与同页音频保持原样 */
+/* 任务提交：支架式反馈（首次答错先给线索，二次答错再展示解析） */
 function syncTaskResult(t){
   var res=state.results[t.id];if(!res)return;
   var ok=res.answer===t.answer;
+  var attempts=res.attempts||1;
   var box=document.getElementById('task-result');
   if(box){
     box.hidden=false;
+    box.setAttribute('aria-live','polite');
     box.className='result '+(ok?'good':'bad');
-    box.innerHTML='<b>'+(ok?'回答正确':'回答错误，再想想')+'</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+(ok?'':'<br>正确答案：'+esc(t.options[t.answer])+'<br>'+esc(t.explanation));
+    if(ok){
+      box.innerHTML='<b>回答正确</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+(t.explanation?'<br>'+esc(t.explanation):'');
+    }else if(attempts<2){
+      box.innerHTML='<b>再想想（第 1 次尝试）</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+'<br>提示：请回看本页图文、方言释义或现场线索再试一次；再次答错将显示完整解析。';
+    }else{
+      box.innerHTML='<b>回答错误，再想想</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+'<br>正确答案：'+esc(t.options[t.answer])+'<br>'+esc(t.explanation);
+    }
   }
   var btn=document.getElementById('task-submit');
   if(btn)btn.textContent='重新提交';
@@ -188,7 +202,8 @@ function renderYinggeEmbed(sub){
 
 function render(){
   /* 旧骑楼详情深链沿用当前查询参数，不额外占用一个后退记录。 */
-  if(location.hash===arcadeOverviewHash)history.replaceState(history.state,'',guangzhouRegionHash);
+  const upgradedHash=replacementHash(location.hash);
+  if(upgradedHash!==location.hash)history.replaceState(history.state,'',upgradedHash);
   var h=location.hash.slice(1)||'home';var p=h.split('/');
   /* 命中 #main-content / #app 这类页面内锚点时回到上一个有效路由：
      直接走 dispatch 会被当成无效地址渲染成引导页，把整页内容（含焦点目标）替换掉 */
@@ -199,11 +214,12 @@ function render(){
   if(ROUTES.indexOf(p[0])>=0)lastRoute='#'+h;
   document.body.classList.toggle('is-yingge-embed',p[0]==='yingge');
   document.body.classList.toggle('is-immersive-home',p[0]==='home'&&!!state.data);
-  if(p[0]==='regions')document.title='探索地区 · 岭南游纪';
+  if(p[0]==='regions')document.title='地区资料 · 岭南游纪';
   if(p[0]==='home'||p[0]==='atlas')document.title=p[0]==='home'?'岭南游纪 · 文化地图':'粤港澳 · 文化地图 · 岭南游纪';
   disposeAtlas();
   if(cleanupBuilding){cleanupBuilding();cleanupBuilding=null}
   if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
+  if(state.data)syncYinggeBridge();
   if(!state.data){
     app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
     app.setAttribute('aria-busy','true');
@@ -211,18 +227,33 @@ function render(){
     syncNav(p[0]);
     return;
   }
-  var desktop=matchMedia('(min-width: 901px)').matches && ((p[0]==='topics'&&!p[1])||p[0]==='me'||(p[0]==='route'&&(!p[1]||routes().some(r=>r.id===p[1])))||(p[0]==='scene'&&!!scene(p[1])));
+  var journalDetail=(p[0]==='route'&&p[1]!==architectureRouteId&&routes().some(r=>r.id===p[1]))||(p[0]==='scene'&&!!scene(p[1]));
+  var desktop=matchMedia('(min-width: 901px)').matches && journalDetail;
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?route(p[1],desktop):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?regionPage(p[1]):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
-  app.innerHTML=shell(desktop&&!h5?journalShell(html):html);
-  bindJournal(app.querySelector('.jdesk'));
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture():route(p[1],desktop)):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
+  app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
+  bindJournal(app.querySelector('.journal-shell'));
   app.setAttribute('aria-busy','false');
   bind();
   bindHome(app.querySelector('.immersive-home'));
-  bindRegions(app.querySelector('.regions-spread'));
-  if(p[0]==='region'&&p[1]==='region-gz'){
-    bindGuangzhouArchitecture(app);
-    document.title=app.querySelector('h1').textContent+' · 岭南游纪';
+  bindRegions(app.querySelector('.regions-spread:not(.gz-paper):not(.paper-detail)'));
+  const paper=app.querySelector('.gz-paper, .paper-detail');
+  if(paper){bindPaperNavigation(paper);document.title=paper.querySelector('h1').textContent+' · 岭南游纪';
+    const archBtn=paper.querySelector('[data-arch-compare-submit]');
+    if(archBtn){
+      archBtn.onclick=()=>{
+        const input=paper.querySelector('#gz-compare-text');
+        const st=paper.querySelector('[data-arch-compare-status]');
+        const text=input?input.value.trim():'';
+        if(!text){if(st)st.textContent='请先写下一句两处建筑的构件对比，再提交。';return;}
+        state.notes[architectureRouteId]={text,at:new Date().toISOString()};
+        const bothDone=['arcade-typical','chen-clan-entrance-hall'].every(id=>isDone(observationId(id)));
+        if(bothDone)state.routeDone[architectureRouteId]=new Date().toISOString();
+        const stored=save();
+        if(st)st.textContent=!stored?'本机存储不可用，暂未保存。':bothDone?'已完成「建筑与街巷」路线成果，已记入我的探索。':'对比笔记已保存；完成两站 3D 观察后再次提交即可达成路线成果。';
+        if(bothDone){archBtn.textContent='更新对比小结';const prog=paper.querySelector('[data-architecture-progress]');if(prog&&!prog.textContent.includes('路线已完成'))prog.textContent+=' · 路线已完成';}
+      };
+    }
   }
   if(p[0]==='building'){
     cleanupBuilding=bindBuildingPage(app);
@@ -232,6 +263,9 @@ function render(){
   mountAtlas();
   syncAtlas3D(p[0],p[1]);
   syncNav(p[0]);
+  if(p[0]==='scene'&&scene(p[1]))recordTrace('visit','进入「'+scene(p[1]).title.split('：')[0]+'」','#scene/'+p[1]);
+  else if(p[0]==='building'&&p[1])recordTrace('visit','进入 3D 观察「'+(p[1]==='arcade-typical'?'恩宁路骑楼':'陈家祠正门厅')+'」','#building/'+p[1]);
+  syncHud(p[0],p[1]);
 }
 
 function bind(){
@@ -268,21 +302,38 @@ function bind(){
   if(b)b.onclick=function(){setPhraseLang(phraseLang==='en'?'zh':'en');syncPhrase()};
   var sub=document.getElementById('task-submit');
   if(sub)sub.onclick=function(){
-    var t=taskFor(location.hash.split('/')[1]);
-    var currentRoute=t&&routes().find(function(r){return r.id===t.route_id});
-    if(currentRoute&&currentRoute.scene_ids.some(function(id){return !isDone(id)})){var taskMessage=document.getElementById('task-result');if(taskMessage){taskMessage.hidden=false;taskMessage.className='result warn';taskMessage.textContent='请先完成本路线的 3 个场景，再提交路线任务。'}return}
+    var sceneId=location.hash.split('/')[1];
+    var t=taskFor(sceneId);
+    if(!isDone(sceneId)){var taskMessage=document.getElementById('task-result');if(taskMessage){taskMessage.hidden=false;taskMessage.setAttribute('aria-live','polite');taskMessage.className='result warn';taskMessage.textContent='请先提交本场景的理解动作，再提交文化任务。'}return}
     var sel=document.querySelector('#task-card .option.selected');
     var box=document.getElementById('task-result');
     if(!box||!t)return;
-    if(!sel){box.hidden=false;box.className='result warn';box.textContent='请先选择一个选项，再点「提交答案」。';return}
-    state.results[t.id]={answer:Number(sel.dataset.a),at:new Date().toISOString()};
+    if(!sel){box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='请先选择一个选项，再点「提交答案」。';return}
+    var prev=state.results[t.id];
+    var attempts=(prev&&typeof prev.attempts==='number'?prev.attempts:0)+1;
+    state.results[t.id]={answer:Number(sel.dataset.a),at:new Date().toISOString(),attempts:attempts};
     checkRoute();
     if(!save()){
-      box.hidden=false;box.className='result warn';box.textContent='本机存储不可用：答案只保留在当前页面，请检查浏览器存储权限后重试。';
+      box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='本机存储不可用：答案只保留在当前页面，请检查浏览器存储权限后重试。';
       return;
     }
     syncTaskResult(t);
   };
+  document.querySelectorAll('[data-phrase-assess]').forEach(function(btn){
+    btn.onclick=function(){
+      var pid=btn.dataset.phraseId, level=btn.dataset.phraseAssess;
+      if(!pid||!level)return;
+      state.phraseAssess[pid]={level:level,at:new Date().toISOString()};
+      save();
+      document.querySelectorAll('[data-phrase-assess][data-phrase-id="'+pid+'"]').forEach(function(b){
+        var active=b.dataset.phraseAssess===level;
+        b.classList.toggle('on',active);
+        b.setAttribute('aria-pressed',String(active));
+      });
+      var st=document.querySelector('[data-phrase-assess-status="'+pid+'"]');
+      if(st)st.textContent='已记录自评：'+level;
+    };
+  });
   document.querySelectorAll('#task-card .option').forEach(function(x){x.onclick=function(){document.querySelectorAll('#task-card .option').forEach(function(y){y.classList.remove('selected');y.setAttribute('aria-checked','false')});x.classList.add('selected');x.setAttribute('aria-checked','true')}});
   document.querySelectorAll('[data-note-edit]').forEach(function(x){x.onclick=function(){setEditingNote(x.dataset.noteEdit);render()}});
   document.querySelectorAll('[data-note-cancel]').forEach(function(x){x.onclick=function(){setEditingNote('');render()}});
@@ -324,6 +375,38 @@ function bind(){
   document.querySelectorAll('[data-route-reset]').forEach(function(x){x.onclick=function(){if(confirm('重做本路线全部任务？已提交的任务结果会被清除；路线成果记录也会撤销，完成场景仍保留。')){var rid=x.dataset.routeReset;Object.keys(state.results).forEach(function(tid){var t=null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].id===tid)t=state.data.tasks[i];if(t&&t.route_id===rid)delete state.results[tid]});pruneRouteDone();save();render()}}});
   var ca=document.getElementById('clear-all');
   if(ca)ca.onclick=clearAll;
+  var exp=document.getElementById('export-journal');
+  if(exp)exp.onclick=function(){
+    var lines=['# 岭南游纪 · 个人田野手记','导出时间：'+fmtDate(new Date().toISOString()),''];
+    var doneRoutes=Object.keys(state.routeDone||{});
+    lines.push('## 路线成果（'+doneRoutes.length+'）');
+    if(doneRoutes.length)doneRoutes.forEach(function(rid){var rt=routes().find(function(r){return r.id===rid});lines.push('- '+(rt?rt.name:(rid==='route-gz-architecture'?'建筑与街巷（3D）':rid))+'（完成于 '+fmtDate(state.routeDone[rid])+'）');});
+    else lines.push('- 暂无已完成路线');
+    lines.push('','## 探索笔记');
+    var nks=Object.keys(state.notes||{}).filter(function(k){return state.notes[k]&&state.notes[k].text});
+    if(nks.length)nks.forEach(function(k){var s=scene(k);lines.push('### '+(s?s.title:(k==='route-gz-architecture'?'建筑与街巷 · 两地对比小结':k)),state.notes[k].text,'');});
+    else lines.push('- 暂无笔记','');
+    lines.push('## 方言跟读自评');
+    var aks=Object.keys(state.phraseAssess||{}).filter(function(k){return state.phraseAssess[k]&&state.phraseAssess[k].level});
+    if(aks.length)aks.forEach(function(pid){var p=phraseFor(pid);lines.push('- '+(p?p.text:pid)+'：'+state.phraseAssess[pid].level+'（'+fmtDate(state.phraseAssess[pid].at)+'）');});
+    else lines.push('- 暂无方言自评');
+    try{
+      var yp=JSON.parse(localStorage.getItem('yingge-progress')||'null');
+      var yr=JSON.parse(localStorage.getItem('yingge-result')||'null');
+      var yw=JSON.parse(localStorage.getItem('yingge-works')||'null');
+      var yc=yp&&yp.chapters?Object.keys(yp.chapters).length:0;
+      var ye=yp&&yp.explored?Object.keys(yp.explored).length:0;
+      var yrev=yr&&yr.review?Object.keys(yr.review).length:0;
+      var ywk=Array.isArray(yw)?yw.length:0;
+      lines.push('','## 普宁英歌互动拓展');
+      if(yc||ye||yrev||ywk)lines.push('- 已读章节：'+yc+'/4 · 探索知识点：'+ye+' · 回顾题：'+yrev+'/3 · 创作作品：'+ywk);
+      else lines.push('- 尚未进入普宁英歌拓展');
+    }catch(e){}
+    var blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lingnan-field-journal.md';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    var st=document.getElementById('export-status');if(st)st.textContent='已导出 lingnan-field-journal.md。';
+  };
   var qaForm=document.getElementById('qa-form');
   if(qaForm)qaForm.onsubmit=function(e){e.preventDefault();var input=document.getElementById('qa-input');askQA(input?input.value:'')};
   document.querySelectorAll('[data-qa-suggest]').forEach(function(x){x.onclick=function(){var input=document.getElementById('qa-input');if(input)input.value=x.dataset.qaSuggest;askQA(x.dataset.qaSuggest)}});
@@ -355,8 +438,8 @@ function focusTask(){
 }
 function settlePage(previousHash){
   window.scrollTo(0,0);
-  if(previousHash?.startsWith('#building/')&&location.hash===guangzhouRegionHash){
-    const entry=app.querySelector('[data-gz-building]');
+  if(previousHash?.startsWith('#building/')&&location.hash===architectureRouteHash){
+    const entry=[...app.querySelectorAll('.gz-two-stops a')].find(a=>a.hash===previousHash);
     if(entry){document.title=app.querySelector('h1').textContent+' · 岭南游纪';entry.focus();return;}
   }
   var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
@@ -374,7 +457,18 @@ function loadSeedFailed(){
   app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。<br><button class="btn" id="seed-retry" style="margin-top:12px">重试加载</button></div>';
   var retry=document.getElementById('seed-retry');if(retry)retry.onclick=loadSeed;
 }
-function loadSeed(){fetch('/api/seed-data').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
+function fetchSeedData(){
+  return fetch('/api/seed-data').then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).catch(function(){
+    return fetch('assets/seed-data.json').then(function(r){
+      if(!r.ok)throw new Error('STATIC HTTP '+r.status);
+      return r.json();
+    });
+  });
+}
+function loadSeed(){fetchSeedData().then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
 loadSeed();
 /* 跨标签页重读存储，避免下次保存旧数据；界面偏好和详情页收藏不重建编辑器或录音节点。 */
 window.addEventListener('storage',function(e){
@@ -393,7 +487,7 @@ window.addEventListener('storage',function(e){
   var conflict=cleared||JSON.stringify(oldNote)!==JSON.stringify(state.notes[id]);
   var input=document.querySelector('#note-text, #edit-note-text');
   if(input&&conflict){input.value=state.notes[id]?.text||'';syncNote(id)}
-  if(e.key==='lingnan-settings'||e.key==='lingnan-notice-dismissed')return;
+  if(e.key==='lingnan-settings'||e.key==='lingnan-notice-dismissed'||e.key==='lingnan-trace')return;
   if(input&&input.id==='note-text'&&!cleared&&(e.key==='lingnan-notes'||e.key==='lingnan-favorites')){
     // 详情页保留原控件与媒体节点；即使其他键的事件先送到，也用存储中的最新收藏。
     if(e.key==='lingnan-favorites')new Set(Array.from(app.querySelectorAll('[data-fav]'),function(b){return b.dataset.fav})).forEach(function(k){syncFavorite(k,fav(k))});
@@ -406,7 +500,11 @@ window.addEventListener('storage',function(e){
     if(groups){groups.replaceWith(fresh.content.querySelector('.grid.cols2'));document.getElementById('fav-count').textContent=String(state.favorites.length);
       document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});bind();return}
   }
-  if(location.hash.startsWith('#building/'))return; // 建筑观察不依赖记录，保留视角和拆解状态。
+  if(location.hash.startsWith('#building/')){
+    const mark=app.querySelector('[data-observed]');
+    if(mark){const observed=isDone(observationId(mark.dataset.observed));mark.disabled=observed;mark.textContent=observed?'本站已观察':'标记本站已观察';}
+    return; // 不重建模型，保留视角与拆解状态。
+  }
   // 进度、记录列表等结构变化仍重绘；仅还原同一条未冲突的编辑，不写入存储。
   var focused=input&&input===document.activeElement;
   var start=input?.selectionStart,end=input?.selectionEnd,direction=input?.selectionDirection;
