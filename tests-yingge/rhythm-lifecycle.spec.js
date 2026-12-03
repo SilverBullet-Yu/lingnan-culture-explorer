@@ -36,9 +36,11 @@ async function setup(t, { shared = false, saved = null, audio = 'fake' } = {}) {
       + '<input id="input"><textarea id="textarea"></textarea><select id="select"><option>A</option></select>'
       + '<div id="editor" contenteditable="true"><span>编辑</span></div><button id="other">其他</button>',
   }));
+  const pausedAt = Date.parse('2026-01-01T00:00:00Z');
+  // 虚拟时钟在 install 后仍会前进；留出加载时间，在注入业务代码前暂停。
+  await page.clock.install({ time: pausedAt - 60 * 60 * 1000 });
   await page.goto('http://rhythm.test/#story/ch2');
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-01-01T00:00:00Z'));
+  await page.clock.pauseAt(pausedAt);
   await page.evaluate(({ source, shared, saved, audio }) => {
     window.audit = { contexts: [], starts: [], stops: [], gains: [], done: [] };
     if (audio === 'absent') {
