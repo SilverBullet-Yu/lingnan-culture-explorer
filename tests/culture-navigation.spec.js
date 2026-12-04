@@ -47,12 +47,30 @@ for (const width of [1600, 390]) {
   });
 }
 
-test('广府筛选仍更新场景列表并保留地区卡', async ({ page }) => {
+test('广府饮食无正式场景，筛选后仍保留地区卡', async ({ page }) => {
   await page.goto('/?map=svg#culture/guangfu');
-  const food = page.getByRole('button', { name: '地方饮食', exact: true });
+  const overview = page.locator('.culture-overview');
+  const food = overview.getByRole('button', { name: '地方饮食', exact: true });
   await food.click();
   await expect(food).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.culture-overview a[href^="#scene/"]')).toHaveCount(1);
-  await expect(page.locator('.culture-overview a[href="#scene/scene-gz-xiguan"]')).toBeVisible();
-  await expect(page.locator('.culture-overview .region-card')).toHaveCount(2);
+  await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(0);
+  await expect(overview.locator('.culture-empty')).toContainText('这个主题暂无学习场景');
+  await expect(overview.locator('.region-card')).toHaveCount(2);
+});
+
+test('潮汕主题筛选更新真实场景列表并保留地区卡', async ({ page }) => {
+  await page.goto('/?map=svg#culture/chaoshan');
+  const overview = page.locator('.culture-overview');
+  const food = overview.getByRole('button', { name: '地方饮食', exact: true });
+  const folk = overview.getByRole('button', { name: '节庆与民俗', exact: true });
+  const scenes = overview.locator('a[href^="#scene/"]');
+  await food.click();
+  await expect(scenes).toHaveCount(0);
+  await folk.click();
+  await expect(folk).toHaveAttribute('aria-pressed', 'true');
+  await expect(scenes).toHaveCount(3);
+  for (const suffix of ['role', 'team', 'legacy']) {
+    await expect(overview.locator('a[href="#scene/scene-cz-yingge-' + suffix + '"]')).toBeVisible();
+  }
+  await expect(overview.locator('.region-card')).toHaveCount(1);
 });

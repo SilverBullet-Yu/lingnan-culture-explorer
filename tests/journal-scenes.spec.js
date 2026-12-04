@@ -7,11 +7,9 @@ import { test, expect } from '@playwright/test';
    访问测试配置提供的 baseURL；既可在开发服务运行，也可在隔离生产产物运行。 */
 
 const SCENES = [
-  ['scene-gz-xiguan', '西关茶楼', 2],
-  ['scene-gz-street', '街区变迁', 2],
-  ['scene-cz-yingge-role', '角色与装备', 3],
-  ['scene-cz-yingge-team', '声音与协作', 3],
-  ['scene-cz-yingge-legacy', '排练与传承', 3],
+  ['scene-cz-yingge-role', '角色与装备'],
+  ['scene-cz-yingge-team', '声音与协作'],
+  ['scene-cz-yingge-legacy', '排练与传承'],
 ];
 
 test.use({
@@ -19,26 +17,27 @@ test.use({
   reducedMotion: 'reduce',
 });
 
-test('五个图文场景还原手记版式：场景头、导航、现场、声音与理解、路线任务', async ({ page }) => {
-  for (const [id, short, stops] of SCENES) {
+test('三个图文场景还原手记版式：场景头、导航、现场、声音与理解、路线任务', async ({ page }) => {
+  for (const [id, short] of SCENES) {
     await page.goto('/?map=svg#scene/' + id);
     const desk = page.locator('.jdesk');
     await expect(desk.locator('.scenehead')).toHaveCount(1);
     await expect(desk.locator('.scenehead h1')).toHaveCount(1);
-    await expect(desk.locator('.navigator a')).toHaveCount(stops);
+    await expect(desk.locator('.navigator a')).toHaveCount(SCENES.length);
     await expect(desk.locator('.navigator [aria-current]')).toHaveCount(1);
     await expect(desk.locator('.navigator [aria-current]')).toContainText(short);
     await expect(desk.locator('.field')).toHaveCount(1);
     await expect(desk.locator('.field .specimen img')).toHaveCount(1);
     await expect(desk.locator('.field .eyewitness')).toHaveCount(1);
     await expect(desk.locator('.fieldnotes article')).toHaveCount(2);
+    await expect(desk.locator('audio[data-audio-kind="required"]')).toHaveCount(0);
     await expect(desk.locator('.quiz')).toHaveCount(1);
     await expect(desk.locator('.endcap')).toHaveCount(1);
   }
 });
 
 test('首屏收敛：观察问题留在首屏，出处与环境声收进可展开详情', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   const witness = page.locator('.jdesk .eyewitness');
   await expect(witness.locator('.observe')).toBeInViewport();
   const more = witness.locator('details.journal-more');
@@ -53,7 +52,7 @@ test('首屏收敛：观察问题留在首屏，出处与环境声收进可展�
 });
 
 test('正式控件各就各位且唯一，不重复也不缺失', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
   const desk = page.locator('.jdesk');
   for (const sel of [
     '[data-step-state="interaction"]',
@@ -61,7 +60,7 @@ test('正式控件各就各位且唯一，不重复也不缺失', async ({ page 
     '#scene-interaction', '#task-card', '#task-submit', '#task-result',
     '#qa-form', '#qa-input', '#qa-result', '.qa-suggest',
     '#note-text', '[data-note]', '[data-rec]', '#rec-status', '#rec-result', '.rec-playback',
-    '#phrase-lang', '.phrase-meaning', 'audio[data-audio-kind="phrase"]', 'audio[data-audio-kind="required"]',
+    '#phrase-lang', '.phrase-meaning', 'audio[data-audio-kind="phrase"]',
   ]) {
     await expect(desk.locator(sel)).toHaveCount(1);
   }
@@ -73,17 +72,17 @@ test('正式控件各就各位且唯一，不重复也不缺失', async ({ page 
 });
 
 test('理解动作、读音与释义取自正式种子数据，不是预览示例', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-street');
-  await expect(page.locator('#scene-interaction .q')).toHaveText('对照图文，哪句话能用资料核实，而不是个人评价？');
-  await expect(page.locator('#scene-interaction [data-understanding="0"]')).toHaveText(/修旧如旧/);
-  await expect(page.locator('#task-card .option').first()).toHaveText('拆掉老骑楼，整体重建商业街');
-  await expect(page.locator('#task-card .option').nth(1)).toHaveText(/修旧如旧/);
-  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义');
-  await expect(page.locator('.reading')).toContainText('hou2 tai2');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
+  await expect(page.locator('#scene-interaction .q')).toHaveText('队员怎样做，能让英歌的动作与配合继续传下去？');
+  await expect(page.locator('#scene-interaction [data-understanding="0"]')).toHaveText('队员持续学习、排练并参与表演');
+  await expect(page.locator('#task-card .option').first()).toHaveText('通过持续排练与队员参与延续技艺');
+  await expect(page.locator('#task-card .option').nth(1)).toHaveText('只靠保存服饰和道具');
+  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义：喝茶；请用茶');
+  await expect(page.locator('.reading')).toContainText('ziah8 dê5');
 });
 
 test('就地更新：提交理解动作完成场景并解锁任务，不整页重渲', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('#note-text')).toBeVisible();
   await page.evaluate(() => { window.__keep = document.querySelector('#note-text'); });
   await page.locator('[data-understanding="0"]').click();
@@ -95,31 +94,31 @@ test('就地更新：提交理解动作完成场景并解锁任务，不整页�
 });
 
 test('笔记、收藏与释义切换沿用正式逻辑并存到本机', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
-  await page.locator('#note-text').fill('趟栊门后的早市');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
+  await page.locator('#note-text').fill('排练时怎样保持队形');
   await page.locator('[data-note]').click();
   await expect(page.locator('[data-note]')).toHaveText('更新笔记');
   await page.reload();
-  await expect(page.locator('#note-text')).toHaveValue('趟栊门后的早市');
+  await expect(page.locator('#note-text')).toHaveValue('排练时怎样保持队形');
   await page.locator('#phrase-lang').click();
   await expect(page.locator('.phrase-meaning')).toContainText('Meaning');
-  await page.locator('[data-fav="scene-gz-xiguan"]').click();
-  await expect(page.locator('[data-fav="scene-gz-xiguan"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-fav="scene-cz-yingge-role"]').click();
+  await expect(page.locator('[data-fav="scene-cz-yingge-role"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('路线任务未解锁时禁用，并提示先提交本场景理解动作', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('#task-submit')).toBeDisabled();
   await expect(page.locator('#task-card .muted').first()).toContainText('提交本场景理解动作后开放');
 });
 
-test('两站完成后解锁任务；/task 深链聚焦题目并可作答', async ({ page }) => {
+test('本站完成后，/task 深链聚焦题目并可作答', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-gz-xiguan': true, 'scene-gz-street': true,
+      'scene-cz-yingge-role': true,
     }));
   });
-  await page.goto('/?map=svg#scene/scene-gz-xiguan/task');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role/task');
   await expect(page.locator('#task-submit')).toBeEnabled();
   await expect(page.locator('#task-card')).toBeFocused();
   await page.locator('#task-card [data-a="0"]').click();
@@ -129,7 +128,7 @@ test('两站完成后解锁任务；/task 深链聚焦题目并可作答', async
 
 test('手机共用手记页头，场景仍用原窄屏正文', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('.lingnan-hud')).toBeVisible();
   await expect(page.locator('.jdesk')).toHaveCount(0);
   await expect(page.locator('.scenehead')).toHaveCount(0);

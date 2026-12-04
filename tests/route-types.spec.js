@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 const groups = [
   ['建筑', '建筑与街巷', 'route-gz-architecture'],
-  ['饮食', '西关生活手记', 'route-gz-city-life'],
   ['民俗', '英歌上场前', 'route-yingge-before'],
 ];
 
@@ -21,6 +20,11 @@ for (const width of [1366, 390]) {
       await expect(folio.getByRole('heading', { name: title, exact: true })).toBeVisible();
       await expect(folio.getByRole('link', { name: /查看路线/ })).toHaveAttribute('href', '#route/' + id);
     }
+    const food = index.getByRole('group', { name: '饮食', exact: true });
+    await expect(food.getByRole('heading', { name: '饮食', exact: true })).toBeVisible();
+    await expect(food).toContainText('筹备中');
+    await expect(food.getByRole('link')).toHaveCount(0);
+    await expect(food.getByRole('button')).toHaveCount(0);
     const planned = index.getByRole('group', { name: '其他文化类型', exact: true });
     await expect(planned).toContainText('筹备中');
     for (const label of ['自然景观', '方言与地方词语', '非遗技艺', '地方历史人物与故事']) await expect(planned.getByText(label, { exact: true })).toBeVisible();

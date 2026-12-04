@@ -4,12 +4,12 @@ import {TOPICS,TOPIC_ORDER,SCENE_TOPICS} from '../atlas/config.js';
 import {desktopItinerary} from './route.js';
 import {fieldMe} from './field-me.js';
 import {architectureProgress} from './guangzhou-architecture.js';
-import {architectureRouteHash,architectureStops,architectureTitle,buildingHash} from '../route-links.js';
+import {architectureRouteHash,architectureReadingHash,architectureStops,architectureTitle,buildingHash} from '../route-links.js';
 import '../styles/regions-journal.css';
 import '../styles/h5-sections.css';
 
 const pages={topics:['02','主题索引','选一个观察问题，再到图文或模型里找线索。'],route:['03','文化路线','按文化类型选一条路线，查看站点和任务。'],me:['04','我的探索','']};
-const prompts=[['建筑与空间','沿街廊道和门厅入口，分别从哪里通过？',architectureTitle,'对照'+architectureStops[0].title+'和陈家祠正门厅，找出两处通行线索。',null],['声音与协作','英歌队怎样跟上同一个节拍？','锣鼓里的队形','阅读图文，找出锣鼓与队员动作配合的线索。','scene-cz-yingge-team'],['街区与记忆','街区的哪些细节变了？','恩宁路的新与旧','对照场景图文，找出仍能看到的街区旧貌线索。','scene-gz-street']];
+const prompts=[['建筑与空间','沿街廊道和门厅入口，分别从哪里通过？',architectureTitle,'对照'+architectureStops[0].title+'和陈家祠正门厅，找出两处通行线索。',null],['声音与协作','英歌队怎样跟上同一个节拍？','锣鼓里的队形','阅读图文，找出锣鼓与队员动作配合的线索。','scene-cz-yingge-team'],['街区与记忆','街区的哪些细节变了？','恩宁路的新与旧','对照场景图文，找出仍能看到的街区旧貌线索。',null,'reading']];
 const num=n=>String(n+1).padStart(2,'0');
 const row=(i,mark,title,sub)=>'<button type="button" class="field-row" data-field-choice="'+i+'" aria-controls="field-sheet" aria-pressed="'+(i===0)+'"><i>'+mark+'</i><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><em aria-hidden="true">›</em></button>';
 const noteHead=(a,b)=>'<div class="regions-note-head"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>';
@@ -20,7 +20,7 @@ function routeTypeRows(){
   const list=orderedJournalRoutes();
   const groups=routeTypes.map(([key,title])=>{
     const entries=key==='architecture'?row(0,'广',architectureTitle,'广州　/　两站 3D 建筑观察'):'';
-    const related=list.flatMap((r,i)=>r.theme_key===key?[row(i+1,r.region_ids.includes('region-gz')?'广':'潮',r.name,r.region_ids.includes('region-gz')?'广州　/　茶楼与街区':'普宁　/　角色、锣鼓与排练')]:[]).join('');
+    const related=list.flatMap((r,i)=>r.theme_key===key?[row(i+1,r.region_ids.includes('region-gz')?'广':'潮',r.name,r.region_ids.includes('region-gz')?'广州　/　图文学习':'普宁　/　角色、锣鼓与排练')]:[]).join('');
     return '<div class="field-route-type" role="group" aria-labelledby="route-type-'+key+'"><h2 id="route-type-'+key+'">'+title+'</h2>'+ (entries+related||'<p>筹备中</p>')+'</div>';
   });
   const typeKeys=routeTypes.map(([key])=>key);
@@ -29,7 +29,11 @@ function routeTypeRows(){
 }
 function sheet(key,i){
   if(key==='topics'){
-    const [, ,title,question,id]=prompts[i],s=scene(id);
+    const [, ,title,question,id,kind]=prompts[i],s=scene(id);
+    if(kind==='reading'){
+      const reading=state.data.architecture_reading;
+      return noteHead('观察选题 / '+num(i),'广州 · 街区')+'<h2>'+title+'</h2>'+(reading?'<figure class="regions-photo"><img src="'+esc(reading.cover_image)+'" alt="'+esc(reading.cover_caption)+'"><figcaption>'+esc(reading.cover_caption)+'</figcaption></figure>':'')+'<p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot(architectureReadingHash,'阅读街区选读');
+    }
     if(!id)return noteHead('观察选题 / '+num(i),'广州 · 建筑')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+architectureStops[1].cover+'" alt="陈家祠正门厅教学模型"><figcaption>两座 3D 教学模型 · 非测绘复原</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot(architectureRouteHash,'查看建筑文化路线');
     return noteHead('观察选题 / '+num(i),i===1?'普宁 · 英歌':'广州 · 街区')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+esc(s.cover_image)+'" alt="'+esc(s.title)+'"><figcaption>'+esc(s.cover_caption)+'</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot('#scene/'+id,'进入观察');
   }

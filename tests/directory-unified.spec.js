@@ -4,7 +4,7 @@ const keys = ['home', 'regions', 'route', 'me'];
 for (const width of [1422, 390]) {
   test('常驻 HUD 顶栏、进度条与个人中心抽屉在各页一致 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    for (const key of [...keys, 'route/route-gz-city-life', 'scene/scene-gz-xiguan']) {
+    for (const key of [...keys, 'route/route-yingge-before', 'scene/scene-cz-yingge-role']) {
       await page.goto('/?map=svg#' + key);
       const hud = page.locator('.lingnan-hud');
       await expect(hud).toBeVisible();
@@ -26,13 +26,13 @@ for (const width of [1422, 390]) {
 
 test('页面进度与探索足迹在刷新后持续保留', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('.lh-steps')).toBeVisible();
-  await page.locator('[data-fav="scene-gz-xiguan"]').first().click();
+  await page.locator('[data-fav="scene-cz-yingge-role"]').first().click();
   await page.reload();
   await page.locator('#lh-profile-btn').click();
   const drawer = page.locator('#lh-drawer');
   await expect(drawer).toHaveClass(/open/);
-  await expect(drawer).toContainText('西关茶楼');
+  await expect(drawer).toContainText('角色与装备');
   await expect(drawer).toContainText('探索足迹追踪');
 });

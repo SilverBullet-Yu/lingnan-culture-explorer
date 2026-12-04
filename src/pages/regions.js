@@ -5,7 +5,7 @@ import { state, esc, routes, scene } from '../store.js';
 import {architectureStops, regionHash} from '../route-links.js';
 
 const stations = {
-  'region-gz': { x:46.97, y:45.12, image:'architecture/chen-clan-entrance-hall/assembled.png', caption:'陈家祠正门厅 · 教学模型，非测绘复原', question:'进入广州后，可选建筑或饮食路线。广州民俗暂未开放。' },
+  'region-gz': { x:46.97, y:45.12, image:'architecture/chen-clan-entrance-hall/assembled.png', caption:'陈家祠正门厅 · 教学模型，非测绘复原', question:'进入广州后，沿建筑路线观察骑楼廊道和正门厅。' },
   'region-cz': { x:83.84, y:41.93, image:'assets/sticker-6.jpg', caption:'潮汕工夫茶 · 项目原创示意' },
 };
 const observations = {
@@ -16,7 +16,7 @@ const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r=
 function entries(){
   return state.data.regions.map(region=>{
     const count=state.data.scenes.filter(s=>s.region_id===region.id).length;
-    return {...region, count, open:region.status==='open'&&count>0};
+    return {...region, count, open:region.status==='open'&&(count>0||region.id==='region-gz'&&architectureStops.length>0)};
   }).sort((a,b)=>Number(b.open)-Number(a.open));
 }
 
@@ -29,7 +29,7 @@ function journal(region,index,total){
   return '<div class="regions-note-head"><b>'+String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'　·　'+esc(region.culture_name)+'</b><span>'+(region.open?'可进入学习':'仅可查看简介')+'</span></div>'
     +'<h2>'+esc(region.name)+'</h2><p class="regions-keywords">'+(region.keywords||[]).map(esc).join(' / ')+'</p>'+picture
     +'<p class="regions-hint"><b>'+(station?.question?'观察提示':'地区手记')+'</b>'+esc(station?.question||region.description)+'</p>'
-    +'<div class="regions-note-foot"><span>'+(region.id==='region-gz'?architectureStops.length+' 站 3D 观察 · 饮食图文':region.open?routeCount+' 条路线 · '+region.count+' 个学习场景':'暂无学习场景')+'</span>'
+    +'<div class="regions-note-foot"><span>'+(region.id==='region-gz'?architectureStops.length+' 站 3D 观察 · 街区选读':region.open?routeCount+' 条路线 · '+region.count+' 个学习场景':'暂无学习场景')+'</span>'
     +(region.open&&observations[region.id]?'<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">进入观察</button>':'')
     +'<a class="regions-entry" href="'+regionHash(region.id)+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
 }

@@ -5,7 +5,7 @@ import { esc, routeById } from '../store.js';
 import {guangzhouRegionHash,architectureStops} from '../route-links.js';
 
 const stations = [
-  { city:'广州', code:'440100', region:'广州', tag:'建筑', href:guangzhouRegionHash, entryLabel:'进入广州 →', meta:'建筑 3D · 西关饮食', title:'广州文化路线', image:architectureStops[1].cover, alt:'陈家祠正门厅教学模型', question:'先在建筑、饮食中选一条开放路线。广州民俗路线仍在筹备。' },
+  { city:'广州', code:'440100', region:'广州', tag:'建筑', href:guangzhouRegionHash, entryLabel:'进入广州 →', meta:'两站 3D · 恩宁路选读', title:'广州文化路线', image:architectureStops[1].cover, alt:'陈家祠正门厅教学模型', question:'从骑楼廊道和正门厅比较两种通行空间。广州民俗路线仍在筹备。' },
   { city:'揭阳', code:'445200', region:'普宁', tag:'英歌', href:'#region/region-cz', entryLabel:'进入潮汕 →', meta:'英歌图文 · 互动故事', title:'潮汕文化路线', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', question:'看照片：表演者左右手的短槌分别举到哪里？', credit:'来源：普宁市人民政府门户网站 · 内部演示版，素材待授权' },
 ];
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="'+path+'"/></svg>';

@@ -11,7 +11,7 @@ import './styles/immersive-home.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, checkRoute, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, defaultRoute, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
+import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, checkRoute, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 
@@ -26,7 +26,7 @@ import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes } from './pages/guangzhou-architecture.js';
 import { bindPaperNavigation } from './pages/directory.js';
-import { architectureRouteHash, architectureRouteId, replacementHash, observationId } from './route-links.js';
+import { architectureRouteHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
@@ -171,7 +171,7 @@ function askQA(question){
     box.className='qa-result warn';
     /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
     var back=scene(id)?'#scene/'+esc(id):'#route';
-    box.innerHTML='<b>当前内容暂未覆盖</b><p>知识库还没有这道问题的审核答案。请回看场景图文，或试着问一个更具体的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
+    box.innerHTML='<b>当前内容暂未覆盖</b><p>这个问题还没有审核过的答案。可以回到上方场景图文卡，或换一个与场景有关的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
   }
 }
 
@@ -221,7 +221,7 @@ function render(){
   if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
   if(state.data)syncYinggeBridge();
   if(!state.data){
-    app.innerHTML='<div class="empty">正在载入地图和学习路线…</div>';
+    app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
     app.setAttribute('aria-busy','true');
     syncAtlas3D(p[0],p[1]);
     syncNav(p[0]);
@@ -230,7 +230,7 @@ function render(){
   var journalDetail=(p[0]==='route'&&p[1]!==architectureRouteId&&routes().some(r=>r.id===p[1]))||(p[0]==='scene'&&!!scene(p[1]));
   var desktop=matchMedia('(min-width: 901px)').matches && journalDetail;
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture():route(p[1],desktop)):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1],desktop)):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
   app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
   bindJournal(app.querySelector('.journal-shell'));
   app.setAttribute('aria-busy','false');
@@ -442,6 +442,10 @@ function settlePage(previousHash){
     const entry=[...app.querySelectorAll('.gz-two-stops a')].find(a=>a.hash===previousHash);
     if(entry){document.title=app.querySelector('h1').textContent+' · 岭南游纪';entry.focus();return;}
   }
+  if(location.hash===architectureRouteHash+'/'+architectureReadingSlug){
+    const summary=app.querySelector('#enning-reading > summary');
+    if(summary){summary.scrollIntoView({block:'start'});summary.focus({preventScroll:true});return;}
+  }
   var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
   if(heading){heading.setAttribute('tabindex','-1');if(!focusTask())heading.focus({preventScroll:true});if(!document.body.classList.contains('is-immersive-home'))document.title=heading.textContent+' · 岭南游纪'}
 }
@@ -468,7 +472,7 @@ function fetchSeedData(){
     });
   });
 }
-function loadSeed(){fetchSeedData().then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?(defaultRoute()?defaultRoute().id:x):x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
+function loadSeed(){fetchSeedData().then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?'route-arcade-market':x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
 loadSeed();
 /* 跨标签页重读存储，避免下次保存旧数据；界面偏好和详情页收藏不重建编辑器或录音节点。 */
 window.addEventListener('storage',function(e){

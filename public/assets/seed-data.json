@@ -9,18 +9,18 @@
       "id": "region-gz",
       "name": "广州",
       "status": "open",
-      "description": "到西关茶楼看早茶，再沿恩宁路观察街坊生活；也可以从骑楼和门厅比较两种通行空间。",
+      "description": "从恩宁路骑楼和陈家祠正门厅比较两种通行空间，选读恩宁路街区变迁。",
       "culture_name": "广府文化",
-      "icon": "茶",
+      "icon": "廊",
       "color": "#f8d1c8",
       "keywords": [
-        "早茶",
         "骑楼",
-        "街坊生活"
+        "门厅",
+        "街区变迁"
       ],
-      "cover_image": "assets/gz-teahouse.webp",
-      "cover_caption": "西关茶楼门面：半开的趟栊门与门上彩窗。图源：岭南游纪项目原创空间示意，非陶陶居实景。",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html"
+      "cover_image": "assets/gz-arcade.png",
+      "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
+      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
     },
     {
       "id": "region-fs",
@@ -99,75 +99,15 @@
       "source_url": "https://www.macaumuseum.gov.mo/"
     }
   ],
+  "architecture_reading": {
+    "title": "恩宁路街区 · 选读",
+    "cover_image": "assets/gz-arcade.png",
+    "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
+    "story": "先沿恩宁路看连成一线的骑楼柱廊，再找麻石、趟栊门和新旧店铺。2016 年起，荔湾区将永庆坊作为旧城微改造项目，分两期推进。按报道，一期「修旧如旧，新旧融合」：保留并修缮老建筑，保持街巷肌理，官方比作「旧瓶装新酒」；二期为拆平后新建，以岭南传统材料和工艺营造传统园林，官方比作「新瓶装旧酒」。咖啡店、文创店、非遗展示和老铺可以出现在同一段街巷。说「保留老街骨架」时，要指出你说的是一期，不是整个项目。",
+    "source_note": "场景事实依据两篇公开报道整理：①微改造两期性质——「修旧如旧，新旧融合」，一期把老建筑保留下来、恢复原来的风貌（「旧瓶装新酒」），二期建筑为拆平后全新建设（「新瓶装旧酒」），依据中新社 2020-07-16《广州永庆坊：微改造让历史文化街区「活起来」」（人民网 2020-07-17 转载）引荔湾区住房和建设局调研员江伟辉语；②麻石路依据《人民日报》2020-06-15 头版 01 版《（探索城市精细化管理新路子）广州永庆坊 今天更青春》（本报记者 贺林平；中共广东省委组织部转载，https://www.gdzz.gov.cn/zgxc/zysy/content/post_7273.html），原文为「为保留麻石路的初始面貌，同时兼顾下水道排污，施工人员把麻石整块挖开，重新铺设管道后再恢复原貌」，该段位于原文「从永庆坊一期到2018年12月启动的二期」一段中，为跨期工序举例，未单独归为某一期；同篇另载「永庆坊第一期改造于2016年10月完成。走访这个约8000平方米的四方地，路面重新铺设了平整的麻石……」，可见麻石路面于第一期已重新铺设。文中「麻石路面被脚步磨出光面」为本项目的场景描写，非报道原文。封面为项目原创骑楼街廊空间示意，不能作为恩宁路特定地点改造前后的影像证据；当代对照图待补。",
+    "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+  },
   "scenes": [
-    {
-      "id": "scene-gz-xiguan",
-      "title": "西关茶楼：趟栊门后的早市",
-      "region_id": "region-gz",
-      "topic": "food",
-      "phrase_id": "phrase-yue-10",
-      "cover_image": "assets/gz-teahouse.webp",
-      "cover_caption": "西关茶楼门面：半开的趟栊门与门上彩窗。图源：岭南游纪项目原创空间示意，非陶陶居实景。",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "narrative": {
-        "story": "西关的茶楼，门面常常是一道趟栊门：几根圆木横向推拉，开一半，留一半，既通风又挡人。清早开门，伙计把门趟开，茶客就顺着楼梯上二楼。窗上装的是岭南花窗，日光透过彩色玻璃，落在卡座的云石台面上。满洲窗是岭南常见的彩色玻璃窗做法；本场景的窗样参照陶陶居总店 2021 年升级修缮后所设的岭南花窗（含红蓝满洲窗），属修缮新装，不是老茶楼的原构物。熟客不用看点心纸，开口就是惯常那几样；生客学着邻座，先叫一壶茶，再慢慢睇下先。",
-        "place": "广州西关的一间老茶楼：趟栊门、木楼梯、岭南花窗（含满洲窗，参照陶陶居总店 2021 年修缮后所设）与云石卡座。",
-        "people": "开门的伙计、上楼的茶客、带生客来饮茶的街坊。",
-        "objects": "趟栊门的圆木、岭南花窗（含满洲窗，参照陶陶居总店 2021 年修缮后所设）、云石台面、桌上的点心纸与茶壶。",
-        "audio_note": "旁白为粤语合成语音，用于原型演示；关键读音与史实待复核。",
-        "recording_plan": "环境声：趟栊门推拉声、楼梯脚步声与茶楼人声；方言语音：茶客说「睇下先」。",
-        "audio_url": "assets/audio/narr-scene-gz-xiguan.mp3",
-        "audio_source": "synthetic",
-        "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-tea.wav",
-        "ambient_source": "synthetic",
-        "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意，非现场录音；用于呈现场景氛围。",
-        "review_status": "reviewed",
-        "source_note": "内容据场景图文卡与广府茶楼建筑通行做法整理；封面是通用茶楼门面示意，不是陶陶居实景；文中窗样与二楼趟栊门依广州市商务局《闭馆两年半 陶陶居总店明天试业》所记 2021 年升级修缮后所设岭南花窗（含红蓝满洲窗），满洲窗为修缮新装、非老茶楼原构；具体茶楼名称与年代不详。"
-      },
-      "understanding_prompt": "分别看门和窗：趟栊门、岭南花窗各帮助改善什么？",
-      "understanding_options": [
-        "通风与采光",
-        "隔音与遮光",
-        "储物与防潮"
-      ],
-      "understanding_answer": 0
-    },
-    {
-      "id": "scene-gz-street",
-      "title": "街区变迁：恩宁路的新与旧",
-      "region_id": "region-gz",
-      "topic": "architecture",
-      "phrase_id": "phrase-yue-11",
-      "cover_image": "assets/gz-arcade.png",
-      "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
-      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html",
-      "narrative": {
-        "story": "先沿恩宁路看连成一线的骑楼柱廊，再找麻石、趟栊门和新旧店铺。2016 年起，荔湾区将永庆坊作为旧城微改造项目，分两期推进。按报道，一期「修旧如旧，新旧融合」：保留并修缮老建筑，保持街巷肌理，官方比作「旧瓶装新酒」；二期为拆平后新建，以岭南传统材料和工艺营造传统园林，官方比作「新瓶装旧酒」。咖啡店、文创店、非遗展示和老铺可以出现在同一段街巷。说「保留老街骨架」时，要指出你说的是一期，不是整个项目。",
-        "place": "广州荔湾恩宁路·永庆坊骑楼街区：柱廊、麻石路与趟栊门连成的老街。",
-        "people": "做街坊生意的老铺主、在骑楼古巷开文创店与咖啡店的年轻店主、来看「新旧同框」的游客。",
-        "objects": "麻石路、趟栊门、骑楼柱廊、老瓦当与新招牌。",
-        "audio_note": "旁白待补录：将以粤语合成或真人录音呈现；当前可阅读文字稿完成学习。",
-        "recording_plan": "旁白：恩宁路的新与旧（约 1 分钟）；环境声：骑楼街人声与脚步；方言语音：街坊赞一句「好睇」。",
-        "audio_url": null,
-        "audio_source": "synthetic",
-        "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-street.wav",
-        "ambient_source": "synthetic",
-        "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意（骑楼街人声），非现场录音；现场声待补录。",
-        "review_status": "reviewed",
-        "source_note": "场景事实依据两篇公开报道整理：①微改造两期性质——「修旧如旧，新旧融合」，一期把老建筑保留下来、恢复原来的风貌（「旧瓶装新酒」），二期建筑为拆平后全新建设（「新瓶装旧酒」），依据中新社 2020-07-16《广州永庆坊：微改造让历史文化街区「活起来」」（人民网 2020-07-17 转载）引荔湾区住房和建设局调研员江伟辉语；②麻石路依据《人民日报》2020-06-15 头版 01 版《（探索城市精细化管理新路子）广州永庆坊 今天更青春》（本报记者 贺林平；中共广东省委组织部转载，https://www.gdzz.gov.cn/zgxc/zysy/content/post_7273.html），原文为「为保留麻石路的初始面貌，同时兼顾下水道排污，施工人员把麻石整块挖开，重新铺设管道后再恢复原貌」，该段位于原文「从永庆坊一期到2018年12月启动的二期」一段中，为跨期工序举例，未单独归为某一期；同篇另载「永庆坊第一期改造于2016年10月完成。走访这个约8000平方米的四方地，路面重新铺设了平整的麻石……」，可见麻石路面于第一期已重新铺设。文中「麻石路面被脚步磨出光面」为本项目的场景描写，非报道原文。封面为项目原创骑楼街廊空间示意，不能作为恩宁路特定地点改造前后的影像证据；当代对照图待补。"
-      },
-      "understanding_prompt": "对照图文，哪句话能用资料核实，而不是个人评价？",
-      "understanding_options": [
-        "恩宁路骑楼经过「修旧如旧」的微改造，老铺与新店在同一条柱廊下营业",
-        "我觉得新店太多，老街都不像老街了",
-        "麻石路比水泥路好看一百倍"
-      ],
-      "understanding_answer": 0
-    },
     {
       "id": "scene-cz-yingge-role",
       "title": "角色与装备：脸谱和英歌槌",
@@ -270,25 +210,6 @@
   ],
   "phrases": [
     {
-      "id": "phrase-yue-10",
-      "region_id": "region-gz",
-      "region_name": "广州",
-      "text": "睇下先",
-      "reading": "tai2 haa5 sin1（粤拼 Jyutping，待母语者复核）",
-      "reading_note": "「睇」读 tai2，是粤语讲「看」的专字；「下」读 haa5，不是普通话 xià 的音；句尾的「先」读 sin1，表示「先……再说」。",
-      "meaning_zh": "先看看",
-      "meaning_en": "Let me take a look first",
-      "speaker": "行街购物的街坊",
-      "audience": "店主或同行的人",
-      "occasion": "没有决定买不买时，先看看再作决定。",
-      "source_region": "广府地区（广州、佛山、港澳等地通用）",
-      "review_status": "pending_review",
-      "audio_status": "provided",
-      "audio_url": "assets/audio/phrase-yue-10.mp3",
-      "audio_source": "synthetic",
-      "audio_label": "合成语音 · 非真人录音"
-    },
-    {
       "id": "phrase-cz-01",
       "region_id": "region-cz",
       "region_name": "潮州",
@@ -309,25 +230,6 @@
       "audio_label": "真人单字发音拼接 · 潮州母语网",
       "audio_credit": "潮州母语网（Mogher）单字发音",
       "audio_source_url": "https://www.mogher.com/%E9%A3%9F"
-    },
-    {
-      "id": "phrase-yue-11",
-      "region_id": "region-gz",
-      "region_name": "广州",
-      "text": "好睇",
-      "reading": "hou2 tai2（粤拼 Jyutping，待母语者复核）",
-      "reading_note": "「睇」是粤语讲「看」的常用字，读 tai2；「好睇」本义是好看，夸戏、夸街、夸景都用得。",
-      "meaning_zh": "好看；精彩",
-      "meaning_en": "Good to watch / enjoyable",
-      "speaker": "逛骑楼街的街坊与游客",
-      "audience": "同行的朋友",
-      "occasion": "看见喜欢的骑楼街景、展览或铺面时，可以用来称赞。",
-      "source_region": "广府地区（广州、佛山、港澳等地通用）",
-      "review_status": "pending_review",
-      "audio_status": "provided",
-      "audio_url": "assets/audio/phrase-yue-11.mp3",
-      "audio_source": "synthetic",
-      "audio_label": "合成语音 · 非真人录音"
     },
     {
       "id": "phrase-cz-yingge-01",
@@ -369,34 +271,6 @@
     }
   ],
   "tasks": [
-    {
-      "id": "task-gz-2",
-      "route_id": "route-gz-city-life",
-      "scene_id": "scene-gz-xiguan",
-      "type": "listening",
-      "prompt": "把门和窗放在一起看：它们如何影响茶楼的日常使用？",
-      "options": [
-        "通风、采光并连接街巷生活",
-        "完全封闭以隔绝人声",
-        "只用于储存茶叶"
-      ],
-      "answer": 0,
-      "explanation": "趟栊门便于通风，岭南花窗让光进来，两者都与茶楼的日常使用有关。图中窗样参考陶陶居总店 2021 年修缮后的新装，不是老茶楼原构。"
-    },
-    {
-      "id": "task-gz-3",
-      "route_id": "route-gz-city-life",
-      "scene_id": "scene-gz-street",
-      "type": "choice",
-      "prompt": "只看永庆坊一期，哪项最贴近材料描述的街区更新办法？",
-      "options": [
-        "拆掉老骑楼，整体重建商业街",
-        "修旧如旧、新旧融合（一期）：保留骑楼骨架，让老铺与新店继续在同一条街生活",
-        "封闭整条街只做展览，禁止日常经营"
-      ],
-      "answer": 1,
-      "explanation": "一期按「修旧如旧，新旧融合」微改造，保留并修缮老建筑，老铺与新店继续共处。二期是拆平后新建，不能用一期的结论概括二期。"
-    },
     {
       "id": "task-cz-1",
       "route_id": "route-yingge-before",
@@ -442,27 +316,6 @@
   ],
   "routes": [
     {
-      "id": "route-gz-city-life",
-      "name": "西关生活手记",
-      "core_proposition": "湿热气候与商贸市井，如何塑造广府建筑与日常？",
-      "theme_key": "food",
-      "theme_name": "地方饮食",
-      "region_ids": [
-        "region-gz"
-      ],
-      "description": "从西关茶楼走到恩宁路街区：先看早茶与地方表达，再分辨街区更新的事实和个人感受。共两站、两道路线任务。",
-      "estimated_minutes": 25,
-      "cover_image": "assets/gz-teahouse.webp",
-      "cover_caption": "西关茶楼门面：半开的趟栊门与门上彩窗。图源：岭南游纪项目原创空间示意，非陶陶居实景。",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "scene_ids": [
-        "scene-gz-xiguan",
-        "scene-gz-street"
-      ],
-      "next_route_id": null,
-      "completion_rule": "完成两站的理解动作，并提交两道对应任务"
-    },
-    {
       "id": "route-yingge-before",
       "name": "英歌上场前",
       "core_proposition": "一场民俗表演，如何通过角色、节奏与规矩凝聚社群？",
@@ -493,89 +346,6 @@
     }
   ],
   "qa": [
-    {
-      "id": "qa-gz-xiguan-1",
-      "scene_id": "scene-gz-xiguan",
-      "question": "西关茶楼的趟栊门是什么样子的？",
-      "keywords": [
-        "趟栊门",
-        "圆木",
-        "推拉",
-        "通风",
-        "挡人"
-      ],
-      "answer": "横向移动的是几根圆木。推开一部分可以通风，留下的部分仍能挡人。",
-      "source": "本场景叙事《西关茶楼：趟栊门后的早市》（趟栊门为广府茶楼通行做法，未逐条附来源；链接供阅读背景资料，非插图来源）",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-xiguan-2",
-      "scene_id": "scene-gz-xiguan",
-      "question": "岭南花窗（含满洲窗）给茶楼带来什么效果？",
-      "keywords": [
-        "岭南花窗",
-        "满洲窗",
-        "彩色玻璃",
-        "日光",
-        "云石台面",
-        "卡座",
-        "2021",
-        "修缮"
-      ],
-      "answer": "日光穿过彩色玻璃进入茶楼，落到卡座台面上。这里的窗样参考陶陶居总店 2021 年修缮后新设的花窗，不能当作老茶楼原构。",
-      "source": "本场景叙事《西关茶楼：趟栊门后的早市》；窗样依据广州市商务局《闭馆两年半 陶陶居总店明天试业》（陶陶居 2021 年升级修缮后所设岭南花窗）",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-xiguan-3",
-      "scene_id": "scene-gz-xiguan",
-      "question": "第一次去西关茶楼，应该怎么点？",
-      "keywords": [
-        "生客",
-        "第一次",
-        "叫茶",
-        "睇下先",
-        "邻座"
-      ],
-      "answer": "可以先叫一壶茶，再看看点心纸。场景中的说法是「睇下先」。",
-      "source": "本场景叙事《西关茶楼：趟栊门后的早市》（趟栊门为广府茶楼通行做法，未逐条附来源；链接供阅读背景资料，非插图来源）",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-xiguan-4",
-      "scene_id": "scene-gz-xiguan",
-      "question": "熟客去茶楼还要看点心的点心纸吗？",
-      "keywords": [
-        "熟客",
-        "点心纸",
-        "惯常",
-        "开口",
-        "点单"
-      ],
-      "answer": "图文故事里的熟客熟悉菜单，不用看点心纸，开口就点常吃的几样。",
-      "source": "本场景叙事《西关茶楼：趟栊门后的早市》（趟栊门为广府茶楼通行做法，未逐条附来源；链接供阅读背景资料，非插图来源）",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "review_status": "reviewed"
-    },
-    {
-      "id": "qa-gz-xiguan-5",
-      "scene_id": "scene-gz-xiguan",
-      "question": "茶客是怎么上二楼的？",
-      "keywords": [
-        "开门",
-        "伙计",
-        "趟开",
-        "楼梯",
-        "二楼"
-      ],
-      "answer": "故事里，伙计先推开趟栊门，茶客再沿楼梯走到二楼。",
-      "source": "本场景叙事《西关茶楼：趟栊门后的早市》（趟栊门为广府茶楼通行做法，未逐条附来源；链接供阅读背景资料，非插图来源）",
-      "source_url": "https://huacheng.gz-cmc.com/pages/2024/01/25/d32f28cf80d64a1fbb95a3c2b9eaacd3.html",
-      "review_status": "reviewed"
-    },
     {
       "id": "qa-role-1",
       "scene_id": "scene-cz-yingge-role",
@@ -790,99 +560,6 @@
       "source": "《岭南游纪》MVP 功能设计方案 V1.0：路线完成规则依据该方案；英歌背景见中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "review_status": "reviewed"
-    },
-    {
-      "review_status": "reviewed",
-      "scene_id": "scene-gz-street",
-      "id": "qa-gz-street-1",
-      "question": "永庆坊微改造是什么时候开始的？",
-      "keywords": [
-        "微改造",
-        "2016",
-        "永庆坊",
-        "试点",
-        "荔湾",
-        "什么时候"
-      ],
-      "answer": "2016 年起，广州荔湾区把恩宁路永庆坊作为旧城微改造项目，分两期推进。",
-      "source": "人民网《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-17）",
-      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
-    },
-    {
-      "review_status": "reviewed",
-      "scene_id": "scene-gz-street",
-      "id": "qa-gz-street-2",
-      "question": "什么叫「修旧如旧」？",
-      "keywords": [
-        "修旧如旧",
-        "新旧融合",
-        "推倒重建",
-        "绣花",
-        "一期",
-        "二期",
-        "旧瓶装新酒",
-        "新瓶装旧酒",
-        "什么意思"
-      ],
-      "answer": "在这里，一期的「修旧如旧」是保留并修缮老建筑、维持街巷肌理，官方称「旧瓶装新酒」。二期是拆平后新建，以岭南传统材料和工艺营造传统园林，官方称「新瓶装旧酒」。",
-      "source": "中新社《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-16 首发，人民网 2020-07-17 转载，引荔湾区住房和建设局调研员江伟辉语）",
-      "source_url": "https://www.chinanews.com.cn/cul/2020/07-16/9240233.shtml"
-    },
-    {
-      "review_status": "reviewed",
-      "scene_id": "scene-gz-street",
-      "id": "qa-gz-street-3",
-      "question": "改造后的恩宁路上有哪些「新与旧」同框的景象？",
-      "keywords": [
-        "新",
-        "旧",
-        "同框",
-        "老铺",
-        "咖啡",
-        "文创",
-        "展览"
-      ],
-      "answer": "可以对照新招牌和旧瓦当，也可以看咖啡店、文创店、非遗展示与老铺怎样出现在同一段骑楼街巷。",
-      "source": "本场景叙事《街区变迁：恩宁路的新与旧》",
-      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
-    },
-    {
-      "review_status": "reviewed",
-      "scene_id": "scene-gz-street",
-      "id": "qa-gz-street-4",
-      "question": "年轻店主在恩宁路做什么？",
-      "keywords": [
-        "年轻",
-        "店主",
-        "工作室",
-        "咖啡",
-        "老宅",
-        "文创"
-      ],
-      "answer": "一些年轻店主在骑楼古巷开文创店或咖啡店，与服务街坊多年的老铺共用一条柱廊。",
-      "source": "本场景叙事《街区变迁：恩宁路的新与旧》",
-      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
-    },
-    {
-      "review_status": "reviewed",
-      "scene_id": "scene-gz-street",
-      "id": "qa-gz-street-5",
-      "question": "街区变迁是把旧街拆掉重建吗？",
-      "keywords": [
-        "拆",
-        "重建",
-        "拆平",
-        "全新建设",
-        "二期",
-        "旧瓶装新酒",
-        "新瓶装旧酒",
-        "变迁",
-        "保留",
-        "更新"
-      ],
-      "answer": "要分期回答。报道说一期没有推倒重来，而是保留并修缮老建筑；二期拆平后新建，使用岭南传统材料和工艺，官方比作「新瓶装旧酒」。",
-      "source": "中新社《广州永庆坊：微改造让历史文化街区「活起来」》（2020-07-16 首发，人民网 2020-07-17 转载，引荔湾区住房和建设局调研员江伟辉语）",
-      "source_url": "https://www.chinanews.com.cn/cul/2020/07-16/9240233.shtml"
     }
   ]
 }

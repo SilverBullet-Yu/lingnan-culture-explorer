@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-const pages = ['route/route-gz-city-life', 'route/route-yingge-before', ...['gz-xiguan', 'gz-street', 'cz-yingge-role', 'cz-yingge-team', 'cz-yingge-legacy'].map(s => 'scene/scene-' + s)];
-test('7 个桌面图文详情页保留手记页框，并通过常驻 HUD 导航与查看进度', async ({ page }) => {
+const pages = ['route/route-yingge-before', ...['cz-yingge-role', 'cz-yingge-team', 'cz-yingge-legacy'].map(s => 'scene/scene-' + s)];
+test('4 个桌面图文详情页保留手记页框，并通过常驻 HUD 导航与查看进度', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   for (const path of pages) {
     await page.goto('/?map=svg#' + path);
@@ -18,7 +18,7 @@ test('7 个桌面图文详情页保留手记页框，并通过常驻 HUD 导航�
   }
 });
 test('桌面正式页保留已有笔记收藏，并可在场景录音后到我的探索回放管理', async ({ page }) => {
-  const sid = 'scene-gz-xiguan';
+  const sid = 'scene-cz-yingge-legacy';
   await page.goto('/?map=svg#home');
   await page.locator('.immersive-home').waitFor();
   await page.evaluate(id => {

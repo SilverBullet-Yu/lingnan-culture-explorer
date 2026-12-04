@@ -1,9 +1,11 @@
-/* 岭南漫游图文回归：西关生活手记两站两题，英歌上场前三站三题。
-   覆盖场景三项完成门槛、文字稿降级、状态持久、路线完成与撤销、潮汕主应用入口。
+/* 岭南漫游正式图文回归：英歌上场前三站三题。
+   覆盖理解动作完成门槛、无旁白时的文字内容、状态持久、路线完成与撤销、潮汕主应用入口。
    英歌 iframe 子应用的独立回归见 tests-yingge/。 */
 import { test, expect } from '@playwright/test';
 
 const APP = '/?map=svg';
+const ROUTE = 'route-yingge-before';
+const SCENES = ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingge-legacy'];
 const PROGRESS = 'lingnan-progress';
 const STEPS = 'lingnan-scene-steps';
 const RESULTS = 'lingnan-task-results';
@@ -23,25 +25,25 @@ function acceptDialogs(page) {
 }
 async function readAndUnderstand(page, sceneId) {
   await page.goto(APP + '#scene/' + sceneId);
-  const choice = page.locator('#scene-interaction [data-understanding]').first();
-  await expect(choice).toBeVisible();
-  await choice.click();
   const submit = page.locator('[data-understanding-submit="' + sceneId + '"]');
-  if (await submit.isEnabled()) await submit.click();
+  await expect(submit).toBeVisible();
+  await page.locator('#scene-interaction [data-understanding]').first().click();
+  await submit.click();
   await expect.poll(async () => {
     const steps = await jsonKey(page, STEPS);
     return steps?.[sceneId]?.interaction === true;
   }).toBeTruthy();
 }
-async function completeByFallback(page, sceneId) {
+async function completeScene(page, sceneId) {
   await readAndUnderstand(page, sceneId);
   await expect.poll(async () => {
     const progress = await jsonKey(page, PROGRESS);
-    return Boolean(progress?.[sceneId]);
+    return progress?.[sceneId]?.done === true;
   }).toBeTruthy();
 }
 async function submitTask(page, sceneId) {
   await page.goto(APP + '#scene/' + sceneId);
+  await expect(page.locator('[data-scene-status="' + sceneId + '"]')).toBeVisible();
   await page.locator('#task-card .option').first().click();
   await page.locator('#task-submit').click();
   await expect(page.locator('#task-result')).toBeVisible();
@@ -120,20 +122,22 @@ test('首屏与地区边界：广州、潮汕开放，其余四地未开放', as
   await expect(page.getByText('英歌上场前', { exact: true })).toBeVisible();
 });
 
-test('图文路线详情：广州两站两题、英歌三站三题', async ({ page }) => {
-  for (const [routeId, name, count] of [['route-gz-city-life', '西关生活手记', 2], ['route-yingge-before', '英歌上场前', 3]]) {
-    await page.goto(APP + '#route/' + routeId);
-    await expect(page.locator('h1')).toContainText(name);
-    await expect(page.locator('.timeline').first()).toBeVisible();
-    await expect(page.locator('.journey a.station')).toHaveCount(count);
-    await expect(page.locator('[data-route-task]')).toHaveCount(count);
-    await expect(page.locator('.journey')).toBeVisible();
-    const taskHeader = page.locator('#app .head').filter({
-      has: page.getByRole('heading', { name: '文化任务', exact: true }),
-    });
-    await expect(taskHeader.getByText(`本路线共 ${count} 道任务`, { exact: false })).toBeVisible();
-    expect(await page.locator('a[href^="#scene/"]').count()).toBeGreaterThanOrEqual(2 * count);
+test('正式图文路线详情：英歌上场前三站三题', async ({ page }) => {
+  await page.goto(APP + '#route/' + ROUTE);
+  await expect(page.locator('h1')).toContainText('英歌上场前');
+  await expect(page.locator('.timeline').first()).toBeVisible();
+  const stations = page.locator('.journey a.station');
+  await expect(stations).toHaveCount(SCENES.length);
+  for (const [i, sid] of SCENES.entries()) {
+    await expect(stations.nth(i)).toHaveAttribute('href', '#scene/' + sid);
   }
+  await expect(page.locator('[data-route-task]')).toHaveCount(3);
+  await expect(page.locator('.journey')).toBeVisible();
+  const taskHeader = page.locator('#app .head').filter({
+    has: page.getByRole('heading', { name: '文化任务', exact: true }),
+  });
+  await expect(taskHeader.getByText('本路线共 3 道任务', { exact: false })).toBeVisible();
+  expect(await page.locator('a[href^="#scene/"]').count()).toBeGreaterThanOrEqual(2 * SCENES.length);
 });
 
 for (const { label, viewport } of [
@@ -141,84 +145,85 @@ for (const { label, viewport } of [
   { label: '桌面', viewport: { width: 1366, height: 768 } },
 ]) test(`场景完成门槛（${label}）：提交理解动作即完成并持久化`, async ({ page }) => {
   await page.setViewportSize(viewport);
-  await page.goto(APP + '#scene/scene-gz-xiguan');
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
   await page.locator('#scene-interaction [data-understanding]').first().click();
   await page.locator('[data-understanding-submit]').click();
   await expect(page.locator('[data-step-state="interaction"]')).toContainText('正确');
-  expect((await jsonKey(page, STEPS))['scene-gz-xiguan']).toMatchObject({ read: true, interaction: true, understandingChoice: 0 });
-  await expect.poll(async () => Boolean((await jsonKey(page, PROGRESS))?.['scene-gz-xiguan']?.done)).toBeTruthy();
+  expect((await jsonKey(page, STEPS))['scene-cz-yingge-role']).toMatchObject({ read: true, interaction: true, understandingChoice: 0 });
+  await expect.poll(async () => Boolean((await jsonKey(page, PROGRESS))?.['scene-cz-yingge-role']?.done)).toBeTruthy();
   await page.reload();
   await expect(page.locator('[data-scene-status]')).toContainText('已完成');
   await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
 });
 
-test('无旁白场景：提交理解动作即直接完成，无需文字稿替代打卡', async ({ page }) => {
-  await completeByFallback(page, 'scene-cz-yingge-role');
+test('无旁白场景：有文字稿，提交理解动作即可完成而无需声音打卡', async ({ page }) => {
+  await completeScene(page, 'scene-cz-yingge-role');
+  await expect(page.locator('audio[data-audio-kind="required"]')).toHaveCount(0);
+  const transcript = page.locator('.journal-sound details.source');
+  await transcript.getByText('场景声音与文字稿', { exact: true }).click();
+  await expect(transcript.getByText(/先看眉眼和色块/)).toBeVisible();
+  await expect(transcript.getByText(/本场景暂无旁白音频/)).toBeVisible();
   const steps = await jsonKey(page, STEPS);
   const progress = await jsonKey(page, PROGRESS);
   expect(steps?.['scene-cz-yingge-role']).toMatchObject({ read: true, interaction: true });
+  expect(steps?.['scene-cz-yingge-role']).not.toHaveProperty('audio');
+  expect(steps?.['scene-cz-yingge-role']).not.toHaveProperty('fallback');
   expect(progress?.['scene-cz-yingge-role']).toMatchObject({ done: true, mode: 'simplified' });
   await page.reload();
   await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
 });
 
 test('任务守卫：本场景未完成前不能提交，完成后即解锁本页任务', async ({ page }) => {
-  await page.goto(APP + '#scene/scene-gz-xiguan');
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
   await expect(page.locator('#task-submit')).toBeDisabled();
-  await completeByFallback(page, 'scene-gz-xiguan');
+  await completeScene(page, 'scene-cz-yingge-role');
   await expect(page.locator('#task-submit')).toBeEnabled();
   await page.locator('#task-card .option').first().click();
   await page.locator('#task-submit').click();
   await expect(page.locator('#task-result')).toContainText(/回答正确|再想想|回答错误/);
-  expect((await jsonKey(page, RESULTS))?.['task-gz-2']).toBeTruthy();
+  expect((await jsonKey(page, RESULTS))?.['task-cz-1']).toBeTruthy();
 });
 
-test('路线完成：两站完成且两题提交后记录成果', async ({ page }) => {
-  await readAndUnderstand(page, 'scene-gz-xiguan');
-  await expect.poll(async () => Boolean((await jsonKey(page, PROGRESS))?.['scene-gz-xiguan']?.done)).toBeTruthy();
-  await completeByFallback(page, 'scene-gz-street');
-  for (const sid of ['scene-gz-xiguan', 'scene-gz-street']) await submitTask(page, sid);
-  const done = await jsonKey(page, ROUTE_DONE);
-  expect(done?.['route-gz-city-life']).toBeTruthy();
-  await page.goto(APP + '#route/route-gz-city-life');
-  await expect(page.getByText('「西关生活手记」已完成')).toBeVisible();
-  await expect(page.getByText('提交任务 2 次', { exact: false })).toBeVisible();
-});
-
-test('潮汕路线完成：无旁白场景使用文字稿替代完成', async ({ page }) => {
-  await completeByFallback(page, 'scene-cz-yingge-role');
-  await completeByFallback(page, 'scene-cz-yingge-team');
-  await completeByFallback(page, 'scene-cz-yingge-legacy');
-  for (const sid of ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingge-legacy']) await submitTask(page, sid);
-  expect((await jsonKey(page, ROUTE_DONE))?.['route-yingge-before']).toBeTruthy();
+test('路线完成：三站完成且三题提交后记录成果', async ({ page }) => {
+  for (const sid of SCENES) await completeScene(page, sid);
+  for (const sid of SCENES.slice(0, -1)) await submitTask(page, sid);
+  expect((await jsonKey(page, ROUTE_DONE))?.[ROUTE]).toBeUndefined();
+  await submitTask(page, SCENES.at(-1));
+  expect((await jsonKey(page, ROUTE_DONE))?.[ROUTE]).toBeTruthy();
+  await page.goto(APP + '#route/' + ROUTE);
+  await expect(page.getByText('「英歌上场前」已完成')).toBeVisible();
+  await expect(page.getByText('提交任务 3 次', { exact: false })).toBeVisible();
   await page.goto(APP + '#region/region-cz');
   await expect(page.locator('#app').getByText('英歌上场前', { exact: true })).toBeVisible();
 });
 
-test('删除场景记录：清除步骤和任务结果，并撤销路线成果', async ({ page }) => {
+test('删除场景记录：清除对应步骤和任务结果，并撤销路线成果', async ({ page }) => {
   acceptDialogs(page);
-  await completeByFallback(page, 'scene-gz-xiguan');
-  await completeByFallback(page, 'scene-gz-street');
-  for (const sid of ['scene-gz-xiguan', 'scene-gz-street']) await submitTask(page, sid);
-  expect((await jsonKey(page, ROUTE_DONE))?.['route-gz-city-life']).toBeTruthy();
+  for (const sid of SCENES) await completeScene(page, sid);
+  for (const sid of SCENES) await submitTask(page, sid);
+  expect((await jsonKey(page, ROUTE_DONE))?.[ROUTE]).toBeTruthy();
   await page.goto(APP + '#me');
-  await page.locator('button[data-remove]').first().click();
+  await page.locator('button[data-remove="scene-cz-yingge-role"]').click();
   await expect.poll(async () => Object.keys((await jsonKey(page, ROUTE_DONE)) || {}).length).toBe(0);
-  const progress = await jsonKey(page, PROGRESS);
-  const steps = await jsonKey(page, STEPS);
-  expect(Object.keys(progress || {})).toHaveLength(1);
-  expect(Object.keys(steps || {})).toHaveLength(1);
-  const results = await jsonKey(page, RESULTS);
-  expect(Object.keys(results || {})).toHaveLength(1);
+  expect(Object.keys((await jsonKey(page, PROGRESS)) || {}).sort()).toEqual(SCENES.slice(1).sort());
+  expect(Object.keys((await jsonKey(page, STEPS)) || {}).sort()).toEqual(SCENES.slice(1).sort());
+  expect(Object.keys((await jsonKey(page, RESULTS)) || {}).sort()).toEqual(['task-cz-2', 'task-cz-3']);
 });
 
-test('刷新恢复与清空：步骤状态和路线结果可清除，设置保留', async ({ page }) => {
+test('清空：步骤、任务和路线成果可清除，设置保留', async ({ page }) => {
   acceptDialogs(page);
-  await completeByFallback(page, 'scene-cz-yingge-role');
+  for (const sid of SCENES) await completeScene(page, sid);
+  for (const sid of SCENES) await submitTask(page, sid);
+  expect((await jsonKey(page, ROUTE_DONE))?.[ROUTE]).toBeTruthy();
+  await page.locator('#phrase-lang').click();
+  await expect(page.locator('.phrase-meaning')).toContainText('Meaning');
   await page.goto(APP + '#me');
   await page.locator('#clear-all').click();
   await page.locator('details.field-record-management summary').click();
-  await expect(page.getByRole('heading', { name: '0 / 5 个场景', exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('heading', { name: '0 / 3 个场景', exact: true })).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.lh-global')).toContainText('总进度 0/5');
+  expect(await jsonKey(page, 'lingnan-settings')).toMatchObject({ phraseLang: 'en' });
+  expect(Object.keys((await jsonKey(page, ROUTE_DONE)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, PROGRESS)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, STEPS)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, RESULTS)) || {})).toHaveLength(0);
@@ -240,8 +245,8 @@ test('场景答疑与异常地址：审核回答、范围兜底和空提交提�
 
 /* ---------- 操作级局部更新（收藏 / 笔记 / 任务） ---------- */
 test('收藏局部更新：Tab 到按钮、Enter 触发后焦点仍在原按钮', async ({ page }) => {
-  await page.goto(APP + '#scene/scene-gz-xiguan');
-  const favBtn = page.locator('[data-fav="scene-gz-xiguan"]');
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
+  const favBtn = page.locator('[data-fav="scene-cz-yingge-role"]');
   await expect(favBtn).toHaveAttribute('aria-pressed','false');
   await page.locator('.crumb2 a').first().focus();
   let reached = false;
@@ -256,73 +261,67 @@ test('收藏局部更新：Tab 到按钮、Enter 触发后焦点仍在原按钮'
   await page.keyboard.press('Enter');
   await expect(favBtn).toHaveAttribute('aria-pressed','true');
   await expect(favBtn).toBeFocused();
-  expect(await jsonKey(page, FAVORITES)).toContain('scene-gz-xiguan');
+  expect(await jsonKey(page, FAVORITES)).toContain('scene-cz-yingge-role');
 });
 
 test('笔记局部更新：收藏与保存不丢草稿和光标，保存提示就地更新', async ({ page }) => {
-  await page.goto(APP + '#scene/scene-gz-xiguan');
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
   const note = page.locator('#note-text');
-  const draft = '想问：趟栊门怎样兼顾通风与遮挡';
+  const draft = '想问：脸谱怎样帮助观众辨认角色';
   await note.fill(draft);
   await note.evaluate((el) => el.setSelectionRange(4, 4));
-  await page.locator('[data-fav="scene-gz-xiguan"]').click();
+  await page.locator('[data-fav="scene-cz-yingge-role"]').click();
   await expect(note).toHaveValue(draft);
   expect(await note.evaluate((el) => el.selectionStart)).toBe(4);
-  const save = page.locator('[data-note="scene-gz-xiguan"]');
+  const save = page.locator('[data-note="scene-cz-yingge-role"]');
   await save.focus();
   await page.keyboard.press('Enter');
   await expect(save).toHaveText('更新笔记');
   await expect(save).toBeFocused();
   await expect(page.locator('.card', { has: page.locator('#note-text') }).locator('p.muted')).toContainText('最后更新：');
-  expect((await jsonKey(page, NOTES))?.['scene-gz-xiguan']?.text).toBe(draft);
+  expect((await jsonKey(page, NOTES))?.['scene-cz-yingge-role']?.text).toBe(draft);
 });
 
-test('播放中收藏：音频元素未被重建，播放不中断', async ({ page }) => {
-  await page.goto(APP + '#scene/scene-gz-xiguan');
-  const player = page.locator('[data-audio-player]').filter({ has: page.locator('audio[data-audio-kind="required"]') });
+test('播放环境声时收藏：音频元素未被重建，播放不中断', async ({ page }) => {
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
+  const disclosure = page.locator('details.journal-more');
+  const player = disclosure.locator('[data-audio-player]');
+  const audio = player.locator('audio');
   await expect(player).toHaveCount(1);
-  const disclosure=player.locator('xpath=ancestor::details[1]');
-  if(await disclosure.count() && !(await disclosure.evaluate(el=>el.open)))await disclosure.locator('summary').first().click();
+  await disclosure.locator('summary').click();
   await player.locator('.play').click();
-  await expect.poll(async () => page.evaluate(() => {
-    const a = document.querySelector('audio[data-audio-kind="required"]');
-    return a ? !a.paused && a.currentTime > 0 : false;
-  })).toBeTruthy();
-  const before = await page.evaluate(() => {
-    const a = document.querySelector('audio[data-audio-kind="required"]');
-    window.__audioEl = a;
-    return { t: a.currentTime };
+  await expect.poll(() => audio.evaluate(el => !el.paused && el.currentTime > 0)).toBe(true);
+  const before = await audio.evaluate(el => {
+    window.__audioEl = el;
+    return el.currentTime;
   });
-  await page.locator('[data-fav="scene-gz-xiguan"]').click();
-  const after = await page.evaluate(() => {
-    const a = document.querySelector('audio[data-audio-kind="required"]');
-    return { same: a === window.__audioEl, paused: a.paused, t: a.currentTime };
-  });
+  await page.locator('[data-fav="scene-cz-yingge-role"]').click();
+  const after = await audio.evaluate(el => ({ same: el === window.__audioEl, paused: el.paused, t: el.currentTime }));
   expect(after.same).toBe(true);
   expect(after.paused).toBe(false);
-  expect(after.t).toBeGreaterThanOrEqual(before.t);
+  expect(after.t).toBeGreaterThanOrEqual(before);
 });
 
 test('我的探索：移除收藏与保存笔记均为局部更新', async ({ page }) => {
-  await page.goto(APP + '#scene/scene-gz-xiguan');
-  await page.locator('[data-fav="scene-gz-xiguan"]').click();
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
+  await page.locator('[data-fav="scene-cz-yingge-role"]').click();
   await page.locator('#note-text').fill('场景笔记草稿');
-  await page.locator('[data-note="scene-gz-xiguan"]').click();
+  await page.locator('[data-note="scene-cz-yingge-role"]').click();
   await page.goto(APP + '#me');
   await expect(page.locator('#fav-count')).toHaveText('1');
-  const remove = page.locator('.record [data-fav="scene-gz-xiguan"]');
+  const remove = page.locator('.record [data-fav="scene-cz-yingge-role"]');
   await remove.focus();
   await page.keyboard.press('Enter');
   await expect(remove).toHaveCount(0);
   await expect(page.locator('#fav-count')).toHaveText('0');
   await expect(page.locator('.card', { hasText: '收藏的场景' })).toContainText('暂无收藏。');
   expect(await page.evaluate(() => document.activeElement?.classList.contains('card'))).toBe(true);
-  await page.locator('[data-note-edit="scene-gz-xiguan"]').click();
+  await page.locator('[data-note-edit="scene-cz-yingge-role"]').click();
   await page.locator('#edit-note-text').fill('改过的笔记');
-  await page.locator('[data-note-save="scene-gz-xiguan"]').click();
-  await expect(page.locator('[data-note-edit="scene-gz-xiguan"]')).toBeFocused();
+  await page.locator('[data-note-save="scene-cz-yingge-role"]').click();
+  await expect(page.locator('[data-note-edit="scene-cz-yingge-role"]')).toBeFocused();
   await expect(page.getByText('改过的笔记')).toBeVisible();
-  await expect(page.locator('[data-note-save="scene-gz-xiguan"]')).toHaveCount(0);
+  await expect(page.locator('[data-note-save="scene-cz-yingge-role"]')).toHaveCount(0);
 });
 
 test('文化圈图片：收藏不跳转或丢失焦点，并在我的探索保留入口', async ({ page }) => {
@@ -348,7 +347,7 @@ test('跳到主要内容：焦点落到主内容、history 不增长、页面不
   const cases = [
     ['首页', APP],
     ['地区页', APP + '#regions'],
-    ['场景页', APP + '#scene/scene-gz-xiguan'],
+    ['场景页', APP + '#scene/scene-cz-yingge-role'],
     ['404', APP + '#no-such-page'],
   ];
   for (const [name, url] of cases) {
@@ -387,11 +386,11 @@ test('跳到主要内容：焦点落到主内容、history 不增长、页面不
 });
 
 test('任务提交局部更新：结果就地出现，焦点与笔记草稿保留', async ({ page }) => {
-  await completeByFallback(page, 'scene-gz-xiguan');
-  await completeByFallback(page, 'scene-gz-street');
-  await page.goto(APP + '#scene/scene-gz-xiguan');
+  await completeScene(page, 'scene-cz-yingge-role');
+  await completeScene(page, 'scene-cz-yingge-team');
+  await page.goto(APP + '#scene/scene-cz-yingge-role');
   /* 同文档 hash 导航在 View Transitions 下晚一帧提交 DOM，等新页标题出现再填草稿 */
-  await expect(page.locator('#app h1')).toContainText('西关茶楼');
+  await expect(page.locator('#app h1')).toContainText('角色与装备');
   const note = page.locator('#note-text');
   await note.fill('任务草稿');
   await note.evaluate((el) => el.setSelectionRange(2, 2));
@@ -407,5 +406,5 @@ test('任务提交局部更新：结果就地出现，焦点与笔记草稿保�
   expect(await page.evaluate(() => window.__taskCard === document.querySelector('#task-card'))).toBe(true);
   await expect(note).toHaveValue('任务草稿');
   expect(await note.evaluate((el) => el.selectionStart)).toBe(2);
-  expect((await jsonKey(page, RESULTS))?.['task-gz-2']).toBeTruthy();
+  expect((await jsonKey(page, RESULTS))?.['task-cz-1']).toBeTruthy();
 });

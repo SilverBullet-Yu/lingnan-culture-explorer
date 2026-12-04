@@ -1,8 +1,8 @@
 import './guangzhou-architecture.css';
 import {paperNavigation} from './directory.js';
-import {esc, state, isDone, save, scene, recordTrace} from '../store.js';
+import {esc, state, isDone, save, safeUrl, recordTrace} from '../store.js';
 import {syncHud} from './hud.js';
-import {architectureStops, architectureTitle, architectureRouteHash, cityLifeRouteId, guangzhouRegionHash, buildingHash, observationId, routeLearningHash} from '../route-links.js';
+import {architectureStops, architectureTitle, architectureRouteHash, guangzhouRegionHash, buildingHash, observationId} from '../route-links.js';
 
 const buildingId = architectureStops[1].id;
 const arcadeBuildingId = architectureStops[0].id;
@@ -18,11 +18,9 @@ function tile({title,kicker,desc,image,alt,credit,href,label,primary=false}){
   return '<article class="gz-tile"><figure><img src="'+esc(image)+'" alt="'+esc(alt)+'">'+(credit?'<figcaption>'+credit+'</figcaption>':'')+'</figure><div class="gz-tile-copy"><p class="gz-kicker">'+esc(kicker)+'</p><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p>'+(href?'<a class="gz-action'+(primary?' gz-primary':'')+'" href="'+esc(href)+'">'+esc(label)+' →</a>':'<span class="gz-pending">筹备中</span>')+'</div></article>';
 }
 export function guangzhouRoutes(){
-  const tea=scene('scene-gz-xiguan');
   const cards=[{title:architectureTitle,kicker:'建筑 · 两座 3D 教学模型',desc:'沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。',image:architectureStops[1].cover,alt:'陈家祠正门厅教学模型',href:architectureRouteHash,label:'查看建筑文化路线',primary:true},
-    {title:'西关生活手记',kicker:'饮食 · 两站图文观察',desc:'先到西关茶楼看早茶与街坊用语，再沿恩宁路找街巷生活留下的线索。',image:tea?.cover_image||'assets/gz-teahouse.webp',alt:'西关茶楼门面示意',href:routeLearningHash(cityLifeRouteId),label:'进入西关生活手记'},
     {title:'广府民俗',kicker:'民俗 · 暂未开放',desc:'广州民俗路线还在筹备，这里暂不开放学习入口。',image:'assets/opera.svg',alt:'粤剧戏服、水袖与折扇教学插画'}];
-  return paperPage('广州文化路线','地区资料 ／ 广州','#regions','返回地区资料','<strong>核心教育命题</strong><br>在广州，廊道、门厅和茶楼怎样服务日常生活？建筑路线有两站 3D 观察；饮食路线从西关茶楼出发，含旁白和粤语跟读。', '<div class="gz-grid gz-categories">'+cards.map(tile).join('')+'</div>');
+  return paperPage('广州文化路线','地区资料 ／ 广州','#regions','返回地区资料','<strong>核心教育命题</strong><br>沿街廊道和正门厅怎样组织通行？完成两站 3D 观察，也可选读恩宁路街区变迁。', '<div class="gz-grid gz-categories">'+cards.map(tile).join('')+'</div>');
 }
 const buildingQuiz = {
   'arcade-typical': {
@@ -41,7 +39,16 @@ const buildingQuiz = {
   }
 };
 
-export function guangzhouArchitecture(){
+function architectureReading(open){
+  const reading=state.data.architecture_reading;
+  if(!reading)return '';
+  return '<details class="gz-compare gz-compare-box" id="enning-reading" aria-labelledby="enning-reading-title"'+(open?' open':'')+'>'
+    +'<summary id="enning-reading-title">'+esc(reading.title)+'</summary>'
+    +'<p>补充阅读，不计入路线任务或学习进度。</p><figure class="regions-photo"><img src="'+esc(reading.cover_image)+'" alt="'+esc(reading.cover_caption)+'" loading="lazy"><figcaption>'+esc(reading.cover_caption)+'</figcaption></figure>'
+    +'<p>'+esc(reading.story)+'</p><p><small>'+esc(reading.source_note)+' <a href="'+esc(safeUrl(reading.source_url))+'" target="_blank" rel="noopener noreferrer">阅读报道原文 ↗</a></small></p></details>';
+}
+
+export function guangzhouArchitecture(openReading=false){
   const photos=[
     {image:'architecture/arcade-enning-142-140/route-daylight.webp',alt:'恩宁路骑楼街段日间实拍',credit:'街段实拍，非特定门牌 · 新华网李清摄 · <a href="https://www.news.cn/politics/20251203/95d6884e736b4db4b4ca9b489399a74e/c.html" target="_blank" rel="noopener noreferrer">出处</a> · 仅供内部预览，公开复用许可未核'},
     {image:'architecture/chen-clan-entrance-hall/route-daylight.webp',alt:'陈家祠首进正门厅日间实拍',credit:'<a href="https://commons.wikimedia.org/wiki/File:Chen_Clan_Ancestral_Hall_2025.06_02.jpg" target="_blank" rel="noopener noreferrer">Shujianyang 摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 缩放压缩，未裁切'},
@@ -56,7 +63,7 @@ export function guangzhouArchitecture(){
     +'<textarea class="gz-compare-input" id="gz-compare-text" rows="3" placeholder="例如：骑楼靠临街柱列和后退铺面连成廊道；陈家祠正门厅通过前檐石柱和门洞组织入口…">'+esc(savedCompare)+'</textarea>'
     +'<div class="gz-compare-actions"><button type="button" class="gz-action gz-primary" data-arch-compare-submit>'+(routeDone?'更新对比小结':'提交对比并完成路线')+'</button>'
     +'<span role="status" aria-live="polite" data-arch-compare-status>'+(routeDone?'已完成「建筑与街巷」路线成果，已记入我的探索。':bothDone?'两站均已观察，提交对比小结即可达成路线成果。':'建议先完成两站 3D 观察后再提交（也可先暂存笔记）。')+'</span></div></section>';
-  return paperPage(architectureTitle,'广州 ／ 建筑文化路线',guangzhouRegionHash,'返回广州地区','<strong>一条路线，两种空间</strong><br>先在骑楼找廊道，再在门厅辨构件。最后对照两处通行方式。','<div class="gz-sequence"><b>观察顺序</b><span>街道空间 → 单体入口 → 对照两处证据</span><span data-architecture-progress>'+architectureProgress()+(routeDone?' · 路线已完成':'')+'</span></div><div class="gz-grid gz-two-stops">'+cards.map(tile).join('')+'</div>'+compareBox);
+  return paperPage(architectureTitle,'广州 ／ 建筑文化路线',guangzhouRegionHash,'返回广州地区','<strong>一条路线，两种空间</strong><br>先在骑楼找廊道，再在门厅辨构件。最后对照两处通行方式。','<div class="gz-sequence"><b>观察顺序</b><span>街道空间 → 单体入口 → 对照两处证据</span><span data-architecture-progress>'+architectureProgress()+(routeDone?' · 路线已完成':'')+'</span></div><div class="gz-grid gz-two-stops">'+cards.map(tile).join('')+'</div>'+compareBox+architectureReading(openReading));
 }
 
 export function buildingPage(id){

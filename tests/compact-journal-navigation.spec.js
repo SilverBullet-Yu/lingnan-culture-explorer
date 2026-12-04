@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
 
 const routes = [
-  ['route-gz-city-life', '西关生活手记', ['scene-gz-xiguan', 'scene-gz-street']],
   ['route-yingge-before', '英歌上场前', ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingge-legacy']],
 ];
 
@@ -41,7 +40,7 @@ for (const [id, title, scenes] of routes) {
 }
 
 test('390px 场景页的常驻顶栏可返回文化地图，未知场景仍有兜底', async ({ page }) => {
-  await page.goto('/?map=svg#scene/scene-gz-xiguan');
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await checkHud(page);
   await page.locator('#lh-back-map').tap();
   await expect(page).toHaveURL(/#home$/);

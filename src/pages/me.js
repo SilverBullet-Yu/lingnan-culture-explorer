@@ -91,8 +91,22 @@ function journalMe(list,learnIds,doneIds,h5=false){
   const counts=rt?'场景 '+rt.scene_ids.filter(isDone).length+'/'+rt.scene_ids.length+'　·　任务 '+tasks.filter(t=>state.results[t.id]).length+'/'+tasks.length:'进度与笔记仅存本机';
   return (h5?'':journalHeading('我的探索','个人手记','从已有进度继续，回看沿途留下的笔记与收藏。'))+'<div class="bookmark"><figure class="bookphoto">'+(image?.cover_image?'<img src="'+esc(image.cover_image)+'" alt="'+esc(image.cover_caption||image.name||title)+'">':'')+'</figure><div class="bookbody"><div class="foliohead"><span>图文路线 · 续学手记'+(rt?'　/　'+esc(rt.name):'')+'</span><span>本机学习记录</span></div><h2>'+esc(title)+'</h2><p class="muted">'+esc(intro)+'</p>'+track+'<div class="actionline"><small>'+counts+'</small><a class="cta" href="'+href+'">'+label+'</a></div></div></div>'+foot;
 }
+const archivedScenes=['scene-gz-xiguan','scene-gz-street','scene-gz-qilou'];
+const archivedTasks=['task-gz-2','task-gz-3','task-gz-1'];
+const archivedRoutes=['route-gz-city-life','route-arcade-market'];
+
+function archivedRecords(){
+  return [
+    ...archivedRoutes.filter(id=>state.routeDone[id]).map(id=>[id,'路线成果 · '+fmtDate(state.routeDone[id])]),
+    ...archivedScenes.filter(id=>isDone(id)||Object.values(state.sceneSteps[id]||{}).some(Boolean)).map(id=>[id,isDone(id)?'已完成场景 · '+(doneAt(id)?fmtDate(doneAt(id)):'完成时间未记录'):'保留原学习进度']),
+    ...archivedTasks.filter(id=>state.results[id]&&typeof state.results[id]==='object').map(id=>[id,'任务提交 · '+fmtDate(state.results[id].at)+(Number.isInteger(state.results[id].answer)?' · 原选项 '+(state.results[id].answer+1):'')]),
+  ];
+}
+export function hasArchivedRecords(){return archivedRecords().length>0;}
+
 export function me(desktop=false){
   var list=routes();
+  const archived=archivedRecords();
   var ids=allSceneIds();
   var doneIds=ids.filter(function(id){return isDone(id)});
   var learnIds=ids.filter(isLearning);
@@ -103,7 +117,7 @@ export function me(desktop=false){
   var assessKeys=Object.keys(state.phraseAssess||{}).filter(function(k){var a=state.phraseAssess[k];return a&&typeof a==='object'&&a.level});
   var assessRows=assessKeys.map(function(pid){
     var p=phraseFor(pid);var a=state.phraseAssess[pid];
-    return '<div class="record"><div class="info"><b>'+(p?'「'+esc(p.text)+'」· '+esc(p.region_name):esc(pid))+'</b><span class="muted">自评：'+esc(a.level)+' · '+esc(fmtDate(a.at))+'</span></div></div>';
+    return '<div class="record"><div class="info"><b>'+(p?'「'+esc(p.text)+'」· '+esc(p.region_name):esc(retiredRecordLabel(pid)||pid))+'</b><span class="muted">自评：'+esc(a.level)+' · '+esc(fmtDate(a.at))+'</span></div></div>';
   }).join('');
   var head='<div class="crumb"><a href="#home">首页</a> / 我的探索</div><h1>我的探索</h1><p class="muted">收藏、进度、任务结果、录音、笔记与成果都保存在这台设备的浏览器中，可在此集中查看与管理。</p>';
   var takesSection='<div class="head"><div><h2>跟读录音</h2><p>在场景页方言卡录制的跟读音频，仅保存在本机浏览器（IndexedDB），不会上传。</p></div><button class="btn secondary" id="takes-clear" hidden>清空全部录音</button></div><div class="card"><div id="takes-list" aria-live="polite"><p class="muted">正在加载录音记录…</p></div></div>';
@@ -112,7 +126,7 @@ export function me(desktop=false){
     head='<div class="h5-layout"><div class="h5-profile"><div class="h5-stats">'+[[doneIds.length+'/'+ids.length,'完成场景'],[doneRoutes.length,'已完成图文路线'],[state.favorites.length,'收藏线索']].map(([n,label],i)=>'<div class="h5-card"><strong'+(i===2?' id="fav-count"':'')+'>'+n+'</strong><small>'+label+'</small></div>').join('')+'</div><h2>我的下一站</h2>'+journalMe(list,learnIds,doneIds,true)+'</div><aside class="h5-side"><div class="h5-panel"><span class="h5-tag">探索足迹</span><h2>'+doneIds.length+' / '+ids.length+' 个场景</h2><progress aria-label="场景进度" max="'+(ids.length||1)+'" value="'+doneIds.length+'"></progress><p>已提交 '+submittedTasks+' 道路线任务，留下 '+noteKeys.length+' 篇笔记。</p></div><div class="h5-panel"><h3>本机档案</h3><p>在下方管理收藏、笔记、任务与录音。记录只保存在这台设备。</p></div></aside></div>';
     stats='';
   }else if(desktop)head=journalMe(list,learnIds,doneIds);
-  if(!desktop&&!doneIds.length&&!learnIds.length&&!submittedTasks&&!state.favorites.length&&!noteKeys.length)return head+stats+'<div class="empty" style="margin-top:18px">还没有探索记录。完成场景、提交任务或收藏内容后，记录会集中出现在这里。<br><a class="btn" href="#home" style="margin-top:12px">去文化地图看看</a></div>'+takesSection;
+  if(!desktop&&!archived.length&&!doneIds.length&&!learnIds.length&&!submittedTasks&&!state.favorites.length&&!noteKeys.length)return head+stats+'<div class="empty" style="margin-top:18px">还没有探索记录。完成场景、提交任务或收藏内容后，记录会集中出现在这里。<br><a class="btn" href="#home" style="margin-top:12px">去文化地图看看</a></div>'+takesSection;
   var achRows=doneRoutes.map(function(rid){
     if(rid==='route-gz-architecture'){
       return '<div class="record"><div class="info"><b>建筑与街巷（3D 观察路线） · 已完成</b><p>完成日期 '+esc(fmtDate(state.routeDone[rid]))+' · 两站 3D 模型观察与对比小结均已完成</p></div><div class="record-actions"><a class="mini-btn" href="#route/route-gz-architecture">回看路线</a><button class="mini-btn" data-route-del="'+esc(rid)+'">删除成果</button></div></div>';
@@ -134,6 +148,7 @@ export function me(desktop=false){
   }).join('');
   var resultRows=Object.keys(state.results).map(function(tid){var t=null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].id===tid)t=state.data.tasks[i];if(!t)return '';var res=state.results[tid];if(!res||typeof res!=='object')return '';var ok=res.answer===t.answer;var choice=(typeof res.answer==='number'&&t.options&&t.options[res.answer]!==undefined)?t.options[res.answer]:null;return '<div class="record"><div class="info"><b>'+(ok?'回答正确':'回答错误')+' · '+esc(t.prompt)+'</b><p>你的选择：'+(choice?esc(choice):'记录不完整')+(ok?'':'<br>正确答案：'+esc(t.options[t.answer]))+'</p><span class="muted">提交于 '+esc(fmtDate(res.at))+' · <a href="#scene/'+esc(t.scene_id)+'">回看场景重做 →</a></span></div><div class="record-actions"><button class="mini-btn" data-result-del="'+esc(tid)+'">删除记录</button></div></div>'}).join('');
   return head+stats
+    +(archived.length?'<section aria-labelledby="archived-records-title"><div class="head"><div><h2 id="archived-records-title">已下线学习记录</h2><p>仅供回顾，不计入当前路线进度或成果。</p></div></div><div class="card">'+archived.map(([id,desc])=>'<div class="record"><div class="info"><b>'+esc(retiredRecordLabel(id))+'</b><p>'+esc(desc)+'</p></div></div>').join('')+'</div></section>':'')
     +'<div class="head"><div><h2>路线成果</h2><p>达成完成条件后，这里会记录完成日期、任务数据与本路线收藏。</p></div><a class="btn secondary" href="#route">查看路线</a></div><div class="card">'+(achRows||'<p class="muted">完成一条路线后，成果卡会出现在这里。</p>')+'</div>'
     +learningSection
     +'<div class="head"><div><h2>已完成场景</h2><p>移除单条场景记录会一并清除该场景的任务提交，并撤销因此不再成立的路线成果；移除后可回到场景重新完成。</p></div></div>'+(sceneRows?'<div class="card">'+sceneRows+'</div>':'<p class="muted">还没有已完成的场景。</p>')

@@ -88,8 +88,6 @@ function routeDetail(r){
 
 /* 场景配图：种子数据未登记场景图，按预览稿登记；缺图时回退路线封面。 */
 var STATION_FIGURES={
-  'scene-gz-xiguan':{image:'assets/gz-teahouse.webp',caption:'西关茶楼门面：半开的趟栊门与门上彩窗 · 项目原创空间示意，非陶陶居实景'},
-  'scene-gz-street':{image:'assets/gz-arcade.png',caption:'广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景'},
   'scene-cz-yingge-role':{image:'yingge/assets/pn-yingge-costume.jpg',caption:'泥沟乡英歌表演者的脸谱、头饰与双槌 · 来源：深圳民俗摄影学会'},
   'scene-cz-yingge-team':{image:'yingge/assets/pn-yingge-team.jpg',caption:'普宁英歌表演：观察哪些队员位于画面前排 · 来源：普宁市人民政府门户网站'},
   'scene-cz-yingge-legacy':{image:'yingge/assets/yg-train.png',caption:'多人英歌练习：观察持槌、站位与协作 · 背景参考图，非特定传承人记录'}

@@ -8,7 +8,7 @@ const seedUrl = new URL('../public/assets/seed-data.json', import.meta.url);
 const checkUrl = new URL('./check-seed-refs.mjs', import.meta.url);
 const seedText = readFileSync(seedUrl, 'utf8');
 const seed = JSON.parse(seedText);
-const guangzhou = (data) => data.routes.find((route) => route.region_ids.includes('region-gz'));
+const firstRoute = (data) => data.routes[0];
 
 // 只在子进程替换 seed 的读入内容，执行真实 CLI，不写源数据或其他夹具文件。
 function checkSeed(data) {
@@ -26,10 +26,11 @@ function checkSeed(data) {
   return result;
 }
 
-function shorterGuangzhou() {
+function shorterRoute() {
   const data = structuredClone(seed);
-  const route = guangzhou(data);
+  const route = firstRoute(data);
   const removed = route.scene_ids.pop();
+  route.stops = route.stops.filter(stop => stop.id !== removed);
   const phrase = data.scenes.find((scene) => scene.id === removed).phrase_id;
   data.scenes = data.scenes.filter((scene) => scene.id !== removed);
   data.phrases = data.phrases.filter((entry) => entry.id !== phrase);
@@ -38,39 +39,39 @@ function shorterGuangzhou() {
   return data;
 }
 
-test('广州种子退役独立雨天课，保留图文两站和原任务 ID', () => {
-  assert.doesNotMatch(seedText, /scene-gz-qilou|route-arcade-market|phrase-yue-09|task-gz-1|qa-gz-qilou|有瓦遮头|柱廊下的雨天|骑楼与市井/);
-  const route = guangzhou(seed);
-  assert.equal(route.id, 'route-gz-city-life');
-  assert.equal(route.name, '西关生活手记');
-  assert.equal(route.theme_key, 'food');
-  assert.equal(route.cover_image, 'assets/gz-teahouse.webp');
-  assert.match(route.description, /两站.*(?:2 题|两道)/);
-  assert.match(route.completion_rule, /两站.*(?:2 题|两道)/);
-  assert.deepEqual(route.scene_ids, ['scene-gz-xiguan', 'scene-gz-street']);
-  assert.deepEqual(
-    seed.tasks.filter((task) => task.route_id === route.id).map((task) => [task.id, task.scene_id]),
-    [['task-gz-2', 'scene-gz-xiguan'], ['task-gz-3', 'scene-gz-street']],
-  );
-  assert.match(seed.scenes.find((s) => s.id === 'scene-gz-street').narrative.story, /恩宁路.*骑楼/);
+test('广州旧图文路线不在正式种子，恩宁路保留为选读', () => {
+  assert.doesNotMatch(seedText, /scene-gz-(?:qilou|xiguan|street)|route-(?:arcade-market|gz-city-life)|phrase-yue-(?:09|10|11)|task-gz-[123]/);
+  assert.equal(seed.routes.some(route => route.region_ids.includes('region-gz')), false);
+  assert.deepEqual(seed.routes.map(route => route.id), ['route-yingge-before']);
+  assert.equal(seed.architecture_reading.cover_image, 'assets/gz-arcade.png');
+  assert.match(seed.architecture_reading.story, /恩宁路.*骑楼/);
+  assert.match(seed.architecture_reading.source_note, /人民网/);
+});
+
+test('种子校验拒绝缺少正文的恩宁路选读', () => {
+  const data = structuredClone(seed);
+  delete data.architecture_reading.story;
+  const result = checkSeed(data);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /architecture_reading.story/);
 });
 
 test('种子校验允许非空且每站有一题的较短路线', () => {
-  const result = checkSeed(shorterGuangzhou());
+  const result = checkSeed(shorterRoute());
   assert.equal(result.status, 0, result.stderr);
 });
 
 test('种子校验拒绝没有场景的路线', () => {
   const data = structuredClone(seed);
-  guangzhou(data).scene_ids = [];
+  firstRoute(data).scene_ids = [];
   const result = checkSeed(data);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /scene_ids 为空或缺失/);
 });
 
 test('种子校验要求任务数等于路线的场景数', () => {
-  const data = shorterGuangzhou();
-  const route = guangzhou(data);
+  const data = shorterRoute();
+  const route = firstRoute(data);
   const removed = data.tasks.find((task) => task.route_id === route.id);
   data.tasks = data.tasks.filter((task) => task.id !== removed.id);
   const result = checkSeed(data);
@@ -80,7 +81,7 @@ test('种子校验要求任务数等于路线的场景数', () => {
 
 test('任务总数相等时也不能出现一站两题、另一站无题', () => {
   const data = structuredClone(seed);
-  const route = guangzhou(data);
+  const route = firstRoute(data);
   const [first, second] = route.scene_ids;
   data.tasks.find((task) => task.scene_id === second).scene_id = first;
   const result = checkSeed(data);

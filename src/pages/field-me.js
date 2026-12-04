@@ -1,10 +1,10 @@
 import { state, isDone, routes } from '../store.js';
-import { me, readYinggeSummary } from './me.js';
+import { me, readYinggeSummary, hasArchivedRecords } from './me.js';
 import {architectureRouteHash,architectureStops,observationId,buildingHash} from '../route-links.js';
 import {architectureProgress} from './guangzhou-architecture.js';
 
 export function fieldMe(){
-  const hasRecords=readYinggeSummary().hasAny||architectureStops.some(s=>isDone(observationId(s.id)))||state.favorites.length||Object.values(state.notes).some(n=>n&&typeof n==='object')
+  const hasRecords=hasArchivedRecords()||readYinggeSummary().hasAny||architectureStops.some(s=>isDone(observationId(s.id)))||state.favorites.length||Object.values(state.notes).some(n=>n&&typeof n==='object')
     ||state.data.tasks.some(t=>state.results[t.id]&&typeof state.results[t.id]==='object')
     ||routes().some(r=>Object.hasOwn(state.routeDone,r.id)||r.scene_ids.some(id=>{
       const steps=state.sceneSteps[id]||{};

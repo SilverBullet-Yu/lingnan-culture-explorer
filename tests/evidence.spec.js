@@ -1,4 +1,4 @@
-/* 现行界面证据截图（图文路线：2 条 / 5 个场景）。
+/* 现行界面证据截图（正式图文路线：1 条 / 3 个场景；全站：5 个必做站）。
    仅由截图专用配置选中；每次写入独立目录，不覆盖历史截图。 */
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -28,7 +28,7 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await shot(page, dir, '01-首页.png');
 
   await page.getByRole('button', { name: '普宁 · 英歌', exact: true }).press('Enter');
-  await expect(page.locator('#home-location-note h2')).toHaveText('英歌上场前');
+  await expect(page.locator('#home-location-note h2')).toHaveText('潮汕文化路线');
   await shot(page, dir, '02-首页-选中普宁英歌.png');
 
   await page.goto('/#topics');
@@ -39,9 +39,11 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await expect(page.locator('h1')).toContainText('英歌上场前');
   await shot(page, dir, '04-潮汕路线.png');
 
-  await page.goto('/#scene/scene-gz-xiguan');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('西关茶楼');
-  await expect(page.locator('.jdesk .journal-sound .phrase-meaning')).toContainText('普通话释义');
+  await page.goto('/#scene/scene-cz-yingge-legacy');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('排练与传承');
+  const sound = page.locator('.jdesk .journal-sound');
+  await expect(sound.locator('.phrase-meaning')).toContainText('普通话释义');
+  await expect(sound.locator('audio[data-audio-kind="phrase"]')).toHaveCount(1);
   await shot(page, dir, '05-场景页-声音手记.png');
 
   await page.locator('.qa-suggest-btn').first().click();
@@ -52,12 +54,13 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await page.locator('#scene-interaction [data-understanding]').first().click();
   await page.locator('[data-understanding-submit]').click();
   await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
-  const favorite = page.locator('[data-fav="scene-gz-xiguan"]');
+  const favorite = page.locator('[data-fav="scene-cz-yingge-legacy"]');
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('textbox', { name: '场景笔记' }).fill('想记住趟栊门的通风和岭南花窗的采光细节。');
-  await page.locator('[data-note="scene-gz-xiguan"]').click();
-  await expect(page.locator('[data-note="scene-gz-xiguan"]')).toHaveText('更新笔记');
+  await page.getByRole('textbox', { name: '场景笔记' }).fill('队员通过反复排练熟悉节奏、站位和动作。');
+  const save = page.locator('[data-note="scene-cz-yingge-legacy"]');
+  await save.click();
+  await expect(save).toHaveText('更新笔记');
   await page.goto('/#me');
   await expect(page.locator('h1')).toContainText('我的探索');
   await shot(page, dir, '07-我的探索.png');
@@ -74,19 +77,18 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await expect(page.locator('#atlas-hover-label')).toHaveText('广州 · 进入学习');
   await shot(page, dir, '08-三维地图-悬停广州.png');
 
-  /* 09 进度地形：写入本机进度 → 对应城市地块抬高提亮（方案 5） */
+  /* 09 进度地形：写入正式图文三站进度 → 潮汕路线的潮州地块抬高提亮 */
   await page.evaluate(() => {
     localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-gz-xiguan': { done: true, at: '2026-11-15T10:05:00.000Z' },
-      'scene-gz-street': { done: true, at: '2026-11-15T10:10:00.000Z' },
-      'scene-cz-yingge-role': { done: true, at: '2026-11-15T10:15:00.000Z' },
-      'scene-cz-yingge-team': { done: true, at: '2026-11-15T10:20:00.000Z' },
+      'scene-cz-yingge-role': { done: true, at: '2026-11-15T10:05:00.000Z' },
+      'scene-cz-yingge-team': { done: true, at: '2026-11-15T10:10:00.000Z' },
+      'scene-cz-yingge-legacy': { done: true, at: '2026-11-15T10:15:00.000Z' },
     }));
-    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-gz-city-life': '2026-11-15T10:25:00.000Z' }));
+    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-yingge-before': '2026-11-15T10:25:00.000Z' }));
   });
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.__atlas3dInfo?.().frames > 0, null, { timeout: 30000 });
-  await page.waitForTimeout(3000);
+  await expect.poll(() => page.evaluate(() => window.__atlas3dCityHeight('潮州')), { timeout: 15000 }).toBeGreaterThan(1.3);
   await shot(page, dir, '09-三维地图-进度地形.png');
 
   /* 10 二维降级对照：?map=svg 强制回到原 SVG 地图 */

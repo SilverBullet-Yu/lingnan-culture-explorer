@@ -118,7 +118,15 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
   (d.scenes || []).forEach(function (s) {
     if (s && s.id && !sceneOwner[s.id]) errors.push('场景 ' + JSON.stringify(s.id) + ' 不属于任何路线');
   });
-  if (d.routes.length < 2) errors.push('MVP 至少需要 2 条路线，实际 ' + d.routes.length + ' 条');
+}
+
+/* 广州选读不作为普通学习场景：只需可读正文、配图和来源。 */
+var reading = d.architecture_reading;
+if (!reading || typeof reading !== 'object' || Array.isArray(reading)) errors.push('architecture_reading 缺失或无效（恩宁路街区选读）');
+else {
+  checkCover(reading, 'architecture_reading');
+  ['title', 'story', 'source_note'].forEach(function(k){if (!nonEmpty(reading[k])) errors.push('architecture_reading.' + k + ' 为空或缺失');});
+  if (!isHttp(reading.source_url)) errors.push('architecture_reading.source_url 需为 http(s) 链接');
 }
 
 /* 旁白待补录场景：先前复用的旁白与现有内容不符，已置空。
@@ -126,8 +134,7 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
 var SCENE_AUDIO_EXEMPT = {
   'scene-cz-yingge-role': '旁白待补录（原复用广州早茶旁白）',
   'scene-cz-yingge-team': '旁白待补录（原复用广州骑楼旁白）',
-  'scene-cz-yingge-legacy': '旁白待补录（原复用广州粤剧旁白）',
-  'scene-gz-street': '旁白待补录（场景由戏台粤剧改造为街区变迁，旧粤剧旁白内容不符）'
+  'scene-cz-yingge-legacy': '旁白待补录（原复用广州粤剧旁白）'
 };
 
 /* scenes */

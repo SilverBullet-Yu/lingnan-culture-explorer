@@ -14,7 +14,7 @@ export const CITY_CULTURE = {
   440500:'chaoshan',441500:'chaoshan',445100:'chaoshan',445200:'chaoshan',440800:'other'
 };
 
-export const SCENE_TOPICS = { 'scene-gz-xiguan':'food','scene-gz-street':'architecture','scene-cz-yingge-role':'folk','scene-cz-yingge-team':'folk','scene-cz-yingge-legacy':'folk' };
+export const SCENE_TOPICS = { 'scene-cz-yingge-role':'folk','scene-cz-yingge-team':'folk','scene-cz-yingge-legacy':'folk' };
 /* 七类主题按问卷 Q6 兴趣均值排序（饮食 4.57 → 历史人物 4.00） */
 export const TOPIC_ORDER = ['food','nature','architecture','folk','dialect','craft','history'];
 export const TOPICS = { all:'全部主题', food:'地方饮食', nature:'自然景观', architecture:'特色建筑与历史遗迹', folk:'节庆与民俗', dialect:'方言与地方词语', craft:'非遗技艺', history:'地方历史人物与故事' };

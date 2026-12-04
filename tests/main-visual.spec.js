@@ -33,18 +33,22 @@ for (const [width,height] of [[1440,900],[390,844]]) {
   });
 }
 
-test('图文路线列表保留进度，广州分类可进入西关茶楼图文详情', async ({ page }) => {
+test('图文路线列表保留进度，潮汕地区可进入三站图文详情', async ({ page }) => {
   await page.goto('/?map=svg#route');
   await page.locator('details.field-catalog summary').click();
-  const list = page.getByRole('link', { name: /西关生活手记.*未开始/ });
-  await expect(list).toContainText('场景 0/2');
+  const list = page.getByRole('link', { name: /英歌上场前.*未开始/ });
+  await expect(list).toContainText('场景 0/3');
   await expect(list).toHaveClass(/route-card/);
-  await expect(list).toHaveAttribute('href', '#route/route-gz-city-life');
-  await page.goto('/?map=svg#region/region-gz');
-  const region = page.getByRole('link', { name: /进入西关生活手记/ });
-  await expect(region).toHaveAttribute('href', '#route/route-gz-city-life');
+  await expect(list).toHaveAttribute('href', '#route/route-yingge-before');
+  await page.goto('/?map=svg#region/region-cz');
+  const region = page.getByRole('link', { name: /英歌上场前.*进入路线/ });
+  await expect(region).toHaveAttribute('href', '#route/route-yingge-before');
   await region.click();
   await page.getByRole('link', { name: '开始第一站' }).click();
-  await expect(page.locator('.navigator a')).toHaveCount(2);
-  await expect(page.locator('.crumb2 a').last()).toHaveAttribute('href', '#route/route-gz-city-life');
+  const navigator = page.locator('.navigator a');
+  await expect(navigator).toHaveCount(3);
+  for (const [i, id] of ['role', 'team', 'legacy'].entries()) {
+    await expect(navigator.nth(i)).toHaveAttribute('href', '#scene/scene-cz-yingge-' + id);
+  }
+  await expect(page.locator('.crumb2 a').last()).toHaveAttribute('href', '#route/route-yingge-before');
 });

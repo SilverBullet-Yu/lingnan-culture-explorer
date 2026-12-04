@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-const scene = '/?map=svg#scene/scene-gz-xiguan';
+const scene = '/?map=svg#scene/scene-cz-yingge-legacy';
 test.use({viewport:{width:1366,height:768},reducedMotion:'reduce'});
 test('切换释义保留现场输入、选项和音频节点', async ({page})=>{
   await page.goto(scene); const note=page.locator('#note-text'), lang=page.locator('#phrase-lang');
@@ -19,14 +19,14 @@ test('理解动作支持错答反馈、刷新回显及改答', async ({page})=>{
   await page.reload(); await expect(page.locator('[data-understanding="0"]')).toHaveAttribute('aria-checked','true');
 });
 test('历史理解记录不虚构选项，可补充答案', async ({page})=>{
-  await page.addInitScript(()=>localStorage.setItem('lingnan-scene-steps',JSON.stringify({'scene-gz-xiguan':{interaction:true}})));
+  await page.addInitScript(()=>localStorage.setItem('lingnan-scene-steps',JSON.stringify({'scene-cz-yingge-legacy':{interaction:true}})));
   await page.goto(scene); await expect(page.locator('[data-step-state="interaction"]')).toContainText('未记录选项');
   await expect(page.locator('[data-understanding][aria-checked="true"]')).toHaveCount(0);
   await page.locator('[data-understanding="0"]').click(); await page.locator('[data-understanding-submit]').click();
   await expect(page.locator('[data-step-state="interaction"]')).toContainText('正确');
 });
 test('已解锁作答深链在首次载入和页内跳转都聚焦题目', async ({page})=>{
-  await page.addInitScript(()=>localStorage.setItem('lingnan-progress',JSON.stringify({'scene-gz-xiguan':true,'scene-gz-street':true})));
+  await page.addInitScript(()=>localStorage.setItem('lingnan-progress',JSON.stringify({'scene-cz-yingge-legacy':true})));
   await page.goto(scene+'/task'); const target=page.locator('#task-card'); await expect(target).toBeFocused();
   await expect(target).toBeInViewport(); await page.goto(scene); await expect(page.locator('#app h1')).toBeFocused();
   await page.goto(scene+'/task');await expect(target).toBeFocused();await expect(target).toBeInViewport();
@@ -36,26 +36,31 @@ for(const from of ['region/region-cz','culture/chaoshan']) test('英歌拓展返
   const back=page.locator('.yingge-embed-back');await expect(back).toHaveAttribute('href','#'+from);await page.reload();await back.click();
   await expect(page).toHaveURL(new RegExp('#'+from+'$'));
 });
-test('广州路线：提交理解动作即完成并解锁本页任务，刷新保留成果', async ({page})=>{
+test('潮汕路线：提交理解动作即完成并解锁本页任务，刷新保留成果', async ({page})=>{
   test.setTimeout(60000);
-  await page.goto('/?map=svg#route/route-gz-city-life');
+  await page.goto('/?map=svg#route/route-yingge-before');
   await page.getByRole('link',{name:'开始第一站'}).click();
   await expect(page.locator('#task-submit')).toBeDisabled();
-  for(let i=0;i<2;i++){
-    await page.locator('[data-understanding="0"]').click(); await page.locator('[data-understanding-submit]').click();
-    await expect(page.locator('.endcap [data-scene-status]')).toContainText('已完成');
+  const scenes=['scene-cz-yingge-role','scene-cz-yingge-team','scene-cz-yingge-legacy'];
+  for(const [i,id] of scenes.entries()){
+    const submit=page.locator('[data-understanding-submit="'+id+'"]');
+    await expect(submit).toBeVisible();
+    await page.locator('[data-understanding="0"]').click(); await submit.click();
+    await expect(page.locator('.endcap [data-scene-status="'+id+'"]')).toContainText('已完成');
     await expect(page.locator('#task-submit')).toBeEnabled();
-    if(i<1) await page.locator('.endcap a').filter({hasText:'下一站'}).click();
+    if(i<scenes.length-1) await page.locator('.endcap a').filter({hasText:'下一站'}).click();
   }
-  await page.locator('.endcap .paperbtn[href="#route/route-gz-city-life"]').click();
-  for(const answer of [0,1]){
-    await page.getByRole('link',{name:'去作答任务 →',exact:true}).first().click();
+  await page.locator('.endcap .paperbtn[href="#route/route-yingge-before"]').click();
+  for(const id of scenes){
+    const nextTask=page.getByRole('link',{name:'去作答任务 →',exact:true});
+    await expect(nextTask).toHaveAttribute('href','#scene/'+id+'/task');
+    await nextTask.click();
     await expect(page.locator('#task-card')).toBeFocused();
-    await page.locator(`#task-card [data-a="${answer}"]`).click();await page.locator('#task-submit').click();
+    await page.locator('#task-card [data-a="0"]').click();await page.locator('#task-submit').click();
     await expect(page.locator('#task-result')).toContainText('你的选择');
-    await page.locator('.endcap .paperbtn[href="#route/route-gz-city-life"]').click();
+    await page.locator('.endcap .paperbtn[href="#route/route-yingge-before"]').click();
   }
   await page.locator('.banner a[href="#me"]').click();await page.reload();
-  await expect(page.locator('#app .record').first()).toContainText('西关生活手记 · 已完成');
+  await expect(page.locator('#app .record').first()).toContainText('英歌上场前 · 已完成');
 });
 test('直接打开英歌回到地图',async({page})=>{await page.goto('/?map=svg#yingge');await expect(page.locator('.yingge-embed-back')).toHaveAttribute('href','#home')});
