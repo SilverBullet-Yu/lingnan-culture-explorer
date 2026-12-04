@@ -1,6 +1,6 @@
 import './guangzhou-architecture.css';
 import {paperNavigation} from './directory.js';
-import {esc, state, isDone, save, safeUrl, recordTrace} from '../store.js';
+import {esc, state, isDone, saveObservation, safeUrl, recordTrace} from '../store.js';
 import {syncHud} from './hud.js';
 import {architectureStops, architectureTitle, architectureRouteHash, guangzhouRegionHash, buildingHash, observationId} from '../route-links.js';
 
@@ -66,6 +66,19 @@ export function guangzhouArchitecture(openReading=false){
   return paperPage(architectureTitle,'广州 ／ 建筑文化路线',guangzhouRegionHash,'返回广州地区','<strong>一条路线，两种空间</strong><br>先在骑楼找廊道，再在门厅辨构件。最后对照两处通行方式。','<div class="gz-sequence"><b>观察顺序</b><span>街道空间 → 单体入口 → 对照两处证据</span><span data-architecture-progress>'+architectureProgress()+(routeDone?' · 路线已完成':'')+'</span></div><div class="gz-grid gz-two-stops">'+cards.map(tile).join('')+'</div>'+compareBox+architectureReading(openReading));
 }
 
+// 跨页进度同步只刷新与观察有关的节点，不重建正在输入的小结。
+export function syncArchitectureRoute(root){
+  const done=!!state.routeDone['route-gz-architecture'];
+  root.querySelector('[data-architecture-progress]').textContent=architectureProgress()+(done?' · 路线已完成':'');
+  root.querySelectorAll('.gz-two-stops .gz-kicker').forEach((label,index)=>{
+    const stop=architectureStops[index];
+    label.textContent='0'+(index+1)+' ／ '+stop.kind+(isDone(observationId(stop.id))?' · 已观察':'');
+  });
+  root.querySelector('[data-arch-compare-submit]').textContent=done?'更新对比小结':'提交对比并完成路线';
+  root.querySelector('[data-arch-compare-status]').textContent=done?'已完成「建筑与街巷」路线成果，已记入我的探索。':stopCount()===architectureStops.length?'两站均已观察，提交对比小结即可达成路线成果。':'建议先完成两站 3D 观察后再提交（也可先暂存笔记）。';
+  syncHud('route','route-gz-architecture');
+}
+
 export function buildingPage(id){
   if(id!==buildingId&&id!==arcadeBuildingId)return '<section class="empty"><h1>没有找到这个建筑</h1><p>请从地区索引重新选择观察案例。</p><a class="btn" href="#regions">← 返回地区索引</a></section>';
   const arcade=id===arcadeBuildingId;
@@ -90,9 +103,9 @@ export function buildingPage(id){
           +'<div class="gz-quiz-options" role="radiogroup" aria-label="建筑观察微判断">'
           +q.options.map((opt,idx)=>'<button type="button" class="gz-quiz-opt" role="radio" aria-checked="false" data-gz-opt="'+idx+'">'+esc(opt)+'</button>').join('')
           +'</div><div class="gz-compare-actions"><button type="button" class="gz-action" data-gz-quiz-submit>提交观察判断</button>'
-          +'<span role="status" aria-live="polite" data-gz-quiz-status>'+(checked?'已完成本站观察判断。':'选出你的判断后提交，可同步标记本站已观察。')+'</span></div></div>';
+          +'<span role="status" aria-live="polite" data-gz-quiz-status>'+(checked?'已保留本站观察记录，可重新作答。':'提交正确判断后，将自动记录本站已观察。')+'</span></div></div>';
       })()
-    + '<div class="gz-building-next"><button type="button" class="gz-action gz-primary" data-observed="'+id+'"'+(checked?' disabled':'')+'>'+(checked?'本站已观察':'标记本站已观察')+'</button><p data-observed-status role="status" aria-live="polite"></p>'
+    + '<div class="gz-building-next"><button type="button" class="gz-action gz-primary" data-observed="'+id+'" disabled>'+(checked?'本站已观察':'答对后自动记录')+'</button><p data-observed-status role="status" aria-live="polite"></p>'
     + (arcade?'<a class="gz-action" href="'+buildingHash(buildingId)+'">下一站 · 陈家祠正门厅 →</a>':'<a class="gz-action" href="'+architectureRouteHash+'">回路线对照两处观察 →</a>')+'</div></section>';
 }
 
@@ -104,14 +117,15 @@ export function bindBuildingPage(root){
   root.dataset.building=mark.dataset.observed;
   const markObserved=()=>{
     const key=observationId(mark.dataset.observed);
-    state.progress[key]={done:true,at:new Date().toISOString()};
-    recordTrace('done','完成 3D 观察「'+(mark.dataset.observed==='arcade-typical'?'恩宁路骑楼':'陈家祠正门厅')+'」','#building/'+mark.dataset.observed);
-    const stored=save();
-    syncHud('building',mark.dataset.observed);
-    mark.textContent='本站已观察';mark.disabled=true;
-    root.querySelector('[data-observed-status]').textContent=stored?'已保存到我的探索。':'已在当前页面标记；本机存储不可用。';
+    const wasDone=isDone(key);
+    const stored=saveObservation(key);
+    if(stored){
+      if(!wasDone)recordTrace('done','完成 3D 观察「'+(mark.dataset.observed==='arcade-typical'?'恩宁路骑楼':'陈家祠正门厅')+'」','#building/'+mark.dataset.observed);
+      syncHud('building',mark.dataset.observed);
+      mark.textContent='本站已观察';
+    }
+    root.querySelector('[data-observed-status]').textContent=stored?'已保存到我的探索。':'本机存储不可用，尚未保存。恢复后可重新提交。';
   };
-  mark.onclick=markObserved;
   const quizBox=root.querySelector('#gz-quiz');
   if(quizBox){
     const q=buildingQuiz[quizBox.dataset.quizId];
@@ -136,8 +150,7 @@ export function bindBuildingPage(root){
         }else if(attempts<2){
           qStatus.textContent='再想想（第 1 次尝试）：'+q.hint;
         }else{
-          qStatus.textContent='参考结论：'+q.options[q.answer]+'。'+q.explain;
-          markObserved();
+          qStatus.textContent='参考结论：'+q.options[q.answer]+'。'+q.explain+'请重新选择并提交正确判断。';
         }
       };
     }

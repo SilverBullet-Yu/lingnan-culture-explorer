@@ -1,6 +1,6 @@
 import { journalHeading } from './journal-shell.js';
 /* 我的探索：六类记录集中查看与管理（收藏、进度、任务结果、录音、笔记、成果） */
-import { state, editingNote, isDone, doneAt, scene, phraseFor, fmtDate, esc, routes, routeById } from '../store.js';
+import { state, editingNote, isDone, doneAt, scene, phraseFor, fmtDate, esc, routes, routeById, clearObservations } from '../store.js';
 import {retiredRecordLabel} from '../route-links.js';
 import { CULTURES } from '../atlas/config.js';
 import { clearAllTakes } from '../audio/recorder.js';
@@ -74,6 +74,7 @@ export async function clearAll(){
   if(!confirm('确定清除全部本机学习数据吗？将删除：学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音，以及首次使用提示条的关闭标记。界面设置（释义语言、动效开关）会保留。删除后不可恢复，确定继续吗？'))return;
   try{await clearAllTakes()}catch(e){/* IndexedDB 不可用时仍继续清理 localStorage */}
   ['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-notice-dismissed','lingnan-trace'].forEach(function(k){localStorage.removeItem(k)});
+  clearObservations();
   location.reload();
 }
 function journalMe(list,learnIds,doneIds,h5=false){

@@ -24,7 +24,7 @@ import { scenePage } from './pages/scene.js';
 import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
-import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes } from './pages/guangzhou-architecture.js';
+import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute } from './pages/guangzhou-architecture.js';
 import { bindPaperNavigation } from './pages/directory.js';
 import { architectureRouteHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
@@ -480,6 +480,8 @@ window.addEventListener('storage',function(e){
   var editor=document.querySelector('[data-note], [data-note-save]');
   var id=editor&&(editor.dataset.note||editor.dataset.noteSave);
   var oldNote=state.notes[id];
+  const compare=document.getElementById('gz-compare-text');
+  const oldCompare=compare&&state.notes[architectureRouteId];
   reloadState();
   applyMotion(motionPref());
   document.querySelectorAll('[data-jmotion], [data-regions-motion]').forEach(function(btn){
@@ -488,6 +490,13 @@ window.addEventListener('storage',function(e){
   syncPhrase();
   // clear() 或整键删除即使原来没有这条笔记，也要丢弃未保存草稿。
   var cleared=!e.key||(e.key==='lingnan-notes'&&e.newValue===null);
+  if(compare){
+    const saved=state.notes[architectureRouteId];
+    // 仅采用远端保存值或明确清空；普通进度更新不触碰输入框及其选区。
+    if(cleared||JSON.stringify(oldCompare)!==JSON.stringify(saved))compare.value=saved?.text||'';
+    if(!['lingnan-settings','lingnan-notice-dismissed','lingnan-trace'].includes(e.key))syncArchitectureRoute(app);
+    return;
+  }
   var conflict=cleared||JSON.stringify(oldNote)!==JSON.stringify(state.notes[id]);
   var input=document.querySelector('#note-text, #edit-note-text');
   if(input&&conflict){input.value=state.notes[id]?.text||'';syncNote(id)}
@@ -506,7 +515,10 @@ window.addEventListener('storage',function(e){
   }
   if(location.hash.startsWith('#building/')){
     const mark=app.querySelector('[data-observed]');
-    if(mark){const observed=isDone(observationId(mark.dataset.observed));mark.disabled=observed;mark.textContent=observed?'本站已观察':'标记本站已观察';}
+    if(mark){
+      mark.textContent=isDone(observationId(mark.dataset.observed))?'本站已观察':'答对后自动记录';
+      syncHud('building',mark.dataset.observed);
+    }
     return; // 不重建模型，保留视角与拆解状态。
   }
   // 进度、记录列表等结构变化仍重绘；仅还原同一条未冲突的编辑，不写入存储。

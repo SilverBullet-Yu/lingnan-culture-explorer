@@ -1,7 +1,36 @@
-/* 全局状态与本地存储：localStorage 学习记录六键 + 界面设置单键。 */
+/* 全局状态与本地存储：学习记录与界面设置。 */
+import { architectureStops, observationId } from './route-links.js';
 /* 读出后按期望容器类型校验：键被改坏（旧版本残留、浏览器扩展或同源脚本写入）时
    回到空容器，而不是让渲染链路对非对象/非数组取值抛错、每次刷新都白屏 */
 function loadStore(key,fallback,kind){try{var v=JSON.parse(localStorage.getItem(key));if(kind==='array')return Array.isArray(v)?v:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
+
+// 每站单独写入，避免不同标签页的答对操作互相覆盖；既有聚合键保留作只读兼容。
+const observationStoragePrefix='lingnan-architecture-observation:';
+const observationKeys=architectureStops.map(stop=>observationId(stop.id));
+let observations;
+function reloadObservations(){
+  observations=Object.fromEntries(observationKeys.map(id=>[id,loadStore(observationStoragePrefix+id,null)]));
+}
+reloadObservations();
+export function saveObservation(id){
+  if(!observationKeys.includes(id))return false;
+  try{
+    const legacy=loadStore('lingnan-progress',{});
+    const key=observationStoragePrefix+id;
+    const saved=loadStore(key,null);
+    const old=legacy[id];
+    if(!saved?.done&&old!==true&&!old?.done){
+      localStorage.setItem(key,JSON.stringify({done:true,at:new Date().toISOString()}));
+    }
+    state.progress=legacy;
+    reloadObservations();
+    return true;
+  }catch(e){return false;}
+}
+export function clearObservations(){
+  observationKeys.forEach(id=>localStorage.removeItem(observationStoragePrefix+id));
+  reloadObservations();
+}
 
 /* 界面设置（跨刷新保留；清除学习记录时不清除） */
 var defaultSettings={phraseLang:'zh',motion:false};
@@ -25,6 +54,7 @@ export var editingNote='';
    本页重读全部键并同步设置——否则旧内存状态会在下次 save() 时“复活”已被清除的记录 */
 export function reloadState(){
   state.progress=loadStore('lingnan-progress',{});
+  reloadObservations();
   state.sceneSteps=loadStore('lingnan-scene-steps',{});
   state.favorites=sanitizeFavorites(loadStore('lingnan-favorites',[],'array'));
   state.results=loadStore('lingnan-task-results',{});
@@ -44,12 +74,12 @@ export function resetSession(){editingNote=''}
 export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));localStorage.setItem('lingnan-phrase-assess',JSON.stringify(state.phraseAssess));localStorage.setItem('lingnan-trace',JSON.stringify((state.trace||[]).slice(0,30)));return true}catch(e){/* 存储被禁或已满：保留会话内状态，但调用方必须显式处理失败 */return false}}
 export function recordTrace(type,text,hash){
   if(!text)return;
-  if(!Array.isArray(state.trace))state.trace=[];
+  state.trace=loadStore('lingnan-trace',[],'array');
   var top=state.trace[0];
   if(top&&top.type===type&&top.text===text&&top.hash===(hash||''))return;
   state.trace.unshift({at:new Date().toISOString(),type:type||'visit',text:text,hash:hash||''});
   if(state.trace.length>30)state.trace.length=30;
-  save();
+  try{localStorage.setItem('lingnan-trace',JSON.stringify(state.trace));}catch(e){/* 足迹不影响学习进度保存。 */}
 }
 
 /* 英歌子应用同源完成桥：读取 yingge-progress / yingge-result，读满 4 章或完成 3 道回顾题即标记 embed:yingge 完成 */
@@ -110,8 +140,9 @@ export function understandingFeedback(s,steps){
   if(attempts<2)return '再想想（第 1 次尝试）：请回看上方图文与现场细节线索后再试一次；再次答错将给出参考答案。';
   return '再想想：对照图文，留意「'+options[s.understanding_answer]+'」。可以修改后再提交。';
 }
-export function isDone(id){var v=state.progress[id];if(!v)return false;if(v===true)return true;return !!v.done}
-export function doneAt(id){var v=state.progress[id];return v&&v!==true&&v.done&&v.at?v.at:null}
+function progressFor(id){return observations[id]?.done?observations[id]:state.progress[id]}
+export function isDone(id){var v=progressFor(id);if(!v)return false;if(v===true)return true;return !!v.done}
+export function doneAt(id){var v=progressFor(id);return v&&v!==true&&v.done&&v.at?v.at:null}
 export function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 export function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 /* 外链地址白名单：只放行 http(s)/blob/mailto 与站内相对地址，其余（javascript:/data: 等
