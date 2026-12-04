@@ -82,7 +82,7 @@ function sameList(a, b) { return a.length === b.length && a.every(function (v, i
 if (!sameList(openActual, OPEN_EXPECTED.slice().sort())) errors.push('内容边界护栏：已开放地区应为 ' + OPEN_EXPECTED.join(', ') + '，实际 ' + (openActual.join(', ') || '（无）'));
 if (!sameList(plannedActual, PLANNED_EXPECTED.slice().sort())) errors.push('内容边界护栏：未开放地区应为 ' + PLANNED_EXPECTED.join(', ') + '，实际 ' + (plannedActual.join(', ') || '（无）'));
 
-/* routes：数组、3 场景/路线、场景不跨路线、next_route_id 真实存在 */
+/* routes：路线和各路线的场景数组非空，场景不跨路线，next_route_id 真实存在 */
 if (!Array.isArray(d.routes) || !d.routes.length) {
   errors.push('routes 缺失或为空（应是路线数组）');
 } else {
@@ -104,7 +104,7 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
     }
     checkCover(r, label);
     var sids = Array.isArray(r.scene_ids) ? r.scene_ids : [];
-    if (sids.length !== 3) errors.push(label + '.scene_ids 应为 3 个场景，实际 ' + sids.length + ' 个');
+    if (!sids.length) errors.push(label + '.scene_ids 为空或缺失（每条路线至少需要 1 个场景）');
     var seen = {};
     sids.forEach(function (id) {
       if (seen[id]) errors.push(label + '.scene_ids 存在重复场景：' + JSON.stringify(id));
@@ -118,11 +118,10 @@ if (!Array.isArray(d.routes) || !d.routes.length) {
   (d.scenes || []).forEach(function (s) {
     if (s && s.id && !sceneOwner[s.id]) errors.push('场景 ' + JSON.stringify(s.id) + ' 不属于任何路线');
   });
-  if (d.routes.length < 2) errors.push('MVP 需要 2 条路线，当前只有 ' + d.routes.length + ' 条');
+  if (d.routes.length < 2) errors.push('MVP 至少需要 2 条路线，实际 ' + d.routes.length + ' 条');
 }
 
-/* 旁白待补录场景：潮汕三场景原 audio_url 复用了广州旧场景旁白（2026-11 审计置空）；
-   广州「街区变迁」为 2026-11-18 由「戏台粤剧」改造而来，旧粤剧旁白内容不符故置空。
+/* 旁白待补录场景：先前复用的旁白与现有内容不符，已置空。
    补录真实旁白后，将 audio_url 填回并从本豁免表删除对应 id。 */
 var SCENE_AUDIO_EXEMPT = {
   'scene-cz-yingge-role': '旁白待补录（原复用广州早茶旁白）',
@@ -146,7 +145,7 @@ var SCENE_AUDIO_EXEMPT = {
   if (n.review_status !== 'reviewed' && n.review_status !== 'pending_review') errors.push(label + '.narrative.review_status 取值非法：' + JSON.stringify(n.review_status));
   ['audio_url', 'ambient_url'].forEach(function (k) {
     if (k === 'audio_url' && SCENE_AUDIO_EXEMPT[s.id]) return;
-    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（MVP 要求每场景旁白与环境声，见 README「内容范围与原型边界」）');
+    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（' + (k === 'audio_url' ? '仅待补录豁免场景可缺省旁白' : '每场景必须提供环境声') + '）');
     else checkAsset(n[k], label + '.narrative.' + k);
   });
   if (!AUDIO_SOURCE[n.audio_source]) errors.push(label + '.narrative.audio_source 取值非法：' + JSON.stringify(n.audio_source));
@@ -196,7 +195,7 @@ var PHRASE_EXEMPT = {};
   }
 });
 
-/* tasks：每条路线 3 题、每个场景恰好 1 题 */
+/* tasks：每条路线的任务数等于场景数，每个场景恰好 1 题 */
 (d.tasks || []).forEach(function (t, i) {
   var label = 'tasks[' + i + '](' + (t && t.id ? t.id : '缺 id') + ')';
   if (!t || !nonEmpty(t.id)) { errors.push(label + ' 缺少 id'); return; }
@@ -208,14 +207,23 @@ var PHRASE_EXEMPT = {};
   var rt = (d.routes || []).find(function (r) { return r.id === t.route_id; });
   if (!rt) errors.push(label + '.route_id 引用了不存在的路线：' + JSON.stringify(t.route_id));
   if (!sceneIds[t.scene_id]) errors.push(label + '.scene_id 引用了不存在的场景：' + JSON.stringify(t.scene_id));
-  else if (rt && (rt.scene_ids || []).indexOf(t.scene_id) < 0) errors.push(label + '.scene_id 不属于 route_id 指向的路线');
+  else if (rt && (!Array.isArray(rt.scene_ids) || rt.scene_ids.indexOf(t.scene_id) < 0)) errors.push(label + '.scene_id 不属于 route_id 指向的路线');
 });
 (d.routes || []).forEach(function (r) {
+  var sids = Array.isArray(r.scene_ids) ? r.scene_ids : [];
+  if (Array.isArray(r.stops)) {
+    var allowedTypes = { scene: true, 'building-3d': true, embed: true };
+    r.stops.forEach(function (st, idx) {
+      if (!st || !nonEmpty(st.id) || !allowedTypes[st.type]) {
+        errors.push('路线 ' + r.id + '.stops[' + idx + '] 缺少合法 id 或 type（须为 scene/building-3d/embed）');
+      }
+    });
+  }
   var rtTasks = (d.tasks || []).filter(function (t) { return t.route_id === r.id; });
-  if (rtTasks.length !== 3) errors.push('路线 ' + r.id + ' 应有 3 道任务，实际 ' + rtTasks.length + ' 道');
+  if (rtTasks.length !== sids.length) errors.push('路线 ' + r.id + ' 应有 ' + sids.length + ' 道任务，实际 ' + rtTasks.length + ' 道（任务数须等于场景数）');
   var taskCount = {};
   rtTasks.forEach(function (t) { taskCount[t.scene_id] = (taskCount[t.scene_id] || 0) + 1; });
-  (r.scene_ids || []).forEach(function (id) { if ((taskCount[id] || 0) !== 1) errors.push('路线 ' + r.id + ' 的场景 ' + JSON.stringify(id) + ' 应有且仅有 1 个任务，实际 ' + (taskCount[id] || 0) + ' 个'); });
+  sids.forEach(function (id) { if ((taskCount[id] || 0) !== 1) errors.push('路线 ' + r.id + ' 的场景 ' + JSON.stringify(id) + ' 应有且仅有 1 个任务，实际 ' + (taskCount[id] || 0) + ' 个'); });
 });
 
 /* qa：每场景至少 5 条、来源与审核状态齐全 */

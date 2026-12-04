@@ -1,4 +1,4 @@
-/* 只作用于探索地区，不覆盖首页、完整地图或地区详情。 */
+/* 田野手记索引与纸面详情，不覆盖首页或旧完整地图。 */
 body:has(.regions-spread){background:radial-gradient(ellipse at 53% 45%,#f7f5e283,transparent 74%),repeating-linear-gradient(90deg,#52694813 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#52694813 0 1px,transparent 1px 64px),#eaeddd}
 body:has(.regions-spread)>header,body:has(.regions-spread)>footer{display:none}
 body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:0}
@@ -17,6 +17,13 @@ body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:0}
 .regions-layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(32px,3.65vw,70px);max-width:1550px;margin:30px auto 0}
 .regions-kicker{display:flex;align-items:center;gap:12px;margin:0;color:var(--regions-red);font-size:13px;font-weight:700;letter-spacing:.17em}
 .regions-kicker:after{content:'';width:58px;border-top:1px solid #ad7769}
+.paper-detail-content{max-width:1064px;margin:30px auto 0}
+.paper-detail-content>.head{margin-top:0}
+.paper-detail-content .head h1,.paper-detail-content .region-overview h1,.paper-detail-content .culture-overview h1{font-family:KaiTi,STKaiti,SimSun,serif;color:var(--regions-ink)}
+.paper-detail-content .region-overview>.regions-kicker,.paper-detail-content .culture-overview>.regions-kicker{margin-bottom:14px}
+.paper-detail-content .region-overview h2,.paper-detail-content .culture-overview h2,.paper-detail-content .empty h2{font-size:24px}
+.paper-detail-content .head .regions-kicker{color:var(--regions-red)}
+body:has(.paper-detail) .atlas3d-host.is-ambient{visibility:hidden}
 .regions-spread h1,.regions-spread h2{font-family:KaiTi,STKaiti,SimSun,serif;font-weight:700;letter-spacing:.06em;color:var(--regions-ink)}
 .regions-spread h1{font-size:clamp(48px,4.1vw,84px);line-height:1.06;margin:6px 0 8px}
 .regions-intro{margin:0;color:var(--regions-muted)}

@@ -11,7 +11,7 @@ export function regionCard(r){
   var cover=r.cover_image&&!locked?'<img class="region-cover-image" src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" loading="lazy" width="600" height="360">'+assetBadge(r.cover_image):'<div class="region" style="background:'+esc(r.color)+'" aria-hidden="true">'+esc(r.icon)+'</div>';
   if(!locked&&r.cover_image&&r.cover_caption)cover+='<p class="muted">'+esc(r.cover_caption)+'</p>';
   var statusTag=locked?'<span class="region-status">未开放</span>':'';
-  var meta=count?('<span>'+routeCount+' 条路线 · '+count+' 个学习场景</span>'):'<span>学习场景准备中</span>';
-  var action=locked?'<a href="#region/'+esc(r.id)+'">查看简介 →</a>':'<a href="#region/'+esc(r.id)+'">进入 '+esc(r.name)+' →</a>';
+  var meta=count?('<span>'+routeCount+' 条路线 · '+count+' 个学习场景</span>'):'<span>暂无学习场景</span>';
+  var action=locked?'<a href="#region/'+esc(r.id)+'">查看简介 →</a>':'<a href="#region/'+esc(r.id)+'">进入'+esc(r.name)+' →</a>';
   return '<article class="card region-card'+(locked?' region-locked':'')+'">'+cover+statusTag+'<span class="tag">'+esc(r.culture_name)+'</span><h3>'+esc(r.name)+'</h3><p>'+esc(r.description)+'</p><div class="meta">'+meta+action+'</div></article>';
 }

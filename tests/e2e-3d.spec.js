@@ -85,8 +85,8 @@ test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步',
   await wait3D(page);
   const cases = [
     ['#region/region-gz', 'region:region-gz', '地区 · 广州'],
-    ['#route/route-arcade-market/learning', 'route:route-arcade-market', '路线 · 骑楼与市井'],
-    ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou', '场景 · 广州'],
+    ['#route/route-gz-city-life', 'route:route-gz-city-life', '路线 · 西关生活手记'],
+    ['#scene/scene-gz-xiguan', 'scene:scene-gz-xiguan', '场景 · 广州'],
     ['#me', 'overview', '广东总览'],
   ];
   for (const [hash, pose, where] of cases) {
@@ -157,8 +157,8 @@ test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整�
   const before = await page.locator('canvas.atlas3d-canvas').elementHandle();
   for (const [hash, pose] of [
     ['#region/region-gz', 'region:region-gz'],
-    ['#route/route-arcade-market/learning', 'route:route-arcade-market'],
-    ['#scene/scene-gz-qilou', 'scene:scene-gz-qilou'],
+    ['#route/route-gz-city-life', 'route:route-gz-city-life'],
+    ['#scene/scene-gz-xiguan', 'scene:scene-gz-xiguan'],
   ]) {
     await page.goto(APP + hash);
     await waitPose(page, pose);
@@ -198,8 +198,8 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
   });
   /* 等记录器真的跑起来再切路由，保证「新位姿的第一帧」落在记录区间内 */
   await page.waitForFunction(() => window.__rec && window.__rec.length >= 3, null, { timeout: 15000 });
-  await page.evaluate(() => { window.location.hash = '#scene/scene-gz-qilou'; });
-  await waitPose(page, 'scene:scene-gz-qilou');
+  await page.evaluate(() => { window.location.hash = '#scene/scene-gz-xiguan'; });
+  await waitPose(page, 'scene:scene-gz-xiguan');
   /* 等镜头稳定：新位姿已入帧，且连续三帧数值一致 */
   await page.waitForFunction(
     (want) => {
@@ -213,11 +213,11 @@ test('减少动效：切换路由时镜头立即到位，不做飞行动画', as
       const n = r.length;
       return r[n - 1].pose === want && same(r[n - 1], r[n - 2]) && same(r[n - 2], r[n - 3]);
     },
-    'scene:scene-gz-qilou',
+    'scene:scene-gz-xiguan',
     { timeout: 15000 },
   );
   const rec = await page.evaluate(() => window.__rec);
-  const first = rec.findIndex((s) => s.pose === 'scene:scene-gz-qilou');
+  const first = rec.findIndex((s) => s.pose === 'scene:scene-gz-xiguan');
   expect(first, '应记录到新位姿的帧').toBeGreaterThanOrEqual(3);
   const settled = rec[rec.length - 1];
   /* 第一帧就是最终位姿（没有过渡帧）→ 镜头立即到位 */
@@ -232,16 +232,15 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
   /* 基线：没探索过的城市地块高度为 1 */
   expect(await page.evaluate(() => window.__atlas3dCityHeight('广州'))).toBeCloseTo(1, 2);
 
-  /* 写入本机进度：广州三站完成 + 一条路线完成（不新增存储键，读现有 localStorage） */
+  /* 写入本机进度：广州图文两站完成 + 一条路线完成（不新增存储键，读现有 localStorage） */
   await page.evaluate(() => {
     localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-gz-qilou': { done: true, at: '2026-11-04T10:00:00.000Z' },
       'scene-gz-xiguan': { done: true, at: '2026-11-04T10:05:00.000Z' },
       'scene-gz-street': { done: true, at: '2026-11-04T10:10:00.000Z' },
       'scene-cz-yingge-role': { done: true, at: '2026-11-04T10:15:00.000Z' },
       'scene-cz-yingge-team': { done: true, at: '2026-11-04T10:20:00.000Z' },
     }));
-    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-arcade-market': '2026-11-04T10:25:00.000Z' }));
+    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-gz-city-life': '2026-11-04T10:25:00.000Z' }));
   });
   await page.reload({ waitUntil: 'load' });
   await wait3D(page);
@@ -260,7 +259,7 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
   expect(await page.evaluate(() => window.__atlas3dCityHeight('深圳'))).toBeCloseTo(1, 2);
 
   /* 路线页：该路线已完成 → 光带整条亮起 */
-  await page.evaluate(() => { location.hash = '#route/route-arcade-market/learning'; });
+  await page.evaluate(() => { location.hash = '#route/route-gz-city-life'; });
   await page.waitForFunction(
     () => window.__atlas3dRouteGlow && window.__atlas3dRouteGlow() === true,
     null,

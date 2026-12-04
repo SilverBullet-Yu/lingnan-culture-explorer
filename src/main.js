@@ -171,7 +171,7 @@ function askQA(question){
     box.className='qa-result warn';
     /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
     var back=scene(id)?'#scene/'+esc(id):'#route';
-    box.innerHTML='<b>当前内容暂未覆盖</b><p>这个问题还没有审核过的答案。可以回到上方场景图文卡，或换一个与场景有关的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
+    box.innerHTML='<b>当前内容暂未覆盖</b><p>知识库还没有这道问题的审核答案。请回看场景图文，或试着问一个更具体的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
   }
 }
 
@@ -221,7 +221,7 @@ function render(){
   if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
   if(state.data)syncYinggeBridge();
   if(!state.data){
-    app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
+    app.innerHTML='<div class="empty">正在载入地图和学习路线…</div>';
     app.setAttribute('aria-busy','true');
     syncAtlas3D(p[0],p[1]);
     syncNav(p[0]);

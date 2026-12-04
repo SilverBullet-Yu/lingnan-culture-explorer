@@ -30,6 +30,7 @@ body.is-immersive-home>main:has(.immersive-home){position:relative;width:100%;ma
 .immersive-home .atlas3d-label {pointer-events:none}
 .immersive-home .atlas-fallback {height:auto;max-height:100%;overflow:auto}
 .immersive-home .n-dir:focus-visible,.immersive-home .n-note a:focus-visible {outline:2px solid #365a43;outline-offset:3px}
+.immersive-home .n-note-extra:not([hidden]) {display:flex;align-items:center;justify-content:flex-end;min-height:44px;border-top:1px solid #d8dcca;margin-top:4px}
 .immersive-home #atlas-heading:focus:not(:focus-visible) {outline:none}
 .immersive-home .n-tools output {align-self:center}
 @media(max-width:700px){
@@ -59,4 +60,16 @@ body.is-immersive-home>main:has(.immersive-home){position:relative;width:100%;ma
 .immersive-home .atlas-fallback .n-marker::after,.immersive-home .atlas-fallback .n-pin-dot {display:none}
 .immersive-home .atlas-fallback .n-mark-label {translate:none;padding:0;border:0;background:none;box-shadow:none;font-size:inherit}
 
-.n-ink .n-learning-entry{display:inline-block;pointer-events:auto;margin-top:10px;padding:6px 13px;border-radius:4px;background:#315645;color:#fff9eb;font-size:13px;font-weight:700;text-decoration:none}.n-learning-entry:focus-visible{outline:3px solid #9c4b37;outline-offset:3px}
+
+
+/* 首页纸图按正式看样的 478:362 图版居中，选站复用 44px 热区。 */
+.immersive-home .home-paper-map{display:block;width:100%;height:100%;overflow:visible}
+.home-paper-labels{pointer-events:none}
+.home-paper-labels text{font-size:var(--paper-label-size,7px);font-weight:700;fill:#263a2f;text-anchor:middle;stroke:#f9f6e9;stroke-width:1.45;vector-effect:non-scaling-stroke;paint-order:stroke;stroke-linejoin:round}
+.home-paper-labels line{stroke:#665a4b;stroke-width:.75}
+.immersive-home .home-paper-map~.n-markers .n-marker::after{display:none}
+.immersive-home .home-paper-map~.n-markers .n-pin-dot{display:block;position:absolute;bottom:-6px;left:50%;translate:calc(-50% + var(--dot-x,0px)) var(--dot-y,0px);width:12px;height:12px;border:2px solid #faf9f1;border-radius:50%;background:#245b4d;box-shadow:0 0 0 1px #245b4d70}
+.immersive-home .home-paper-map~.n-markers .n-marker[data-code="445200"] .n-pin-dot{background:#895d27;box-shadow:0 0 0 1px #895d2770}
+.immersive-home .home-paper-map~.n-markers .n-marker[aria-pressed=true] .n-pin-dot{background:var(--red-n);box-shadow:0 0 0 3px #9c4b3752}
+@media(min-width:701px){.immersive-home .replica-wrap{bottom:110px}.immersive-home .home-paper-map~.n-markers .n-mark-label{translate:var(--paper-tag-offset,none)}}
+@media(max-width:700px){.immersive-home .replica-wrap{left:12px;right:12px}}

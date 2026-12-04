@@ -85,7 +85,9 @@ test('整合链路：潮汕入口 → 全屏内嵌英歌 → 主题/存储隔离
   await expect(page.locator(FRAME)).toHaveCount(0);
   await expect(page.locator('header')).toBeHidden();
   await expect(page.locator('.immersive-home #atlas-heading')).toHaveText('岭南游纪');
-  await expect(page.locator('.immersive-home .atlas-region')).toHaveCount(23);
+  const paper = page.locator('.immersive-home .home-paper-map');
+  await expect(paper).toBeVisible();
+  await expect(paper.locator('text[data-city]')).toHaveCount(23);
   expect(await lingnanKeys(page)).toEqual(before);
 
   /* 内嵌资源全部加载成功，全链路无未捕获异常 */

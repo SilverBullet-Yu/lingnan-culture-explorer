@@ -18,11 +18,11 @@ for (const [width,height] of [[1440,900],[390,844]]) {
   test('沉浸首页地名、目录和工具均落在首屏 '+width, async ({ page }) => {
     await page.setViewportSize({width,height});
     await page.goto('/');
-    const map=page.locator('#replica-map');
-    await expect(map.locator('canvas')).toBeVisible({timeout:30000});
-    await expect.poll(()=>page.evaluate(()=>window.__atlas3dInfo?.().surfaceOnly)).toBe(true);
-    await expect(map.locator('.atlas3d-label')).toHaveCount(23);
-    for(const e of [page.locator('#atlas-heading'),page.locator('.n-dir'),page.locator('.n-tools'),map.locator('.atlas3d-label').filter({hasText:/^香港$|^澳门$/})]){
+    const map=page.locator('.home-paper-map');
+    await expect(map).toBeVisible({timeout:10000});
+    const labels=map.locator('text[data-city]');
+    await expect(labels).toHaveCount(23);
+    for(const e of [page.locator('#atlas-heading'),page.locator('.n-dir'),page.locator('.n-tools'),labels.filter({hasText:/^香港$|^澳门$/})]){
       for(const el of await e.all()){
         const b=await el.boundingBox();
         expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.width).toBeLessThanOrEqual(width);
@@ -33,14 +33,18 @@ for (const [width,height] of [[1440,900],[390,844]]) {
   });
 }
 
-test('路线列表与广州详情共用卡片，保留各自的状态和场景数量', async ({ page }) => {
+test('图文路线列表保留进度，广州分类可进入西关茶楼图文详情', async ({ page }) => {
   await page.goto('/?map=svg#route');
   await page.locator('details.field-catalog summary').click();
-  const list = page.getByRole('link', { name: /骑楼与市井.*未开始/ });
-  await expect(list).toContainText('0/3');
+  const list = page.getByRole('link', { name: /西关生活手记.*未开始/ });
+  await expect(list).toContainText('场景 0/2');
   await expect(list).toHaveClass(/route-card/);
+  await expect(list).toHaveAttribute('href', '#route/route-gz-city-life');
   await page.goto('/?map=svg#region/region-gz');
-  const region = page.getByRole('link', { name: /骑楼与市井.*进入路线/ });
-  await expect(region).toContainText('3 个广州场景');
-  await expect(region).toHaveAttribute('href', '#route/route-arcade-market/learning');
+  const region = page.getByRole('link', { name: /进入西关生活手记/ });
+  await expect(region).toHaveAttribute('href', '#route/route-gz-city-life');
+  await region.click();
+  await page.getByRole('link', { name: '开始第一站' }).click();
+  await expect(page.locator('.navigator a')).toHaveCount(2);
+  await expect(page.locator('.crumb2 a').last()).toHaveAttribute('href', '#route/route-gz-city-life');
 });

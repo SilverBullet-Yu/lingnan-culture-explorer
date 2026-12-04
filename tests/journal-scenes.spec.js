@@ -74,7 +74,7 @@ test('正式控件各就各位且唯一，不重复也不缺失', async ({ page 
 
 test('理解动作、读音与释义取自正式种子数据，不是预览示例', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-gz-street');
-  await expect(page.locator('#scene-interaction .q')).toHaveText('关于恩宁路街区的变化，下面哪一句是材料里可以核实的事实，而不是个人感受？');
+  await expect(page.locator('#scene-interaction .q')).toHaveText('对照图文，哪句话能用资料核实，而不是个人评价？');
   await expect(page.locator('#scene-interaction [data-understanding="0"]')).toHaveText(/修旧如旧/);
   await expect(page.locator('#task-card .option').first()).toHaveText('拆掉老骑楼，整体重建商业街');
   await expect(page.locator('#task-card .option').nth(1)).toHaveText(/修旧如旧/);

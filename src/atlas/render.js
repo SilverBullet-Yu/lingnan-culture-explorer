@@ -7,6 +7,7 @@ import { ATLAS_STICKERS, ATLAS_TERRITORIES, CITY_LABEL_OFFSETS, TERRITORY_OFFSET
 import { allFeatures, createProjection, featureProfile, ringsTextToPaths, topPath, wallsPath } from './geo.js';
 import { esc, state } from '../store.js';
 import mapDefault from '../generated/map-default.json';
+import { mountHomePaper } from './home-paper.js';
 
 var activeObserver=null;
 /* 城市名统一放在顶层图层并做避让：标签不再嵌在各自区块里，避免被相邻区块盖住；
@@ -39,15 +40,13 @@ function legendRows() {
 export function atlasMarkup({ immersive=false, heading='', markers='', overlays='' }={}) {
   if (immersive) return '<section class="replica-atlas immersive-home" aria-labelledby="atlas-heading">'+heading+overlays+
     '<div class="replica-wrap"><div class="atlas-stage" id="replica-map">'+
-    '<div id="atlas3d-slot" class="atlas3d-slot"></div><div id="replica-stickers" hidden></div>'+markers+
-    '<div id="atlas-hover-label" aria-hidden="true" hidden>'+MAP_HELP+'</div></div></div>'+
+    markers+'</div></div>'+
     '<div class="n-tools" role="group" aria-label="地图控制">'+
-    '<span id="atlas-view-name" class="sr-only">立体漫游</span>'+
+    '<span id="atlas-view-name" class="sr-only">纸本总览</span>'+
     '<button type="button" data-map-action="zoom-out" aria-label="缩小地图">−</button><output id="atlas-zoom" aria-label="地图缩放比例">100%</output>'+
     '<button type="button" data-map-action="zoom-in" aria-label="放大地图">+</button><button type="button" data-map-action="reset" aria-label="重置地图视角">复位</button>'+
     '<button type="button" class="n-more" aria-expanded="false" aria-controls="home-views">视角</button><div class="n-extra" id="home-views" hidden>'+
-    '<button type="button" data-map-action="rotate-left" aria-label="地图向左旋转">↶</button><button type="button" data-map-action="rotate-right" aria-label="地图向右旋转">↷</button>'+
-    '<button type="button" data-map-action="tilt" aria-pressed="true">立体视角</button></div></div>'+
+    '<button type="button" data-map-action="rotate-left" aria-label="地图向左旋转">↶</button><button type="button" data-map-action="rotate-right" aria-label="地图向右旋转">↷</button></div></div>'+
     '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>';
   return [
     '<section class="replica-atlas atlas-dimensional" aria-labelledby="atlas-heading">',
@@ -87,7 +86,11 @@ export function mountAtlas() {
   disposeAtlas();
   /* F-02：首屏默认路径（预计算数据加载 + SVG 构建）整体兜底，失败时不白屏，切换为容器内等价列表 */
   try {
-    mountDefaultAtlas(stage);
+    if (stage.closest('.immersive-home')) {
+      activeObserver = mountHomePaper(stage, () => fallbackView(stage, '地图加载失败，已自动切换为列表视图'));
+    } else {
+      mountDefaultAtlas(stage);
+    }
   } catch (error) {
     fallbackView(stage, '地图加载失败，已自动切换为列表视图');
   }
@@ -139,14 +142,13 @@ function fallbackView(stage, message) {
 
 /* 首屏默认路径：预计算数据 + SVG 构建，由 mountAtlas 兜底调用 */
 function mountDefaultAtlas(stage) {
-  const immersive = !!stage.closest('.immersive-home');
   const namespace = 'http://www.w3.org/2000/svg';
   const markers = document.getElementById('replica-stickers');
   const view = Object.assign({}, mapDefault.view);
   let source = defaultSource();
   let topoData = null;
   let leaderLayer;
-  const svg = makeSvg('svg', { viewBox: VIEWBOX, class: 'atlas-svg', role: 'group', 'aria-label': (immersive ? '粤港澳文化地图，含广东21市、香港与澳门' : '粤港澳立体交互地图，含广东21市、香港与澳门') });
+  const svg = makeSvg('svg', { viewBox: VIEWBOX, class: 'atlas-svg', role: 'group', 'aria-label': '粤港澳立体交互地图，含广东21市、香港与澳门' });
   stage.prepend(svg);
 
   function makeSvg(tag, attributes, text) {
@@ -204,7 +206,7 @@ function mountDefaultAtlas(stage) {
         return {
           code: profile.code, name: profile.name, color: profile.color, dark: profile.dark,
           top: topPath(feature, project), walls: wallsPath(feature, project, depth),
-          label: profile.isTerritory && !immersive ? null : { x: center[0] + offset[0], y: center[1] + offset[1], text: profile.name }
+          label: profile.isTerritory ? null : { x: center[0] + offset[0], y: center[1] + offset[1], text: profile.name }
         };
       }),
       stickerPoints: ATLAS_STICKERS.map(function (sticker) { return project(sticker.coord); }),
@@ -269,19 +271,13 @@ function mountDefaultAtlas(stage) {
     const labelLayer = makeSvg('g', { class: 'atlas-label-layer', 'pointer-events': 'none', 'aria-hidden': 'true' });
     labelNodes = [];
     source.features.forEach(function (feature) {
-      let label = feature.label;
-      if (immersive && ATLAS_TERRITORIES[feature.code]) {
-        const [x,y]=source.anchors[feature.code], macau=String(feature.code)==='820000';
-        label={x:x+(macau?33:12),y:y+(macau?24:3),text:ATLAS_TERRITORIES[feature.code].name};
-        if(macau)leaderLayer.append(makeSvg('path',{ d:'M'+x+','+y+'L'+(x+24)+','+(y+20), fill:'none', stroke:'#5e6d62', 'stroke-width':1.3, 'vector-effect':'non-scaling-stroke' }));
-      }
+      const label = feature.label;
       if (!label) return;
       const text = makeSvg('text', { x: label.x, y: label.y, class: 'atlas-city-label' + (mapEntryFor(feature.code) ? '' : ' is-unavailable') }, label.text);
       labelLayer.append(text);
       labelNodes.push({ el: text, code: feature.code });
     });
-    if (immersive) svg.replaceChildren(defs, tops, leaderLayer, labelLayer);
-    else svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer, labelLayer);
+    svg.replaceChildren(defs, background, shadow, floor, sides, tops, leaderLayer, labelLayer);
     placeMarkers();
     updateControls();
   }
@@ -357,17 +353,6 @@ function mountDefaultAtlas(stage) {
     function screenPoint(xy) {
       const point = new DOMPoint(xy[0], xy[1]).matrixTransform(matrix);
       return [point.x - rectangle.left, point.y - rectangle.top];
-    }
-    if(immersive){
-      if(stage.classList.contains('atlas3d-mode'))return;
-      const points={};
-      for(const n of labelNodes){
-        if(n.code===440100||n.code===445200||n.code==='440100'||n.code==='445200'){
-          points[n.code]=screenPoint([+n.el.getAttribute('x'),+n.el.getAttribute('y')]);
-        }
-      }
-      stage.dispatchEvent(new CustomEvent('atlas:layout',{detail:{points,labels:labelNodes.map(n=>n.el),north:source.compassAngle}}));
-      return;
     }
     ATLAS_STICKERS.forEach(function (sticker, index) {
       const point = screenPoint(source.stickerPoints[index]);

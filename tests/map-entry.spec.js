@@ -57,7 +57,7 @@ test('首页本机数据说明可展开，确认后回到其他页面不重复�
   await page.goto('/?map=svg');
   const info = page.getByRole('button', { name: '学习记录仅存本机' });
   await info.click();
-  await expect(page.locator('#home-privacy').getByText(/两者都不上传/)).toBeVisible();
+  await expect(page.locator('#home-privacy').getByText(/都不会上传/)).toBeVisible();
   await page.getByRole('button', { name: '知道了' }).click();
   await expect(info).toHaveAttribute('aria-expanded', 'false');
   await page.goto('/?map=svg#topics');

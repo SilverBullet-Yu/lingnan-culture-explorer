@@ -1,8 +1,31 @@
-/* 广州默认进入地区观察；完整学习仍沿用原路线 ID 和记录。 */
-export const arcadeRouteId = 'route-arcade-market';
-export const arcadeOverviewHash = '#route/' + arcadeRouteId;
-export const guangzhouRegionHash = '#region/region-gz';
+/* 广州建筑观察与旧课深链共用的入口；新站点 ID 不复用旧路线记录。 */
+export const guangzhouRegionId = 'region-gz';
+export const regionHash = id => '#region/' + encodeURIComponent(id);
+export const guangzhouRegionHash = regionHash(guangzhouRegionId);
+export const architectureRouteId = 'route-gz-architecture';
+export const architectureRouteHash = '#route/' + architectureRouteId;
+export const cityLifeRouteId = 'route-gz-city-life';
+export const retiredSceneId = 'scene-gz-qilou';
+export const retiredRouteId = 'route-arcade-market';
+export const retiredPhraseId = 'phrase-yue-09';
 
-export function routeLearningHash(id){
-  return '#route/' + encodeURIComponent(id) + (id===arcadeRouteId?'/learning':'');
+export const architectureStops = [
+  { id:'arcade-typical', title:'恩宁路 142、140 号骑楼', kind:'街道空间', question:'沿廊观察：左 142 号、右 140 号，柱列和后退的铺面怎样连成连续廊道？', cover:'architecture/arcade-enning-142-140/cover.webp' },
+  { id:'chen-clan-entrance-hall', title:'陈家祠正门厅', kind:'单体入口', question:'旋转并拆解模型：区分前檐石柱、屋面和山墙，再看它们如何组织门厅入口。', cover:'architecture/chen-clan-entrance-hall/assembled.png' },
+];
+export const architectureTitle = '建筑与街巷';
+export const buildingHash = id => '#building/' + encodeURIComponent(id);
+export const observationId = id => architectureRouteId + ':' + id;
+export function routeLearningHash(id){return '#route/' + encodeURIComponent(id);}
+export function replacementHash(hash){
+  const parts=hash.slice(1).split('/');
+  if(parts[0]==='scene'&&parts[1]===retiredSceneId)return architectureRouteHash;
+  if(parts[0]==='route'&&parts[1]===retiredRouteId)return parts.length===2?guangzhouRegionHash:architectureRouteHash;
+  return hash;
+}
+export function retiredRecordLabel(id){
+  if(id===retiredRouteId)return '已归档 · 原广州路线';
+  if(id===retiredSceneId||id==='card:'+retiredSceneId)return '已归档 · 原广州场景';
+  if(id===retiredPhraseId)return '已归档 · 原广州方言表达';
+  return '';
 }

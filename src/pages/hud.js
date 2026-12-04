@@ -1,20 +1,21 @@
 import '../styles/hud.css';
 import { state, isDone, routes, scene, routeForScene, esc } from '../store.js';
-import { architectureStops, architectureRouteHash, architectureRouteId, architectureTitle, buildingHash, observationId } from '../route-links.js';
+import { architectureStops, architectureRouteHash, architectureRouteId, architectureTitle, buildingHash, guangzhouRegionId, observationId } from '../route-links.js';
 
 let mounted = false;
 let drawerOpen = false;
+let drawerTrigger = null;
 
 function allTrackableStops() {
   const list = [];
   architectureStops.forEach(s => {
-    list.push({ id: observationId(s.id), title: s.title, hash: buildingHash(s.id), routeId: architectureRouteId });
+    list.push({ id: observationId(s.id), title: s.title, hash: buildingHash(s.id), regionId: guangzhouRegionId });
   });
   routes().forEach(r => {
     (r.scene_ids || []).forEach(sid => {
       const s = scene(sid);
       if (s && !list.some(x => x.id === sid)) {
-        list.push({ id: sid, title: s.title, hash: '#scene/' + sid, routeId: r.id });
+        list.push({ id: sid, title: s.title, hash: '#scene/' + sid, regionId: s.region_id });
       }
     });
   });
@@ -36,12 +37,12 @@ function ensureMount() {
   wrap.id = 'lingnan-hud-root';
   wrap.innerHTML =
     '<div class="lingnan-hud" role="navigation" aria-label="常驻探索栏">'
-    + '<div class="lh-left"><a class="lh-btn" id="lh-back-map" href="#home" hidden>← 文化地图</a><a class="lh-brand" href="#home"><span class="lh-stamp" aria-hidden="true">岭</span><span>岭南游纪</span></a></div>'
+    + '<div class="lh-left"><a class="lh-btn" id="lh-back-map" href="#home" hidden>← 文化地图</a><a class="lh-brand" href="#home" aria-label="岭南游纪 · 文化地图"><span class="lh-stamp" aria-hidden="true">岭</span><span>岭南游纪</span></a></div>'
     + '<div class="lh-progress" id="lh-progress" aria-live="polite"></div>'
     + '<button type="button" class="lh-profile" id="lh-profile-btn" aria-expanded="false" aria-controls="lh-drawer"><span class="lh-seal" aria-hidden="true">记</span><span>个人中心</span><span class="lh-count" id="lh-profile-count">0/0</span></button>'
     + '</div>'
     + '<div class="lh-backdrop" id="lh-backdrop"></div>'
-    + '<aside class="lh-drawer" id="lh-drawer" aria-label="个人中心">'
+    + '<aside class="lh-drawer" id="lh-drawer" role="dialog" aria-modal="true" aria-label="个人中心" inert>'
     + '<div class="lh-dhead"><div><p class="lh-kicker">我的田野手记</p><h2>个人中心</h2></div><button type="button" class="lh-btn" id="lh-drawer-close" style="height:34px;padding:0 12px">关闭</button></div>'
     + '<div class="lh-dbody" id="lh-dbody"></div>'
     + '<div class="lh-dfoot"><span>学习记录仅存本机浏览器</span><a href="#me" id="lh-full-me" style="color:#2e4d3d;font-weight:700">完整记录与导出 →</a></div>'
@@ -51,12 +52,28 @@ function ensureMount() {
   document.getElementById('lh-profile-btn').onclick = () => setDrawer(!drawerOpen);
   document.getElementById('lh-drawer-close').onclick = () => setDrawer(false);
   document.getElementById('lh-backdrop').onclick = () => setDrawer(false);
-  document.getElementById('lh-full-me').onclick = () => setDrawer(false);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawerOpen) { setDrawer(false); document.getElementById('lh-profile-btn')?.focus(); } });
+  document.getElementById('lh-full-me').onclick = e => setDrawer(false, e.currentTarget.hash === location.hash);
+  document.addEventListener('keydown', e => {
+    if (!drawerOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setDrawer(false);
+    } else if (e.key === 'Tab') {
+      const items = wrap.querySelectorAll('.lh-drawer button:not([disabled]), .lh-drawer a[href]');
+      const first = items[0];
+      const last = items[items.length - 1];
+      const inside = wrap.querySelector('.lh-drawer').contains(document.activeElement);
+      if (!inside || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    }
+  });
 }
 
-function setDrawer(open) {
-  drawerOpen = !!open;
+function setDrawer(open, restoreFocus = true) {
+  if (open === drawerOpen) return;
+  drawerOpen = open;
   const drawer = document.getElementById('lh-drawer');
   const backdrop = document.getElementById('lh-backdrop');
   const btn = document.getElementById('lh-profile-btn');
@@ -64,7 +81,15 @@ function setDrawer(open) {
   drawer.classList.toggle('open', drawerOpen);
   backdrop.classList.toggle('open', drawerOpen);
   btn.setAttribute('aria-expanded', String(drawerOpen));
-  if (drawerOpen) renderDrawer();
+  drawer.inert = !drawerOpen;
+  if (drawerOpen) {
+    drawerTrigger = document.activeElement;
+    renderDrawer();
+    document.getElementById('lh-drawer-close').focus({ preventScroll: true });
+  } else {
+    if (restoreFocus) (drawerTrigger?.isConnected ? drawerTrigger : btn).focus({ preventScroll: true });
+    drawerTrigger = null;
+  }
 }
 
 function renderDrawer() {
@@ -105,7 +130,7 @@ function renderDrawer() {
     + '<div><p class="lh-kicker">探索足迹追踪</p><div class="lh-list">' + traceRows + '</div></div>'
     + (planned ? '<div><p class="lh-kicker">筹备中地区</p><div class="lh-chips">' + planned + '</div></div>' : '');
 
-  body.querySelectorAll('a').forEach(a => { a.onclick = () => setDrawer(false); });
+  body.querySelectorAll('a').forEach(a => { a.onclick = () => setDrawer(false, a.hash === location.hash); });
 }
 
 export function syncHud(routeName, param) {
@@ -149,15 +174,28 @@ export function syncHud(routeName, param) {
       const done = isDone(item.id);
       const active = item.id === activeStopId;
       return (i > 0 ? '<span class="lh-line" aria-hidden="true"></span>' : '')
-        + '<a class="lh-step' + (done ? ' is-done' : '') + (active ? ' is-active' : '') + '" href="' + esc(item.hash) + '"><span class="lh-dot">' + (done ? '✓' : (i + 1)) + '</span><span>' + esc(item.title) + '</span></a>';
+        + '<a class="lh-step' + (done ? ' is-done' : '') + (active ? ' is-active' : '') + '"' + (active ? ' aria-current="step"' : '') + ' href="' + esc(item.hash) + '"><span class="lh-dot">' + (done ? '✓' : (i + 1)) + '</span><span>' + esc(item.title) + '</span></a>';
     }).join('');
     progBox.innerHTML = '<div class="lh-steps"><a class="lh-route-name" href="' + esc(activeRoute.hash) + '">' + esc(activeRoute.name) + '</a>' + nodes + '</div>';
+    progBox.scrollLeft = 0;
+    const current = progBox.querySelector('.is-active');
+    if (current && progBox.scrollWidth > progBox.clientWidth) {
+      progBox.scrollLeft = Math.max(0, current.getBoundingClientRect().right - progBox.getBoundingClientRect().right + 8);
+    }
   } else {
-    const nextStop = stops.find(s => !isDone(s.id));
+    const isRegion = routeName === 'region';
+    const scopedStops = isRegion ? stops.filter(s => s.regionId === param) : stops;
+    const count = isRegion ? scopedStops.filter(s => isDone(s.id)).length : doneCount;
+    const size = scopedStops.length;
+    const percent = isRegion ? (size ? Math.round(count / size * 100) : 0) : pct;
+    const showGlobalResume = routeName === 'home' || routeName === 'me';
+    const nextStop = (isRegion || showGlobalResume) && scopedStops.find(s => !isDone(s.id));
     const contHtml = nextStop
       ? '<a class="lh-continue" href="' + esc(nextStop.hash) + '">继续：' + esc(nextStop.title.split('：')[0]) + ' →</a>'
-      : '<button type="button" class="lh-continue" id="lh-open-done">已全部点亮 · 查看成果 →</button>';
-    progBox.innerHTML = '<div class="lh-global"><strong>总进度 ' + doneCount + '/' + total + '</strong><div class="lh-track"><div class="lh-fill" style="width:' + pct + '%"></div></div><span>' + pct + '%</span>' + contHtml + '</div>';
+      : isRegion ? '<span>' + (size ? '本区站点已走完' : '本区暂无开放站点') + '</span>'
+      : showGlobalResume ? '<button type="button" class="lh-continue" id="lh-open-done">已全部点亮 · 查看成果 →</button>' : '';
+    progBox.innerHTML = '<div class="lh-global"><strong>' + (isRegion ? '本区站点 ' : '总进度 ') + count + '/' + size + '</strong><div class="lh-track"><div class="lh-fill" style="width:' + percent + '%"></div></div><span>' + percent + '%</span>' + contHtml + '</div>';
+    progBox.scrollLeft = 0;
     const doneBtn = document.getElementById('lh-open-done');
     if (doneBtn) doneBtn.onclick = () => setDrawer(true);
   }

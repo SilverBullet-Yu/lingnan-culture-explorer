@@ -1,4 +1,4 @@
-/* 桌面手记：来自已确认的 desktop-route-journal 预览；所有规则仅作用于正式手记容器。 */
+/* 手记页头和页脚跨屏复用；桌面专用正文规则仍只作用于 .jdesk。 */
 .jdesk * {box-sizing:border-box}
 body:has(.jdesk) {margin:0;font:16px/1.5 'Microsoft YaHei','PingFang SC',sans-serif;background:radial-gradient(ellipse at 52% 36%,#f6f5e8b3,transparent 72%),repeating-linear-gradient(90deg,#566d4c14 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,#566d4c14 0 1px,transparent 1px 56px),#eaeedf;min-height:100vh}
 .jdesk a, .jdesk button, .jdesk summary {color:inherit;font:inherit}
@@ -7,16 +7,17 @@ body:has(.jdesk) {margin:0;font:16px/1.5 'Microsoft YaHei','PingFang SC',sans-se
 .jdesk a:focus-visible, .jdesk button:focus-visible, .jdesk summary:focus-visible {outline:3px solid #913f30;outline-offset:3px}
 .jdesk [hidden] {display:none!important}
 .jdesk {max-width:1600px;margin:auto;padding:30px clamp(30px,3.25vw,62px) 18px}
-.jdesk .jtop, .jdesk .controls, .jdesk .brand, .jdesk .foliohead, .jdesk .actionline, .jdesk .tagrow, .jdesk .jfoot {display:flex;align-items:center;justify-content:space-between;gap:16px}
-.jdesk .brand {justify-content:flex-start;gap:10px;font-weight:700;letter-spacing:.09em}
-.jdesk .brand b {background:#913f30;color:#fff7e9;display:grid;place-items:center;width:31px;height:31px;font:700 20px KaiTi,serif;border-radius:2px}
-.jdesk .brand i {height:13px;border-left:1px solid #819680}
-.jdesk .controls {gap:10px}
-.jdesk .paperbtn {display:block;background:#fbf8eb;border:1px solid #a8b39c;border-radius:3px;padding:10px 15px;font-weight:700;box-shadow:0 3px 7px #304e2d12}
-.jdesk details {position:relative}
-.jdesk summary {list-style:none}
-.jdesk summary::-webkit-details-marker {display:none}
-.jdesk .jtop nav {position:absolute;z-index:8;right:0;min-width:145px;background:#fbf8eb;padding:7px 12px;border:1px solid #a8b39c;box-shadow:0 5px 12px #233d301c}
+body.has-lingnan-hud .jdesk {padding-top: clamp(12px, 2vw, 24px)}
+.journal-shell .jtop, .journal-shell .controls, .journal-shell .brand, .jdesk .foliohead, .jdesk .actionline, .jdesk .tagrow, .journal-shell .jfoot {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.journal-shell .brand {justify-content:flex-start;gap:10px;font-weight:700;letter-spacing:.09em}
+.journal-shell .brand b {background:#913f30;color:#fff7e9;display:grid;place-items:center;width:31px;height:31px;font:700 20px KaiTi,serif;border-radius:2px}
+.journal-shell .brand i {height:13px;border-left:1px solid #819680}
+.journal-shell .controls {gap:10px}
+.journal-shell .paperbtn {display:block;background:#fbf8eb;border:1px solid #a8b39c;border-radius:3px;padding:10px 15px;font-weight:700;box-shadow:0 3px 7px #304e2d12}
+.jdesk details,.journal-shell .jtop details {position:relative}
+.jdesk summary,.journal-shell .jtop summary {list-style:none}
+.jdesk summary::-webkit-details-marker,.journal-shell .jtop summary::-webkit-details-marker {display:none}
+.journal-shell .jtop nav {position:absolute;z-index:8;right:0;min-width:145px;background:#fbf8eb;padding:7px 12px;border:1px solid #a8b39c;box-shadow:0 5px 12px #233d301c}
 .jdesk .jtop nav a {display:block;padding:8px;border-bottom:1px solid #d6d9c7}
 .jdesk .jtop nav [aria-current], .jdesk .here {color:#913f30;font-weight:700}
 .jdesk .hero {position:relative;display:flex;align-items:center;justify-content:space-between;margin:20px 0 18px;border-bottom:1px solid #899d86;padding:4px 0 16px;min-height:135px}
@@ -73,9 +74,9 @@ body:has(.jdesk) {margin:0;font:16px/1.5 'Microsoft YaHei','PingFang SC',sans-se
 .jdesk .records {display:flex;gap:30px;align-items:center;border-block:1px solid #aab69f;margin:20px 0 0;padding:14px 0;color:#526657;font-size:15px}
 .jdesk .records b {color:#293f33}
 .jdesk .records a {text-decoration:underline;margin-left:auto}
-.jdesk .jfoot {margin-top:18px;border-top:1px solid #a8b39c;padding-top:10px;color:#56685b;font-size:12px}
-.jdesk .tabs {display:flex;gap:18px}
-.jdesk .tabs a:hover {text-decoration:underline}
+.journal-shell .jfoot {margin-top:18px;border-top:1px solid #a8b39c;padding-top:10px;color:#56685b;font-size:12px}
+.journal-shell .tabs {display:flex;gap:18px}
+.journal-shell .tabs a:hover {text-decoration:underline}
 .jdesk .compare {font-size:12px;color:#526657;text-decoration:underline}
 .jdesk .crumb2 {display:flex;gap:12px;align-items:center;margin:22px 0 12px;color:#526657;font-size:13px}
 .jdesk .crumb2 a {text-decoration:underline;text-underline-offset:4px}
@@ -133,13 +134,24 @@ body:has(.jdesk) {margin:0;font:16px/1.5 'Microsoft YaHei','PingFang SC',sans-se
 .jdesk .msg {margin-left:8px}
 .jdesk .sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .jdesk button:disabled {cursor:default;opacity:.7}
-body:has(.jdesk)>header, body:has(.jdesk)>footer{display:none}
+body:has(.journal-shell)>header, body:has(.journal-shell)>footer{display:none}
 body:has(.jdesk)>main{max-width:none;width:100%;padding:0;margin:0}
-body:has(.jdesk) .atlas3d-host.is-ambient{visibility:hidden}
+body:has(.journal-shell) .atlas3d-host.is-ambient{visibility:hidden}
 .jdesk{color:#283c32;letter-spacing:normal;line-height:1.5;--ink:#283c32;--muted:#4e6254;--card:#fbf8eb;--line:#a8b39c;--line-strong:#8e9d87;--accent:#2e4d3d;--r-card:2px;--r-btn:2px}
-.jdesk .jtop{position:relative;z-index:4;background:none;box-shadow:none;border:0;height:auto;padding:0;backdrop-filter:none}
-.jdesk .jtop .brand{box-shadow:none;background:transparent;padding:0}.jdesk .jtop .brand b{margin:0}
-.jdesk .jtop nav{display:block;top:calc(100% + 5px);z-index:8}.jdesk .jtop nav a,.jdesk .jtop nav button{width:100%;text-align:left;margin:0;border-radius:0}.jdesk .jtop nav button{background:none;border:0;padding:8px}
+.journal-shell .jtop{position:relative;z-index:4;background:none;box-shadow:none;border:0;height:auto;padding:0;backdrop-filter:none}
+.journal-shell .jtop .brand{box-shadow:none;background:transparent;padding:0}.journal-shell .jtop .brand b{margin:0}
+.journal-shell .jtop nav{display:block;top:calc(100% + 5px);z-index:8}.jdesk .jtop nav a,.jdesk .jtop nav button{width:100%;text-align:left;margin:0;border-radius:0}.jdesk .jtop nav button{background:none;border:0;padding:8px}
 .jdesk .hero{display:flex;position:relative;top:auto;height:auto;min-height:135px;padding:4px 0 16px;background:none;box-shadow:none;backdrop-filter:none;z-index:auto;border:0;border-bottom:1px solid #899d86}.jdesk .hero h1:after{display:none}.jdesk .hero p{max-width:none;font-size:16px}.jdesk .hero .atlas{display:block;min-height:0;background:none;border:0;padding:0}
 .jdesk header.triphead,.jdesk header.scenehead{display:block;position:static;min-height:0;height:auto;background:transparent;backdrop-filter:none;box-shadow:none;border:0;border-bottom:1px solid #899d86;padding:5px 0 16px}.jdesk .triptitle h1{flex-shrink:0}
-.jdesk .jfoot{padding:10px 0 0;background:none}.jdesk .jfoot a{text-decoration:underline;text-underline-offset:3px}.jdesk .btn,.jdesk .mini-btn,.jdesk .option,.jdesk .card{border-radius:2px}.jdesk .btn.secondary{color:var(--ink)}.jdesk progress{accent-color:#36553f}.jdesk [hidden]{display:none!important}
+.journal-shell .jfoot{padding:10px 0 0;background:none}.journal-shell .jfoot a{text-decoration:underline;text-underline-offset:3px}.jdesk .btn,.jdesk .mini-btn,.jdesk .option,.jdesk .card{border-radius:2px}.jdesk .btn.secondary{color:var(--ink)}.jdesk progress{accent-color:#36553f}.jdesk [hidden]{display:none!important}
+
+/* 窄屏只沿用导航的纸色、印章和交互，正文保持原有响应式样式。 */
+.journal-compact .jtop{margin-bottom:18px;min-height:0;flex-wrap:nowrap;gap:8px;color:#283c32}
+.journal-compact .jtop .brand{min-width:0;max-width:none;gap:5px;font-size:13px;letter-spacing:0;flex-wrap:wrap}
+.journal-compact .jtop .brand b{width:25px;height:25px;font-size:16px}
+.journal-compact .jtop .brand i{height:10px}
+.journal-compact .controls{flex:none;gap:6px}
+.journal-compact .jtop .paperbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;font-size:12px;white-space:nowrap;color:inherit;cursor:pointer}
+.journal-compact .jtop :focus-visible{outline:2px solid #913f30;outline-offset:3px}
+.journal-compact .jfoot{flex-wrap:wrap;gap:8px}
+.journal-compact .jfoot .tabs{flex-wrap:wrap;gap:8px 12px}

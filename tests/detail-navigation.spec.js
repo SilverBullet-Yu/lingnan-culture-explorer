@@ -38,5 +38,5 @@ test('详情保留建筑、筹备状态和潮汕拓展入口', async ({ page }) 
   await expect(page.locator('.region-overview a[href="#route/route-yingge-before"]')).toBeVisible();
   await page.goto('/?map=svg#region/region-mo');
   await expect(page.getByRole('heading', { name: /学习内容暂未开放/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /查看其他地区/ })).toHaveAttribute('href', '#regions');
+  await expect(page.locator('.region-coming-soon').getByRole('link', { name: /返回地区资料/ })).toHaveAttribute('href', '#regions');
 });

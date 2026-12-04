@@ -137,7 +137,7 @@ export function me(desktop=false){
     +'<div class="head"><div><h2>路线成果</h2><p>达成完成条件后，这里会记录完成日期、任务数据与本路线收藏。</p></div><a class="btn secondary" href="#route">查看路线</a></div><div class="card">'+(achRows||'<p class="muted">完成一条路线后，成果卡会出现在这里。</p>')+'</div>'
     +learningSection
     +'<div class="head"><div><h2>已完成场景</h2><p>移除单条场景记录会一并清除该场景的任务提交，并撤销因此不再成立的路线成果；移除后可回到场景重新完成。</p></div></div>'+(sceneRows?'<div class="card">'+sceneRows+'</div>':'<p class="muted">还没有已完成的场景。</p>')
-    +'<div class="head"><div><h2>收藏明细</h2><p>分四组管理，单条可移除。</p></div></div><div class="grid cols2">'+favGroup('route','收藏的路线')+favGroup('scene','收藏的场景')+favGroup('phrase','收藏的表达')+favGroup(['photo:','card:'],'收藏的图文卡')+'</div>'
+    +'<div class="head"><div><h2>收藏明细</h2><p>按路线、场景、表达和图文卡查看；也可以移除单条收藏。</p></div></div><div class="grid cols2">'+favGroup('route','收藏的路线')+favGroup('scene','收藏的场景')+favGroup('phrase','收藏的表达')+favGroup(['photo:','card:'],'收藏的图文卡')+'</div>'
     +(function(){
       var yg=readYinggeSummary();
       var body=yg.hasAny
@@ -149,5 +149,5 @@ export function me(desktop=false){
     +'<div class="head"><div><h2>探索笔记</h2><p>在场景页与路线页都能记录，这里可编辑、可删除。</p></div></div>'+(noteRows?'<div class="card">'+noteRows+'</div>':'<p class="muted">还没有笔记。</p>')
     +'<div class="head"><div><h2>任务结果</h2><p>记录每次提交的正误与日期，可回场景重做或删除单条记录。</p></div></div>'+(resultRows?'<div class="card">'+resultRows+'</div>':'<p class="muted">还没有提交过任务。</p>')
     +takesSection
-    +'<div class="head"><div><h2>导出与数据管理</h2><p>可将本机学习小结、笔记与自评导出为 Markdown 文件用于课堂复盘；数据仅保存在本机浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出田野手记（Markdown）</button><button class="btn danger" id="clear-all">清除全部本机数据</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；释义语言与动效开关等界面设置会保留。</p></div>';
+    +'<div class="head"><div><h2>导出与数据管理</h2><p>课堂回顾时，可把小结、笔记和自评导出为 Markdown 文件。原记录仍只保存在当前浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出田野手记（Markdown）</button><button class="btn danger" id="clear-all">清除全部本机数据</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；释义语言与动效开关等界面设置会保留。</p></div>';
 }

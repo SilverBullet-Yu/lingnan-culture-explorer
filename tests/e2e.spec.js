@@ -128,7 +128,10 @@ test('图文路线详情：广州两站两题、英歌三站三题', async ({ pa
     await expect(page.locator('.journey a.station')).toHaveCount(count);
     await expect(page.locator('[data-route-task]')).toHaveCount(count);
     await expect(page.locator('.journey')).toBeVisible();
-    await expect(page.getByText(`本路线共 ${count} 道任务`, { exact: false })).toBeVisible();
+    const taskHeader = page.locator('#app .head').filter({
+      has: page.getByRole('heading', { name: '文化任务', exact: true }),
+    });
+    await expect(taskHeader.getByText(`本路线共 ${count} 道任务`, { exact: false })).toBeVisible();
     expect(await page.locator('a[href^="#scene/"]').count()).toBeGreaterThanOrEqual(2 * count);
   }
 });

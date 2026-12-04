@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const scene = '/?map=svg#scene/scene-gz-qilou';
-const route = '/?map=svg#route/route-arcade-market/learning';
-const fav = '[data-fav="scene-gz-qilou"]';
+const scene = '/?map=svg#scene/scene-gz-xiguan';
+const route = '/?map=svg#route/route-gz-city-life';
+const fav = '[data-fav="scene-gz-xiguan"]';
 
 async function tabs(page, context, path) {
   await page.goto(path);

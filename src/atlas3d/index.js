@@ -1,6 +1,6 @@
 /* 三维地图的常驻层控制器（阶段 1）
    —— 全站只有一个 3D 画布：完整地图页嵌进地图舞台，其它路由按需挂作底图；
-      路由切换 = 移动镜头，而不是重建页面。
+      首页使用独立纸图，不挂载画布；其它路由切换只移动镜头。
    —— 降级：URL 带 ?map=svg 时强制走现有 SVG 地图；3D 初始化失败也自动回退 SVG。 */
 import { createAtlas3D } from './scene.js';
 import { poseFor, cityForRegion } from './poses.js';
@@ -11,8 +11,6 @@ let atlas = null;
 let mode = 'pending';          /* pending | 3d | svg */
 let lastRoute = 'home';
 let lastParam = '';
-const narrowHome = window.matchMedia('(max-width:700px)');
-narrowHome.addEventListener('change', () => {if(lastRoute==='home'&&atlas)syncAtlas3D(lastRoute,lastParam);});
 
 function forcedSvg(){
   try { return new URLSearchParams(window.location.search).get('map') === 'svg'; }
@@ -82,18 +80,13 @@ export function initAtlas3D(){
 }
 
 /* 工具栏（旋转/缩放/俯视/重置）在 3D 模式下改驱动 3D 相机 */
-function overviewPose(surfaceOnly){
-  const pose=poseFor('home','',atlas);
-  if(surfaceOnly&&window.matchMedia('(max-width:700px)').matches){pose.azim=-14;pose.margin=.955;}
-  return pose;
-}
-function bindToolbar(surfaceOnly){
+function bindToolbar(){
   if (!atlas) return;
   document.querySelectorAll('[data-map-action]').forEach(function (button) {
     button.onclick = function () {
       const action = button.dataset.mapAction;
       if (action === 'reset'){
-        atlas.setPose(overviewPose(surfaceOnly), reducedMotion());
+        atlas.setPose(poseFor('home', '', atlas), reducedMotion());
       } else {
         atlas.command(action);
       }
@@ -113,8 +106,7 @@ export function syncAtlas3D(route, param){
   const stage = document.getElementById('replica-map');
   const slot = document.getElementById('atlas3d-slot');
   const routeSlot = document.getElementById('atlas3d-route-slot');
-  const isOverview = lastRoute === 'home' || lastRoute === 'atlas';
-  const surfaceOnly = lastRoute === 'home' && !!slot;
+  const isOverview = lastRoute === 'atlas';
   const embed = isOverview && slot ? slot : lastRoute === 'route' ? routeSlot : null;
 
   if (mode !== '3d' || !atlas){
@@ -122,7 +114,14 @@ export function syncAtlas3D(route, param){
     return;
   }
 
-  const pose = isOverview ? overviewPose(surfaceOnly) : poseFor(lastRoute,lastParam,atlas);
+  if (lastRoute === 'home') {
+    atlas.host.remove();
+    atlas.setInteractive(false);
+    atlas.clearHover();
+    return;
+  }
+
+  const pose = isOverview ? poseFor('home', '', atlas) : poseFor(lastRoute, lastParam, atlas);
   const instant = reducedMotion();
 
   if (embed){
@@ -130,9 +129,9 @@ export function syncAtlas3D(route, param){
     atlas.host.classList.add('is-stage');
     atlas.host.classList.remove('is-ambient');
     if (stage) stage.classList.add('atlas3d-mode');
-    atlas.setAmbient(false,isOverview,surfaceOnly);
+    atlas.setAmbient(false,isOverview);
     atlas.setInteractive(true);
-    if (isOverview) bindToolbar(surfaceOnly);
+    if (isOverview) bindToolbar();
   } else {
     if (atlas.host.parentNode !== document.body) document.body.appendChild(atlas.host);
     atlas.host.classList.remove('is-stage');

@@ -27,8 +27,9 @@ test('地图与地区索引联动，只展开一份手记并进入开放地区',
     await expect(note(page).getByRole('heading')).toHaveText(name);
     await note(page).getByRole('link', { name: new RegExp('进入'+name) }).click();
     const gz=id==='gz';
-    await expect(page).toHaveURL(gz?/#region\/region-gz$/:/#route\/route-yingge-before$/);
-    await expect(page.getByRole('heading',{name:gz?'建筑与街巷':'英歌上场前',exact:true}).first()).toBeVisible();
+    await expect(page).toHaveURL(new RegExp('#region/region-'+id+'$'));
+    if (gz) await expect(page.getByRole('heading',{name:'建筑与街巷',exact:true})).toBeVisible();
+    else await expect(page.locator('#app a[href="#route/route-yingge-before"]')).toBeVisible();
     await page.goBack();
   }
 });
@@ -45,7 +46,7 @@ test('手机地区索引保留简介和原有导航，无横向滚动', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   for(const name of ['佛山','梅州','香港','澳门']) {
     await index(page).getByRole('button', {name: new RegExp(name)}).click();
-    await expect(note(page).getByText('学习未开放', {exact:true})).toBeVisible();
+    await expect(note(page).getByText('仅可查看简介', {exact:true})).toBeVisible();
     await expect(note(page).getByRole('img')).toHaveCount(0);
     await expect(note(page).getByRole('link', {name: /查看简介/})).toBeVisible();
   }
@@ -53,6 +54,6 @@ test('手机地区索引保留简介和原有导航，无横向滚动', async ({
   await expect(page).toHaveURL(new RegExp('#region/region-mo$'));
   await expect(page.getByRole('heading', {name:'澳门的学习内容暂未开放'})).toBeVisible();
   await page.goBack();
-  await page.getByRole('link', {name:/返回文化地图/}).click();
+  await page.locator('.regions-tools').getByRole('link', {name:/返回文化地图/}).click();
   await expect(page.locator('.immersive-home')).toBeVisible();
 });

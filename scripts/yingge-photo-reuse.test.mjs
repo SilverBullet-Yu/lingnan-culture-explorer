@@ -13,8 +13,8 @@ test('routes and scenes point at credited local photos while legacy stays unchan
     assert.deepEqual(get('public/'+record.cover_image),get('../普宁英歌图片素材/'+original));
   }
   assert.equal(main.scenes.find(x=>x.id==='scene-cz-yingge-legacy').cover_image,'yingge/assets/yg-train.png');
-  const gz=[main.routes.find(x=>x.id==='route-arcade-market'),...main.scenes.filter(x=>['scene-gz-qilou','scene-gz-street'].includes(x.id))];
-  for(const record of gz) assert.equal(record.cover_image,'assets/gz-arcade.png');
+  assert.equal(main.routes.find(x=>x.id==='route-gz-city-life').cover_image,'assets/gz-teahouse.webp');
+  assert.equal(main.scenes.find(x=>x.id==='scene-gz-street').cover_image,'assets/gz-arcade.png');
   assert.match(main.scenes.find(x=>x.id==='scene-cz-yingge-legacy').cover_caption,/多人英歌练习场景/);
   assert.doesNotMatch(get('public/assets/seed-data.json').toString(),/gz-arcade\.webp|yg-legacy\.svg/);
   assert.doesNotMatch(get('src/pages/home.js').toString(),/gz-arcade\.webp/);
@@ -23,7 +23,7 @@ test('routes and scenes point at credited local photos while legacy stays unchan
 test('shared hero uses performance photo and matching prompt, without generating the retired hero',()=>{
   assert.equal(sub.culture.hero_image,'assets/'+hero);
   assert.match(sub.culture.hero_alt,/腾跃/);
-  assert.match(get('src/pages/home.js').toString(),/短槌分别举在什么位置/);
+  assert.match(get('src/pages/home.js').toString(),/短槌分别举(?:到哪里|在什么位置)/);
   assert.match(get('src/pages/yingge-entry.js').toString(),new RegExp(hero));
   assert.doesNotMatch(JSON.parse(get('package.json')).scripts.generate,/generate-hero/);
 });

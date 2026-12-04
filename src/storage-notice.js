@@ -44,9 +44,9 @@
     // 先插入空的 live region 再填入内容，确保读屏软件播报提示；
     // 用 setTimeout 而非 rAF：后台标签页中 rAF 会暂停，提示条会一直空白
     var fill = function () {
-      bar.innerHTML = '<p><strong>学习记录仅保存在这台设备的浏览器中。</strong>'
-        + '进度、收藏、任务结果与笔记存于 localStorage，跟读录音存于 IndexedDB；两者都不上传。'
-        + '清除浏览器数据，或使用“我的探索”中的“清除全部本机数据”，会删除这些记录且不可恢复（界面设置保留）。</p>'
+      bar.innerHTML = '<p><strong>学习记录只保存在当前浏览器，不会上传。</strong>'
+        + '进度、收藏、任务结果和笔记使用 localStorage，跟读录音使用 IndexedDB。'
+        + '在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。</p>'
         + '<button type="button">知道了</button>';
       bar.querySelector('button').addEventListener('click', function () {
         markDismissed();

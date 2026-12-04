@@ -1,4 +1,4 @@
-/* 现行界面证据截图（v0.5：2 条路线 / 6 个场景）。
+/* 现行界面证据截图（图文路线：2 条 / 5 个场景）。
    仅由截图专用配置选中；每次写入独立目录，不覆盖历史截图。 */
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -24,7 +24,7 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await mkdir(parent, { recursive: true });
   const dir = await mkdtemp(join(parent, '主站-'));
   await page.goto('/');
-  await expect(page.locator('.immersive-home #atlas3d-slot canvas')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.immersive-home .home-paper-map')).toBeVisible();
   await shot(page, dir, '01-首页.png');
 
   await page.getByRole('button', { name: '普宁 · 英歌', exact: true }).press('Enter');
@@ -39,8 +39,8 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await expect(page.locator('h1')).toContainText('英歌上场前');
   await shot(page, dir, '04-潮汕路线.png');
 
-  await page.goto('/#scene/scene-gz-qilou');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('骑楼柱廊');
+  await page.goto('/#scene/scene-gz-xiguan');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('西关茶楼');
   await expect(page.locator('.jdesk .journal-sound .phrase-meaning')).toContainText('普通话释义');
   await shot(page, dir, '05-场景页-声音手记.png');
 
@@ -48,25 +48,23 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await expect(page.locator('#qa-result')).toContainText('来源');
   await shot(page, dir, '06-场景页-答疑.png');
 
-  /* 按当前门槛完成当前场景：已读 + 理解动作 + 文字稿替代声音 */
-  await page.locator('[data-scene-read]').click();
+  /* 按当前门槛完成当前场景：提交理解动作即完成 */
   await page.locator('#scene-interaction [data-understanding]').first().click();
   await page.locator('[data-understanding-submit]').click();
-  await page.locator('[data-scene-fallback]').click();
-  await expect(page.locator('[data-scene-completion]')).toContainText('降级完成');
-  const favorite = page.locator('[data-fav="scene-gz-qilou"]');
+  await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
+  const favorite = page.locator('[data-fav="scene-gz-xiguan"]');
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('textbox', { name: '场景笔记' }).fill('想记住骑楼柱廊的遮阳与排水细节。');
-  await page.locator('[data-note="scene-gz-qilou"]').click();
-  await expect(page.locator('[data-note="scene-gz-qilou"]')).toHaveText('更新笔记');
+  await page.getByRole('textbox', { name: '场景笔记' }).fill('想记住趟栊门的通风和岭南花窗的采光细节。');
+  await page.locator('[data-note="scene-gz-xiguan"]').click();
+  await expect(page.locator('[data-note="scene-gz-xiguan"]')).toHaveText('更新笔记');
   await page.goto('/#me');
   await expect(page.locator('h1')).toContainText('我的探索');
   await shot(page, dir, '07-我的探索.png');
 
   /* 08 三维地图：完整地图页悬停广州（原生 Raycaster 拾取） */
   await page.goto('/#atlas');
-  await page.waitForFunction('document.documentElement.classList.contains("atlas3d-on")', { timeout: 30000 });
+  await page.waitForFunction(() => window.__atlas3dInfo?.().frames > 0, null, { timeout: 30000 });
   await page.waitForTimeout(2500);
   await page.locator('#replica-map').waitFor({ state: 'attached' });
   await page.evaluate(() => window.scrollTo(0, document.querySelector('#replica-map').getBoundingClientRect().top + window.scrollY - 120));
@@ -79,16 +77,15 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   /* 09 进度地形：写入本机进度 → 对应城市地块抬高提亮（方案 5） */
   await page.evaluate(() => {
     localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-gz-qilou': { done: true, at: '2026-11-15T10:00:00.000Z' },
       'scene-gz-xiguan': { done: true, at: '2026-11-15T10:05:00.000Z' },
       'scene-gz-street': { done: true, at: '2026-11-15T10:10:00.000Z' },
       'scene-cz-yingge-role': { done: true, at: '2026-11-15T10:15:00.000Z' },
       'scene-cz-yingge-team': { done: true, at: '2026-11-15T10:20:00.000Z' },
     }));
-    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-arcade-market': '2026-11-15T10:25:00.000Z' }));
+    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-gz-city-life': '2026-11-15T10:25:00.000Z' }));
   });
   await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction('document.documentElement.classList.contains("atlas3d-on")', { timeout: 30000 });
+  await page.waitForFunction(() => window.__atlas3dInfo?.().frames > 0, null, { timeout: 30000 });
   await page.waitForTimeout(3000);
   await shot(page, dir, '09-三维地图-进度地形.png');
 

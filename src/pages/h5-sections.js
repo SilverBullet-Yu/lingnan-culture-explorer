@@ -3,31 +3,48 @@ import {state,esc,isDone,routes,scene} from '../store.js';
 import {TOPICS,TOPIC_ORDER,SCENE_TOPICS} from '../atlas/config.js';
 import {desktopItinerary} from './route.js';
 import {fieldMe} from './field-me.js';
+import {architectureProgress} from './guangzhou-architecture.js';
+import {architectureRouteHash,architectureStops,architectureTitle,buildingHash} from '../route-links.js';
 import '../styles/regions-journal.css';
 import '../styles/h5-sections.css';
 
-const pages={topics:['02','主题索引','从一个生活里的问题出发，去现场寻找证据。'],route:['03','文化路线','选一条路线，按顺序读懂三处现场。'],me:['04','我的探索','']};
-const prompts=[['空间与生活','雨天，行人为什么可以沿街走？','柱廊下的雨天','不进店，行人为什么也能从楼下走过？','scene-gz-qilou'],['声音与协作','英歌队怎样跟上同一个节拍？','锣鼓里的队形','听一听，队员如何借锣鼓声配合动作？','scene-cz-yingge-team'],['街区与记忆','一条老街里，哪些地方变了？','恩宁路的新与旧','哪些街区细节留下了过去的痕迹？','scene-gz-street']];
+const pages={topics:['02','主题索引','选一个观察问题，再到图文或模型里找线索。'],route:['03','文化路线','按文化类型选一条路线，查看站点和任务。'],me:['04','我的探索','']};
+const prompts=[['建筑与空间','沿街廊道和门厅入口，分别从哪里通过？',architectureTitle,'对照'+architectureStops[0].title+'和陈家祠正门厅，找出两处通行线索。',null],['声音与协作','英歌队怎样跟上同一个节拍？','锣鼓里的队形','阅读图文，找出锣鼓与队员动作配合的线索。','scene-cz-yingge-team'],['街区与记忆','街区的哪些细节变了？','恩宁路的新与旧','对照场景图文，找出仍能看到的街区旧貌线索。','scene-gz-street']];
 const num=n=>String(n+1).padStart(2,'0');
 const row=(i,mark,title,sub)=>'<button type="button" class="field-row" data-field-choice="'+i+'" aria-controls="field-sheet" aria-pressed="'+(i===0)+'"><i>'+mark+'</i><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><em aria-hidden="true">›</em></button>';
 const noteHead=(a,b)=>'<div class="regions-note-head"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>';
 const foot=(href,label)=>'<div class="regions-note-foot"><span>岭南游纪 / 田野手记</span><a class="regions-entry" href="'+esc(href)+'">'+label+'　→</a></div>';
+const routeTypes=[['architecture','建筑'],['food','饮食'],['folk','民俗']];
+const orderedJournalRoutes=()=>routeTypes.flatMap(([key])=>routes().filter(r=>r.theme_key===key));
+function routeTypeRows(){
+  const list=orderedJournalRoutes();
+  const groups=routeTypes.map(([key,title])=>{
+    const entries=key==='architecture'?row(0,'广',architectureTitle,'广州　/　两站 3D 建筑观察'):'';
+    const related=list.flatMap((r,i)=>r.theme_key===key?[row(i+1,r.region_ids.includes('region-gz')?'广':'潮',r.name,r.region_ids.includes('region-gz')?'广州　/　茶楼与街区':'普宁　/　角色、锣鼓与排练')]:[]).join('');
+    return '<div class="field-route-type" role="group" aria-labelledby="route-type-'+key+'"><h2 id="route-type-'+key+'">'+title+'</h2>'+ (entries+related||'<p>筹备中</p>')+'</div>';
+  });
+  const typeKeys=routeTypes.map(([key])=>key);
+  const other=TOPIC_ORDER.filter(key=>!typeKeys.includes(key)).map(key=>'<li>'+esc(TOPICS[key])+'</li>').join('');
+  return groups.join('')+'<div class="field-route-type field-route-planned" role="group" aria-labelledby="route-type-other"><h2 id="route-type-other">其他文化类型</h2><p>筹备中 · 暂无开放路线</p><ul>'+other+'</ul></div>';
+}
 function sheet(key,i){
   if(key==='topics'){
     const [, ,title,question,id]=prompts[i],s=scene(id);
+    if(!id)return noteHead('观察选题 / '+num(i),'广州 · 建筑')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+architectureStops[1].cover+'" alt="陈家祠正门厅教学模型"><figcaption>两座 3D 教学模型 · 非测绘复原</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot(architectureRouteHash,'查看建筑文化路线');
     return noteHead('观察选题 / '+num(i),i===1?'普宁 · 英歌':'广州 · 街区')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+esc(s.cover_image)+'" alt="'+esc(s.title)+'"><figcaption>'+esc(s.cover_caption)+'</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot('#scene/'+id,'进入观察');
   }
-  const r=routes()[i],ids=r.scene_ids;
-  return noteHead('路线手记 / '+num(i),(i===0?'广州':'普宁')+' · '+ids.length+'站')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((id,k)=>{const [t,sub]=scene(id).title.split('：');return '<a href="#scene/'+esc(id)+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div>'+foot('#route/'+r.id,'查看路线');
+  if(i===0)return noteHead('路线手记 / '+num(i),'广州 · 两站 3D')+'<h2>'+architectureTitle+'</h2><div class="field-journey">'+architectureStops.map((s,k)=>'<a href="'+buildingHash(s.id)+'"><i>'+num(k)+'</i><span><b>'+s.title+'</b><small>'+s.kind+'</small></span></a>').join('')+'</div><p class="regions-hint"><b>观察进度</b>'+architectureProgress()+'</p>'+foot(architectureRouteHash,'查看路线');
+  const r=orderedJournalRoutes()[i-1],ids=r.scene_ids;
+  return noteHead('路线手记 / '+num(i),(r.region_ids.includes('region-gz')?'广州':'普宁')+' · '+ids.length+'站')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((id,k)=>{const [t,sub]=scene(id).title.split('：');return '<a href="#scene/'+esc(id)+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div>'+foot('#route/'+r.id,'查看路线');
 }
 function catalog(key){
-  if(key==='route')return '<details class="field-catalog"><summary>路线进度与完成条件</summary><p>完成所选路线的全部场景并提交全部任务，可点亮路线。已点亮 '+routes().filter(r=>state.routeDone[r.id]).length+' / '+routes().length+' 条。</p>'+routes().map(desktopItinerary).join('')+'<a href="#me">回看我的探索 →</a></details>';
-  const items=state.data.scenes;return '<details class="field-catalog"><summary>全部主题与场景</summary><p>已完成 '+items.filter(s=>isDone(s.id)).length+' / '+items.length+' 个场景</p>'+TOPIC_ORDER.map(k=>{const ss=items.filter(s=>(s.topic||SCENE_TOPICS[s.id])===k);return '<div class="field-topic-group"><a href="#topics/'+k+'">'+esc(TOPICS[k])+(ss.length?'':' · 筹备中')+'</a>'+ss.map(s=>'<a href="#scene/'+esc(s.id)+'">'+esc(s.title)+'</a>').join('')+'</div>'}).join('')+'<a href="#regions">地区资料 →</a></details>';
+  if(key==='route')return '<details class="field-catalog"><summary>路线进度与完成条件</summary><p>建筑路线先记录两站观察，再提交对比小结。图文路线完成全部场景和对应任务后，才记录为路线成果。已达成的图文路线：'+routes().filter(r=>state.routeDone[r.id]).length+' / '+routes().length+' 条。</p>'+'<p><a href="'+architectureRouteHash+'">建筑与街巷 →</a> · '+architectureProgress()+'</p>'+routes().map(desktopItinerary).join('')+'<a href="#me">回看我的探索 →</a></details>';
+  const items=state.data.scenes;return '<details class="field-catalog"><summary>全部主题与场景</summary><p>已完成 '+items.filter(s=>isDone(s.id)).length+' / '+items.length+' 个场景</p>'+TOPIC_ORDER.map(k=>{const ss=items.filter(s=>(s.topic||SCENE_TOPICS[s.id])===k);return '<div class="field-topic-group"><a href="#topics/'+k+'">'+esc(TOPICS[k])+(ss.length||k==='architecture'?'':' · 筹备中')+'</a>'+(k==='architecture'?'<a href="'+architectureRouteHash+'">建筑与街巷 · 3D 路线</a>':'')+ss.map(s=>'<a href="#scene/'+esc(s.id)+'">'+esc(s.title)+'</a>').join('')+'</div>'}).join('')+'<a href="#regions">地区资料 →</a></details>';
 }
 export function h5Section(key){
-  const [n,t,intro]=pages[key];const rows=key==='topics'?prompts.map(([a,b],i)=>row(i,num(i),a,b)).join(''):key==='route'?routes().map((r,i)=>row(i,i?'潮':'广',r.name,i?'普宁　/　角色、锣鼓与排练':'广州　/　建筑、早茶与街区')).join(''):'';
-  const inner=key==='me'?fieldMe():'<div class="regions-left"><p class="regions-kicker">田野手记 / '+n+'</p><h1>'+t+'</h1><p class="regions-intro">'+intro+'</p><div class="field-rows">'+rows+'</div>'+(key==='route'?'<p class="field-margin">路线按地点串联观察，不计关卡与积分。</p>':'')+catalog(key)+'</div><article class="regions-folio" id="field-sheet" aria-live="polite">'+sheet(key,0)+'</article>';
-  return '<section class="regions-spread field-section" data-h5-page="'+key+'"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 田野手记</a><div class="regions-tools"><a class="regions-paper-button" href="#home">← 文化地图</a><details class="regions-directory"><summary class="regions-paper-button">▤　目录</summary>'+directoryPanel(key)+'</details></div></div><div class="regions-layout">'+inner+'</div><div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
+  const [n,t,intro]=pages[key];const rows=key==='topics'?prompts.map(([a,b],i)=>row(i,num(i),a,b)).join(''):key==='route'?routeTypeRows():'';
+  const inner=key==='me'?fieldMe():'<div class="regions-left"><p class="regions-kicker">田野手记 / '+n+'</p><h1>'+t+'</h1><p class="regions-intro">'+intro+'</p><div class="field-rows">'+rows+'</div>'+(key==='route'?'<p class="field-margin">按站序观察；路线任务不计分。</p>':'')+catalog(key)+'</div><article class="regions-folio" id="field-sheet" aria-live="polite">'+sheet(key,0)+'</article>';
+  return '<section class="regions-spread field-section" data-h5-page="'+key+'"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 田野手记</a><div class="regions-tools"><a class="regions-paper-button" href="#home">← 返回文化地图</a><details class="regions-directory"><summary class="regions-paper-button">▤　目录</summary>'+directoryPanel(key)+'</details></div></div><div class="regions-layout">'+inner+'</div><div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
 }
 export function bindField(root){if(!root)return;
   // 复用实际续学书签，不复制节点、记录 ID 或操作事件。

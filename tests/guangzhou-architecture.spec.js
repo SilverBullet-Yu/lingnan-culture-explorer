@@ -45,9 +45,15 @@ test('恩宁路 142、140 号双跨版保留原深链，三视角可观察与拆
   await page.goto(pageUrl('#region/region-gz'));
   await page.getByRole('link',{name:/查看建筑文化路线/}).click();
   const entry=page.locator('.gz-two-stops a[href="'+arcadeBuildingHash+'"]');
-  const cover=page.getByRole('img',{name:/142、140 号骑楼教学模型完整态/});
-  await expect(cover).toHaveAttribute('src','architecture/arcade-enning-142-140/cover.webp');
-  await expect.poll(()=>cover.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  const cards=page.locator('.gz-two-stops .gz-tile');
+  const photos=[['恩宁路骑楼街段日间实拍',1263,947],['陈家祠首进正门厅日间实拍',1440,810]];
+  for(const [i,[alt,width,height]] of photos.entries()){
+    const photo=cards.nth(i).getByRole('img',{name:alt,exact:true});
+    await expect(photo).toBeVisible();
+    await expect.poll(()=>photo.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([width,height]);
+  }
+  await expect(cards.nth(0).locator('figcaption')).toContainText('非特定门牌');
+  await expect(cards.nth(1).locator('figcaption')).toContainText('CC BY-SA 4.0');
   await entry.click();
   await expect(page).toHaveURL(/#building\/arcade-typical$/);
   await expect(page.getByRole('heading', { name: '恩宁路 142、140 号骑楼', exact: true })).toBeFocused();

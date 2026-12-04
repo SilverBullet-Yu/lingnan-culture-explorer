@@ -2,17 +2,17 @@ import { scene, understandingFeedback, state, save, checkRoute, isDone, routeFor
 
 function routeSceneCompletion(id){
   var steps=state.sceneSteps[id]||{};
-  if(!steps.read||!steps.interaction||(!steps.audio&&!steps.fallback)||isDone(id))return;
-  state.progress[id]={done:true,mode:steps.fallback&&!steps.audio?'fallback':'normal',at:new Date().toISOString()};
+  if(!steps.interaction||isDone(id))return;
+  var mode=steps.audio?'normal':'simplified';
+  state.progress[id]={done:true,mode:mode,at:new Date().toISOString()};
   checkRoute();save();
   var tag=document.querySelector('[data-scene-status="'+id+'"]');
-  if(tag)tag.textContent=tag.textContent.replace('未完成',steps.fallback&&!steps.audio?'降级完成':'已完成');
+  if(tag)tag.textContent=tag.textContent.replace('未完成','已完成');
   var message=document.querySelector('[data-scene-completion]');
-  if(message)message.textContent=steps.fallback&&!steps.audio?'降级完成：已阅读文字稿并提交理解动作。':'已完成：图文、理解动作和声音均已完成。';
-  /* 在同一页完成本路线最后一个场景时，任务卡不会随路由重渲；此处就地解除禁用 */
+  if(message)message.textContent='已完成：已提交本场景理解动作。';
+  /* 本场景完成后立即解锁当前页任务卡，不再等待整条路线全部场景完成 */
   var submit=document.querySelector('#task-submit');
-  var route=routeForScene(id);
-  if(submit&&submit.disabled&&route&&route.scene_ids.every(isDone)){
+  if(submit&&submit.disabled){
     submit.disabled=false;
     var hint=submit.parentElement&&submit.parentElement.querySelector('.muted');
     if(hint)hint.remove();
@@ -39,11 +39,12 @@ document.addEventListener('click',function(event){
   var submit=event.target.closest('[data-understanding-submit]');
   if(submit){
     var picked=document.querySelector('#scene-interaction .option.selected'),status1=document.querySelector('[data-step-state="interaction"]');
-    if(!picked){if(status1)status1.textContent='请先选择一项';return}
+    if(!picked){if(status1){status1.setAttribute('aria-live','polite');status1.textContent='请先选择一项';}return}
     var sceneId=submit.dataset.understandingSubmit;
-    if(!step(sceneId,'interaction',true,{understandingChoice:Number(picked.dataset.understanding)}))return;
+    var prevAttempts=(state.sceneSteps[sceneId]&&state.sceneSteps[sceneId].understandingAttempts)||0;
+    if(!step(sceneId,'interaction',true,{read:true,understandingChoice:Number(picked.dataset.understanding),understandingAttempts:prevAttempts+1}))return;
     submit.textContent='重新提交理解动作';
-    if(status1)status1.textContent=understandingFeedback(scene(sceneId),state.sceneSteps[sceneId]);
+    if(status1){status1.setAttribute('aria-live','polite');status1.textContent=understandingFeedback(scene(sceneId),state.sceneSteps[sceneId]);}
     return;
   }
   var fallback=event.target.closest('[data-scene-fallback]');
