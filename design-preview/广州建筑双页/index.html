@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岭南游纪 · 广州建筑双页预览</title>
+<link rel="stylesheet" href="../../ui/components.css">
+<style>
+/* 本地样稿：共用田野手记组件；仅在此处定义双页布局。 */
+:root{color-scheme:light;--route-body:"Microsoft YaHei","PingFang SC",sans-serif;--gutter:clamp(32px,3.65vw,70px)}
+body.preview{margin:0;min-height:100vh;background:radial-gradient(ellipse at 53% 45%,#f7f5e283,transparent 74%),repeating-linear-gradient(90deg,#52694813 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#52694813 0 1px,transparent 1px 64px),#eaeddd}
+button,a,summary{-webkit-tap-highlight-color:transparent}button,a{font:inherit}a{color:inherit}[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}button{cursor:pointer}
+.wrap{max-width:1920px;margin:auto;padding:clamp(24px,2.8vw,54px) clamp(25px,3.25vw,62px) 30px}
+.top,.top-right,.brand{display:flex;align-items:center;gap:12px}.top{justify-content:space-between;min-height:46px}.brand{font-size:15px;font-weight:700;letter-spacing:.1em}.seal{display:grid;place-items:center;width:31px;height:31px;flex:none;background:var(--ln-red);color:var(--ln-on-action);border-radius:2px;font:700 20px var(--ln-font-display)}
+.scope,.code{font-size:13px;font-weight:700;color:var(--ln-red);letter-spacing:.12em}.top-meta{font-size:12px;color:var(--ln-muted)}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,380px);align-items:end;gap:var(--gutter);margin:10px 0 12px}.mast h1{font:700 clamp(48px,4.1vw,84px)/1.06 var(--ln-font-display);letter-spacing:.06em;margin:6px 0 8px}.mast aside{border-left:1px solid var(--ln-line);padding-left:16px;color:var(--ln-muted)}.mast aside b{display:block;color:var(--ln-ink)}
+.planline,.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--ln-line);color:var(--ln-muted)}.planline{min-height:32px;margin-bottom:6px;font-size:12px}.planline b,.bottom-path span{color:var(--ln-red)}
+.exhibits,.stage{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:stretch;gap:var(--gutter)}.exhibit,.active-scene{display:flex;flex-direction:column;min-width:0}.view,.active-visual{position:relative}.preview .preview-folio{box-shadow:none}.preview .preview-folio::before{content:none}
+.preview .view img,.preview .active-visual img{aspect-ratio:2.03/1}.preview .modelview img{object-fit:contain;background:#edeadb}.view figcaption,.active-visual figcaption{padding-inline:1px}.info,.active-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:auto;padding-top:10px}.info h2{font:700 clamp(44px,4vw,76px)/1 var(--ln-font-display);margin:4px 0 6px}.bottom{min-height:50px;margin-top:8px;font-size:13px}.bottom-path{display:flex;gap:8px;flex-wrap:wrap}
+.learn{font:400 16px/1.5 var(--route-body)}.learn .mast{margin-bottom:16px}.learn .mast h1{font:700 clamp(38px,3.65vw,60px)/1.12 var(--ln-font-display);margin:8px 0;letter-spacing:.05em}.counter{display:grid;grid-template-columns:1fr 1fr;align-items:end;column-gap:16px;row-gap:3px;border-bottom:1px solid var(--ln-line);padding:4px 0 8px;font-size:13px;color:var(--ln-muted)}.counter div{display:flex;align-items:baseline;gap:8px}.counter strong{font-weight:700;color:var(--ln-ink)}.counter .sample{grid-column:1/-1;font-size:12px}
+.stage{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}.active-visual{position:relative}.active-copy h2{font:300 27px/1.5 var(--ln-font-display)}.active-copy p:not(.code){color:var(--ln-muted)}.rail{display:flex;flex-direction:column}.rail h2{font:700 22px/1.2 var(--ln-font-display);margin-bottom:12px}.stops{list-style:none;margin:0;padding:0}.stops small{margin-top:2px!important}.rail .tools{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:16px}.tool[aria-pressed=true]{color:var(--ln-red);border-color:var(--ln-red)}.rail .hint,.caption{font-size:12px;color:var(--ln-muted);margin-top:6px}.caption{line-height:1.5}
+.modal{max-width:min(760px,calc(100% - 32px));width:100%;max-height:90dvh;overflow:auto;border:1px solid var(--ln-line);border-radius:3px;background:var(--ln-paper);padding:clamp(16px,3vw,32px)}.modal::backdrop{background:#182b24ad}.modal h2{font:700 clamp(32px,4vw,50px)/1.12 var(--ln-font-display);margin:6px 0 12px}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.modal-head form{margin:0}.modal p{margin:8px 0}.modal .obs-figure{margin-top:8px}.modal small{display:block;font-size:12px;margin-top:6px;color:var(--ln-muted)}.raw{color:var(--ln-action);text-underline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1100px){.info,.active-copy{grid-template-columns:minmax(0,1fr)}.info .action,.active-copy .action{justify-self:start}}
+@media(max-width:850px){.mast,.stage,.exhibits{grid-template-columns:minmax(0,1fr);gap:12px}.top-right{gap:8px}.bottom{align-items:flex-start;flex-direction:column;gap:0;padding:8px 0}.rail .tools{margin-top:4px}}
+@media(max-width:500px){.wrap{padding:20px 18px 26px}.mast h1{font-size:49px}.mast aside{font-size:13px}.brand{font-size:11px;gap:6px;letter-spacing:0}.seal{width:22px;height:22px;font-size:14px}.top,.top-right{gap:6px}.top-meta{font-size:10px}.learn .mast{gap:6px}.scope,.code{letter-spacing:.06em}.counter{grid-template-columns:1fr 1fr}.preview .ln-ui-action--text{padding-inline:4px}}
+/* 本地 3D 分页沿用纸页组件，观赏器内部使用独立主题表。 */
+.building .mast{align-items:start;margin-bottom:12px}
+.building .mast h1{font:700 clamp(38px,3.65vw,60px)/1.12 var(--ln-font-display)}
+.building-task{padding:8px 0 0 16px;border-left:1px solid var(--ln-line);font:400 16px/1.5 var(--route-body)}
+.building-task summary{color:var(--ln-red);cursor:pointer;width:fit-content;font-size:13px;font-weight:700;margin:4px 0}
+.building-task details p{font-size:14px}
+.building-tools{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:8px}
+.building-tools p{font-size:13px;color:var(--ln-muted)}
+.building-stage iframe{display:block;width:100%;height:max(640px,calc(100vh - 248px));border:1px solid var(--ln-line);border-radius:3px;background:var(--ln-paper)}
+.building-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.building-figures img{height:auto;aspect-ratio:auto;object-fit:contain}
+@media(max-width:850px){.building-figures{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style>
+</head>
+<body class="ln-ui preview">
+<div class="wrap">
+<header class="top"><div class="brand"><b class="seal" aria-hidden="true">岭</b>岭南游纪</div><div class="top-right"><a class="back ln-ui-action ln-ui-action--secondary" href="#architecture" id="top-back" hidden>← 返回建筑与街巷</a><span class="top-meta">广州 · 本地设计预览</span></div></header>
+<main>
+<section id="architecture" aria-labelledby="entry-title">
+  <div class="mast"><div><p class="scope">广州 / 地区探索</p><h1 id="entry-title" tabindex="-1">建筑与街巷</h1></div><aside><b>从柱廊走到正门厅</b>看一看人怎样沿街行走，再拆开模型，辨认门厅的屋面、山墙与石柱。两项可任选。</aside></div>
+  <div class="planline" aria-hidden="true"><b>广州 · 观察台</b><span>街道空间 / 单体建筑</span></div>
+  <div class="exhibits">
+    <article class="exhibit ln-ui-folio preview-folio" aria-labelledby="arcade-title"><figure class="view ln-ui-photo"><img src="../../public/assets/gz-arcade.png" alt="骑楼柱列与后退铺门之间的廊道"><figcaption class="imglabel">项目原创空间示意</figcaption></figure><div class="info"><div><p class="code">街道空间 / 读图</p><h2 id="arcade-title">骑楼柱廊</h2><p>雨天不进店，行人可以走在哪里？</p></div><button class="action ln-ui-action ln-ui-action--primary" data-dialog="photo" aria-haspopup="dialog">开始读图 <span aria-hidden="true">↗</span></button></div></article>
+    <article class="exhibit ln-ui-folio preview-folio" aria-labelledby="hall-title"><figure class="view modelview ln-ui-photo"><img src="../../public/architecture/chen-clan-entrance-hall/assembled.png" alt="陈家祠首进正门厅完整态的教学模型"><figcaption class="imglabel">教学模型 · 非测绘复原</figcaption></figure><div class="info"><div><p class="code">单体建筑 / 3D</p><h2 id="hall-title">陈家祠正门厅</h2><p>换个角度找屋面、山墙与前檐石柱。</p></div><a class="action alt ln-ui-action ln-ui-action--secondary" href="#building" id="open-building">打开 3D 观察 <span aria-hidden="true">→</span></a></div></article>
+  </div>
+  <div class="bottom"><div class="bottom-path"><span>原路线</span> 骑楼柱廊 → 西关茶楼 → 恩宁路街巷</div><a class="ghost ln-ui-action ln-ui-action--text" href="#learning" id="continue">继续路线学习 <span aria-hidden="true">→</span></a></div>
+</section>
+<section id="learning" class="learn" aria-labelledby="learning-title" hidden>
+  <div class="mast"><div><p class="scope">广州 / 建筑与街巷 / 路线学习</p><h1 id="learning-title" tabindex="-1">骑楼与市井</h1></div><div class="counter" aria-label="示例学习进度"><div>场景 <strong>0 / 3</strong></div><div>任务 <strong>0 / 3</strong></div><p class="sample">示例进度 · 不读取本机记录</p></div></div>
+  <div class="planline" aria-hidden="true"><b>路线现场</b><span>按站探索 / 三站后作答</span></div>
+  <div class="stage"><article class="active-scene ln-ui-folio preview-folio" id="active-scene" aria-labelledby="current-name"><figure class="active-visual ln-ui-photo"><img id="current-image" src="../../public/assets/gz-arcade.png" alt="骑楼柱廊教学示意"><figcaption class="plate" id="current-plate">第 01 站 / 03 · 骑楼柱廊 · 项目原创空间示意，非特定店面实景。</figcaption></figure><div class="active-copy"><div><p class="code">先看这里</p><h2 id="current-name">骑楼柱廊</h2><p id="current-question">先找临街的柱子，再找退后的店门。</p></div><button class="action ln-ui-action ln-ui-action--primary" type="button" data-dialog="station" id="start" aria-haspopup="dialog">开始第一站 →</button></div></article>
+  <aside class="rail ln-ui-folio preview-folio" aria-labelledby="rail-title"><h2 id="rail-title">沿途三站</h2><ol class="stops ln-ui-choices">
+  <li><button class="stop ln-ui-choice" aria-controls="active-scene" data-stop="0" aria-pressed="true"><span class="num ln-ui-choice-mark" aria-hidden="true">01</span><span class="ln-ui-choice-copy"><b>骑楼柱廊</b><small>临街柱与退后铺门</small></span><span class="ln-ui-choice-arrow" aria-hidden="true">›</span></button></li>
+  <li><button class="stop ln-ui-choice" aria-controls="active-scene" data-stop="1" aria-pressed="false"><span class="num ln-ui-choice-mark" aria-hidden="true">02</span><span class="ln-ui-choice-copy"><b>西关茶楼</b><small>趟栊门与彩窗</small></span><span class="ln-ui-choice-arrow" aria-hidden="true">›</span></button></li>
+  <li><button class="stop ln-ui-choice" aria-controls="active-scene" data-stop="2" aria-pressed="false"><span class="num ln-ui-choice-mark" aria-hidden="true">03</span><span class="ln-ui-choice-copy"><b>恩宁路街巷</b><small>廊道与街巷</small></span><span class="ln-ui-choice-arrow" aria-hidden="true">›</span></button></li></ol>
+  <div class="tools"><button class="tool ln-ui-action ln-ui-action--secondary" data-dialog="note" aria-haspopup="dialog">路线笔记</button><button class="tool ln-ui-action ln-ui-action--secondary" id="favorite" aria-pressed="false">收藏路线</button></div><p class="hint">完成三站后开放原路线任务；样稿不记录进度。</p></aside></div>
+  <p class="status sr-only" id="learn-status" role="status"></p>
+</section>
+<section id="building" class="building" aria-labelledby="building-title" hidden>
+  <div class="mast"><div><p class="scope">广州 / 建筑与街巷 / 三维观察</p><h1 id="building-title" tabindex="-1">陈家祠正门厅</h1><p>首进正门厅教学示意 · 非测绘复原。</p></div>
+    <div class="building-task"><p><strong>观察任务</strong>｜试着转到侧面，再对照完整态与拆解态，找出前檐石柱、屋面和山墙。</p><details><summary>查看观察线索</summary><p>前檐石柱沿正面排开。屋面位于上方，沿屋面两端向下找，可见山墙。拆解不代表实际营造顺序。</p></details></div></div>
+  <div class="building-tools"><button type="button" id="building-mode" class="ln-ui-action ln-ui-action--secondary" hidden>切换为图文观察</button><p id="building-status" role="status"></p></div>
+  <div id="building-stage" class="building-stage"></div>
+  <div id="building-figures" class="building-figures" hidden>
+    <figure class="ln-ui-photo"><img data-src="../../public/architecture/chen-clan-entrance-hall/assembled.png" alt="正门厅完整态"><figcaption>完整态 · 从入口两侧辨认前檐石柱。教学示意，非测绘复原。</figcaption></figure>
+    <figure class="ln-ui-photo"><img data-src="../../public/architecture/chen-clan-entrance-hall/exploded.png" alt="正门厅拆解态"><figcaption>拆解态 · 对照上方屋面及其两端的山墙。拆解不代表实际营造顺序。</figcaption></figure>
+  </div>
+</section>
+</main>
+</div>
+<dialog class="modal" id="detail" aria-labelledby="detail-title"><div class="modal-head"><p class="code" id="detail-kind"></p><form method="dialog"><button class="action alt ln-ui-action ln-ui-action--secondary" type="submit" autofocus>关闭</button></form></div><h2 id="detail-title"></h2><div id="detail-body"></div></dialog>
+<script>
+const asset='../../public/';
+const stops=[
+ {name:'骑楼柱廊',image:'assets/gz-arcade.png',prompt:'先找临街的柱子，再找退后的店门。',credit:'骑楼柱廊 · 项目原创空间示意，非特定店面实景。'},
+ {name:'西关茶楼',image:'assets/gz-teahouse.webp',prompt:'找一找半开的趟栊门和门上方的彩窗。',credit:'西关茶楼 · 项目原创空间示意，非陶陶居实景。'},
+ {name:'恩宁路街巷',image:'assets/gz-arcade.png',prompt:'沿着廊道看过去，找出它与街道接在一起的地方。',credit:'广州骑楼街廊 · 项目原创示意，非恩宁路改造前后实景。'}
+];
+const by=id=>document.getElementById(id), detail=by('detail');let selected=0, opener, draft='';
+let currentScreen, viewerFrame, viewerTimer;
+const compactViewer=matchMedia('(max-width: 1000px)');
+const mode=by('building-mode'), figures=by('building-figures'), viewerStatus=by('building-status');
+function removeViewer(){clearTimeout(viewerTimer);viewerFrame?.remove();viewerFrame=undefined;}
+function showFigures(message, allow3D){
+  const recoverFocus=document.activeElement===mode || (!!viewerFrame && document.activeElement===viewerFrame);
+  removeViewer();figures.hidden=false;
+  for(const img of figures.querySelectorAll('img[data-src]')){img.src=img.dataset.src;delete img.dataset.src;}
+  mode.hidden=!allow3D;mode.textContent='切换为 3D 观察';viewerStatus.textContent=message;
+  if(recoverFocus)(allow3D?mode:by('building-title')).focus({preventScroll:true});
+}
+function failedViewer(){showFigures('无法使用 3D，已切换为图文观察。',false);}
+function showViewer(){
+  figures.hidden=true;mode.hidden=false;mode.textContent='切换为图文观察';viewerStatus.textContent='正在加载 3D 模型…';
+  const frame=document.createElement('iframe');viewerFrame=frame;
+  frame.title='陈家祠正门厅三维模型';frame.src='./viewer-preview.html';
+  frame.addEventListener('error',()=>{if(viewerFrame===frame)failedViewer();});
+  by('building-stage').append(frame);
+  viewerTimer=setTimeout(()=>{if(viewerFrame===frame)failedViewer();},15000);
+}
+window.addEventListener('message',event=>{
+  if(!viewerFrame||event.source!==viewerFrame.contentWindow||event.data?.type!=='lingnan-preview-3d')return;
+  if(event.data.state==='ready'){clearTimeout(viewerTimer);viewerStatus.textContent='';}
+  else if(event.data.state==='failed')failedViewer();
+});
+mode.addEventListener('click',()=>viewerFrame?showFigures('',true):showViewer());
+function showForWidth(){
+  if(compactViewer.matches)showFigures('当前窗口较窄，使用图文观察。',false);
+  else if(!viewerFrame)showViewer();
+}
+compactViewer.addEventListener('change',()=>{if(currentScreen==='building')showForWidth();});
+function screen(focus){
+  const previous=currentScreen;
+  currentScreen=location.hash==='#learning'?'learning':location.hash==='#building'?'building':'architecture';
+  for(const id of ['architecture','learning','building'])by(id).hidden=id!==currentScreen;
+  by('top-back').hidden=currentScreen==='architecture';
+  const heading=by(currentScreen==='architecture'?'entry-title':currentScreen+'-title');
+  document.title=heading.textContent+' · 岭南游纪本地预览';
+  if(currentScreen==='building'&&previous!=='building')showForWidth();
+  if(currentScreen!=='building')removeViewer();
+  if(focus){
+    const target=currentScreen!=='architecture'?heading:by(previous==='building'?'open-building':'continue');
+    window.scrollTo(0,0);
+    target.focus({preventScroll:currentScreen!=='architecture'});
+  }
+}
+function select(i){const stop=stops[i];if(!stop)return;selected=i;document.querySelectorAll('[data-stop]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.stop)===i)));by('current-image').src=asset+stop.image;by('current-image').alt=stop.name+'教学示意';by('current-plate').textContent='第 0'+(i+1)+' 站 / 03 · '+stop.credit;by('current-name').textContent=stop.name;by('current-question').textContent=stop.prompt;by('start').textContent=['开始第一站 →','查看第二站 →','查看第三站 →'][i];by('learn-status').textContent='已选'+stop.name;}
+const panels={photo:()=>['读图观察','骑楼柱廊','<p>雨天不进店，行人可以走在哪里？</p><figure class="obs-figure ln-ui-photo ln-ui-photo--contain"><img alt="临街柱子和后退铺门之间的空间" src="'+asset+'assets/gz-arcade.png"><figcaption>项目原创空间示意 · 非特定店面实景</figcaption></figure><details class="ln-ui-disclosure"><summary>查看观察线索</summary><p>柱子和店门之间是廊下的人行道。沿街的廊道相接，人可以一路走在遮雨处。</p></details>'],station:()=>{const stop=stops[selected];return ['路线站点预览',stop.name,'<p>'+stop.prompt+'</p><p>此处仅演示选站到学习场景的入口，正式图文、方言和任务未接入。</p>'];},note:()=>['仅在当前预览有效','路线笔记','<label class="ln-ui-note" for="draft">记下想回看的地方<textarea id="draft" placeholder="例如：骑楼的柱子与门之间留出了多宽的空间？"></textarea></label><small>关闭预览或刷新后不保留。不会读写正式学习记录。</small>']};
+document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>{opener=button;const [label,title,html]=panels[button.dataset.dialog]();by('detail-kind').textContent=label;by('detail-title').textContent=title;by('detail-body').innerHTML=html;if(by('draft'))by('draft').value=draft;detail.showModal();}));
+detail.addEventListener('close',()=>{if(by('draft'))draft=by('draft').value;opener?.focus();});
+document.querySelectorAll('[data-stop]').forEach(button=>button.addEventListener('click',()=>select(Number(button.dataset.stop))));by('favorite').addEventListener('click',event=>{const button=event.currentTarget,on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(on));button.textContent=on?'已收藏 · 样稿':'收藏路线';});
+window.addEventListener('hashchange',()=>screen(true));screen(false);
+</script>
+</body>
+</html>
