@@ -118,7 +118,7 @@ test('首屏与地区边界：广州、潮汕开放，其余四地未开放', as
   await page.goto(APP + '#region/region-cz');
   await expect(page.locator('h1')).toContainText('潮汕');
   await expect(page.locator('.region-status')).toHaveCount(0);
-  await expect(page.locator('a[href^="#route/"]')).toHaveCount(1);
+  await expect(page.locator('#app a[href^="#route/"]')).toHaveCount(1);
   await expect(page.getByText('英歌上场前', { exact: true })).toBeVisible();
 });
 
@@ -221,7 +221,7 @@ test('清空：步骤、任务和路线成果可清除，设置保留', async ({
   await page.locator('#clear-all').click();
   await page.locator('details.field-record-management summary').click();
   await expect(page.getByRole('heading', { name: '0 / 3 个场景', exact: true })).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('.lh-global')).toContainText('总进度 0/5');
+  await expect(page.locator('.lh-global')).toContainText('站点进度 0/5');
   expect(await jsonKey(page, 'lingnan-settings')).toMatchObject({ phraseLang: 'en' });
   expect(Object.keys((await jsonKey(page, ROUTE_DONE)) || {})).toHaveLength(0);
   expect(Object.keys((await jsonKey(page, PROGRESS)) || {})).toHaveLength(0);

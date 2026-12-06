@@ -96,7 +96,7 @@ test('任务未解锁时不出现去作答按钮，只给缺项与下一场景',
   const row = page.locator('[data-route-task="task-cz-1"]');
   await expect(row).toHaveAttribute('data-route-task-locked', 'true');
   await expect(row).not.toContainText('去作答');
-  await expect(row).toContainText('还差 3 个场景');
+  await expect(row).toContainText('提交本站理解题后可作答');
   await expect(row).toContainText('角色与装备');
   await expect(row.locator('a[href="#scene/scene-cz-yingge-role"]')).toHaveCount(1);
 });

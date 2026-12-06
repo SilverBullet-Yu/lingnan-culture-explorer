@@ -204,6 +204,23 @@ for (const id of buildingIds) {
   });
 }
 
+test('广州逆序观察：先做陈家祠，再做骑楼，原位引导写小结', async ({ page }) => {
+  await page.goto(pageUrl(architectureRoute));
+  await page.locator('.gz-two-stops a[href="' + buildingHash + '"]').click();
+  const next = page.locator('.gz-building-next a');
+  await expect(page.getByRole('link', { name: /返回建筑路线/ })).toHaveAttribute('href', architectureRoute);
+  await expect(next.filter({ hasText: /小结|对照/ })).toHaveCount(0);
+  await judge(page, '屋面在上方覆盖，山墙位于屋面两端的侧面');
+  await expect(next).toHaveAttribute('href', arcadeBuildingHash);
+  await next.click();
+  await expect.poll(() => new URL(page.url()).hash).toBe(arcadeBuildingHash);
+  await judge(page, '临街柱列、后退铺面与上方楼板');
+  await expect(next).toHaveAttribute('href', architectureRoute + '/compare');
+  await next.click();
+  await expect(page.locator('#gz-compare-text')).toBeFocused();
+  expect(await routeResult(page)).toBeNull();
+});
+
 test('微判断门槛：窄屏答对两站后仍须提交小结才计路线成果', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const compare = page.locator('#gz-compare-text');

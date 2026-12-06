@@ -4,6 +4,7 @@ export const regionHash = id => '#region/' + encodeURIComponent(id);
 export const guangzhouRegionHash = regionHash(guangzhouRegionId);
 export const architectureRouteId = 'route-gz-architecture';
 export const architectureRouteHash = '#route/' + architectureRouteId;
+export const architectureCompareHash = architectureRouteHash + '/compare';
 export const architectureReadingSlug = 'enning-reading';
 export const architectureReadingHash = architectureRouteHash + '/' + architectureReadingSlug;
 export const retiredSceneId = 'scene-gz-qilou';

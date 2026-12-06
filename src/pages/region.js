@@ -20,12 +20,13 @@ export function regionPage(id){
   if(locked){
     content='<div class="region-coming-soon"><span class="tag">内容准备中</span><h2>'+esc(r.name)+'的学习内容暂未开放</h2><p>这里可以查看地区简介。想开始学习，请到地区资料选择广州或潮汕。</p><a class="btn" href="#regions">返回地区资料 →</a></div>';
   }else{
-    var czProp=id==='region-cz'?'<div class="card" style="margin:14px 0;border-left:3px solid #913f30"><b>观察问题</b><p style="margin:4px 0 0">表演中的角色、节奏和规矩怎样让队员配合？先体验下方的普宁英歌互动故事，再到图文路线核对线索、完成任务。</p></div>':'';
-    content=czProp+(id==='region-cz'?yinggeEntry():'')+'<div class="head"><div><h2>本地区的文化路线</h2><p>选一条路线，按站序阅读图文、练习方言、完成文化任务。</p></div></div>'
+    var czProp=id==='region-cz'?'<div class="card" style="margin:14px 0;border-left:3px solid #913f30"><b>观察问题</b><p style="margin:4px 0 0">表演中的角色、节奏和规矩怎样让队员配合？在图文路线按站寻找线索，完成每站的理解题和文化任务。</p></div>':'';
+    content=czProp+'<div class="head"><div><h2>'+(id==='region-cz'?'图文学习主线':'本地区的文化路线')+'</h2><p>按站序阅读图文、练习方言、完成文化任务。</p></div></div>'
       +(regionRoutes.length?'<div class="grid">'+regionRoutes.map(function(rt){
         var count=(rt.scene_ids||[]).filter(function(sid){var s=state.data.scenes.find(function(x){return x.id===sid});return s&&s.region_id===id}).length;
         return routeCard(rt, {regionName:r.name, sceneCount:count});
-      }).join('')+'</div>':'<div class="empty">本地区暂无开放路线。</div>');
+      }).join('')+'</div>':'<div class="empty">本地区暂无开放路线。</div>')
+      +(id==='region-cz'?'<p class="muted">可选拓展，不影响图文路线进度。</p>'+yinggeEntry():'');
   }
   return paperDetail('regions','<section class="region-overview"><p class="regions-kicker">地区资料 ／ '+esc(r.name)+'</p>'+intro+content+'</section>');
 }

@@ -1,5 +1,5 @@
 /* 全局状态与本地存储：学习记录与界面设置。 */
-import { architectureStops, observationId } from './route-links.js';
+import { architectureRouteId, architectureStops, observationId } from './route-links.js';
 /* 读出后按期望容器类型校验：键被改坏（旧版本残留、浏览器扩展或同源脚本写入）时
    回到空容器，而不是让渲染链路对非对象/非数组取值抛错、每次刷新都白屏 */
 function loadStore(key,fallback,kind){try{var v=JSON.parse(localStorage.getItem(key));if(kind==='array')return Array.isArray(v)?v:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
@@ -24,6 +24,24 @@ export function saveObservation(id){
     }
     state.progress=legacy;
     reloadObservations();
+    return true;
+  }catch(e){return false;}
+}
+// 先写小结，再写成果；成果落盘后才更新内存，不调用全量 save()。
+export function saveArchitectureCompare(text, complete){
+  const note={text,at:new Date().toISOString()};
+  try{
+    const notes={...loadStore('lingnan-notes',{}),[architectureRouteId]:note};
+    localStorage.setItem('lingnan-notes',JSON.stringify(notes));
+    state.notes=notes;
+    if(complete){
+      const done=loadStore('lingnan-route-completed',{});
+      if(!done[architectureRouteId]){
+        done[architectureRouteId]=note.at;
+        localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
+      }
+      state.routeDone=done;
+    }
     return true;
   }catch(e){return false;}
 }
@@ -89,10 +107,14 @@ export function syncYinggeBridge(){
     var res=JSON.parse(localStorage.getItem('yingge-result')||'null');
     var chapters=prog&&prog.chapters&&typeof prog.chapters==='object'?Object.keys(prog.chapters).length:0;
     var reviews=res&&res.review&&typeof res.review==='object'?Object.keys(res.review).length:0;
-    if((chapters>=4||reviews>=3)&&!isDone('embed:yingge')){
-      state.progress['embed:yingge']={done:true,at:prog&&prog.updatedAt?prog.updatedAt:new Date().toISOString()};
-      checkRoute();
-      save();
+    if(chapters>=4||reviews>=3){
+      // 可选拓展只同步自身标记，不回填主线成果或重写其他记录。
+      const key='lingnan-progress', progress=loadStore(key,{});
+      const saved=progress['embed:yingge'];
+      if(saved===true||saved?.done)return false;
+      progress['embed:yingge']={done:true,at:prog&&prog.updatedAt?prog.updatedAt:new Date().toISOString()};
+      localStorage.setItem(key,JSON.stringify(progress));
+      state.progress=progress;
       return true;
     }
   }catch(e){}
@@ -100,30 +122,78 @@ export function syncYinggeBridge(){
 }
 
 /* 路线完成条件：支持混合站点 stops[]（scene / building-3d / embed）与传统 scene_ids[] */
-export function routeSatisfied(r){
+export function routeSatisfied(r, results=state.results, done=isDone){
   if(!r||!state.data)return false;
   var tasks=(state.data.tasks||[]).filter(function(t){return t.route_id===r.id});
   if(Array.isArray(r.stops)&&r.stops.length){
     var stopsOk=r.stops.every(function(st){
       if(!st||!st.id)return false;
       if(st.optional)return true;
-      if(st.type==='building-3d')return isDone(st.progress_key||('route-gz-architecture:'+st.id));
-      if(st.type==='embed')return isDone(st.progress_key||('embed:'+st.id));
-      return isDone(st.id);
+      if(st.type==='building-3d')return done(st.progress_key||('route-gz-architecture:'+st.id));
+      if(st.type==='embed')return done(st.progress_key||('embed:'+st.id));
+      return done(st.id);
     });
     var sceneStops=r.stops.filter(function(st){return !st.type||st.type==='scene'});
-    var tasksOk=tasks.length===sceneStops.length&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+    var tasksOk=tasks.length===sceneStops.length&&tasks.every(function(t){var v=results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
     return stopsOk&&tasksOk;
   }
   if(!Array.isArray(r.scene_ids)||!r.scene_ids.length)return false;
-  var all=r.scene_ids.every(function(id){return isDone(id)});
-  var submitted=tasks.length===r.scene_ids.length&&tasks.every(function(t){var v=state.results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+  var all=r.scene_ids.every(function(id){return done(id)});
+  var submitted=tasks.length===r.scene_ids.length&&tasks.every(function(t){var v=results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
   return all&&submitted;
 }
-/* 只在场景完成 / 任务提交后调用：达成就补记完成时间，不在这里做反向清除 */
-export function checkRoute(){
-  if(!state.data||!Array.isArray(state.data.routes))return;
-  state.data.routes.forEach(function(r){if(routeSatisfied(r)&&!state.routeDone[r.id])state.routeDone[r.id]=new Date().toISOString()});
+// 理解题选项独立保存。只有站点记录写入成功，才更新任务解锁所依据的进度。
+export function saveSceneCompletion(id, mode){
+  const key='lingnan-progress';
+  let previous, wroteProgress=false;
+  try{
+    previous=localStorage.getItem(key);
+    const progress=loadStore(key,{}), done=loadStore('lingnan-route-completed',{});
+    const at=new Date().toISOString();
+    progress[id]={done:true,mode,at};
+    const route=routeForScene(id);
+    const completes=route&&!done[route.id]&&routeSatisfied(route,state.results,key=>Boolean(observations[key]?.done||progress[key]===true||progress[key]?.done));
+    localStorage.setItem(key,JSON.stringify(progress));
+    wroteProgress=true;
+    if(completes){
+      done[route.id]=at;
+      localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
+    }
+    state.progress=progress;
+    state.routeDone=done;
+    return true;
+  }catch(e){
+    if(wroteProgress){
+      try{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);}catch(restoreError){/* 不把未确认的进度发布到页面。 */}
+    }
+    return false;
+  }
+}
+// 先写答案，再写新增成果；成果拒写时恢复原答案，保留页面当前选项供重试。
+export function saveRouteTask(task, answer){
+  const resultsKey='lingnan-task-results', doneKey='lingnan-route-completed';
+  let previous, wroteAnswer=false;
+  try{
+    previous=localStorage.getItem(resultsKey);
+    const results=loadStore(resultsKey,{}), done=loadStore(doneKey,{});
+    const at=new Date().toISOString();
+    results[task.id]={answer,at,attempts:(results[task.id]?.attempts||0)+1};
+    const completes=!done[task.route_id]&&routeSatisfied(routeById(task.route_id),results);
+    localStorage.setItem(resultsKey,JSON.stringify(results));
+    wroteAnswer=true;
+    if(completes){
+      done[task.route_id]=at;
+      localStorage.setItem(doneKey,JSON.stringify(done));
+    }
+    state.results=results;
+    state.routeDone=done;
+    return true;
+  }catch(e){
+    if(wroteAnswer){
+      try{if(previous===null)localStorage.removeItem(resultsKey);else localStorage.setItem(resultsKey,previous);}catch(restoreError){/* 存储不可写，不在当前页面显示未确认的成果。 */}
+    }
+    return false;
+  }
 }
 /* 撤销已不再成立的成果记录（F-12：清除场景进度后不能留下“没有浏览过但已完成”）；返回被撤销的路线名 */
 export function pruneRouteDone(){
@@ -151,6 +221,10 @@ export function safeUrl(u){var s=String(u==null?'':u);return /^(https?:|blob:|ma
 export function scene(id){if(!state.data)return null;for(var i=0;i<state.data.scenes.length;i++)if(state.data.scenes[i].id===id)return state.data.scenes[i];return null}
 export function region(id){if(!state.data)return null;for(var i=0;i<state.data.regions.length;i++)if(state.data.regions[i].id===id)return state.data.regions[i];return null}
 export function phraseFor(id){if(!state.data)return null;for(var i=0;i<state.data.phrases.length;i++)if(state.data.phrases[i].id===id)return state.data.phrases[i];return null}
+/* 跨页续学：在路线顺序中优先找已解锁、未提交的本站任务。 */
+export function nextReadyTask(ids){
+  return ids.filter(isDone).map(taskFor).find(t=>t&&!state.results[t.id]);
+}
 export function taskFor(id){if(!state.data)return null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].scene_id===id)return state.data.tasks[i];return null}
 export function routes(){return state.data&&Array.isArray(state.data.routes)?state.data.routes:[]}
 export function routeById(id){var list=routes();for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}

@@ -11,7 +11,7 @@ import './styles/immersive-home.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
-import { state, save, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, checkRoute, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
+import { state, save, saveArchitectureCompare, saveRouteTask, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 
@@ -20,13 +20,13 @@ import { journalShell, bindJournal } from './pages/journal-shell.js';
 import { home, bindHome } from './pages/home.js';
 import { regions, bindRegions } from './pages/regions.js';
 import { route } from './pages/route.js';
-import { scenePage } from './pages/scene.js';
+import { scenePage, syncSceneNext, taskResultHtml } from './pages/scene.js';
 import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
-import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute } from './pages/guangzhou-architecture.js';
+import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute, syncBuildingProgress } from './pages/guangzhou-architecture.js';
 import { bindPaperNavigation } from './pages/directory.js';
-import { architectureRouteHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId } from './route-links.js';
+import { architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
@@ -112,20 +112,15 @@ function syncNote(id){
 function syncTaskResult(t){
   var res=state.results[t.id];if(!res)return;
   var ok=res.answer===t.answer;
-  var attempts=res.attempts||1;
   var box=document.getElementById('task-result');
   if(box){
     box.hidden=false;
     box.setAttribute('aria-live','polite');
     box.className='result '+(ok?'good':'bad');
-    if(ok){
-      box.innerHTML='<b>回答正确</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+(t.explanation?'<br>'+esc(t.explanation):'');
-    }else if(attempts<2){
-      box.innerHTML='<b>再想想（第 1 次尝试）</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+'<br>提示：请回看本页图文、方言释义或现场线索再试一次；再次答错将显示完整解析。';
-    }else{
-      box.innerHTML='<b>回答错误，再想想</b><span class="muted">'+fmtDate(res.at)+' 提交</span><br>你的选择：'+esc(t.options[res.answer])+'<br>正确答案：'+esc(t.options[t.answer])+'<br>'+esc(t.explanation);
-    }
+    box.innerHTML=taskResultHtml(t,res);
   }
+  syncSceneNext(t.scene_id);
+  syncHud('scene',t.scene_id);
   var btn=document.getElementById('task-submit');
   if(btn)btn.textContent='重新提交';
 }
@@ -171,7 +166,7 @@ function askQA(question){
     box.className='qa-result warn';
     /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
     var back=scene(id)?'#scene/'+esc(id):'#route';
-    box.innerHTML='<b>当前内容暂未覆盖</b><p>这个问题还没有审核过的答案。可以回到上方场景图文卡，或换一个与场景有关的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
+    box.innerHTML='<b>当前内容暂未覆盖</b><p>知识库还没有这道问题的审核答案。请回看场景图文，或试着问一个更具体的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
   }
 }
 
@@ -221,7 +216,7 @@ function render(){
   if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
   if(state.data)syncYinggeBridge();
   if(!state.data){
-    app.innerHTML='<div class="empty">正在展开岭南文化地图…</div>';
+    app.innerHTML='<div class="empty">正在载入地图和学习路线…</div>';
     app.setAttribute('aria-busy','true');
     syncAtlas3D(p[0],p[1]);
     syncNav(p[0]);
@@ -246,12 +241,10 @@ function render(){
         const st=paper.querySelector('[data-arch-compare-status]');
         const text=input?input.value.trim():'';
         if(!text){if(st)st.textContent='请先写下一句两处建筑的构件对比，再提交。';return;}
-        state.notes[architectureRouteId]={text,at:new Date().toISOString()};
         const bothDone=['arcade-typical','chen-clan-entrance-hall'].every(id=>isDone(observationId(id)));
-        if(bothDone)state.routeDone[architectureRouteId]=new Date().toISOString();
-        const stored=save();
-        if(st)st.textContent=!stored?'本机存储不可用，暂未保存。':bothDone?'已完成「建筑与街巷」路线成果，已记入我的探索。':'对比笔记已保存；完成两站 3D 观察后再次提交即可达成路线成果。';
-        if(bothDone){archBtn.textContent='更新对比小结';const prog=paper.querySelector('[data-architecture-progress]');if(prog&&!prog.textContent.includes('路线已完成'))prog.textContent+=' · 路线已完成';}
+        const stored=saveArchitectureCompare(text,bothDone);
+        if(st)st.textContent=!stored?'本机存储不可用，暂未保存为路线成果；输入保留，可重新提交。':bothDone?'已完成「建筑与街巷」路线成果，已记入我的探索。':'对比笔记已保存；完成两站 3D 观察后再次提交即可达成路线成果。';
+        if(stored&&bothDone)syncArchitectureRoute(app);
       };
     }
   }
@@ -309,11 +302,7 @@ function bind(){
     var box=document.getElementById('task-result');
     if(!box||!t)return;
     if(!sel){box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='请先选择一个选项，再点「提交答案」。';return}
-    var prev=state.results[t.id];
-    var attempts=(prev&&typeof prev.attempts==='number'?prev.attempts:0)+1;
-    state.results[t.id]={answer:Number(sel.dataset.a),at:new Date().toISOString(),attempts:attempts};
-    checkRoute();
-    if(!save()){
+    if(!saveRouteTask(t,Number(sel.dataset.a))){
       box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='本机存储不可用：答案只保留在当前页面，请检查浏览器存储权限后重试。';
       return;
     }
@@ -430,7 +419,12 @@ render();
    （手动开关或系统偏好）或浏览器不支持时直接重渲，F-13 两条关闭通道不受影响 */
 /* 回顶与焦点/标题更新必须等新 DOM 就绪：VT 下 render 异步执行，若跟在
    routeRender() 调用之后同步执行，拿到的是即将被替换的旧页面 h1 */
-function focusTask(){
+function focusLearningAction(){
+  if(location.hash===architectureCompareHash){
+    const compare=document.getElementById('gz-compare-text');
+    if(!compare)return false;
+    compare.focus({preventScroll:true});compare.scrollIntoView({block:'center'});return true;
+  }
   if(!/^#scene\/[^/]+\/task$/.test(location.hash))return false;
   var task=document.getElementById('task-card'),submit=document.getElementById('task-submit');
   if(!task||!submit||submit.disabled)return false;
@@ -447,7 +441,7 @@ function settlePage(previousHash){
     if(summary){summary.scrollIntoView({block:'start'});summary.focus({preventScroll:true});return;}
   }
   var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
-  if(heading){heading.setAttribute('tabindex','-1');if(!focusTask())heading.focus({preventScroll:true});if(!document.body.classList.contains('is-immersive-home'))document.title=heading.textContent+' · 岭南游纪'}
+  if(heading){heading.setAttribute('tabindex','-1');if(!focusLearningAction())heading.focus({preventScroll:true});if(!document.body.classList.contains('is-immersive-home'))document.title=heading.textContent+' · 岭南游纪'}
 }
 function routeRender(previousHash){
   var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -472,7 +466,7 @@ function fetchSeedData(){
     });
   });
 }
-function loadSeed(){fetchSeedData().then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?'route-arcade-market':x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusTask()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
+function loadSeed(){fetchSeedData().then(function(d){state.data=d;state.favorites=state.favorites.filter(function(x,i,a){return a.indexOf(x)===i}).map(function(x){return x==='route'?'route-arcade-market':x}).filter(function(x,i,a){return a.indexOf(x)===i});save();render();focusLearningAction()}).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()})}
 loadSeed();
 /* 跨标签页重读存储，避免下次保存旧数据；界面偏好和详情页收藏不重建编辑器或录音节点。 */
 window.addEventListener('storage',function(e){
@@ -514,11 +508,7 @@ window.addEventListener('storage',function(e){
       document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});bind();return}
   }
   if(location.hash.startsWith('#building/')){
-    const mark=app.querySelector('[data-observed]');
-    if(mark){
-      mark.textContent=isDone(observationId(mark.dataset.observed))?'本站已观察':'答对后自动记录';
-      syncHud('building',mark.dataset.observed);
-    }
+    syncBuildingProgress(app);
     return; // 不重建模型，保留视角与拆解状态。
   }
   // 进度、记录列表等结构变化仍重绘；仅还原同一条未冲突的编辑，不写入存储。

@@ -9,6 +9,7 @@
 .gz-cases h3{font:700 22px/1.25 KaiTi,STKaiti,SimSun,serif;margin:4px 0}
 .gz-action{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--gz-line);border-radius:3px;background:var(--gz-paper);color:var(--gz-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .gz-cases .gz-action{margin-top:8px}
+[data-arch-outcome][hidden]{display:none}
 .gz-action:hover{color:var(--gz-red);border-color:var(--gz-red)}
 .gz-architecture :focus-visible,.gz-building :focus-visible{outline:2px solid var(--gz-red);outline-offset:3px}
 body:has(.gz-building)>header,body:has(.gz-building)>footer{display:none}

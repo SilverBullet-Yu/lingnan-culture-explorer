@@ -1,5 +1,5 @@
 /* 路线页：路线列表与单条路线详情（进度、场景时间线、任务入口与路线笔记） */
-import { state, isDone, scene, region, taskFor, fmtDate, fav, esc, TASK_TYPES, routes, routeById } from '../store.js';
+import { state, isDone, scene, region, taskFor, fmtDate, fav, esc, TASK_TYPES, routes, routeById, nextReadyTask } from '../store.js';
 import { routeCard } from './route-card.js';
 import { missingPage } from './missing.js';
 import { assetBadge } from '../asset-badges.js';
@@ -44,9 +44,9 @@ function routeDetail(r){
   var completedAt=routeDone[r.id];
   var missing=pending.map(function(id){return titleOf(sOf(id))});
   var gap='';if(missing.length)gap+='未完成场景 '+missing.length+' 个：'+missing.join('、')+'；';if(submitted<tasksAll.length)gap+='还需提交 '+(tasksAll.length-submitted)+' 道任务。';
-  var next=pending[0]||null;
-  /* 任务解锁口径与场景页一致：本路线全部场景完成后才开放提交 */
-  var unlocked=total>0&&done===total;
+  var next=pending.find(id=>learningScene([id]))||pending[0]||null;
+  var ready=nextReadyTask(ids);
+  /* 走完各站后显示集中补做提示；每道题只依赖本站理解题。 */
   var regionNames=[];ids.forEach(function(id){var s=sOf(id);var rg=s?rOf(s.region_id):null;if(rg&&rg.name&&regionNames.indexOf(rg.name)<0)regionNames.push(rg.name)});
   var regionText=regionNames.map(esc).join(' · ')||'—';
   var firstPending=tasksAll.filter(function(t){return !resOf(t)})[0];
@@ -62,22 +62,21 @@ function routeDetail(r){
   var progressCard='<div class="card" style="margin-top:22px" data-route-progress><div class="head"><div><h2>路线进度</h2><p>场景 '+done+'/'+total+' 已完成 · 任务已提交 '+submitted+'/'+tasksAll.length+'</p></div><b data-route-pct>'+pct+'%</b></div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="muted" style="margin:12px 0 0">完成条件：'+rule+'</p><p class="muted" style="margin:4px 0 0">完成度按场景与任务合并计算</p>'+(gap?'<p style="margin:4px 0 0">距完成还差：'+gap+'</p>':'')+'</div>';
   var guideHref=(firstPending&&firstPending.scene_id)?'#scene/'+esc(firstPending.scene_id)+'/task':'';
   var guide=(total&&done===total&&submitted<tasksAll.length&&firstPending&&guideHref)?'<div class="card" style="margin:27px 0 0;border:2px solid var(--peach);background:#fdf3f0;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><span class="tag" style="background:var(--peach);color:#5c2e2b">继续完成任务</span><p style="margin:8px 0 2px;font-size:22px;font-weight:700">场景已全部完成，还需提交 '+(tasksAll.length-submitted)+' 道任务</p><p>每个场景对应一道题，完整提交后即可点亮路线。</p></div><a class="btn" href="'+guideHref+'">去作答任务 →</a></div>':'';
-  var nextScene=next?sOf(next):null;
   var taskRows=tasksAll.map(function(t,i){
     var s=sOf(t.scene_id);var res=resOf(t);var tn=TASK_TYPES[t.type]||t.type||'任务';
     var st=res?('已提交'+(dateOf(res)?' · '+dateOf(res):'')):'未提交';
     if(!t.scene_id)return '<div class="card timeline" data-route-task="'+esc(t.id)+'" data-route-task-locked="true"><span class="step">'+(i+1)+'</span><div><b>'+titleOf(s)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b class="muted" style="margin-left:auto;white-space:nowrap">场景缺失</b></div>';
     /* 解锁：直接进入任务深链；未解锁：不放假作答按钮，改为列出缺项并指向下一场景 */
-    if(unlocked)return '<a class="card timeline" data-route-task="'+esc(t.id)+'" href="#scene/'+esc(t.scene_id)+'/task"><span class="'+(res?'step done':'step')+'">'+(res?'✓':i+1)+'</span><div><b>'+titleOf(s)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b style="margin-left:auto;white-space:nowrap">'+(res?'重新作答 →':'去作答 →')+'</b></a>';
-    var body='<span class="step">'+(i+1)+'</span><div><b>'+titleOf(s)+'</b><p><span class="tag">'+esc(tn)+'</span> 未解锁 · 还差 '+pending.length+' 个场景</p><p class="muted">需先完成：'+missing.join('、')+'</p></div>';
-    var nextLink=nextScene?'<a class="mini-btn" style="margin-left:auto;white-space:nowrap" href="#scene/'+esc(next)+'">先去完成：'+titleOf(nextScene)+' →</a>':'';
+    if(isDone(t.scene_id))return '<a class="card timeline" data-route-task="'+esc(t.id)+'" href="#scene/'+esc(t.scene_id)+'/task"><span class="'+(res?'step done':'step')+'">'+(res?'✓':i+1)+'</span><div><b>'+titleOf(s)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b style="margin-left:auto;white-space:nowrap">'+(res?'重新作答 →':'去作答 →')+'</b></a>';
+    var body='<span class="step">'+(i+1)+'</span><div><b>'+titleOf(s)+'</b><p><span class="tag">'+esc(tn)+'</span> 提交本站理解题后可作答</p></div>';
+    var nextLink=s?'<a class="mini-btn" href="#scene/'+esc(t.scene_id)+'">去本站 →</a>':'';
     return '<div class="card timeline" data-route-task="'+esc(t.id)+'" data-route-task-locked="true">'+body+nextLink+'</div>'
   }).join('');
   var taskCard=tasksAll.length?'<div class="head"><div><h2>文化任务</h2><p>本路线共 '+tasksAll.length+' 道任务，每个场景对应 1 题；提交本路线的全部任务才记为完成。任务可重做，不计分。</p></div>'+(submitted?'<button class="mini-btn" data-route-reset="'+esc(r.id)+'">重做本路线任务</button>':'')+'</div><div class="timeline">'+taskRows+'</div>':'';
   var note=notes[r.id];
   var noteText=note&&typeof note.text==='string'?note.text:'';
   var noteLine=note&&note.at?'最后更新：'+esc(fmtDate(note.at)):'笔记仅保存在本机浏览器。';
-  var primary=next?'<a class="btn" href="#scene/'+esc(next)+'">'+(done?'继续探索':'开始第一站')+'</a>':(total?'':'<span class="muted">首个场景正在筹备中</span>');
+  var primary=completedAt?'':ready?'<a class="btn" data-route-next href="#scene/'+esc(ready.scene_id)+'/task">补交文化任务</a>':next?'<a class="btn" data-route-next href="#scene/'+esc(next)+'">'+(done||learningScene([next])?'继续探索':'开始第一站')+'</a>':(total?'':'<span class="muted">首个场景正在筹备中</span>');
   var themeName=esc(r.theme_name||'岭南文化');
   var propNote=r.core_proposition?'<p style="margin:8px 0;padding:8px 12px;border-left:3px solid #913f30;background:#fbf8eb"><b>核心教育命题：</b>'+esc(r.core_proposition)+'</p>':'';
   return '<div class="crumb">'+routeParentLink(r)+' / '+esc(r.name||'路线')+'</div>'+banner+guide+'<div class="columns"><div><span class="tag">'+themeName+'</span><h1>'+esc(r.name||'当前路线')+'</h1>'+propNote+'<p class="muted">'+esc(r.description||'')+'</p><div class="actions">'+primary+'<button class="btn secondary" data-fav="'+esc(r.id)+'" data-fav-off="收藏路线" data-fav-on="已收藏 ✓">'+(isFav(r.id)?'已收藏 ✓':'收藏路线')+'</button></div>'+progressCard+routeMap+'</div><aside><div class="card"><h3>路线信息</h3><div class="facts" style="grid-template-columns:1fr"><div class="fact"><b>主题</b>'+themeName+'</div><div class="fact"><b>地区</b>'+regionText+'</div><div class="fact"><b>预计时长</b>'+(r.estimated_minutes?'约 '+esc(r.estimated_minutes)+' 分钟':'待定')+'</div><div class="fact"><b>场景数量</b>'+total+' 个场景</div><div class="fact"><b>任务数量</b>'+tasksAll.length+' 道任务</div><div class="fact"><b>学习方式</b>图文 · 方言 · 任务</div></div></div><div class="card" style="margin-top:16px"><h3>路线笔记</h3><p class="muted">'+noteLine+'</p><textarea class="note-area" id="note-text" aria-label="路线笔记" placeholder="记下这条路线的安排，或想比较的地点…">'+esc(noteText)+'</textarea><button class="btn secondary" style="width:100%" data-note="'+esc(r.id)+'">'+(note?'更新笔记':'保存笔记')+'</button></div></aside></div><div class="head"><div><h2>'+total+' 个场景</h2><p>先从图文找线索，再听或读地方表达，最后用任务检验自己的判断。</p></div></div><div class="timeline">'+list+'</div>'+taskCard+(completedAt?'':'<div class="card" style="margin-top:18px"><b>如何完成这条路线？</b><p style="margin:6px 0 0">'+rule+'。每站提交理解动作后，该站记为完成，并可在站点页交对应任务。播放声音或阅读文字稿可辅助理解。</p></div>');
@@ -186,7 +185,6 @@ function desktopRouteDetail(r){
   var submitted=submittedCount(tasksAll);
   var done=ids.filter(function(id){return isDone(id);}).length;
   var pending=ids.filter(function(id){return !isDone(id);});
-  var missing=pending.map(function(id){var s=scene(id);return s&&s.title?s.title:'未知场景';});
   var firstPending=tasksAll.filter(function(t){return !state.results[t.id];})[0];
   var unlocked=total>0&&done===total;
   var completedAt=state.routeDone[r.id];
@@ -194,8 +192,8 @@ function desktopRouteDetail(r){
   var pct=denom?Math.round((done+submitted)/denom*100):0;
   var rule=r.completion_rule?esc(r.completion_rule):'完成全部场景并提交一次任务';
   var themeName=esc(r.theme_name||'岭南文化');
-  var next=pending[0]||null;
-  var nextScene=next?scene(next):null;
+  var next=pending.find(id=>learningScene([id]))||pending[0]||null;
+  var ready=nextReadyTask(ids);
   var guideHref=(firstPending&&firstPending.scene_id)?'#scene/'+esc(firstPending.scene_id)+'/task':'';
   var notes=(state.notes&&typeof state.notes==='object')?state.notes:{};
   var note=notes[r.id];
@@ -218,16 +216,16 @@ function desktopRouteDetail(r){
 
   /* 行程进度条：进度按场景与任务合并计算，继续 / 任务入口按真实进度指向 */
   var ctaText,ctaHref;
-  if(next){ctaText=done?'继续探索':'开始第一站';ctaHref='#scene/'+esc(next);}
-  else if(firstPending&&firstPending.scene_id){ctaText='去完成任务';ctaHref='#scene/'+esc(firstPending.scene_id)+'/task';}
+  if(!completedAt&&ready){ctaText='补交文化任务';ctaHref='#scene/'+esc(ready.scene_id)+'/task';}
+  else if(!completedAt&&next){ctaText=done||learningScene([next])?'继续探索':'开始第一站';ctaHref='#scene/'+esc(next);}
   else{ctaText='查看我的探索';ctaHref='#me';}
-  var hint=next?'先完成图文、理解与声音步骤':(firstPending?'全部场景已完成，可以作答':'路线已完成');
+  var hint=completedAt?'路线已完成':ready?'有已解锁的文化任务待提交':'先看图文，提交理解题，再做本站任务';
   var logbar='<div class="logbar card" data-route-progress><div><div class="kicker">路线进度 <i></i> 场景与任务合并计算</div>'
     +'<p>场景 '+done+'/'+total+' 已完成 · 任务已提交 '+submitted+'/'+tasksAll.length+'</p>'
     +'<b data-route-pct>'+pct+'%</b>'
     +'<progress max="'+denom+'" value="'+(done+submitted)+'"></progress></div>'
-    +'<div><b>'+hint+'</b><p class="muted">可在已完成的站点提交对应任务；路线页的任务入口在走完各站后集中开放。任务不计分。</p></div>'
-    +'<a class="cta" href="'+ctaHref+'">'+ctaText+'</a></div>';
+    +'<div><b>'+hint+'</b><p class="muted">提交本站理解题后即可交本站任务；漏交的题也可从下方补做。任务不计分。</p></div>'
+    +'<a class="cta" data-route-next href="'+ctaHref+'">'+ctaText+'</a></div>';
 
   var banner=completionBanner(r,completedAt,total,submitted);
   var guide=(unlocked&&submitted<tasksAll.length&&firstPending&&guideHref)?'<div class="card" style="margin:27px 0 0;border:2px solid #a8b39c;background:#f8f6e9;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div><span class="tag">继续完成任务</span><p style="margin:8px 0 2px;font-size:22px;font-weight:700">场景已全部完成，还需提交 '+(tasksAll.length-submitted)+' 道任务</p><p>每个场景对应一道题，完整提交后即可点亮路线。</p></div><a class="btn" href="'+guideHref+'">去作答任务 →</a></div>':'';
@@ -239,9 +237,9 @@ function desktopRouteDetail(r){
     var title=s&&s.title?s.title:'未知场景';
     var st=res?('已提交'+(res.at?' · '+esc(fmtDate(res.at)):'')):'未提交';
     if(!t.scene_id)return '<div class="card timeline" data-route-task="'+esc(t.id)+'" data-route-task-locked="true"><span class="step">'+(i+1)+'</span><div><b>'+esc(title)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b class="muted" style="margin-left:auto;white-space:nowrap">场景缺失</b></div>';
-    if(unlocked)return '<a class="card timeline" data-route-task="'+esc(t.id)+'" href="#scene/'+esc(t.scene_id)+'/task"><span class="'+(res?'step done':'step')+'">'+(res?'✓':i+1)+'</span><div><b>'+esc(title)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b style="margin-left:auto;white-space:nowrap">'+(res?'重新作答 →':'去作答 →')+'</b></a>';
-    var body='<span class="step">'+(i+1)+'</span><div><b>'+esc(title)+'</b><p><span class="tag">'+esc(tn)+'</span> 未解锁 · 还差 '+pending.length+' 个场景</p><p class="muted">需先完成：'+missing.map(esc).join('、')+'</p></div>';
-    var nextLink=nextScene?'<a class="mini-btn" style="margin-left:auto;white-space:nowrap" href="#scene/'+esc(next)+'">先去完成：'+esc(nextScene.title)+' →</a>':'';
+    if(isDone(t.scene_id))return '<a class="card timeline" data-route-task="'+esc(t.id)+'" href="#scene/'+esc(t.scene_id)+'/task"><span class="'+(res?'step done':'step')+'">'+(res?'✓':i+1)+'</span><div><b>'+esc(title)+'</b><p><span class="tag">'+esc(tn)+'</span> '+st+'</p></div><b style="margin-left:auto;white-space:nowrap">'+(res?'重新作答 →':'去作答 →')+'</b></a>';
+    var body='<span class="step">'+(i+1)+'</span><div><b>'+esc(title)+'</b><p><span class="tag">'+esc(tn)+'</span> 提交本站理解题后可作答</p></div>';
+    var nextLink=s?'<a class="mini-btn" href="#scene/'+esc(t.scene_id)+'">去本站 →</a>':'';
     return '<div class="card timeline" data-route-task="'+esc(t.id)+'" data-route-task-locked="true">'+body+nextLink+'</div>';
   }).join('');
   var taskCard=tasksAll.length?'<div class="head"><div><h2>文化任务</h2><p>本路线共 '+tasksAll.length+' 道任务，每个场景对应 1 题；需完整提交全部 '+tasksAll.length+' 题才计入路线完成，可重做且不计分。</p></div>'+(submitted?'<button class="mini-btn" data-route-reset="'+esc(r.id)+'">重做本路线任务</button>':'')+'</div><div class="timeline">'+taskRows+'</div>':'';

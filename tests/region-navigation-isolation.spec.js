@@ -48,21 +48,17 @@ for (const width of [1366, 390]) {
       await endsAt(page, cz);
     });
 
-    test('地区续学只指向本区，完成本站点后不回退到其他地区', async ({ page }) => {
+    test('地区续学只指向本区，走完本站点后引导完成本区收尾', async ({ page }) => {
       await open(page, gz);
-      await expect(resume(page)).toHaveAttribute('href', '#building/arcade-typical');
+      await expect(resume(page)).toHaveAttribute('href', architecture);
       await open(page, cz);
-      await expect(resume(page)).toHaveAttribute('href', '#scene/scene-cz-yingge-role');
-      for (const [district, other, completed, next] of [[gz, cz, gzStops, '#scene/scene-cz-yingge-role'], [cz, gz, czStops, '#building/arcade-typical']]) {
+      await expect(resume(page)).toHaveAttribute('href', folk);
+      for (const [district, other, completed, next, finish] of [[gz, cz, gzStops, folk, architecture + '/compare'], [cz, gz, czStops, architecture, '#scene/scene-cz-yingge-role/task']]) {
         await page.evaluate(ids => localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))), completed);
         await page.reload();
-        for (const [hash, href] of [[district, null], [other, next], ['#home', next]]) {
+        for (const [hash, href] of [[district, finish], [other, next], ['#home', finish]]) {
           await open(page, hash);
-          if (href) await expect(resume(page)).toHaveAttribute('href', href);
-          else {
-            await expect(page.locator('#lh-progress')).toContainText('本区站点已走完');
-            await expect(resume(page)).toHaveCount(0);
-          }
+          await expect(resume(page)).toHaveAttribute('href', href);
         }
       }
     });

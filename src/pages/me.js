@@ -1,6 +1,6 @@
 import { journalHeading } from './journal-shell.js';
 /* 我的探索：六类记录集中查看与管理（收藏、进度、任务结果、录音、笔记、成果） */
-import { state, editingNote, isDone, doneAt, scene, phraseFor, fmtDate, esc, routes, routeById, clearObservations } from '../store.js';
+import { state, editingNote, isDone, doneAt, scene, phraseFor, fmtDate, esc, routes, routeById, clearObservations, nextReadyTask } from '../store.js';
 import {retiredRecordLabel} from '../route-links.js';
 import { CULTURES } from '../atlas/config.js';
 import { clearAllTakes } from '../audio/recorder.js';
@@ -79,14 +79,15 @@ export async function clearAll(){
 }
 function journalMe(list,learnIds,doneIds,h5=false){
   const hasStarted=r=>r.scene_ids.some(id=>isDone(id)||learnIds.includes(id));
-  const rt=list.find(r=>r.scene_ids.includes(learnIds[0]))||list.find(r=>hasStarted(r)&&!state.routeDone[r.id]);
-  const next=rt&&(learnIds.find(id=>rt.scene_ids.includes(id))||rt.scene_ids.find(id=>!isDone(id)));
+  const rt=list.find(r=>!state.routeDone[r.id]&&nextReadyTask(r.scene_ids))||list.find(r=>r.scene_ids.includes(learnIds[0]))||list.find(r=>hasStarted(r)&&!state.routeDone[r.id]);
+  const ready=rt&&nextReadyTask(rt.scene_ids);
+  const next=rt&&!ready&&(rt.scene_ids.find(id=>learnIds.includes(id))||rt.scene_ids.find(id=>!isDone(id)));
   const target=next?scene(next):null,first=list[0],image=target||rt||first,steps=target?learningSteps(next):null;
-  const tasks=rt?state.data.tasks.filter(t=>t.route_id===rt.id):[],pending=tasks.find(t=>!state.results[t.id]);
+  const tasks=rt?state.data.tasks.filter(t=>t.route_id===rt.id):[],pending=ready;
   const href=next?'#scene/'+esc(next):rt&&pending?'#scene/'+esc(pending.scene_id)+'/task':'#route';
   const label=next?'继续学习 →':rt&&pending?'继续路线任务 →':'查看文化路线 →';
   const title=target?target.title:rt&&pending?'继续完成路线任务':doneIds.length?'回看你的探索成果':'从第一站开始';
-  const intro=target?'第 '+(rt.scene_ids.indexOf(next)+1)+' 站。'+(steps.done.length?'已完成'+steps.done.join('、')+'。':'')+'接下来：'+steps.todo.join('、')+'。':rt&&pending?'全部场景已完成，可以继续提交路线任务。':doneIds.length?'已完成的场景与成果都保存在下方。':'选择一条图文路线，学习进度会保存在这台设备上。';
+  const intro=target?'第 '+(rt.scene_ids.indexOf(next)+1)+' 站。'+(steps.done.length?'已完成'+steps.done.join('、')+'。':'')+'接下来：'+steps.todo.join('、')+'。':rt&&pending?'「'+scene(pending.scene_id).title.split('：')[0]+'」的文化任务已解锁，尚未提交。':doneIds.length?'已完成的场景与成果都保存在下方。':'选择一条图文路线，学习进度会保存在这台设备上。';
   const track=steps?'<div class="track">'+[...steps.done.map(x=>'✓ '+x),...steps.todo.map(x=>'○ '+x)].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'';
   const foot=rt?'<div class="records"><b>路线足迹</b>'+rt.scene_ids.map(id=>'<span>'+ (isDone(id)?'✓ ':learnIds.includes(id)?'● ':'○ ')+esc((scene(id)?.title||id).split('：')[0])+'</span>').join('')+'</div>':'';
   const counts=rt?'场景 '+rt.scene_ids.filter(isDone).length+'/'+rt.scene_ids.length+'　·　任务 '+tasks.filter(t=>state.results[t.id]).length+'/'+tasks.length:'进度与笔记仅存本机';

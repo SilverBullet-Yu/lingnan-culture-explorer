@@ -48,7 +48,7 @@ test('潮汕路线：提交理解动作即完成并解锁本页任务，刷新�
     await page.locator('[data-understanding="0"]').click(); await submit.click();
     await expect(page.locator('.endcap [data-scene-status="'+id+'"]')).toContainText('已完成');
     await expect(page.locator('#task-submit')).toBeEnabled();
-    if(i<scenes.length-1) await page.locator('.endcap a').filter({hasText:'下一站'}).click();
+    if(i<scenes.length-1) await page.locator('.navigator a[href="#scene/'+scenes[i+1]+'"]').click();
   }
   await page.locator('.endcap .paperbtn[href="#route/route-yingge-before"]').click();
   for(const id of scenes){

@@ -37,7 +37,7 @@ test('空记录不虚构已学场景',async({page})=>{
   await expect(management.locator('#takes-list')).toBeHidden();
   await management.locator('summary').click();
   await expect(management.getByRole('heading',{name:'0 / 3 个场景',exact:true})).toBeVisible();
-  await expect(page.locator('.lh-global')).toContainText('总进度 0/5');
+  await expect(page.locator('.lh-global')).toContainText('站点进度 0/5');
   await expect(page.locator('.bookmark .cta')).toHaveAttribute('href','#route');
   await expect(page.locator('[data-learning]')).toHaveCount(0);await expect(page.locator('#takes-list')).toBeVisible();
 });

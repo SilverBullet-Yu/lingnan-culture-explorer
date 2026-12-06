@@ -37,5 +37,5 @@ test('旧茶楼、街区及西关路线深链兼容，历史记录仍可查看',
   await expect(page.getByText('原茶楼学习笔记',{exact:true})).toBeVisible();
   const archive=page.getByRole('region',{name:'已下线学习记录'});
   for(const text of ['西关生活手记','西关茶楼','恩宁路街区','2026-11-21','2026-11-22','2026-11-23']) await expect(archive).toContainText(text);
-  await expect(page.locator('.lh-global')).toContainText('总进度 0/5');
+  await expect(page.locator('.lh-global')).toContainText('站点进度 0/5');
 });

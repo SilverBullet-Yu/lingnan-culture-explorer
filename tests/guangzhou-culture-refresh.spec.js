@@ -39,7 +39,7 @@ test('广州分类进入建筑路线，两站串联且明确记录观察',async(
   await page.getByRole('link',{name:/返回建筑路线/}).click();
   await expect(page.locator('[data-architecture-progress]')).toHaveText('2 / 2 站已观察');
   await page.goto('/?map=svg#me');
-  await expect(page.getByRole('link',{name:'回看建筑与街巷'})).toHaveAttribute('href',route);
+  await expect(page.getByRole('link',{name:'写路线小结',exact:true})).toHaveAttribute('href',route+'/compare');
   await expect(page.getByText('已完成图文路线',{exact:true})).toBeVisible();
   await expect(page.getByText('2 / 2 站已观察',{exact:true})).toBeVisible();
   await expect(page.locator('.bookmark').getByText('图文路线 · 续学手记',{exact:true})).toBeVisible();

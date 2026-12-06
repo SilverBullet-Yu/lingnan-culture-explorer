@@ -115,3 +115,41 @@ test('窄屏 375px：内嵌英歌可达、无横向溢出、返回可用', async
   expect(bad.filter((u) => u.includes('/yingge/'))).toEqual([]);
   expect(errs).toEqual([]);
 });
+
+test('可选英歌进度同步不会恢复已删除的潮汕图文路线成果', async ({ page }) => {
+  const routeId = 'route-yingge-before';
+  await page.addInitScript(() => {
+    if (localStorage.getItem('lingnan-route-completed') !== null) return;
+    const scenes = ['role', 'team', 'legacy'].map(key => 'scene-cz-yingge-' + key);
+    localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(scenes.map(id => [id, true]))));
+    localStorage.setItem('lingnan-task-results', JSON.stringify(Object.fromEntries([1, 2, 3].map(i => ['task-cz-' + i, { answer: 0 }]))));
+    localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-yingge-before': '2026-12-06T00:00:00.000Z' }));
+  });
+  await page.goto(APP + '#me');
+  const outcome = page.locator('[data-route-del="' + routeId + '"]');
+  await expect(outcome).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await outcome.click();
+  await expect(outcome).toHaveCount(0);
+  const before = await lingnanKeys(page);
+
+  await page.goto(APP + '#region/region-cz');
+  await page.locator('a.yingge-entry-card[href="#yingge"]').click();
+  await expect(page.frameLocator(FRAME).getByRole('heading', { name: '潮汕 · 英歌地图' })).toBeVisible();
+  // 章节玩法由英歌套件覆盖；这里从 iframe 写入已完成的章节记录，专测父页同步边界。
+  await yinggeFrame(page).evaluate(() => {
+    const at = '2026-12-06T01:00:00.000Z';
+    const chapters = Object.fromEntries([1, 2, 3, 4].map(i => ['ch' + i, { stage: 'explore', reached: 'explore', at }]));
+    localStorage.setItem('yingge-progress', JSON.stringify({ chapters, updatedAt: at }));
+  });
+  await page.locator('.yingge-embed-back').click();
+  await expect(page).toHaveURL(/#region\/region-cz$/);
+  await expect(page.locator(FRAME)).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-progress'))['embed:yingge'])).toEqual({ done: true, at: '2026-12-06T01:00:00.000Z' });
+  const after = await lingnanKeys(page);
+  for (const key of ['lingnan-route-completed', 'lingnan-task-results']) expect(after[key], key).toBe(before[key]);
+  await expect(page.locator('#lh-progress')).toContainText('站点已走完，当前无路线成果记录');
+  await page.goto(APP + '#me');
+  await expect(page.getByRole('heading', { name: '我的探索' })).toBeVisible();
+  await expect(outcome).toHaveCount(0);
+});

@@ -91,7 +91,7 @@ test('桌面详情保留收藏、笔记、任务行、三维 slot 与未解锁�
 
   const row = probe(page).locator('[data-route-task="task-cz-1"]');
   await expect(row).toHaveAttribute('data-route-task-locked', 'true');
-  await expect(row).toContainText('还差 3 个场景');
+  await expect(row).toContainText('提交本站理解题后可作答');
   await expect(row).toContainText('角色与装备');
   await expect(row.locator('a[href="#scene/scene-cz-yingge-role"]')).toHaveCount(1);
   await expect(probe(page).locator('a[href$="/task"]')).toHaveCount(0);
@@ -106,7 +106,7 @@ test('场景完成后进度条与任务入口同步，任务行解锁为深链',
   await expect(probe(page).locator('.logbar b').first()).toHaveText('50%');
   for (const [i,id] of CZ_SCENES.entries()) await expect(probe(page).locator('[data-route-task="task-cz-' + (i + 1) + '"]')).toHaveAttribute('href', '#scene/' + id + '/task');
   await expect(probe(page).getByRole('link', { name: '去作答任务 →' })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
-  await expect(probe(page).getByRole('link', { name: '去完成任务' })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
+  await expect(probe(page).getByRole('link', { name: '补交文化任务', exact: true })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
 });
 
 test('全部提交后显示完成横幅，不再出现开始第一站与继续探索', async ({ page }) => {

@@ -1,11 +1,17 @@
-import { scene, understandingFeedback, state, save, checkRoute, isDone, routeForScene } from '../store.js';
+import { scene, understandingFeedback, state, save, saveSceneCompletion, isDone } from '../store.js';
+
+import { syncSceneNext } from '../pages/scene.js';
+import { syncHud } from '../pages/hud.js';
 
 function routeSceneCompletion(id){
   var steps=state.sceneSteps[id]||{};
-  if(!steps.interaction||isDone(id))return;
+  if(!steps.interaction||isDone(id))return true;
   var mode=steps.audio?'normal':'simplified';
-  state.progress[id]={done:true,mode:mode,at:new Date().toISOString()};
-  checkRoute();save();
+  if(!saveSceneCompletion(id,mode)){
+    var retry=document.querySelector('[data-step-state="interaction"]');
+    if(retry)retry.textContent='选项已保存，本站完成记录未保存。请重新提交理解动作重试。';
+    return false;
+  }
   var tag=document.querySelector('[data-scene-status="'+id+'"]');
   if(tag)tag.textContent=tag.textContent.replace('未完成','已完成');
   var message=document.querySelector('[data-scene-completion]');
@@ -17,6 +23,9 @@ function routeSceneCompletion(id){
     var hint=submit.parentElement&&submit.parentElement.querySelector('.muted');
     if(hint)hint.remove();
   }
+  syncSceneNext(id);
+  syncHud('scene',id);
+  return true;
 }
 function step(id,key,value,extra){
   state.sceneSteps[id]=state.sceneSteps[id]||{};
@@ -27,8 +36,7 @@ function step(id,key,value,extra){
     if(storageNotice)storageNotice.textContent='本机存储不可用：步骤已暂存在当前页面，请检查浏览器存储权限后重试。';
     return false;
   }
-  routeSceneCompletion(id);
-  return true;
+  return routeSceneCompletion(id);
 }
 
 document.addEventListener('click',function(event){

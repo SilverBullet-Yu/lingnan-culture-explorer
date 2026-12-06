@@ -68,6 +68,7 @@ test('320px 站序独占一行，当前站在栏内可见，正文不被遮挡',
 });
 
 test('打开个人中心时聚焦关闭按钮，关闭后焦点回到入口', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lingnan-progress', JSON.stringify({ 'route-gz-architecture:chen-clan-entrance-hall': true })));
   await page.goto('/?map=svg#home');
   const trigger = page.locator('#lh-profile-btn');
   const close = page.locator('#lh-drawer-close');
