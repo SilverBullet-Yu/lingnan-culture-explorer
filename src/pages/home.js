@@ -14,7 +14,7 @@ const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r=
 const info = '进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。都不会上传。在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
 
 export function home(){
-  const heading = '<div class="n-ink"><div class="n-kicker"><span class="n-stamp" aria-hidden="true">岭</span>田野手记 · 地图总览</div><h1 id="atlas-heading">岭南游纪</h1><p>粤港澳文化地图 <span>／</span> 广东 21 市、香港、澳门</p></div>';
+  const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪</h1><p>粤港澳文化地图 <span>／</span> 广东 21 市、香港、澳门</p></div>';
   const menu = '';
   const markers = '<div class="n-markers" role="group" aria-label="地点手记入口">'+stations.filter(s=>s.href||routeById(s.id)).map(s=>'<button type="button" class="n-marker" data-city="'+s.city+'" data-code="'+s.code+'" aria-label="'+s.region+' · '+s.tag+'" aria-controls="home-location-note" aria-pressed="false" hidden><span class="n-mark-label">'+s.tag+'</span><span class="n-pin-dot" aria-hidden="true"></span></button>').join('')+'</div>';
   const note = '<aside class="n-note" id="home-location-note" aria-labelledby="home-note-title" hidden><div class="n-note-tag"></div><button type="button" class="n-note-close" aria-label="关闭地点手记">×</button><img alt=""><small class="n-photo-credit" hidden></small><h2 id="home-note-title"></h2><p></p><div class="n-note-meta"><span></span><a>进入路线 →</a></div></aside>';
@@ -89,9 +89,6 @@ export function bindHome(section){
   };
   markers.forEach(marker=>{
     marker.onclick=event=>{pairs.forEach(([b,p])=>expand(b,p,false));select(marker,event.detail===0);};
-    marker.addEventListener('pointerenter',event=>{
-      if(event.pointerType==='mouse'&&pairs.every(([,p])=>p.hidden))select(marker);
-    });
   });
   q('.atlas-stage').addEventListener('atlas:layout',event=>placeMarkers(section,markers,event.detail));
 }

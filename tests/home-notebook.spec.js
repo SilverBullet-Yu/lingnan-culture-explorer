@@ -69,3 +69,19 @@ for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
     } finally {await page.close();}
   });
 }
+
+test('桌面地图标记只在主动点击时打开手记', async ({ page }) => {
+  await page.goto('/#home');
+  const note = page.locator('#home-location-note');
+  for (const name of ['普宁 · 英歌', '广州 · 建筑']) {
+    const pin = page.getByRole('button', { name, exact: true });
+    await pin.hover();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false', { timeout: 1200 });
+    await expect(note).toBeHidden();
+    await pin.click();
+    await expect(note).toBeVisible();
+    await page.getByRole('button', { name: '关闭地点手记' }).click();
+    await expect(note).toBeHidden();
+    await expect(pin).toBeFocused();
+  }
+});

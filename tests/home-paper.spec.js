@@ -4,6 +4,35 @@ const cities = '广州 韶关 深圳 珠海 汕头 佛山 江门 湛江 茂名 �
 const paper = page => page.locator('.home-paper-map');
 const marker = (page, code) => page.locator('.n-marker[data-code="' + code + '"]');
 
+test('首页标题不再显示重复的地图总览题签', async ({ page }) => {
+  await page.goto('/#home');
+  const home = page.locator('.immersive-home');
+  await expect(home.getByRole('heading', { name: '岭南游纪' })).toBeVisible();
+  await expect(home.locator('.n-ink')).not.toContainText('田野手记 · 地图总览');
+});
+
+for (const [width, height] of [[1366, 768], [1163, 878], [390, 844]]) {
+  test(width + 'px：首页主副标题与纸本地图分开', async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/#home');
+    const heading = page.getByRole('heading', { name: '岭南游纪' });
+    const subtitle = page.getByText('粤港澳文化地图 ／ 广东 21 市、香港、澳门', { exact: true });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(subtitle).toBeInViewport({ ratio: 1 });
+    await expect(paper(page).locator('#hpm-province-rim')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const stage = await page.locator('.immersive-home .atlas-stage').boundingBox();
+    const intro = await subtitle.boundingBox();
+    expect(stage.y - (intro.y + intro.height)).toBeGreaterThanOrEqual(12);
+    const subtitleEnd = await subtitle.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    });
+    expect(subtitleEnd).toBeLessThanOrEqual(width - 16);
+  });
+}
+
 for (const [width, height] of [[1163, 878], [390, 844]]) {
   test(width + 'px：纸本地图保留全部地名，标签避开分区和两站', async ({ page }) => {
     await page.setViewportSize({ width, height });
