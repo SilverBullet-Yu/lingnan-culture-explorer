@@ -20,6 +20,7 @@ export const observationId = id => architectureRouteId + ':' + id;
 export function routeLearningHash(id){return '#route/' + encodeURIComponent(id);}
 export function replacementHash(hash){
   const parts=hash.slice(1).split('/');
+  if(parts[0]==='yingge')return routeLearningHash('route-yingge-before');
   if(parts[0]==='scene'&&parts[1]==='scene-gz-street')return architectureReadingHash;
   if((parts[0]==='scene'&&parts[1]==='scene-gz-xiguan')||(parts[0]==='route'&&parts[1]==='route-gz-city-life'))return architectureRouteHash;
   if(parts[0]==='scene'&&parts[1]===retiredSceneId)return architectureRouteHash;

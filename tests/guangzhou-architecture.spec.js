@@ -155,7 +155,7 @@ test('无效建筑回退到地区索引，潮汕不出现广州分类', async ({
   await page.getByRole('link', { name: /返回地区索引/ }).click();
   await expect(page).toHaveURL(/#regions$/);
   await page.goto(pageUrl('#region/region-cz'));
-  await expect(page.getByRole('link', { name: /进入英歌上场前/ })).toBeVisible();
+  await expect(page.locator('.region-overview a[href="#route/route-yingge-before"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: '广州文化路线' })).toHaveCount(0);
 });
 

@@ -157,10 +157,9 @@ export function me(desktop=false){
     +'<div class="head"><div><h2>收藏明细</h2><p>按路线、场景、表达和图文卡查看；也可以移除单条收藏。</p></div></div><div class="grid cols2">'+favGroup('route','收藏的路线')+favGroup('scene','收藏的场景')+favGroup('phrase','收藏的表达')+favGroup(['photo:','card:'],'收藏的图文卡')+'</div>'
     +(function(){
       var yg=readYinggeSummary();
-      var body=yg.hasAny
-        ?'<div class="record"><div class="info"><b>普宁 · 英歌上场前（互动故事拓展）</b><p>已读章节 '+yg.chapters+'/4 · 探索知识点 '+yg.explored+' 个 · 回顾题 '+yg.reviewCount+'/3 · 创作作品 '+yg.workCount+' 件'+(yg.updatedAt?' · 更新于 '+esc(fmtDate(yg.updatedAt)):'')+'</p></div><div class="record-actions"><a class="mini-btn" href="#yingge">继续体验 →</a></div></div>'
-        :'<p class="muted">尚未在「普宁 · 英歌案例拓展」留下记录。<a href="#yingge">去体验英歌互动故事 →</a></p>';
-      return '<div class="head"><div><h2>英歌拓展进度</h2><p>同源读取内嵌「英歌 · 上场之前」子应用的本机进度与作品数。</p></div></div><div class="card" data-yingge-summary>'+body+'</div>';
+      if(!yg.hasAny)return '';
+      return '<div class="head"><div><h2>旧版英歌拓展记录</h2><p>仅供回顾，不计入现行英歌图文路线进度。</p></div></div><div class="card" data-yingge-summary>'
+        +'<div class="record"><div class="info"><b>普宁 · 英歌上场前（旧版互动故事）</b><p>已读章节 '+yg.chapters+'/4 · 探索知识点 '+yg.explored+' 个 · 回顾题 '+yg.reviewCount+'/3 · 创作作品 '+yg.workCount+' 件'+(yg.updatedAt?' · 更新于 '+esc(fmtDate(yg.updatedAt)):'')+'</p></div></div></div>';
     })()
     +'<div class="head"><div><h2>方言跟读自评</h2><p>在场景页声音手记中标记的听辨与跟读感受。</p></div></div>'+(assessRows?'<div class="card">'+assessRows+'</div>':'<p class="muted">还没有方言自评记录。</p>')
     +'<div class="head"><div><h2>探索笔记</h2><p>在场景页与路线页都能记录，这里可编辑、可删除。</p></div></div>'+(noteRows?'<div class="card">'+noteRows+'</div>':'<p class="muted">还没有笔记。</p>')

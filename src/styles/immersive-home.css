@@ -30,7 +30,6 @@ body.is-immersive-home>main:has(.immersive-home){position:relative;width:100%;ma
 .immersive-home .atlas3d-label {pointer-events:none}
 .immersive-home .atlas-fallback {height:auto;max-height:100%;overflow:auto}
 .immersive-home .n-dir:focus-visible,.immersive-home .n-note a:focus-visible {outline:2px solid #365a43;outline-offset:3px}
-.immersive-home .n-note-extra:not([hidden]) {display:flex;align-items:center;justify-content:flex-end;min-height:44px;border-top:1px solid #d8dcca;margin-top:4px}
 .immersive-home #atlas-heading:focus:not(:focus-visible) {outline:none}
 .immersive-home .n-tools output {align-self:center}
 @media(max-width:700px){

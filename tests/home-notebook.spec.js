@@ -41,7 +41,7 @@ for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
     } finally {await page.close();}
   });
 
-  test('普宁地点手记经潮汕地区页往返英歌案例拓展 '+width, async ({ browser, baseURL }) => {
+  test('普宁地点手记经潮汕地区页往返三站英歌图文路线 '+width, async ({ browser, baseURL }) => {
     test.setTimeout(60000);
     const mobile=width===390;
     const page=await browser.newPage({baseURL,viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
@@ -55,10 +55,13 @@ for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
       await expect(entry).toHaveAttribute('href','#region/region-cz');
       if(mobile)await entry.tap();else await entry.press('Enter');
       await expect(page).toHaveURL(/#region\/region-cz$/);
-      await page.getByRole('link',{name:/进入英歌上场前的普宁案例拓展/}).click();
-      await expect(page).toHaveURL(/#yingge$/);
-      await expect(page.frameLocator('.yingge-embed-frame').getByRole('heading',{name:'潮汕 · 英歌地图'})).toBeVisible({timeout:15000});
-      await page.getByRole('link',{name:/返回潮汕地区/}).click();
+      await expect(page.locator('#app a[href^="#yingge"]')).toHaveCount(0);
+      await page.locator('#app a[href="#route/route-yingge-before"]').click();
+      await expect(page).toHaveURL(/#route\/route-yingge-before$/);
+      await page.getByRole('link',{name:'开始第一站',exact:true}).click();
+      await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
+      await page.locator('.crumb, .crumb2').getByRole('link',{name:/返回.*路线/}).click();
+      await page.locator('.crumb, .crumb2').getByRole('link',{name:/返回潮汕/}).click();
       await expect(page).toHaveURL(/#region\/region-cz$/);
       await page.getByRole('link',{name:'← 返回文化地图',exact:true}).click();
       await expect(page).toHaveURL(/#home$/);

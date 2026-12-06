@@ -1,8 +1,7 @@
 /* 常驻田野手记顶栏、进度条与个人中心抽屉 */
 body.has-lingnan-hud:not(:has(.replica-atlas:not(.immersive-home))) > header { display: none !important; }
-body.has-lingnan-hud.is-yingge-embed .lingnan-hud { display: none !important; }
 body.has-lingnan-hud { --lh-reserve: 62px; }
-body.has-lingnan-hud:not(.is-immersive-home):not(.is-yingge-embed) { padding-top: var(--lh-reserve); }
+body.has-lingnan-hud:not(.is-immersive-home) { padding-top: var(--lh-reserve); }
 .lingnan-hud {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

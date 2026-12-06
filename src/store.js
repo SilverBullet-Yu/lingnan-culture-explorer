@@ -100,27 +100,6 @@ export function recordTrace(type,text,hash){
   try{localStorage.setItem('lingnan-trace',JSON.stringify(state.trace));}catch(e){/* 足迹不影响学习进度保存。 */}
 }
 
-/* 英歌子应用同源完成桥：读取 yingge-progress / yingge-result，读满 4 章或完成 3 道回顾题即标记 embed:yingge 完成 */
-export function syncYinggeBridge(){
-  try{
-    var prog=JSON.parse(localStorage.getItem('yingge-progress')||'null');
-    var res=JSON.parse(localStorage.getItem('yingge-result')||'null');
-    var chapters=prog&&prog.chapters&&typeof prog.chapters==='object'?Object.keys(prog.chapters).length:0;
-    var reviews=res&&res.review&&typeof res.review==='object'?Object.keys(res.review).length:0;
-    if(chapters>=4||reviews>=3){
-      // 可选拓展只同步自身标记，不回填主线成果或重写其他记录。
-      const key='lingnan-progress', progress=loadStore(key,{});
-      const saved=progress['embed:yingge'];
-      if(saved===true||saved?.done)return false;
-      progress['embed:yingge']={done:true,at:prog&&prog.updatedAt?prog.updatedAt:new Date().toISOString()};
-      localStorage.setItem(key,JSON.stringify(progress));
-      state.progress=progress;
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-
 /* 路线完成条件：支持混合站点 stops[]（scene / building-3d / embed）与传统 scene_ids[] */
 export function routeSatisfied(r, results=state.results, done=isDone){
   if(!r||!state.data)return false;

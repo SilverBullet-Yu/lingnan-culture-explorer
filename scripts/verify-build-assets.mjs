@@ -5,11 +5,11 @@
      构建以 emptyOutDir:false 运行，目录由脚本在构建前原子创建。
    核查项：
      1) 已排除件不进入产物（A 组 6 件 + B 组退役件，按精确路径与文件名两种口径查）；
-     2) 正向对照：public/ 中除排除项外的每一件都在产物中且字节一致；必需图片 / seed / 英歌资源齐备；
+     2) 正向对照：public/ 中除排除项外的每一件都在产物中且字节一致；必需图片 / 主站 seed / 四张英歌复用图齐备；
      3) B 组退役件已无加载路径引用（否则构建前即失败，避免上线后裂图）；
      4) public/ 源目录构建前后逐字节不变（原件保留，不移动不删除）；
      5) 原有 dist/ 构建前后不被写入；
-     6) 产物里 bundle 部分正常生成（index.html / yingge/index.html / js / css）。 */
+     6) 主站 bundle 正常生成；旧英歌仅分发 public 静态跳转页，不分发旧专用种子、图标或 bundle。 */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -60,20 +60,18 @@ function diff(a, b) {
 /* 收集活代码文件（种子 JSON + src 代码 + 入口 HTML），用于「退役件是否还有加载路径引用」核查 */
 function collectLiveCodeFiles() {
   var files = [];
-  [join(publicDir, 'assets', 'seed-data.json'), join(publicDir, 'yingge', 'assets', 'seed-data.json'),
-    join(root, 'index.html'), join(root, 'yingge', 'index.html')].forEach(function (f) {
+  [join(publicDir, 'assets', 'seed-data.json'), join(root, 'index.html'),
+    join(publicDir, 'yingge', 'index.html')].forEach(function (f) {
     if (existsSync(f)) files.push(f);
   });
-  [join(root, 'src'), join(root, 'yingge', 'src')].forEach(function (dir) {
-    (function walk(d) {
-      if (!existsSync(d)) return;
-      readdirSync(d, { withFileTypes: true }).forEach(function (entry) {
-        var full = join(d, entry.name);
-        if (entry.isDirectory()) walk(full);
-        else if (/\.(js|mjs|css|html)$/i.test(entry.name)) files.push(full);
-      });
-    })(dir);
-  });
+  (function walk(d) {
+    if (!existsSync(d)) return;
+    readdirSync(d, { withFileTypes: true }).forEach(function (entry) {
+      var full = join(d, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(js|mjs|css|html)$/i.test(entry.name)) files.push(full);
+    });
+  })(join(root, 'src'));
   return files;
 }
 
@@ -184,7 +182,7 @@ var required = [
   'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/favicon.svg', 'assets/seed-data.json',
   'assets/sticker-0.jpg', 'assets/sticker-8.jpg',
-  'yingge/assets/seed-data.json', 'yingge/assets/pn-yingge-performance.png', 'yingge/assets/favicon.svg',
+  'yingge/assets/pn-yingge-performance.png',
   'index.html', 'learning/index.html', 'yingge/index.html',
 ];
 required.forEach(function (rel) { check(outFiles.has(rel), '产物中含 ' + rel); });
@@ -203,7 +201,7 @@ console.log('[verify] 核查项 5：原 dist/ 未被写入');
 var distDiff = diff(distBefore, distAfter);
 check(distDiff.length === 0, 'dist/ 构建前后无任何增删改', distDiff.join('、'));
 
-console.log('[verify] 核查项 6：bundle 产物正常');
+console.log('[verify] 核查项 6：主站 bundle 正常，旧英歌仅保留静态跳转页');
 var hasJs = false, hasCss = false;
 outFiles.forEach(function (v, k) {
   if (/\.js$/.test(k)) hasJs = true;
@@ -211,6 +209,20 @@ outFiles.forEach(function (v, k) {
 });
 check(hasJs, '产物含打包后的 js');
 check(hasCss, '产物含打包后的 css');
+
+var compatPage = 'yingge/index.html';
+var fromPublic = publicBefore.has(compatPage) && publicBefore.get(compatPage) === outFiles.get(compatPage);
+check(fromPublic, '产物中的旧英歌入口与 public 静态页逐字节一致');
+if (outFiles.has(compatPage)) {
+  var compatHtml = readFileSync(join(outDir, compatPage), 'utf8');
+  check(/<meta\b[^>]*\bhttp-equiv=["']refresh["'][^>]*\bcontent=["']0;url=\.\.\/#route\/route-yingge-before["'][^>]*>/i.test(compatHtml),
+    '旧英歌入口仅跳转到主站「英歌上场前」路线');
+  check(!/<script\b/i.test(compatHtml), '旧英歌入口不加载脚本');
+}
+var legacyYinggeFiles = Array.from(outFiles.keys()).filter(function (rel) {
+  return /^yingge\/assets\/(seed-data\.json|favicon\.svg)$/i.test(rel) || /^yingge-.*\.(js|css)$/i.test(rel.split('/').pop());
+});
+check(legacyYinggeFiles.length === 0, '产物不含旧英歌专用种子、favicon 或 yingge-*.js/css', legacyYinggeFiles.join('、'));
 
 console.log('[verify] 产物文件总数：' + outFiles.size + '（public ' + publicBefore.size + ' − 实际排除 ' + excludedCount + ' + bundle）');
 if (failures.length) {

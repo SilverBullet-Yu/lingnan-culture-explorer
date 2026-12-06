@@ -315,8 +315,8 @@ function listSrcFiles(dir, out) {
 }
 var referenced = new Set();
 collectBasename(JSON.stringify(d), referenced);
-var entryFiles = ['index.html', 'yingge/index.html', 'public/learning/index.html', 'public/yingge/assets/seed-data.json'].map(function (f) { return join(root, f); });
-listSrcFiles(join(root, 'yingge', 'src'), listSrcFiles(join(root, 'src'), entryFiles)).forEach(function (f) {
+var entryFiles = ['index.html', 'public/learning/index.html', 'public/yingge/index.html'].map(function (f) { return join(root, f); });
+listSrcFiles(join(root, 'src'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
 var assetDirs = [join(root, 'public', 'assets'), join(root, 'public', 'yingge', 'assets')];

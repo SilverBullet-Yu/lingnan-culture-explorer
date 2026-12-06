@@ -31,10 +31,14 @@ test('已解锁作答深链在首次载入和页内跳转都聚焦题目', async
   await expect(target).toBeInViewport(); await page.goto(scene); await expect(page.locator('#app h1')).toBeFocused();
   await page.goto(scene+'/task');await expect(target).toBeFocused();await expect(target).toBeInViewport();
 });
-for(const from of ['region/region-cz','culture/chaoshan']) test('英歌拓展返回来源 '+from,async({page})=>{
-  await page.goto('/?map=svg#'+from);await page.locator('.yingge-entry-card').click();
-  const back=page.locator('.yingge-embed-back');await expect(back).toHaveAttribute('href','#'+from);await page.reload();await back.click();
-  await expect(page).toHaveURL(new RegExp('#'+from+'$'));
+test('从潮汕地区进入图文路线，刷新后仍返回潮汕地区', async ({page})=>{
+  await page.goto('/?map=svg#region/region-cz');
+  await page.locator('.region-overview a[href="#route/route-yingge-before"]').click();
+  const back=page.locator('.crumb2').getByRole('link',{name:/返回潮汕地区/});
+  await expect(back).toHaveAttribute('href','#region/region-cz');
+  await page.reload();
+  await back.click();
+  await expect(page).toHaveURL(/#region\/region-cz$/);
 });
 test('潮汕路线：提交理解动作即完成并解锁本页任务，刷新保留成果', async ({page})=>{
   test.setTimeout(60000);
@@ -63,4 +67,9 @@ test('潮汕路线：提交理解动作即完成并解锁本页任务，刷新�
   await page.locator('.banner a[href="#me"]').click();await page.reload();
   await expect(page.locator('#app .record').first()).toContainText('英歌上场前 · 已完成');
 });
-test('直接打开英歌回到地图',async({page})=>{await page.goto('/?map=svg#yingge');await expect(page.locator('.yingge-embed-back')).toHaveAttribute('href','#home')});
+test('直接打开正式英歌路线，返程保留查询参数', async ({page})=>{
+  await page.goto('/?map=svg&source=direct#route/route-yingge-before');
+  await expect(page.getByRole('heading',{name:'英歌上场前',exact:true})).toBeVisible();
+  await page.locator('.crumb2').getByRole('link',{name:/返回潮汕地区/}).click();
+  await expect(page).toHaveURL(/\?map=svg&source=direct#region\/region-cz$/);
+});

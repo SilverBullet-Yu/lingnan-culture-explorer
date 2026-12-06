@@ -42,10 +42,10 @@ for (const width of [1366, 390]) {
       await endsAt(page, folk);
       await app(page).locator('.crumb, .crumb2').getByRole('link', { name: /返回潮汕/ }).click();
       await endsAt(page, cz);
-      await app(page).getByRole('link', { name: /进入英歌上场前的普宁案例拓展/ }).click();
-      await endsAt(page, '#yingge');
-      await app(page).getByRole('link', { name: /返回潮汕地区/ }).click();
-      await endsAt(page, cz);
+      await expect(app(page).locator('.region-overview').getByRole('heading', { name: '图文学习主线' })).toBeVisible();
+      await expect(app(page).locator('a[href^="#yingge"], a[href*="yingge/index.html"], .yingge-embed-frame')).toHaveCount(0);
+      await app(page).getByRole('link', { name: '← 返回地区资料', exact: true }).click();
+      await endsAt(page, '#regions');
     });
 
     test('地区续学只指向本区，走完本站点后引导完成本区收尾', async ({ page }) => {

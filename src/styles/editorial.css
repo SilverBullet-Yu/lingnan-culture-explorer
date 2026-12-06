@@ -315,6 +315,6 @@ html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:non
  .scene-cover.has-image{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center;gap:clamp(24px,3vw,50px);min-height:0;padding:0 32px 0 0;background:#f4f1e6;color:var(--ink);border:1px solid var(--line)}
  .scene-cover.has-image:before{display:none}.scene-cover.has-image .scene-cover-image{position:static;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;animation:none;transform:none}
  .scene-cover.has-image h1{color:var(--ink);text-shadow:none}.scene-cover.has-image .scene-cover-caption{background:none;color:#526052;padding:0;line-height:1.65}.scene-cover.has-image .scene-cover-body{padding:18px 0}.scene-cover.has-image .scene-cover-fav{top:10px;right:10px}
- .region-card .region-cover-image,.route-card .region-cover-image,.topic-scene .region-cover-image,.culture-overview .culture-photo img,.region-overview .culture-photo img,.photo-story img,.yingge-entry-cover{object-fit:contain;background:#f1ecde}
+ .region-card .region-cover-image,.route-card .region-cover-image,.topic-scene .region-cover-image,.culture-overview .culture-photo img,.region-overview .culture-photo img,.photo-story img{object-fit:contain;background:#f1ecde}
 }
 

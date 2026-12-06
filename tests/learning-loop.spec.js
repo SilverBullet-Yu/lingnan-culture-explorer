@@ -105,11 +105,14 @@ for (const width of [1366, 390]) {
       await expect(resume).toHaveAttribute('href', '#scene/' + scenes[1] + '/task');
     });
 
-    test('潮汕地区先给图文主线，再单列可选拓展', async ({ page }) => {
+    test('潮汕地区只开放英歌上场前的图文主线', async ({ page }) => {
       await go(page, '#region/region-cz');
-      await expect(page.getByRole('heading', { name: '图文学习主线' })).toBeVisible();
-      await expect(page.getByText('可选拓展，不影响图文路线进度。', { exact: true })).toBeVisible();
-      expect(await page.locator('#app a[href="' + CZ + '"]').evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('.yingge-entry-card')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+      const overview = page.locator('.region-overview');
+      await expect(overview.getByRole('heading', { name: '图文学习主线' })).toBeVisible();
+      const routes = overview.locator('a[href^="#route/"]');
+      await expect(routes).toHaveCount(1);
+      await expect(routes).toHaveAttribute('href', CZ);
+      await expect(overview.getByText('可选拓展，不影响图文路线进度。', { exact: true })).toHaveCount(0);
     });
 
     test('本站理解题提交后引导作答，任务提交后引导下一站', async ({ page }) => {

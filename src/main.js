@@ -6,12 +6,11 @@ import './styles/photo.css';
 import './styles/atlas3d.css';
 import './styles/editorial.css';
 import './styles/refine.css';
-import './styles/embed.css';
 import './styles/immersive-home.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
-import { state, save, saveArchitectureCompare, saveRouteTask, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, syncYinggeBridge, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
+import { state, save, saveArchitectureCompare, saveRouteTask, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 
@@ -21,7 +20,7 @@ import { home, bindHome } from './pages/home.js';
 import { regions, bindRegions } from './pages/regions.js';
 import { route } from './pages/route.js';
 import { scenePage, syncSceneNext, taskResultHtml } from './pages/scene.js';
-import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
+import { me, clearAll, routeFavCount, noteRecordHtml, readYinggeSummary } from './pages/me.js';
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute, syncBuildingProgress } from './pages/guangzhou-architecture.js';
@@ -171,50 +170,23 @@ function askQA(question){
 }
 
 /* 业务路由名；静态骨架内的锚点（如 index.html 的“跳到主要内容”→ #main-content）不属于它们 */
-var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','yingge','building'];
+var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','building'];
 var lastRoute='', cleanupBuilding=null;
 
-/* #yingge：全屏内嵌「英歌 · 上场之前」子应用（iframe 原样运行，独立主题/存储/路由）。
-   岭南只负责挂载与返回；sub 透传为英歌初始 hash，支持 #yingge/story/ch1 之类深链。 */
-function renderYinggeEmbed(sub){
-  var sources={'#region/region-cz':'潮汕地区','#culture/chaoshan':'潮汕文化圈'};
-  var backHash=history.state&&history.state.yinggeFrom;
-  if(!Object.hasOwn(sources,backHash))backHash='#home';
-  var src='yingge/index.html'+(sub?('#'+sub):'');
-  app.innerHTML=shell('<div class="yingge-embed" role="region" aria-label="英歌 · 上场之前（内嵌体验）">'
-    +'<div class="yingge-embed-bar">'
-    +'<a class="yingge-embed-back" href="'+backHash+'">← 返回'+(sources[backHash]||'岭南游纪文化地图')+'</a>'
-    +'<span class="yingge-embed-title">英歌上场前 · 普宁案例拓展</span>'
-    +'<a class="yingge-embed-open" href="'+esc(src)+'" target="_blank" rel="noopener">在新标签打开 ↗</a>'
-    +'</div>'
-    +'<iframe class="yingge-embed-frame" src="'+esc(src)+'" title="英歌 · 上场之前 —— 英歌舞互动故事"></iframe>'
-    +'</div>');
-  app.setAttribute('aria-busy','false');
-  document.title='英歌 · 上场之前 · 岭南游纪';
-  syncNav('yingge');
-  var back=app.querySelector('.yingge-embed-back');if(back)back.focus({preventScroll:true});
-}
-
 function render(){
-  /* 旧骑楼详情深链沿用当前查询参数，不额外占用一个后退记录。 */
+  /* 旧详情与英歌深链沿用当前查询参数，不额外占用一个后退记录。 */
   const upgradedHash=replacementHash(location.hash);
   if(upgradedHash!==location.hash)history.replaceState(history.state,'',upgradedHash);
   var h=location.hash.slice(1)||'home';var p=h.split('/');
   /* 命中 #main-content / #app 这类页面内锚点时回到上一个有效路由：
      直接走 dispatch 会被当成无效地址渲染成引导页，把整页内容（含焦点目标）替换掉 */
   if(h&&ROUTES.indexOf(p[0])<0&&document.getElementById(p[0])){location.hash=lastRoute||'#home';return}
-  if(h==='yingge'&&(lastRoute==='#region/region-cz'||lastRoute==='#culture/chaoshan')){
-    history.replaceState(Object.assign({},history.state,{yinggeFrom:lastRoute}),'');
-  }
   if(ROUTES.indexOf(p[0])>=0)lastRoute='#'+h;
-  document.body.classList.toggle('is-yingge-embed',p[0]==='yingge');
   document.body.classList.toggle('is-immersive-home',p[0]==='home'&&!!state.data);
   if(p[0]==='regions')document.title='地区资料 · 岭南游纪';
   if(p[0]==='home'||p[0]==='atlas')document.title=p[0]==='home'?'岭南游纪 · 文化地图':'粤港澳 · 文化地图 · 岭南游纪';
   disposeAtlas();
   if(cleanupBuilding){cleanupBuilding();cleanupBuilding=null}
-  if(p[0]==='yingge'){renderYinggeEmbed(p.slice(1).join('/'));return}
-  if(state.data)syncYinggeBridge();
   if(!state.data){
     app.innerHTML='<div class="empty">正在载入地图和学习路线…</div>';
     app.setAttribute('aria-busy','true');
@@ -379,18 +351,9 @@ function bind(){
     var aks=Object.keys(state.phraseAssess||{}).filter(function(k){return state.phraseAssess[k]&&state.phraseAssess[k].level});
     if(aks.length)aks.forEach(function(pid){var p=phraseFor(pid);lines.push('- '+(p?p.text:pid)+'：'+state.phraseAssess[pid].level+'（'+fmtDate(state.phraseAssess[pid].at)+'）');});
     else lines.push('- 暂无方言自评');
-    try{
-      var yp=JSON.parse(localStorage.getItem('yingge-progress')||'null');
-      var yr=JSON.parse(localStorage.getItem('yingge-result')||'null');
-      var yw=JSON.parse(localStorage.getItem('yingge-works')||'null');
-      var yc=yp&&yp.chapters?Object.keys(yp.chapters).length:0;
-      var ye=yp&&yp.explored?Object.keys(yp.explored).length:0;
-      var yrev=yr&&yr.review?Object.keys(yr.review).length:0;
-      var ywk=Array.isArray(yw)?yw.length:0;
-      lines.push('','## 普宁英歌互动拓展');
-      if(yc||ye||yrev||ywk)lines.push('- 已读章节：'+yc+'/4 · 探索知识点：'+ye+' · 回顾题：'+yrev+'/3 · 创作作品：'+ywk);
-      else lines.push('- 尚未进入普宁英歌拓展');
-    }catch(e){}
+    var legacyYingge=readYinggeSummary();
+    if(legacyYingge.hasAny)lines.push('','## 旧版英歌拓展记录',
+      '- 已读章节：'+legacyYingge.chapters+'/4 · 探索知识点：'+legacyYingge.explored+' · 回顾题：'+legacyYingge.reviewCount+'/3 · 创作作品：'+legacyYingge.workCount);
     var blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lingnan-field-journal.md';a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href)},1000);

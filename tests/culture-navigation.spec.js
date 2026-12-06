@@ -33,15 +33,19 @@ for (const width of [1600, 390]) {
       }
     });
 
-    test('潮汕英歌拓展退出后仍回到文化圈', async ({ page }) => {
+    test('潮汕文化圈仅提供正式图文场景，浏览器返回仍回到文化圈', async ({ page }) => {
       const activate = el => width === 390 ? el.tap() : el.click();
       await page.goto('/?map=svg#culture/chaoshan');
-      await activate(page.locator('.yingge-entry-card'));
-      await expect(page).toHaveURL(/#yingge$/);
-      await expect(page.frameLocator('.yingge-embed-frame').getByRole('heading', { name: '潮汕 · 英歌地图' })).toBeVisible({ timeout: 15000 });
-      await activate(page.getByRole('link', { name: '← 返回潮汕文化圈', exact: true }));
+      const overview = page.locator('.culture-overview');
+      await expect(overview.getByRole('heading', { name: '按主题找场景' })).toBeVisible();
+      await expect(page.locator('#app .yingge-entry-card, #app a[href^="#yingge"], #app a[href*="yingge/index.html"], #app .yingge-embed-frame')).toHaveCount(0);
+      await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(3);
+      await activate(overview.locator('a[href="#scene/scene-cz-yingge-role"]'));
+      await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
+      await expect(page.locator('.crumb, .crumb2').getByRole('link', { name: /返回路线/ })).toHaveAttribute('href', '#route/route-yingge-before');
+      await page.goBack();
       await expect(page).toHaveURL(/#culture\/chaoshan$/);
-      await expect(page.locator('.yingge-embed-frame')).toHaveCount(0);
+      await expect(overview.getByRole('heading', { name: '按主题找场景' })).toBeVisible();
       await expect(page.locator('.lingnan-hud')).toBeVisible();
     });
   });

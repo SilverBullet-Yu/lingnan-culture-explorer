@@ -135,8 +135,6 @@ body>footer{background:var(--paper);border-top:1px solid var(--hairline);flex-wr
 .route-card-index{font:1.35rem Georgia,serif;color:#a24130}
 .route-card-time{font-size:.8125rem;color:var(--muted);white-space:nowrap}
 .route-card-time span{margin-inline-start:6px;color:var(--accent)}
-.yingge-entry-card{border-radius:var(--r-card);box-shadow:var(--shadow-card)}
-.yingge-entry-cta{border-radius:var(--r-btn)}
 @media(max-width:880px){
   body>header{height:auto;min-height:0;flex-wrap:wrap;gap:4px 8px;padding:8px 16px 6px}
   body>header nav{order:3;display:flex;flex-basis:100%;justify-content:space-between;gap:0}

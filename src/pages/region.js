@@ -2,7 +2,6 @@
 import { state, esc, safeUrl, routes } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
-import { yinggeEntry } from './yingge-entry.js';
 import { routeCard } from './route-card.js';
 import { paperDetail } from './directory.js';
 
@@ -25,8 +24,7 @@ export function regionPage(id){
       +(regionRoutes.length?'<div class="grid">'+regionRoutes.map(function(rt){
         var count=(rt.scene_ids||[]).filter(function(sid){var s=state.data.scenes.find(function(x){return x.id===sid});return s&&s.region_id===id}).length;
         return routeCard(rt, {regionName:r.name, sceneCount:count});
-      }).join('')+'</div>':'<div class="empty">本地区暂无开放路线。</div>')
-      +(id==='region-cz'?'<p class="muted">可选拓展，不影响图文路线进度。</p>'+yinggeEntry():'');
+      }).join('')+'</div>':'<div class="empty">本地区暂无开放路线。</div>');
   }
   return paperDetail('regions','<section class="region-overview"><p class="regions-kicker">地区资料 ／ '+esc(r.name)+'</p>'+intro+content+'</section>');
 }
