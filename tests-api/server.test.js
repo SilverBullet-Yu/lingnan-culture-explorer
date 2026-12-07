@@ -1,3 +1,6 @@
+/* 种子数据接口测试：用 createApiServer() 在随机端口启动，不依赖本机 3001 服务。
+   覆盖三条契约：GET 返回与 public/assets/seed-data.json 完全一致；非 GET 返回 405 + Allow: GET；
+   未知路径返回 JSON 404。断言数据源为仓库内种子文件，接口改动后需同步本文件。 */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

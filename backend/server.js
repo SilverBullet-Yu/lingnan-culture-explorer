@@ -1,3 +1,9 @@
+/* 主站种子数据接口（只读，不写库）：
+   - 唯一路由：GET /api/seed-data，直接返回 public/assets/seed-data.json 原文，Cache-Control: no-store
+   - 其余路径返回 JSON 404；非 GET 方法返回 405，并带 Allow: GET
+   - 环境变量：BACKEND_PORT（默认 3001）、BACKEND_HOST（默认 127.0.0.1）
+   - 启动：npm run backend；createApiServer() 支持注入 seedPath，便于测试用独立种子文件
+   前端只经本接口或静态回退读取种子数据，不直连数据库。 */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
