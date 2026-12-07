@@ -36,7 +36,17 @@ export default defineConfig({
   ],
   build: {
     target: 'es2020',
-    rollupOptions: { input: { main: fileURLToPath(new URL('index.html', import.meta.url)) } },
+    rollupOptions: {
+      input: { main: fileURLToPath(new URL('index.html', import.meta.url)) },
+      output: {
+        // three/webgpu 体积大且极少变动，单独成 chunk：改业务代码时用户的渲染库缓存不失效。
+        // 注意：atlas3d 仍由 main.js 动态 import 触发，首屏需要 3D 时才会请求这两个 chunk。
+        manualChunks: (id) => (id.includes('node_modules/three') ? 'three' : undefined),
+      },
+    },
+    // three/webgpu 压缩后约 840 kB，是首屏 3D 地图的已知成本（`?map=svg` 可完全跳开）。
+    // 该阈值只用于压掉针对这一个库的重复告警；主入口 chunk 仍须保持在 500 kB 以下，改动后请人工核对。
+    chunkSizeWarningLimit: 900,
     // 关闭 Vite 默认的全量 public 复制，改由上面的插件做精确排除
     copyPublicDir: false,
   },
