@@ -59,7 +59,7 @@
 
 ## 4. 维护与验收
 
-- 入口与实现： [首页 CSS](src/styles/immersive-home.css)、[地区 CSS](src/styles/regions-journal.css)、[索引 CSS](src/styles/h5-sections.css)、[手记详情 CSS](src/styles/desktop-journal.css)、[目录 CSS](src/styles/handbook-menu.css)、[建筑观察](src/pages/guangzhou-architecture.js)、[英歌旧入口兼容页](public/yingge/index.html)。[旧英歌互动分页](../../资料区/历史归档/旧英歌互动分页-20261206/)已归档，不是现行实现。现行范围以[开发进度](docs/开发进度.md)和[素材清单](docs/城市图形引用清单.md)的现行章节为证；历史预览不作为生产基线。
+- 入口与实现： [首页 CSS](src/styles/immersive-home.css)、[地区 CSS](src/styles/regions-journal.css)、[索引 CSS](src/styles/h5-sections.css)、[手记详情 CSS](src/styles/desktop-journal.css)、[目录 CSS](src/styles/handbook-menu.css)、[建筑观察](src/pages/guangzhou-architecture.js)、[英歌旧入口兼容页](public/yingge/index.html)。现行范围以[开发进度](docs/开发进度.md)和[素材清单](docs/城市图形引用清单.md)的现行章节为证；历史预览不作为生产基线。
 - 新组件先在[组件库](ui/README.md)登记来源、用法与状态，再按需要接入业务。已有页面不因组件库存在而自动迁移。建筑观察只对照本规范和本站源码，首版组件库不复刻其专用控件。
 - 改动验收：1600×900 核查字阶、间距；两站还在 1143×878 和 901×760 检查模型与底部信息是否裁切；390px 核对图文、关键入口及横向溢出；用 Tab／Enter／Space／Escape 核对相关组件的状态、焦点与内容。改变框架外观、路由、素材或游戏规则前需明确审批；规范若与浏览器实测冲突，先定位级联来源，不用新增覆盖掩盖差异。
 
