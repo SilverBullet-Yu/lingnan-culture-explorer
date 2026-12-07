@@ -1,6 +1,0 @@
-/* 桌面手记版路线页：只中和 .route-card 既有规则对行程卡（.itinerary）的干扰，
-   旧版路线卡（.card.route-card）与其它页面不受影响。 */
-.jdesk .itinerary.route-card{display:block;text-decoration:none;overflow:hidden}
-.jdesk .itinerary.route-card .bar{margin-top:0}
-.jdesk .itinerary.route-card img{border-radius:0;transition:none}
-.jdesk .itinerary.route-card:hover img{transform:none}

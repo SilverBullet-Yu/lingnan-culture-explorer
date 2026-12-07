@@ -8,12 +8,10 @@
 .jdesk .scene-journal .journal-facts{margin:12px 0 0}
 .jdesk .scene-journal .journal-source{margin:10px 0 0;font-size:12px;line-height:1.7}
 .jdesk .scene-journal .journal-status{margin:8px 0 0;font-size:12px}
-.jdesk .scene-journal .journal-read{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
 .jdesk .scene-journal .journal-more{margin-top:12px;border-top:1px dashed #bbc4ae;padding-top:9px}
 .jdesk .scene-journal .journal-more>summary{cursor:pointer;color:#36553f;font-weight:700;font-size:13px}
 .jdesk .scene-journal .journal-more>summary::before{content:'▸ ';color:#913f30}
 .jdesk .scene-journal .journal-more[open]>summary::before{content:'▾ '}
-.jdesk .scene-journal .journal-read .paperbtn{background:#fbf8eb;border:1px solid #a8b39c;border-radius:3px;padding:10px 15px;font-weight:700;box-shadow:0 3px 7px #304e2d12}
 .jdesk .scene-journal .journal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .jdesk .scene-journal .journal-tools button{border:1px solid #a8b39c;background:#fbf8eb;border-radius:2px;padding:5px 12px;color:#526657;cursor:pointer}
 .jdesk .scene-journal .journal-tools button[aria-pressed="true"]{background:#2e4d3d;border-color:#2e4d3d;color:#fbf8eb}

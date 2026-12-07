@@ -207,6 +207,5 @@ export function nextReadyTask(ids){
 export function taskFor(id){if(!state.data)return null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].scene_id===id)return state.data.tasks[i];return null}
 export function routes(){return state.data&&Array.isArray(state.data.routes)?state.data.routes:[]}
 export function routeById(id){var list=routes();for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
-export function defaultRoute(){var list=routes();return list.length?list[0]:null}
 export function routeForScene(sceneId){var list=routes();for(var i=0;i<list.length;i++){if(list[i].scene_ids&&list[i].scene_ids.indexOf(sceneId)>=0)return list[i]}return null}
 export function fav(id){return state.favorites.indexOf(id)>=0}
