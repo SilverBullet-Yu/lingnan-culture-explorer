@@ -125,18 +125,15 @@ test('首屏与地区边界：广州、潮汕开放，其余四地未开放', as
 test('正式图文路线详情：英歌上场前三站三题', async ({ page }) => {
   await page.goto(APP + '#route/' + ROUTE);
   await expect(page.locator('h1')).toContainText('英歌上场前');
-  await expect(page.locator('.timeline').first()).toBeVisible();
-  const stations = page.locator('.journey a.station');
+  await expect(page.locator('.regions-spread.gz-paper')).toHaveCount(1);
+  const stations = page.locator('.gz-stops .gz-tile a.gz-action');
   await expect(stations).toHaveCount(SCENES.length);
   for (const [i, sid] of SCENES.entries()) {
     await expect(stations.nth(i)).toHaveAttribute('href', '#scene/' + sid);
   }
   await expect(page.locator('[data-route-task]')).toHaveCount(3);
-  await expect(page.locator('.journey')).toBeVisible();
-  const taskHeader = page.locator('#app .head').filter({
-    has: page.getByRole('heading', { name: '文化任务', exact: true }),
-  });
-  await expect(taskHeader.getByText('本路线共 3 道任务', { exact: false })).toBeVisible();
+  await expect(page.locator('.gz-outcome')).toBeVisible();
+  await expect(page.locator('.gz-outcome').getByText('本路线共 3 道任务', { exact: false })).toBeVisible();
   expect(await page.locator('a[href^="#scene/"]').count()).toBeGreaterThanOrEqual(2 * SCENES.length);
 });
 

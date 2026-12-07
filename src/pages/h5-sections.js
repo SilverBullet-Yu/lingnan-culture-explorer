@@ -19,8 +19,8 @@ const orderedJournalRoutes=()=>routeTypes.flatMap(([key])=>routes().filter(r=>r.
 function routeTypeRows(){
   const list=orderedJournalRoutes();
   const groups=routeTypes.map(([key,title])=>{
-    const entries=key==='architecture'?row(0,'广',architectureTitle,'广州　/　两站 3D 建筑观察'):'';
-    const related=list.flatMap((r,i)=>r.theme_key===key?[row(i+1,r.region_ids.includes('region-gz')?'广':'潮',r.name,r.region_ids.includes('region-gz')?'广州　/　图文学习':'普宁　/　角色、锣鼓与排练')]:[]).join('');
+    const entries=key==='architecture'?row(0,'广',architectureTitle,'广州　/　'+architectureStops.length+' 站 3D 观察'):'';
+    const related=list.flatMap((r,i)=>r.theme_key===key?[row(i+1,r.region_ids.includes('region-gz')?'广':'潮',r.name,r.region_ids.includes('region-gz')?'广州　/　图文学习':'普宁　/　'+r.scene_ids.length+' 站图文 · '+state.data.tasks.filter(t=>t.route_id===r.id).length+' 道任务')]:[]).join('');
     return '<div class="field-route-type" role="group" aria-labelledby="route-type-'+key+'"><h2 id="route-type-'+key+'">'+title+'</h2>'+ (entries+related||'<p>筹备中</p>')+'</div>';
   });
   const typeKeys=routeTypes.map(([key])=>key);
@@ -37,9 +37,11 @@ function sheet(key,i){
     if(!id)return noteHead('观察选题 / '+num(i),'广州 · 建筑')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+architectureStops[1].cover+'" alt="陈家祠正门厅教学模型"><figcaption>两座 3D 教学模型 · 非测绘复原</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot(architectureRouteHash,'查看建筑文化路线');
     return noteHead('观察选题 / '+num(i),i===1?'普宁 · 英歌':'广州 · 街区')+'<h2>'+title+'</h2><figure class="regions-photo"><img src="'+esc(s.cover_image)+'" alt="'+esc(s.title)+'"><figcaption>'+esc(s.cover_caption)+'</figcaption></figure><p class="regions-hint"><b>观察问题</b>'+question+'</p>'+foot('#scene/'+id,'进入观察');
   }
-  if(i===0)return noteHead('路线手记 / '+num(i),'广州 · 两站 3D')+'<h2>'+architectureTitle+'</h2><div class="field-journey">'+architectureStops.map((s,k)=>'<a href="'+buildingHash(s.id)+'"><i>'+num(k)+'</i><span><b>'+s.title+'</b><small>'+s.kind+'</small></span></a>').join('')+'</div><p class="regions-hint"><b>观察进度</b>'+architectureProgress()+'</p>'+foot(architectureRouteHash,'查看路线');
-  const r=orderedJournalRoutes()[i-1],ids=r.scene_ids;
-  return noteHead('路线手记 / '+num(i),(r.region_ids.includes('region-gz')?'广州':'普宁')+' · '+ids.length+'站')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((id,k)=>{const [t,sub]=scene(id).title.split('：');return '<a href="#scene/'+esc(id)+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div>'+foot('#route/'+r.id,'查看路线');
+  /* 路线手记面板：两条路线的站序、进度与成果达成条件用同一套口径，与路线详情页一致 */
+  if(i===0)return noteHead('路线手记 / '+num(i),'广州 · '+architectureStops.length+' 站 3D')+'<h2>'+architectureTitle+'</h2><div class="field-journey">'+architectureStops.map((s,k)=>'<a href="'+buildingHash(s.id)+'"><i>'+num(k)+'</i><span><b>'+s.title+'</b><small>'+s.kind+'</small></span></a>').join('')+'</div><p class="regions-hint"><b>站点进度</b>'+architectureProgress()+' · 成果：提交对比小结</p>'+foot(architectureRouteHash,'查看路线');
+  const r=orderedJournalRoutes()[i-1],ids=r.scene_ids,tasks=state.data.tasks.filter(t=>t.route_id===r.id);
+  const done=ids.filter(id=>isDone(id)).length,submitted=tasks.filter(t=>state.results[t.id]).length;
+  return noteHead('路线手记 / '+num(i),(r.region_ids.includes('region-gz')?'广州':'普宁')+' · '+ids.length+' 站图文')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((id,k)=>{const [t,sub]=scene(id).title.split('：');return '<a href="#scene/'+esc(id)+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div><p class="regions-hint"><b>站点进度</b>站点 '+done+'/'+ids.length+' 已完成 · 任务已提交 '+submitted+'/'+tasks.length+'</p>'+foot('#route/'+r.id,'查看路线');
 }
 function catalog(key){
   if(key==='route')return '<details class="field-catalog"><summary>路线进度与完成条件</summary><p>建筑路线先记录两站观察，再提交对比小结。图文路线完成全部场景和对应任务后，才记录为路线成果。已达成的图文路线：'+routes().filter(r=>state.routeDone[r.id]).length+' / '+routes().length+' 条。</p>'+'<p><a href="'+architectureRouteHash+'">建筑与街巷 →</a> · '+architectureProgress()+'</p>'+routes().map(desktopItinerary).join('')+'<a href="#me">回看我的探索 →</a></details>';

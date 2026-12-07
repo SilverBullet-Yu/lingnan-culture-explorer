@@ -107,8 +107,8 @@ for (const width of [1366, 390]) {
 
     test('潮汕地区只开放英歌上场前的图文主线', async ({ page }) => {
       await go(page, '#region/region-cz');
-      const overview = page.locator('.region-overview');
-      await expect(overview.getByRole('heading', { name: '图文学习主线' })).toBeVisible();
+      const overview = page.locator('.gz-paper .gz-categories');
+      await expect(page.locator('.gz-paper h1')).toHaveText('潮汕文化路线');
       const routes = overview.locator('a[href^="#route/"]');
       await expect(routes).toHaveCount(1);
       await expect(routes).toHaveAttribute('href', CZ);

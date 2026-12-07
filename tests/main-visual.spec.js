@@ -37,11 +37,11 @@ test('图文路线列表保留进度，潮汕地区可进入三站图文详情',
   await page.goto('/?map=svg#route');
   await page.locator('details.field-catalog summary').click();
   const list = page.getByRole('link', { name: /英歌上场前.*未开始/ });
-  await expect(list).toContainText('场景 0/3');
+  await expect(list).toContainText('站点 0/3');
   await expect(list).toHaveClass(/route-card/);
   await expect(list).toHaveAttribute('href', '#route/route-yingge-before');
   await page.goto('/?map=svg#region/region-cz');
-  const region = page.getByRole('link', { name: /英歌上场前.*进入路线/ });
+  const region = page.locator('.gz-categories a[href="#route/route-yingge-before"]');
   await expect(region).toHaveAttribute('href', '#route/route-yingge-before');
   await region.click();
   await page.getByRole('link', { name: '开始第一站' }).click();

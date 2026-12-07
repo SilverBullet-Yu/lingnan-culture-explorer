@@ -2,6 +2,7 @@
    每个路由给一组镜头位姿：注视点（经纬度）、俯仰角、方位角、视距。
    首页是「俯瞰广东」总览；进入地区/文化/路线/场景时镜头俯冲到对应地点。 */
 import { scene as sceneById, routeById } from '../store.js';
+import { architectureRouteId, guangzhouRegionId } from '../route-links.js';
 
 /* 地区 → 所属城市（与 seed 数据的 region_id 对应） */
 const REGION_CITY = {
@@ -37,6 +38,12 @@ export function poseFor(route, param, atlas){
   }
 
   if (route === 'route'){
+    /* 广州建筑路线的站点不在种子数据 routes[] 中，按所属地区落点，光带串起同一城市。 */
+    if (param === architectureRouteId){
+      const gz = coordsOf(atlas, REGION_CITY[guangzhouRegionId]);
+      if (gz) return { key: 'route:' + param, target: gz, elev: 66, azim: -4, fitPoints: [gz], routePath: [gz] };
+      return overview;
+    }
     const route = routeById(param);
     const points = [];
     if (route && Array.isArray(route.scene_ids)){

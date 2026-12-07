@@ -1,12 +1,16 @@
 import { test, expect } from '@playwright/test';
-const pages = ['route/route-yingge-before', ...['cz-yingge-role', 'cz-yingge-team', 'cz-yingge-legacy'].map(s => 'scene/scene-' + s)];
-test('4 个桌面图文详情页保留手记页框，并通过常驻 HUD 导航与查看进度', async ({ page }) => {
+const pages = ['scene/scene-cz-yingge-role', 'scene/scene-cz-yingge-team', 'scene/scene-cz-yingge-legacy'];
+test('桌面图文详情页保留手记页框，路线页改用统一纸页框架，均通过常驻 HUD 导航与查看进度', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   for (const path of pages) {
     await page.goto('/?map=svg#' + path);
     await expect(page.locator('.jdesk h1')).toHaveCount(1);
     await expect(page.locator('.lingnan-hud .lh-steps')).toBeVisible();
   }
+  await page.goto('/?map=svg#route/route-yingge-before');
+  await expect(page.locator('.regions-spread.gz-paper h1')).toHaveCount(1);
+  await expect(page.locator('.jdesk')).toHaveCount(0);
+  await expect(page.locator('.lingnan-hud .lh-steps')).toBeVisible();
   await page.locator('#lh-profile-btn').click();
   await expect(page.locator('#lh-drawer')).toHaveClass(/open/);
   await page.locator('#lh-full-me').click();

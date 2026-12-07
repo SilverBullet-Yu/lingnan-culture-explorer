@@ -5,6 +5,7 @@
 import { createAtlas3D } from './scene.js';
 import { poseFor, cityForRegion } from './poses.js';
 import { CULTURES, MAP_DISPLAY_ONLY, MAP_HELP } from '../atlas/config.js';
+import { architectureRouteId, architectureTitle } from '../route-links.js';
 import { state, scene as sceneById, routeById, region as regionById, isDone } from '../store.js';
 
 let atlas = null;
@@ -163,7 +164,7 @@ function poseLabel(route, param){
   if (route === 'home' || route === 'atlas') return '俯瞰广东';
   if (route === 'culture') return '文化圈 · ' + ((CULTURES[param] && CULTURES[param].name) || param);
   if (route === 'region') return '地区 · ' + ((regionById(param) && regionById(param).name) || param.replace('region-', ''));
-  if (route === 'route') return '路线 · ' + ((routeById(param) && routeById(param).name) || param);
+  if (route === 'route') return '路线 · ' + (param === architectureRouteId ? architectureTitle : ((routeById(param) && routeById(param).name) || param));
   if (route === 'scene'){
     const item = sceneById(param);
     const region = item ? regionById(item.region_id) : null;
@@ -189,7 +190,7 @@ export function atlas3DInfo(){
     elev: detail.elev
   };
 }
-export function atlas3DReady(){ return mode === '3d' && !!atlas; }
+
 /* 调试与回归用：暴露当前模式、后端、位姿与帧数 */
 if (typeof window !== 'undefined'){
   window.__atlas3dInfo = atlas3DInfo;

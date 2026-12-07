@@ -34,9 +34,9 @@ test('详情保留建筑、筹备状态和潮汕图文主线', async ({ page }) 
   await expect(page.getByRole('heading', { name: '该主题暂无路线' })).toBeVisible();
   await page.goto('/?map=svg#region/region-cz');
   await expect(page.getByRole('link', { name: /普宁案例拓展/ })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: '← 返回文化地图', exact: true })).toHaveAttribute('href', '#home');
-  await expect(page.locator('.region-overview a[href="#route/route-yingge-before"]')).toBeVisible();
+  await expect(page.locator('.regions-top').getByRole('link', { name: '← 返回地区资料', exact: true })).toHaveAttribute('href', '#regions');
+  await expect(page.locator('.gz-categories a[href="#route/route-yingge-before"]')).toBeVisible();
   await page.goto('/?map=svg#region/region-mo');
   await expect(page.getByRole('heading', { name: /学习内容暂未开放/ })).toBeVisible();
-  await expect(page.locator('.region-coming-soon').getByRole('link', { name: /返回地区资料/ })).toHaveAttribute('href', '#regions');
+  await expect(page.locator('.gz-outcome').getByRole('link', { name: /返回地区资料/ })).toHaveAttribute('href', '#regions');
 });

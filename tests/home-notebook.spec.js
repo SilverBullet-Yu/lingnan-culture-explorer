@@ -61,7 +61,7 @@ for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
       await page.getByRole('link',{name:'开始第一站',exact:true}).click();
       await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
       await page.locator('.crumb, .crumb2').getByRole('link',{name:/返回.*路线/}).click();
-      await page.locator('.crumb, .crumb2').getByRole('link',{name:/返回潮汕/}).click();
+      await page.locator('.regions-top').getByRole('link',{name:/返回潮汕/}).click();
       await expect(page).toHaveURL(/#region\/region-cz$/);
       await page.getByRole('link',{name:'← 返回文化地图',exact:true}).click();
       await expect(page).toHaveURL(/#home$/);

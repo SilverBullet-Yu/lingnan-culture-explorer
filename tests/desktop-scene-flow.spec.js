@@ -33,8 +33,8 @@ test('已解锁作答深链在首次载入和页内跳转都聚焦题目', async
 });
 test('从潮汕地区进入图文路线，刷新后仍返回潮汕地区', async ({page})=>{
   await page.goto('/?map=svg#region/region-cz');
-  await page.locator('.region-overview a[href="#route/route-yingge-before"]').click();
-  const back=page.locator('.crumb2').getByRole('link',{name:/返回潮汕地区/});
+  await page.locator('.gz-categories a[href="#route/route-yingge-before"]').click();
+  const back=page.locator('.regions-top').getByRole('link',{name:/返回潮汕地区/});
   await expect(back).toHaveAttribute('href','#region/region-cz');
   await page.reload();
   await back.click();
@@ -64,12 +64,12 @@ test('潮汕路线：提交理解动作即完成并解锁本页任务，刷新�
     await expect(page.locator('#task-result')).toContainText('你的选择');
     await page.locator('.endcap .paperbtn[href="#route/route-yingge-before"]').click();
   }
-  await page.locator('.banner a[href="#me"]').click();await page.reload();
+  await page.locator('.gz-banner a[href="#me"]').click();await page.reload();
   await expect(page.locator('#app .record').first()).toContainText('英歌上场前 · 已完成');
 });
 test('直接打开正式英歌路线，返程保留查询参数', async ({page})=>{
   await page.goto('/?map=svg&source=direct#route/route-yingge-before');
   await expect(page.getByRole('heading',{name:'英歌上场前',exact:true})).toBeVisible();
-  await page.locator('.crumb2').getByRole('link',{name:/返回潮汕地区/}).click();
+  await page.locator('.regions-top').getByRole('link',{name:/返回潮汕地区/}).click();
   await expect(page).toHaveURL(/\?map=svg&source=direct#region\/region-cz$/);
 });

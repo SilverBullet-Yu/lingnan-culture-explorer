@@ -1,6 +1,6 @@
 /* 桌面端学习进度回归（路线页 / 我的探索）：
-   1) 路线列表与路线详情分开显示「场景数」与「任务数」，完成度按「场景 + 任务」合并计算
-      （3/3 场景 + 0/3 任务不等于 100%）；
+   1) 路线列表与路线详情分开显示「站点数」与「任务数」，完成度按「站点 + 任务」合并计算
+      （3/3 站点 + 0/3 任务不等于 100%）；
    2) 只完成部分步骤时：我的探索显示「学习中」并可回到原场景，路线卡不报「未开始」，清空管理仍可用；
    3) 任务未解锁时不出现「去作答」假按钮，只给缺项与下一场景；解锁后去作答与续学剩题入口指向 #scene/<id>/task；
    4) 全部提交后不再把第一站推荐成「继续」。
@@ -34,38 +34,38 @@ function allSubmitted() {
   return results;
 }
 
-/* 路线详情页的「路线进度」卡片（页面内唯一） */
-function progressCard(page) {
-  return page.locator('.card').filter({ hasText: '路线进度' });
+/* 路线详情页的顺序条（页面内唯一），承载进度文案、百分比与主入口 */
+function progressBar(page) {
+  return page.locator('.gz-sequence');
 }
 
-test('路线列表与详情分开显示场景数与任务数', async ({ page }) => {
+test('路线列表与详情分开显示站点数与任务数', async ({ page }) => {
   await page.goto(APP + '#route');
   const catalog = page.locator('details.field-catalog');
   await catalog.locator('summary').click();
   await expect(catalog.locator('[data-route-card]')).toHaveCount(1);
   const card = catalog.locator('[data-route-card=route-yingge-before]');
-  await expect(card).toContainText('3 个场景');
+  await expect(card).toContainText('3 个站点');
   await expect(card).toContainText('3 道任务');
-  await expect(card).toContainText('场景 0/3');
+  await expect(card).toContainText('站点 0/3');
   await expect(card).toContainText('任务 0/3');
 
   await page.goto(APP + '#route/route-yingge-before');
-  await expect(page.locator('.fact', { hasText: '场景数量' })).toContainText('3 个场景');
+  await expect(page.locator('.fact', { hasText: '站点数量' })).toContainText('3 个站点');
   await expect(page.locator('.fact', { hasText: '任务数量' })).toContainText('3 道任务');
-  await expect(progressCard(page)).toContainText('场景 0/3 已完成');
-  await expect(progressCard(page)).toContainText('任务已提交 0/3');
+  await expect(progressBar(page)).toContainText('站点 0/3 已完成');
+  await expect(progressBar(page)).toContainText('任务已提交 0/3');
 });
 
-test('路线完成度按场景与任务合并计算：3/3 场景 + 0/3 任务不是 100%', async ({ page }) => {
+test('路线完成度按站点与任务合并计算：3/3 站点 + 0/3 任务不是 100%', async ({ page }) => {
   await seed(page, allDone());
   await page.goto(APP + '#route/route-yingge-before');
-  await expect(progressCard(page).locator('b').first()).toHaveText('50%');
+  await expect(progressBar(page).locator('[data-route-pct]')).toHaveText('50%');
 
   await page.goto(APP + '#route');
   await page.locator('details.field-catalog summary').click();
   const card = page.locator('details.field-catalog [data-route-card=route-yingge-before]');
-  await expect(card).toContainText('场景 3/3');
+  await expect(card).toContainText('站点 3/3');
   await expect(card).toContainText('任务 0/3');
   await expect(card.locator('.bar i')).toHaveAttribute('style', /width:\s*50%/);
 });
@@ -122,5 +122,5 @@ test('全部提交后不再把第一站推荐成继续', async ({ page }) => {
   await expect(page.getByRole('link', { name: '继续探索' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '开始第一站' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '去作答任务 →' })).toHaveCount(0);
-  await expect(progressCard(page).locator('b').first()).toHaveText('100%');
+  await expect(progressBar(page).locator('[data-route-pct]')).toHaveText('100%');
 });

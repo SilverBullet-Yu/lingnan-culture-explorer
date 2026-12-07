@@ -27,7 +27,7 @@ for (const [id, title, scenes] of routes) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await checkHud(page);
     for (const sid of scenes) {
-      await page.locator('a.card.timeline[href="#scene/' + sid + '"]').tap();
+      await page.locator('.gz-stops .gz-tile a.gz-action[href="#scene/' + sid + '"]').tap();
       await expect(page).toHaveURL(new RegExp('#scene/' + sid + '$'));
       await expect(page.locator('.scene-cover')).toBeVisible();
       await expect(page.locator('.scenehead')).toHaveCount(0);

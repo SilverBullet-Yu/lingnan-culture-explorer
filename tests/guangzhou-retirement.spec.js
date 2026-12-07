@@ -14,7 +14,7 @@ test('广州只开放建筑路线，恩宁路为不计进度的选读',async({pa
   await reading.locator('summary').click();
   await expect(reading).toContainText('不计入');
   await expect(reading.getByText(/^先沿恩宁路看连成一线的骑楼柱廊/)).toBeVisible();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('0 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
   await expect(reading.getByRole('button')).toHaveCount(0);
   expect(await page.evaluate(()=>localStorage.getItem('lingnan-progress'))).toBe(before);
 });

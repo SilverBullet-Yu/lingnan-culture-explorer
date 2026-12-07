@@ -215,10 +215,12 @@ function render(){
     syncNav(p[0]);
     return;
   }
-  var journalDetail=(p[0]==='route'&&p[1]!==architectureRouteId&&routes().some(r=>r.id===p[1]))||(p[0]==='scene'&&!!scene(p[1]));
+  /* 路线详情页与地区页统一走纸页框架（route-paper.js），不再套 journal-shell；
+     场景详情、主题索引与我的探索仍用田野手记外壳。 */
+  var journalDetail=(p[0]==='scene'&&!!scene(p[1]));
   var desktop=matchMedia('(min-width: 901px)').matches && journalDetail;
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1],desktop)):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1])):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
   app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
   bindJournal(app.querySelector('.journal-shell'));
   app.setAttribute('aria-busy','false');
@@ -417,7 +419,7 @@ function focusLearningAction(){
 function settlePage(previousHash){
   window.scrollTo(0,0);
   if(previousHash?.startsWith('#building/')&&location.hash===architectureRouteHash){
-    const entry=[...app.querySelectorAll('.gz-two-stops a')].find(a=>a.hash===previousHash);
+    const entry=[...app.querySelectorAll('.gz-stops a')].find(a=>a.hash===previousHash);
     if(entry){document.title=app.querySelector('h1').textContent+' · 岭南游纪';entry.focus();return;}
   }
   if(location.hash===architectureRouteHash+'/'+architectureReadingSlug){

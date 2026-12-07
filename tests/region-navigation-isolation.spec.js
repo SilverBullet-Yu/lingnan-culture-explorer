@@ -34,15 +34,15 @@ for (const width of [1366, 390]) {
 
     test('潮汕图文从地区进路线再进站点，且按父级返回', async ({ page }) => {
       await open(page, cz);
-      await app(page).getByRole('link', { name: /进入路线/ }).click();
+      await app(page).getByRole('link', { name: /查看图文文化路线/ }).click();
       await endsAt(page, folk);
       await app(page).getByRole('link', { name: '开始第一站' }).click();
       await endsAt(page, '#scene/scene-cz-yingge-role');
       await app(page).locator('.crumb, .crumb2').getByRole('link', { name: /返回.*路线/ }).click();
       await endsAt(page, folk);
-      await app(page).locator('.crumb, .crumb2').getByRole('link', { name: /返回潮汕/ }).click();
+      await app(page).locator('.regions-top').getByRole('link', { name: /返回潮汕/ }).click();
       await endsAt(page, cz);
-      await expect(app(page).locator('.region-overview').getByRole('heading', { name: '图文学习主线' })).toBeVisible();
+      await expect(app(page).locator('.gz-paper h1')).toHaveText('潮汕文化路线');
       await expect(app(page).locator('a[href^="#yingge"], a[href*="yingge/index.html"], .yingge-embed-frame')).toHaveCount(0);
       await app(page).getByRole('link', { name: '← 返回地区资料', exact: true }).click();
       await endsAt(page, '#regions');
@@ -71,7 +71,7 @@ for (const width of [1366, 390]) {
         localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-yingge-before': at }));
       });
       await open(page, folk);
-      const banner = app(page).locator('.banner');
+      const banner = app(page).locator('.gz-banner');
       await expect(banner).toBeVisible();
       await expect(banner.locator('a[href="' + architecture + '"], a[href="' + gz + '"]')).toHaveCount(0);
       await banner.getByRole('link', { name: /返回潮汕地区/ }).click();

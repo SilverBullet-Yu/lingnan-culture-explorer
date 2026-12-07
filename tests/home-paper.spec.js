@@ -140,7 +140,7 @@ test('独立地图复用三维画布，首页和佛山纸面详情不显示三�
   await expect(paper(page)).toBeVisible();
   await expect(page.locator('canvas.atlas3d-canvas')).not.toBeVisible();
   await page.goto('/#region/region-fs');
-  await expect(page.locator('.paper-detail .region-overview h1')).toHaveText('佛山 · 文化探索');
+  await expect(page.locator('.gz-paper h1')).toHaveText('佛山文化路线');
   const ambientCanvas = page.locator('.atlas3d-host.is-ambient canvas');
   await expect(ambientCanvas).toBeAttached();
   await expect(ambientCanvas).toBeHidden();

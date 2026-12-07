@@ -16,7 +16,7 @@ test('广州分类进入建筑路线，两站串联且明确记录观察',async(
   await expect(folk.getByRole('button')).toHaveCount(0);
   await categories.getByRole('link',{name:/查看建筑文化路线/}).click();
   await expect(page).toHaveURL(new RegExp(route+'$'));
-  await expect(page.locator('.gz-two-stops .gz-tile')).toHaveCount(2);
+  await expect(page.locator('.gz-stops .gz-tile')).toHaveCount(2);
   await expect(page.getByRole('heading',{name:'对照两处观察 · 路线小结'})).toBeVisible();
   const summary=page.locator('summary').filter({hasText:'恩宁路街区 · 选读'});
   const reading=page.locator('details').filter({has:summary});
@@ -27,8 +27,8 @@ test('广州分类进入建筑路线，两站串联且明确记录观察',async(
   await expect(reading.getByText(/不计入路线任务或学习进度/)).toBeVisible();
   await expect(reading.getByRole('button')).toHaveCount(0);
   await expect(reading.getByText(/^先沿恩宁路.*旧瓶装新酒/)).toBeVisible();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('0 / 2 站已观察');
-  await page.getByRole('link',{name:/进入第 1 站 · 3D/}).click();
+  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
+  await page.getByRole('link',{name:/进入第 1 站 · 观察/}).click();
   await expect(page.frameLocator('[data-gz-stage] iframe').locator('#slider')).toBeEnabled({timeout:15000});
   await page.getByRole('radio',{name:'临街柱列、后退铺面与上方楼板',exact:true}).click();
   await page.getByRole('button',{name:'提交观察判断'}).click();
@@ -37,7 +37,7 @@ test('广州分类进入建筑路线，两站串联且明确记录观察',async(
   await page.getByRole('radio',{name:'屋面在上方覆盖，山墙位于屋面两端的侧面',exact:true}).click();
   await page.getByRole('button',{name:'提交观察判断'}).click();
   await page.getByRole('link',{name:/返回建筑路线/}).click();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('2 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('2 / 2 站已观察');
   await page.goto('/?map=svg#me');
   await expect(page.getByRole('link',{name:'写路线小结',exact:true})).toHaveAttribute('href',route+'/compare');
   await expect(page.getByText('已完成图文路线',{exact:true})).toBeVisible();
@@ -68,7 +68,7 @@ test('索引不展示旧广州入口，深链按新址兼容，历史笔记无�
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lingnan-notes'))['scene-gz-qilou'].text)).toBe('我的旧场景笔记（归档后仍可编辑）');
   await expect(page.getByRole('link',{name:'开始建筑观察'})).toHaveAttribute('href',route);
   await page.goto('/?map=svg'+route);
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('0 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
   await page.goto('/?map=svg#route/route-arcade-market');
   await expect(page).toHaveURL(/#region\/region-gz$/);
   for(const hash of retired){await page.goto('/?map=svg'+hash);await expect(page).toHaveURL(new RegExp('map=svg'+route+'$'));}

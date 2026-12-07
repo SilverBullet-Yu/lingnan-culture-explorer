@@ -8,7 +8,7 @@ const stations=[
 
 test('路线卡给两站同一种主按钮和可见键盘焦点',async({page})=>{
   await page.goto(route);
-  const buttons=page.locator('.gz-two-stops .gz-action');
+  const buttons=page.locator('.gz-stops .gz-action');
   await expect(buttons).toHaveCount(2);
   for (const link of await buttons.all()) {
     await expect(link).toHaveCSS('background-color','rgb(46, 77, 61)');

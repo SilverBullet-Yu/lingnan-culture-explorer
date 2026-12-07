@@ -17,7 +17,7 @@ test('广州分类承接两个案例，3D 可拆解并返回，不改记录', as
   await expect(guangzhou).toHaveAttribute('href', '#region/region-gz');
   await guangzhou.press('Enter');
   await page.getByRole('link',{name:/查看建筑文化路线/}).press('Enter');
-  const entry=page.locator('.gz-two-stops a[href="'+buildingHash+'"]');
+  const entry=page.locator('.gz-stops a[href="'+buildingHash+'"]');
   await expect(entry).toBeVisible();
   expect(requests).toHaveLength(0);
   const before = await progress(page);
@@ -44,8 +44,8 @@ test('恩宁路 142、140 号双跨版保留原深链，三视角可观察与拆
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto(pageUrl('#region/region-gz'));
   await page.getByRole('link',{name:/查看建筑文化路线/}).click();
-  const entry=page.locator('.gz-two-stops a[href="'+arcadeBuildingHash+'"]');
-  const cards=page.locator('.gz-two-stops .gz-tile');
+  const entry=page.locator('.gz-stops a[href="'+arcadeBuildingHash+'"]');
+  const cards=page.locator('.gz-stops .gz-tile');
   const photos=[['恩宁路骑楼街段日间实拍',1263,947],['陈家祠首进正门厅日间实拍',1440,810]];
   for(const [i,[alt,width,height]] of photos.entries()){
     const photo=cards.nth(i).getByRole('img',{name:alt,exact:true});
@@ -155,7 +155,7 @@ test('无效建筑回退到地区索引，潮汕不出现广州分类', async ({
   await page.getByRole('link', { name: /返回地区索引/ }).click();
   await expect(page).toHaveURL(/#regions$/);
   await page.goto(pageUrl('#region/region-cz'));
-  await expect(page.locator('.region-overview a[href="#route/route-yingge-before"]')).toBeVisible();
+  await expect(page.locator('.gz-categories a[href="#route/route-yingge-before"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: '广州文化路线' })).toHaveCount(0);
 });
 
@@ -206,7 +206,7 @@ for (const id of buildingIds) {
 
 test('广州逆序观察：先做陈家祠，再做骑楼，原位引导写小结', async ({ page }) => {
   await page.goto(pageUrl(architectureRoute));
-  await page.locator('.gz-two-stops a[href="' + buildingHash + '"]').click();
+  await page.locator('.gz-stops a[href="' + buildingHash + '"]').click();
   const next = page.locator('.gz-building-next a');
   await expect(page.getByRole('link', { name: /返回建筑路线/ })).toHaveAttribute('href', architectureRoute);
   await expect(next.filter({ hasText: /小结|对照/ })).toHaveCount(0);
@@ -226,7 +226,7 @@ test('微判断门槛：窄屏答对两站后仍须提交小结才计路线成�
   const compare = page.locator('#gz-compare-text');
   const submit = page.locator('[data-arch-compare-submit]');
   const status = page.locator('[data-arch-compare-status]');
-  const progressLabel = page.locator('[data-architecture-progress]');
+  const progressLabel = page.locator('[data-route-progress]');
   const note = '骑楼的柱列撑起沿街廊道，正门厅的前檐石柱与门洞组织入口。';
   await page.goto(pageUrl(arcadeBuildingHash));
   await judge(page, '临街柱列、后退铺面与上方楼板');
@@ -238,7 +238,7 @@ test('微判断门槛：窄屏答对两站后仍须提交小结才计路线成�
   await submit.click();
   await expect(status).toContainText('对比笔记已保存');
   expect(await routeResult(page)).toBeNull();
-  await page.locator('.gz-two-stops a[href="' + buildingHash + '"]').click();
+  await page.locator('.gz-stops a[href="' + buildingHash + '"]').click();
   await judge(page, '屋面在上方覆盖，山墙位于屋面两端的侧面');
   await expect(page.getByRole('button', { name: '本站已观察' })).toBeDisabled();
   expect(await observation(page, buildingIds[1])).toMatchObject({ done: true });
@@ -270,7 +270,7 @@ test('微判断门槛：已存旧观察仍计入两站，重做不覆盖旧时�
   await expect(page.locator('[data-gz-quiz-status]')).toContainText('判断准确');
   expect(await observation(page, buildingIds[1])).toEqual(old);
   await page.goto(pageUrl(architectureRoute));
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('2 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('2 / 2 站已观察');
   expect(await routeResult(page)).toBeNull();
   const compare = page.locator('#gz-compare-text');
   const submit = page.locator('[data-arch-compare-submit]');
@@ -301,7 +301,7 @@ test('跨页观察：即使存储事件延后，两站答对记录都能保存',
   for (const tab of [page, peer]) await expect(tab.locator('[data-observed-status]')).toContainText('已保存');
   await page.goto(pageUrl(architectureRoute));
   await page.reload();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('2 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('2 / 2 站已观察');
 });
 
 test('跨页观察：路线实时刷新且保留小结草稿、原输入框和选区', async ({ page, context }) => {
@@ -315,7 +315,7 @@ test('跨页观察：路线实时刷新且保留小结草稿、原输入框和�
   await input.fill('柱列遮雨，门洞组织入口。');
   await input.evaluate(el => { el.dataset.draftProbe = 'original'; el.setSelectionRange(1, 4, 'backward'); });
   await judge(peer, correctAnswers[0]);
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('1 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('1 / 2 站已观察');
   await expect(input).toHaveValue('柱列遮雨，门洞组织入口。');
   await expect(input).toBeFocused();
   await expect(input).toHaveAttribute('data-draft-probe', 'original');
@@ -330,14 +330,14 @@ test('清除全部本机学习数据会清除两站新观察与打开的小结�
     await judge(peer, correctAnswers[index]);
   }
   await page.goto(pageUrl(architectureRoute));
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('2 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('2 / 2 站已观察');
   const input = page.locator('#gz-compare-text');
   await input.fill('未提交的旧草稿');
   await peer.goto(pageUrl('#me'));
   peer.once('dialog', dialog => dialog.accept());
   await peer.locator('#clear-all').click();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('0 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
   await expect(input).toHaveValue('');
   await page.reload();
-  await expect(page.locator('[data-architecture-progress]')).toHaveText('0 / 2 站已观察');
+  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
 });
