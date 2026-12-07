@@ -21,7 +21,7 @@ B1 试点页按 `../` 相对路径取 `node_modules/` 的 three 与 `src/data/ge
 
 ## 实测数据与结论要点
 
-- 体积（gzip -9 实测）：`echarts.min.js` 完整 UMD 368KB；`echarts-gl.min.js` 175KB。A1 按需引入（echarts/core）约 +120–150KB gz，且可删现行 48KB gz 的首屏预计算（`map-default.json`）部分抵消；A2+ 约 +500KB gz（约为现行主包 79KB gz 的 6 倍）。
+- 体积（gzip -9 实测）：`echarts.min.js` 完整 UMD 368KB；`echarts-gl.min.js` 175KB。A1 按需引入（echarts/core）约 +120–150KB gz，且可删当时 48KB gz 的首屏预计算（`map-default.json`）部分抵消；A2+ 约 +500KB gz（按当时主包 79KB gz 计约 6 倍）。**2026-12-07 现行口径**：主入口 334.2 kB raw / 110.5 kB gz，three 独立 chunk 823.0 kB raw / 223.6 kB gz，地图几何 chunk 93.8 kB raw / 32.2 kB gz。
 - 观感：A1 = 平面着色图 + 固定倾角，贴纸完整保留但无侧壁/底座；**A2+ = 真挤出 + 自由视角 + JPG 贴纸全保留（相机投影验证通过：默认视角落位正确，程序化旋转与模拟拖拽下贴纸实时跟随、保持直立），最接近现行观感**。
 - A2+ 关键实现：echarts-gl 内部相机 API 可用——`chart.getModel().getComponent('geo3D',0).coordinateSystem` 提供 `dataToPoint([lon,lat,h])` 与 `.camera.viewMatrix/projectionMatrix`（列主序 4×4，clip→NDC→屏幕含 y 翻转）；用 rAF 循环比对矩阵签名更新 DOM（9 张贴纸开销可忽略）。**内部 API 无稳定性承诺，正式迁移必须锁版本**。
 - 两方案共同代价：canvas 渲染没有逐地区 DOM 节点——现行 SVG 地图的每地区 `aria-label`/键盘焦点退化（R-08 相关），等价入口由地区/主题索引页承担；e2e 里依赖 SVG path / `data-adcode` 的断言需改写。
@@ -40,6 +40,8 @@ B1 试点页按 `../` 相对路径取 `node_modules/` 的 three 与 `src/data/ge
 | `check-labels-b1.mjs` | 城市名标签自检：默认 + 拉近双视角，标签包围盒「中心+4 角」逐点判定落区 + 字号随缩放断言 |
 | `shot-b1.png` / `shot-b1-hover.png` / `shot-b1-tilt.png` / `shot-b1-zoom.png` | 证据截图 |
 | `shoot-prod-3d.mjs` | 成品（生产构建）里的三维地图证据截图：首页总览 / 悬停出贴纸卡 / 地区·路线·场景路由俯冲 / 路线页光带 |
+| `shoot-pages.mjs` / `shoot-svg-mode.mjs` | 页面级截图与 `?map=svg` 二维模式截图脚本 |
+| `probe-progress.mjs` / `probe-topics.mjs` | 站序进度与主题索引的探针脚本，用于核对动态文案 |
 
 > **B1 结论已落地到生产**：`spike-b1.html` 的场景与几何口径已生产化为 `src/atlas3d/scene.js`（Three.js WebGPURenderer + DOM 标签/贴纸投影 + 原生 Raycaster 拾取）、`src/atlas3d/poses.js`（路由→镜头位姿）、`src/atlas3d/index.js`（常驻层与降级）；本目录仅保留试点与证据，不再是运行路径。`?map=svg` 可强制回到二维 SVG 地图。
 

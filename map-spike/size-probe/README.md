@@ -18,7 +18,7 @@ npx vite build map-spike/size-probe --outDir map-spike/size-probe/dist --emptyOu
 对照：
 
 - echarts 完整 UMD 369 KB gz + echarts-gl 176 KB gz ≈ **545 KB gz**（A1/A2+ 试点链路）
-- 现行产品主包 **79 KB gz**（README 口径）
+- 2026-11-04 当时的现行产品主包为 **79 KB gz**（历史口径，随功能增长已变大）；2026-12-07 实测主入口 `main-*.js` 为 **334.2 kB raw / 110.5 kB gz**，three 已拆为独立 chunk（823.0 kB raw / 223.6 kB gz），不再随首页首屏下载
 - three 未树摇的原始文件逐个 gzip 相加约 1.24 MB——**不要用这个数做决策**，Rollup 树摇后才是真实产物体积
 
 结论：Three.js 链路在真实构建里**比 ECharts-GL 链路更小**，且额外提供 TSL（纸墨材质）与计算着色器（粒子）。
