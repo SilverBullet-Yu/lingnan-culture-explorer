@@ -2,7 +2,7 @@
 
 这是田野手记主题的原生 DOM 组件库。它由 [设计规范](../DESIGN.md) 约束，由 [开发预览](../design-preview/ui-library/index.html) 直接调用。不依赖框架、不运行路由、不读写学习数据；不是现有页面的替代实现，也不包含独立学习页和英歌主题。
 
-最后核对：2026-12-07（`v0.6.1`，代码基线 `878cbc7`）；`ui/components.js` 的 8 个导出与本文件登记一致，`scripts/ui-library.test.mjs` 随 Node 测试套件运行（当前 39/39 通过）。
+最后核对：2026-12-08（`v0.6.1` 之后的清理提交 `98d11bc`）；`ui/components.js` 的 8 个导出与本文件登记一致，`scripts/ui-library.test.mjs` 随 Node 测试套件运行（当前 39/39 通过）。
 
 ## 查看与验证
 
