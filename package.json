@@ -1,12 +1,12 @@
 {
   "name": "lingnan-youji-prototype",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
   },
-  "description": "岭南游纪 · 阶段2 原型（Vite 工程化版）· v0.5：粤港澳文化地图与两条现行学习路线",
+  "description": "岭南游纪 · 阶段2 原型（Vite 工程化版）· v0.6：粤港澳文化地图与两条现行学习路线",
   "scripts": {
     "predev": "npm run generate",
     "dev": "vite",
