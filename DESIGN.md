@@ -27,6 +27,7 @@
 | 纸页主／次操作 | 入口最小高 44px、内边距 8px 14px、圆角 2px；纸面工具最小高 46px、内边距 0 15px、gap 8px、圆角 3px，≤500px 改为 44px／0 7px／12px 字号 |
 | 索引选择行 | gap 18px、内边距 20px 16px，≤850px 为 12px；选中态加 3px 朱色内边线，不挪动排版 |
 | 纸页与图注 | 内边距 28px 32px 24px；≤1250px 为 24px，≤500px 为 16px；圆角 3px。封面裁切比 2.03:1；观察弹层改为 contain，不裁掉证据；图注距图片 6px |
+| 地市文化入口卡片（4 处统一，2026-12-07） | 入口为**首页地点手记 `.n-note img`／地区资料手记 `.regions-photo img`／文化圈「相关地区」`.region-card` 封面与占位／地区页封面 `.gz-region-photo img`**。规格由 `src/styles/styles.css` 的 `--region-entry-*` 变量统一承接：比例 `--region-entry-ratio: 2.03/1`、`object-fit: cover`、图片圆角 `--region-entry-radius: 0`、`1px solid --region-entry-line (#a8b39c)`、图注 `--region-entry-caption: 12px`。未开放占位统一为 `1px dashed` 纸边 + 单字。**contain 例外**：第三方待授权素材（首页手记的普宁英歌照片，带 `.is-unlicensed`）在 2.03:1 框内完整显示、留纸色边，不裁切原图。卡片本体用纸色底 + 3px 圆角 + 1px 纸边。`.topic-scene` 与 `.route-card` 不是地市入口，保留各自 150px／168px 高度与 2px 圆角，不参与统一 |
 | 手记目录 | 宽 208px，≤700px 为 237px，且不得超过视口减 32px；内边距 15px 18px 10px；目录标题 12px／600；每行盒高 36px，文字 14px／400／21px 行高，当前项字重 750 |
 
 **历史样式，不适用于现行「英歌上场前」：** 旧英歌互动分页使用宣纸 `#f6eeda`、浓墨 `#26190d`、朱砂 `#cf3a1c`、金 `#dfa63c` 和硬投影，不套主站全局 CSS。现行英歌图文路线使用田野手记样式。

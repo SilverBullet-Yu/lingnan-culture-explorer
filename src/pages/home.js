@@ -53,7 +53,9 @@ export function bindHome(section){
     entry.textContent=station.entryLabel||'进入路线 →';
     entry.setAttribute('href',station.href||'#route/'+route.id);
     const image=q('.n-note img'); image.src=station.image; image.alt=station.alt;
-    image.style.objectFit=station.credit?'contain':'';
+    /* 第三方待授权素材（station.credit 存在）不裁切，完整显示原图；
+       规格统一由 CSS 的 --region-entry-* 承接，contain 例外见 immersive-home.css。 */
+    image.classList.toggle('is-unlicensed', !!station.credit);
     if(moveFocus)entry.focus({preventScroll:true});
   }
   function closeNote(){ const marker=active; select(null); marker?.focus({preventScroll:true}); }

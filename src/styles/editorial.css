@@ -118,15 +118,31 @@ a.card:hover,.region-card:hover{transform:none;border-color:var(--accent);box-sh
 .banner .btn:hover{background:var(--accent-deep)}
 .empty{background:#fff;border:1px dashed var(--line-strong);border-radius:2px;padding:42px;color:var(--muted)}
 
-/* 路线/地区卡片：图片与信息之间留“编辑边”。 */
+/* 路线/地区卡片：图片与信息之间留“编辑边”。
+   2026-12-07：.region-card 封面与占位统一到 --region-entry-* 规格，与其余 3 处地市入口一致。
+   .route-card 仍用固定高度（它不是地市入口，不在本次统一范围）。 */
 .route-card,.region-card{overflow:hidden}
-.route-card .region-cover-image,.region-card .region-cover-image{height:168px;margin:-1px -1px 16px;width:calc(100% + 2px);border-radius:2px;filter:saturate(.9)}
+.route-card .region-cover-image{height:168px;margin:-1px -1px 16px;width:calc(100% + 2px);border-radius:2px;filter:saturate(.9)}
 .route-card:hover .region-cover-image,.region-card:hover .region-cover-image{transform:scale(1.025)}
-.region-card .region{height:138px;border-radius:2px;margin:-1px -1px 17px;width:calc(100% + 2px);position:relative}
-.region-card .region::after{content:"岭南文化圈";position:absolute;left:13px;bottom:10px;color:rgba(26,29,26,.7);font-size:10px;letter-spacing:.12em}
+/* 卡片本体对齐纸页风（与 .regions-folio 同款）：纸色底、1px 纸边、3px 圆角。
+   必须带 .regions-spread 前缀：.card 的白底/浅边/2px 圆角在 refine.css（后导入）里，
+   同特异性下会覆盖 .region-card，这里用 (0,2,0) 特异性压过它。 */
+.regions-spread .card.region-card{background:var(--regions-paper);border-color:var(--regions-line);border-radius:3px;box-shadow:3px 4px 0 #bcc7ab54}
+.regions-spread .region-card .tag{background:color-mix(in srgb,var(--regions-red) 10%,var(--regions-paper));color:var(--regions-ink)}
+.regions-spread .region-card h3{font-family:KaiTi,STKaiti,SimSun,serif;font-weight:700;color:var(--regions-ink)}
+.regions-spread .region-card p{color:var(--regions-muted)}
+.regions-spread .region-card .meta{color:var(--regions-muted)}
+.regions-spread .region-card .meta a{color:#204934;font-weight:750}
+/* 统一规格：2.03:1 封面 + cover + 圆角 0 + 1px 纸边；负外边距让图片贴合卡片左右边 */
+.region-card .region-media{margin:-1px -1px 16px;width:calc(100% + 2px)}
+.region-card .region-cover-image{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border-radius:var(--region-entry-radius);border:1px solid var(--region-entry-line);filter:saturate(.9)}
+.region-card .region-media figcaption{margin-top:6px;color:var(--regions-muted);font-size:var(--region-entry-caption);line-height:1.5}
+.region-card .region-media figcaption .asset-badge{vertical-align:baseline}
+/* 未开放占位：与 .regions-placeholder 同款虚线框 + 单字，比例与封面一致 */
+.region-card .region{display:grid;place-items:center;height:auto;aspect-ratio:var(--region-entry-ratio);margin:-1px -1px 16px;width:calc(100% + 2px);border:1px dashed var(--region-entry-line);border-radius:var(--region-entry-radius);background:#ededdc;color:#546752;font:700 42px KaiTi,STKaiti,SimSun,serif}
 .region-status{top:13px;left:13px;border-radius:2px;background:rgba(26,29,26,.88);font-size:10px;letter-spacing:.05em}
-.region-locked{background:rgba(238,242,238,.9)}
-.region-locked .region-cover-image{filter:grayscale(.62) sepia(.12);opacity:.82}
+/* 未开放卡片与开放卡片同为纸色底，仅靠「未开放」标签与虚线占位区分 */
+.regions-spread .card.region-locked{background:var(--regions-paper)}
 .route-card .bar{margin-top:11px}
 .bar{height:6px;background:#eceee9;border-radius:999px}
 .bar i{background:linear-gradient(90deg,var(--jade),var(--gold));border-radius:999px}
@@ -251,7 +267,11 @@ main h1:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shado
   .replica-legend-row{font-size:11px;padding:0 4px}
   footer{flex-direction:column;gap:8px}
 }
-.region-cover-image,.route-card img{border-radius:2px;transition:transform .4s var(--ease-out-soft)}
+.region-cover-image,.route-card img{transition:transform .4s var(--ease-out-soft)}
+/* 2026-12-07：原「.region-cover-image,.route-card img{border-radius:2px}」里的圆角已按作用域拆开 ——
+   .region-card 封面 → --region-entry-radius（0）；.topic-scene → map.css 的 2px；
+   .route-card img（route.js:179 输出的是无类名 img）→ 此处保留 2px。 */
+.route-card img{border-radius:2px}
 a.card:hover .region-cover-image,.region-card:hover .region-cover-image{transform:scale(1.02)}
 .note-area,.qa-row input{transition:box-shadow .16s ease,border-color .16s ease}
 @keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -268,6 +288,8 @@ html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:non
  .scene-cover.has-image{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center;gap:clamp(24px,3vw,50px);min-height:0;padding:0 32px 0 0;background:#f4f1e6;color:var(--ink);border:1px solid var(--line)}
  .scene-cover.has-image:before{display:none}.scene-cover.has-image .scene-cover-image{position:static;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;animation:none;transform:none}
  .scene-cover.has-image h1{color:var(--ink);text-shadow:none}.scene-cover.has-image .scene-cover-caption{background:none;color:#526052;padding:0;line-height:1.65}.scene-cover.has-image .scene-cover-body{padding:18px 0}.scene-cover.has-image .scene-cover-fav{top:10px;right:10px}
- .region-card .region-cover-image,.route-card .region-cover-image,.topic-scene .region-cover-image,.culture-overview .culture-photo img{object-fit:contain;background:#f1ecde}
+ /* 2026-12-07：.region-card 已移出本行 —— 地市入口封面统一 cover（--region-entry-fit），
+    contain 只保留给需要完整显示的非入口图：路线卡、主题场景卡、文化圈介绍大图。 */
+ .route-card .region-cover-image,.topic-scene .region-cover-image,.culture-overview .culture-photo img{object-fit:contain;background:#f1ecde}
 }
 

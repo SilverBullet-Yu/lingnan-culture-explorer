@@ -62,7 +62,9 @@ a.card:hover,.region-card:hover{transform:none;border-color:rgba(33,102,83,.42);
 .banner::after{border-color:rgba(185,216,202,.22)}
 .empty{border-radius:var(--r-card);background:var(--card)}
 .route-card,.region-card{overflow:hidden}
-.route-card .region-cover-image,.region-card .region-cover-image{border-radius:10px}
+/* 2026-12-07：原「.route-card .region-cover-image,.region-card .region-cover-image{border-radius:10px}」已删除 ——
+   .region-card 封面圆角由 editorial.css 的 --region-entry-radius（0）统一承接；
+   .route-card 封面圆角由 editorial.css 的 2px 承接，此处不再覆盖。 */
 .bar{height:8px;border-radius:999px;background:#e5e7df}
 .bar i{border-radius:999px;background:linear-gradient(90deg,var(--accent),#9b7a46)}
 .scene-cover{border-radius:var(--r-card)}

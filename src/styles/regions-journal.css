@@ -52,8 +52,10 @@ body:has(.paper-detail) .atlas3d-host.is-ambient{visibility:hidden}
 .regions-spread h2{font-size:clamp(44px,4vw,76px);line-height:1;margin:17px 0 7px}
 .regions-keywords{margin:0 0 16px;color:var(--regions-muted);font-weight:700}
 .regions-photo{margin:0}
-.regions-photo img,.regions-placeholder{display:block;width:100%;aspect-ratio:2.03/1;object-fit:cover;border:1px solid #b8b8a1;border-radius:0}
-.regions-photo figcaption{color:var(--regions-muted);font-size:12px;margin-top:6px}
+/* 2026-12-07：封面与占位改用 --region-entry-* 统一规格（2.03:1 / cover / 圆角 0 / 1px 纸边）。
+   比例与裁切方式原本已符合，仅边框色从 #b8b8a1 统一到 --region-entry-line。 */
+.regions-photo img,.regions-placeholder{display:block;width:100%;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border:1px solid var(--region-entry-line);border-radius:var(--region-entry-radius)}
+.regions-photo figcaption{color:var(--regions-muted);font-size:var(--region-entry-caption);margin-top:6px}
 .regions-placeholder{display:grid;place-items:center;background:#ededdc;border-style:dashed;color:#546752;font:700 42px KaiTi,serif}
 .regions-hint{margin:16px 0 0;border-block:1px solid #c3c9b1;padding:14px 0}
 .regions-hint b{margin-right:9px;font-size:13px}
