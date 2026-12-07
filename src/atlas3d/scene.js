@@ -1,8 +1,8 @@
 /* 三维地图场景（阶段 1 · 镜头即路由）
    —— 全部用 Three.js r187 WebGPURenderer；无 WebGPU 时自动回退 WebGL 2。
-   几何口径沿用 map-spike 已验证的 A2+/B1 结论：沙盘托盘、小岛平铺（<0.15° 不挤出）、
+   几何口径沿用 2026-11 地图技术试验已验证的 A2+/B1 结论：沙盘托盘、小岛平铺（<0.15° 不挤出）、
    东南远海岛礁不入图、城市名锚定领地内切圆极点、澳门引线到海上。
-   区别于试点：DOM 标签/贴纸改用相机矩阵直接投影，不再需要 echarts-gl 那套内部相机 API。 */
+   与试验稿的差别：DOM 标签/贴纸改用相机矩阵直接投影，不再需要 echarts-gl 那套内部相机 API。 */
 import * as THREE from 'three/webgpu';
 import { feature as topoFeature } from 'topojson-client';
 import { CULTURES, CITY_CULTURE, ATLAS_TERRITORIES, atlasPaperFor, ATLAS_STICKERS, MAP_CULTURE_LABEL, mapEntryFor } from '../atlas/config.js';

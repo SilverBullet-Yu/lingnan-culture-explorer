@@ -1,4 +1,4 @@
-/* Playwright E2E 配置（配置与启动说明见 README「启动」，实机验收见 实机验收清单）。
+/* Playwright E2E 配置（配置与启动说明见 README「快速开始」）。
    - 浏览器用本机 Edge（channel msedge），不另下 Chromium；
    - webServer 先跑完整 build（generate + check:seed + vite build）再 preview，
      保证断言跑在通过种子校验的产物上；若 4173 已有服务则按 reuseExistingServer 复用；
