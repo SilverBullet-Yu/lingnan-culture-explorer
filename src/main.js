@@ -39,14 +39,35 @@ function syncAtlas3D(route,param){
 }
 var forceSvgMap=false;
 try{forceSvgMap=new URLSearchParams(window.location.search).get('map')==='svg'}catch(e){}
-if(!forceSvgMap){
-  import('./atlas3d/index.js').then(function(mod){
+/* 三维层按需加载：首页用纸图、syncAtlas3D 对 home 直接移除画布，所以首页首屏不请求 three；
+   其余路由都把 3D 当底图，切换时立即加载。 */
+function loadAtlas3D(){
+  if(atlas3d||forceSvgMap)return Promise.resolve(atlas3d);
+  return import('./atlas3d/index.js').then(function(mod){
+    if(atlas3d)return atlas3d;
     atlas3d=mod;
     mod.initAtlas3D();
     /* 三维层是异步加载的：加载期间发生的路由变化要先存着，层就绪后补一次，
        否则带深链首开（例如 #route/route-arcade-market）会退回总览位姿 */
     mod.syncAtlas3D(atlas3dRoute,atlas3dParam);
-  }).catch(function(error){console.warn('[atlas3d] 模块加载失败，继续使用 SVG 地图：',error)});
+    return atlas3d;
+  }).catch(function(error){console.warn('[atlas3d] 模块加载失败，继续使用 SVG 地图：',error);return null});
+}
+if(!forceSvgMap){
+  var firstRoute=(location.hash||'').replace(/^#/,'').split('/')[0]||'home';
+  if(firstRoute!=='home'){
+    loadAtlas3D();
+  }else{
+    /* 首页：纸图不挂画布，先不下载 three。停留 5 秒后再用空闲时间预热，
+       避开首屏样式、主包和地图几何的带宽竞争；5 秒内就跳走的，hashchange 立即加载。 */
+    window.addEventListener('hashchange',loadAtlas3D);
+    window.addEventListener('load',function(){
+      setTimeout(function(){
+        if('requestIdleCallback' in window)requestIdleCallback(loadAtlas3D,{timeout:4000});
+        else loadAtlas3D();
+      },5000);
+    },{once:true});
+  }
 }
 
 var app=document.getElementById('app');
