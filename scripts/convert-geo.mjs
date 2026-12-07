@@ -1,6 +1,7 @@
 /* 把 assets/ 下的 GeoJSON 全局脚本转换为单一 TopoJSON：
    - 去掉重复边界弧段与坐标冗余，体积约为原来的 1/8
    - 输出 src/data/geo.topo.json，运行时由 topojson-client 解码
+   输入：assets/guangdong.js、assets/hongkong-macao.js（教学内部样机素材，上游发布者与许可待确认）
    数据源变动时重跑：npm run generate */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';

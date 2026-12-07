@@ -2,6 +2,7 @@
    把 atlas 默认视角（angle -10 / zoom 1 / 立体）下的投影坐标按紧凑点串存好
    （环用 | 分隔、点用空格、坐标用逗号，1 位小数），首屏拼装 path 即可绘制，
    不再执行投影运算；用户旋转/缩放/俯仰时再动态加载 TopoJSON 现算。
+   输入：src/data/geo.topo.json（由 convert-geo.mjs 生成）与 src/atlas/config.js
    生成物：src/generated/map-default.json */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
