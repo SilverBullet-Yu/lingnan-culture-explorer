@@ -20,6 +20,8 @@ _archive_20261116/
 # 本地资料、验收证据及归档，不纳入开发发布
 /资料区/
 /素材归档/
+# 工坊会话数据库（运行时生成，不随仓库分发）
+/backend/.data/
 
 # 未纳入公开首发的旧素材；已跟踪文件不受此规则影响
 /public/assets/audio/ambient-kitchen.wav

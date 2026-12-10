@@ -20,7 +20,7 @@ export const TOPIC_ORDER = ['food','nature','architecture','folk','dialect','cra
 export const TOPICS = { all:'全部主题', food:'地方饮食', nature:'自然景观', architecture:'特色建筑与历史遗迹', folk:'节庆与民俗', dialect:'方言与地方词语', craft:'非遗技艺', history:'地方历史人物与故事' };
 
 export const ATLAS_TERRITORIES = {
-  810000: { name: '香港', color: '#86b5ce', dark: '#507d9d', offset: [100, 72] },
+  810000: { name: '香港', color: '#b8ae98', dark: '#6f6552', offset: [100, 72] },
   820000: { name: '澳门', color: '#B0A3BC', dark: '#8C7F99', offset: [-72, 142] }
 };
 
@@ -30,7 +30,7 @@ export const ATLAS_PAPER_PALETTE = {
   kejia: { color: '#d5e1c4', dark: '#677752' },
   chaoshan: { color: '#ecdcb2', dark: '#927238' },
   other: { color: '#dfe0d2', dark: '#686d5e' },
-  810000: { color: '#bfd4df', dark: '#536f88' },
+  810000: { color: '#d8d2c3', dark: '#7d7564' },
   820000: { color: '#d6c9df', dark: '#786185' },
 };
 

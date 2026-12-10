@@ -20,7 +20,7 @@
 html.atlas3d-on .atlas3d-route-map{display:block}
 .atlas3d-route-map-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .atlas3d-route-map-head b{font-size:15px}
-.atlas3d-route-map-head span{font-size:12px;color:var(--muted)}
+.atlas3d-route-map-head span{font-size:12px;color:#46594c}
 .atlas3d-route-slot{position:relative;height:320px;border-radius:2px;overflow:hidden;border:1px solid var(--hairline);background:radial-gradient(ellipse at 50% 55%,#eef2ee,transparent 70%)}
 .atlas3d-route-slot .atlas3d-host{opacity:1}
 

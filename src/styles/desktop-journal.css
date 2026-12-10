@@ -23,9 +23,9 @@ body.has-lingnan-hud .jdesk {padding-top: clamp(12px, 2vw, 24px)} .journal-shell
 .jdesk .hero h1, .jdesk h2, .jdesk h3 {font-family:KaiTi,STKaiti,SimSun,serif}
 .jdesk .hero h1 {font-size:clamp(48px,4.1vw,72px);letter-spacing:.06em;line-height:1.06;margin:6px 0 8px}
 .jdesk .hero p, .jdesk .subject p, .jdesk .it-body p, .jdesk .muted {color:#4e6254;margin:0}
-.jdesk .atlas {position:relative;width:162px;height:111px;margin-right:18px;opacity:.8}
+.jdesk .atlas {position:relative;width:162px;height:111px;margin-right:18px;opacity:1}
 .jdesk .atlas img {width:100%;height:100%;object-fit:contain}
-.jdesk .atlas span {position:absolute;right:-4px;top:0;color:#334e40;font-size:12px;text-align:center}
+.jdesk .atlas span {position:absolute;right:-4px;top:0;color:#283c32;font-size:12px;text-align:center}
 .jdesk .tagrow {margin:0 0 10px;font-weight:700}
 .jdesk .tagrow small {font-size:12px;color:#4e6254}
 .jdesk .strip {display:grid;grid-template-columns:20% 26% 1fr;background:#fbf8eb;border:1px solid #a8b39c;border-radius:2px;margin:10px 0;overflow:hidden}

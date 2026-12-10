@@ -5,7 +5,7 @@
 import { createAtlas3D } from './scene.js';
 import { poseFor, cityForRegion } from './poses.js';
 import { CULTURES, MAP_DISPLAY_ONLY, MAP_HELP } from '../atlas/config.js';
-import { architectureRouteId, architectureTitle } from '../route-links.js';
+import { architectureRouteId, architectureTitle, noAtlas3DRoutes } from '../route-links.js';
 import { state, scene as sceneById, routeById, region as regionById, isDone } from '../store.js';
 
 let atlas = null;
@@ -115,7 +115,8 @@ export function syncAtlas3D(route, param){
     return;
   }
 
-  if (lastRoute === 'home') {
+  /* 不需要三维底图的路由：首页用纸图，工坊与美食合成猜菜是全屏内嵌的独立文档。 */
+  if (noAtlas3DRoutes.indexOf(lastRoute) >= 0) {
     atlas.host.remove();
     atlas.setInteractive(false);
     atlas.clearHover();
@@ -130,7 +131,8 @@ export function syncAtlas3D(route, param){
     atlas.host.classList.add('is-stage');
     atlas.host.classList.remove('is-ambient');
     if (stage) stage.classList.add('atlas3d-mode');
-    atlas.setAmbient(false,isOverview);
+    /* 路线槽与完整地图同一套纸本材质：两者都是嵌进页面里的地图舞台。 */
+    atlas.setAmbient(false,isOverview||lastRoute==='route');
     atlas.setInteractive(true);
     if (isOverview) bindToolbar();
   } else {

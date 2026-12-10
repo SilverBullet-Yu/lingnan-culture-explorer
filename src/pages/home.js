@@ -5,8 +5,8 @@ import { esc, routeById } from '../store.js';
 import {guangzhouRegionHash,architectureStops} from '../route-links.js';
 
 const stations = [
-  { city:'广州', code:'440100', region:'广州', tag:'建筑', href:guangzhouRegionHash, entryLabel:'进入广州 →', meta:'两站 3D · 恩宁路选读', title:'广州文化路线', image:architectureStops[1].cover, alt:'陈家祠正门厅教学模型', question:'从骑楼廊道和正门厅比较两种通行空间。广州民俗路线仍在筹备。' },
-  { city:'揭阳', code:'445200', region:'普宁', tag:'英歌', href:'#region/region-cz', entryLabel:'进入潮汕 →', meta:'三站图文 · 观察与任务', title:'潮汕文化路线', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', question:'看照片：表演者左右手的短槌分别举到哪里？', credit:'来源：普宁市人民政府门户网站 · 内部演示版，素材待授权' },
+  { city:'广州', code:'440100', region:'广州', tag:'建筑', href:guangzhouRegionHash, entryLabel:'进入广州 →', meta:'两站 3D · 恩宁路选读', title:'广州文化路线', image:architectureStops[1].cover, alt:'陈家祠正门厅教学模型', caption:'陈家祠正门厅 · 教学模型，非测绘复原', question:'从骑楼廊道和正门厅比较两种通行空间。广州民俗路线仍在筹备。' },
+  { city:'揭阳', code:'445200', region:'普宁', tag:'英歌', href:'#region/region-cz', entryLabel:'进入潮汕 →', meta:'三站图文 · 观察与任务', title:'潮汕文化路线', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', caption:'普宁英歌表演者持双槌腾跃', question:'看照片：表演者左右手的短槌分别举到哪里？', credit:'来源：普宁市人民政府门户网站 · 内部演示版，素材待授权' },
 ];
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="'+path+'"/></svg>';
 const book = icon('M4 5.5h13.5a2 2 0 0 1 2 2V20H6.5A2.5 2.5 0 0 1 4 17.5zm0 12A2.5 2.5 0 0 1 6.5 15H20M8 9h8m-8 3h5');
@@ -17,8 +17,8 @@ export function home(){
   const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪</h1><p>粤港澳文化地图 <span>／</span> 广东 21 市、香港、澳门</p></div>';
   const menu = '';
   const markers = '<div class="n-markers" role="group" aria-label="地点手记入口">'+stations.filter(s=>s.href||routeById(s.id)).map(s=>'<button type="button" class="n-marker" data-city="'+s.city+'" data-code="'+s.code+'" aria-label="'+s.region+' · '+s.tag+'" aria-controls="home-location-note" aria-pressed="false" hidden><span class="n-mark-label">'+s.tag+'</span><span class="n-pin-dot" aria-hidden="true"></span></button>').join('')+'</div>';
-  const note = '<aside class="n-note" id="home-location-note" aria-labelledby="home-note-title" hidden><div class="n-note-tag"></div><button type="button" class="n-note-close" aria-label="关闭地点手记">×</button><img alt=""><small class="n-photo-credit" hidden></small><h2 id="home-note-title"></h2><p></p><div class="n-note-meta"><span></span><a>进入路线 →</a></div></aside>';
-  const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail"><b>选择地图标记，查看地点手记</b><small><span class="n-gesture-svg">用下方按钮缩放或旋转地图</span><span class="n-gesture-3d">拖动平移<span class="n-gesture-wheel"> · 滚轮缩放</span></span></small></div>';
+  const note = '<aside class="n-note" id="home-location-note" aria-labelledby="home-note-title" hidden><div class="n-note-tag"></div><button type="button" class="n-note-close" aria-label="关闭地点手记">×</button><img alt=""><small class="n-photo-caption" hidden></small><h2 id="home-note-title"></h2><p></p><div class="n-note-meta"><span></span><a>进入路线 →</a></div></aside>';
+  const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail"><b>选择地图标记，查看地点手记</b><small><span class="n-gesture-svg">拖动平移 · <span class="n-gesture-wheel">滚轮缩放 · </span>用下方按钮缩放</span><span class="n-gesture-3d">拖动平移<span class="n-gesture-wheel"> · 滚轮缩放</span></span></small></div>';
   const privacy = '<aside class="n-data"><button type="button" aria-expanded="false" aria-controls="home-privacy">学习记录仅存本机</button><div id="home-privacy" hidden><p>'+esc(info)+'</p><p>内部演示版 · 素材待授权</p><button type="button" class="n-ack">知道了</button></div></aside>';
   return atlasMarkup({ immersive:true, heading, markers, overlays:menu+note+tools+privacy });
 }
@@ -28,7 +28,7 @@ export function bindHome(section){
   const q = selector => section.querySelector(selector);
   const note = q('.n-note');
   const markers = [...section.querySelectorAll('.n-marker')];
-  const pairs = ['.n-dir','.n-more','.n-data>button'].map(selector=>{
+  const pairs = ['.n-dir','.n-data>button'].map(selector=>{
     const button=q(selector);
     if(!button)return null;
     const panel=section.querySelector('#'+button.getAttribute('aria-controls'));
@@ -46,8 +46,10 @@ export function bindHome(section){
     q('.n-note-tag').textContent=station.region+' · 地点手记';
     q('.n-note h2').textContent=station.title||route.name;
     q('.n-note p').textContent=station.question;
-    const credit=q('.n-photo-credit');
-    credit.textContent=station.credit||''; credit.hidden=!station.credit;
+    /* 图注与其余三处地市入口同口径（12px、6px 上距）；第三方素材的署名并入同一行。 */
+    const caption=q('.n-photo-caption');
+    caption.textContent=[station.caption,station.credit].filter(Boolean).join(' · ');
+    caption.hidden=!caption.textContent;
     q('.n-note-meta span').textContent=station.meta||(route?route.scene_ids.length+' 个图文场景':'');
     const entry=q('.n-note-meta a');
     entry.textContent=station.entryLabel||'进入路线 →';

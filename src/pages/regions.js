@@ -44,9 +44,9 @@ export function regions(){
     const {x,y}=stations[r.id];
     return '<button type="button" class="regions-pin" style="--x:'+x+'%;--y:'+y+'%" data-select-region="'+esc(r.id)+'" aria-controls="regions-journal" aria-pressed="'+(r===current)+'"><span>'+esc(r.name)+'</span></button>';
   }).join('');
-  return '<section class="regions-spread" aria-labelledby="regions-heading"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 田野手记</a>'
+  return '<section class="regions-spread" aria-labelledby="regions-heading"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 粤港澳文化地图</a>'
     +'<div class="regions-tools"><a class="regions-paper-button" href="#home" aria-label="返回文化地图">← 返回文化地图</a><details class="regions-directory"><summary class="regions-paper-button"><span aria-hidden="true">▤</span> 目录</summary>'+directoryPanel('regions')+'</details></div></div>'
-    +'<div class="regions-layout"><div class="regions-left"><p class="regions-kicker">田野手记 / 01</p><h1 id="regions-heading">地区资料</h1><p class="regions-intro">从地图或地区索引选一站，再查看该地区的路线或简介。</p>'
+    +'<div class="regions-layout"><div class="regions-left"><h1 id="regions-heading">地区资料</h1><p class="regions-intro">从地图或地区索引选一站，再查看该地区的路线或简介。</p>'
     +'<div class="regions-map"><img src="assets/home-provincial-map.svg" alt="广东文化分区示意图"><div class="regions-compass" aria-hidden="true">北'+compass+'</div><div role="group" aria-label="地图选站">'+pins+'</div></div>'
     +'<div class="regions-ledger"><div class="regions-index-head"><b>地区索引</b><small>选择地区，查看右侧手记</small></div><div class="regions-tabs" role="group" aria-label="地区索引">'+tabs+'</div></div></div>'
     +'<article class="regions-folio" id="regions-journal" aria-label="地区手记" aria-live="polite">'+(current?journal(current,0,list.length):'<p>暂无地区资料。</p>')+'</article></div>'

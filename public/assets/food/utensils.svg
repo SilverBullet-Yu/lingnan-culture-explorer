@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="board" viewBox="0 0 120 120">
+      <rect x="13" y="32" width="94" height="70" rx="13" fill="#d7ab71" stroke="#4e4134" stroke-width="4"/>
+      <circle cx="91" cy="49" r="6" fill="none" stroke="#4e4134" stroke-width="3"/>
+      <path d="m30 79 45-35 10 10-45 35Z" fill="#e9eee8" stroke="#4e4134" stroke-width="3"/>
+      <path d="m75 44 8-8 14 14-12 4Z" fill="#6c5844" stroke="#4e4134" stroke-width="3"/>
+      <path d="M26 91h37" stroke="#b28150" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pot" viewBox="0 0 120 120">
+      <path d="M24 47h72l-7 48H31Z" fill="#63766c" stroke="#4e4134" stroke-width="4"/>
+      <path d="M16 47h88M15 57H5m110 0h-10" stroke="#4e4134" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="60" cy="47" rx="36" ry="12" fill="#e8b85d" stroke="#4e4134" stroke-width="3"/>
+      <path d="M43 34c-8-9 7-11 0-21m19 21c-8-9 7-11 0-21m19 21c-8-9 7-11 0-21" fill="none" stroke="#a66c43" stroke-width="4" stroke-linecap="round"/>
+      <path d="M41 99h38" stroke="#4e4134" stroke-width="5" stroke-linecap="round"/>
+      <path d="M42 61c8 5 28 5 36 0" fill="none" stroke="#f5d88c" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>

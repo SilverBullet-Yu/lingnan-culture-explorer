@@ -5,7 +5,7 @@ const areas = {
   441400: ['#d5e1c4', '客家文化'],
   445100: ['#ecdcb2', '潮汕文化'],
   440800: ['#dfe0d2'],
-  810000: ['#bfd4df', '香港'],
+  810000: ['#d8d2c3', '香港'],
   820000: ['#d6c9df', '澳门'],
 };
 
@@ -36,7 +36,7 @@ test('三维手机地图沿用纸本底色，工具栏完整且缩放可用', as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#atlas');
   await expect(page.locator('#atlas3d-slot canvas')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#replica-map')).toHaveCSS('background-color', 'rgb(248, 245, 233)');
+  await expect(page.locator('#replica-map')).toHaveCSS('background-color', 'rgb(255, 250, 240)');
   await expect(page.getByRole('button', { name: '放大地图' })).toHaveCSS('min-height', '40px');
   const metrics = await page.locator('.atlas-controls').evaluate(el => ({
     width: el.clientWidth, scrollWidth: el.scrollWidth, pageWidth: document.documentElement.scrollWidth,

@@ -82,28 +82,47 @@ test('首页和探索地区共用同一省图的几何、分区、描边、比�
   expect(differences).toEqual([]);
 });
 
-test('缩放、旋转与复位实际更新首页纸本地图，选站跟随并可打开手记', async ({ page }) => {
+test('缩放、平移与复位实际更新首页纸本地图，选站跟随并可打开手记', async ({ page }) => {
   await page.goto('/?map=svg#home');
   const rim = paper(page).locator('#hpm-province-rim');
-  const size = async () => (await rim.boundingBox()).width;
+  const box = async () => await rim.boundingBox();
   await expect(rim).toBeVisible();
-  const original = await size();
+  const original = await box();
+  await expect(page.getByRole('button', { name: '视角', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '地图向左旋转' })).toHaveCount(0);
   const pin = marker(page, '440100');
   const dot = pin.locator('.n-pin-dot');
   const x = (await dot.boundingBox()).x;
   await page.getByRole('button', { name: '放大地图' }).click();
-  await expect(page.locator('#atlas-zoom')).not.toHaveText('100%');
-  expect(await size()).toBeGreaterThan(original);
+  await expect(page.locator('#atlas-zoom')).toHaveText('125%');
+  const zoomed = await box();
+  expect(zoomed.width).toBeGreaterThan(original.width);
   expect((await dot.boundingBox()).x).not.toBeCloseTo(x);
-  await page.getByRole('button', { name: '视角', exact: true }).click();
-  const compass = page.locator('.n-compass svg');
-  const north = await compass.getAttribute('style');
-  await page.getByRole('button', { name: '地图向左旋转' }).click();
-  await expect(compass).not.toHaveAttribute('style', north);
+
+  /* 拖动起点选在地图右侧海域，避免按住站点标记；拖动后地图左移、缩放不变。 */
+  const stage = await page.locator('.immersive-home .atlas-stage').boundingBox();
+  const start = { x: stage.x + stage.width * 0.72, y: stage.y + stage.height * 0.42 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 90, start.y + 50, { steps: 8 });
+  await page.mouse.up();
+  const panned = await box();
+  expect(Math.abs(panned.x - zoomed.x)).toBeGreaterThan(10);
+  await expect(page.locator('#atlas-zoom')).toHaveText('125%');
+
   await page.getByRole('button', { name: '重置地图视角' }).click();
   await expect(page.locator('#atlas-zoom')).toHaveText('100%');
-  await expect(compass).toHaveAttribute('style', north);
-  expect(await size()).toBeCloseTo(original, 0);
+  const reset = await box();
+  expect(reset.x).toBeCloseTo(original.x, 0);
+  expect(reset.width).toBeCloseTo(original.width, 0);
+
+  /* 滚轮缩放：在地图左侧滚动，缩放值偏离 100% 且图面放大，复位后恢复。 */
+  await page.mouse.move(stage.x + stage.width * 0.35, stage.y + stage.height * 0.65);
+  await page.mouse.wheel(0, -120);
+  await expect(page.locator('#atlas-zoom')).not.toHaveText('100%');
+  expect((await box()).width).toBeGreaterThan(original.width);
+  await page.getByRole('button', { name: '重置地图视角' }).click();
+  await expect(page.locator('#atlas-zoom')).toHaveText('100%');
   await pin.press('Enter');
   await expect(page.locator('.n-note')).toBeVisible();
   await expect(pin).toHaveAttribute('aria-pressed', 'true');

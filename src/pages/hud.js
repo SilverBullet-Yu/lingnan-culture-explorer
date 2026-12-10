@@ -64,11 +64,11 @@ function ensureMount() {
     '<div class="lingnan-hud" role="navigation" aria-label="常驻探索栏">'
     + '<div class="lh-left"><a class="lh-btn" id="lh-back-map" href="#home" hidden>← 文化地图</a><a class="lh-brand" href="#home" aria-label="岭南游纪 · 文化地图"><span class="lh-stamp" aria-hidden="true">岭</span><span>岭南游纪</span></a></div>'
     + '<div class="lh-progress" id="lh-progress" aria-live="polite"></div>'
-    + '<button type="button" class="lh-profile" id="lh-profile-btn" aria-expanded="false" aria-controls="lh-drawer"><span class="lh-seal" aria-hidden="true">记</span><span>个人中心</span><span class="lh-count" id="lh-profile-count">0/0</span></button>'
+    + '<button type="button" class="lh-profile" id="lh-profile-btn" aria-expanded="false" aria-controls="lh-drawer"><span>个人中心</span><span class="lh-count" id="lh-profile-count">0/0</span></button>'
     + '</div>'
     + '<div class="lh-backdrop" id="lh-backdrop"></div>'
     + '<aside class="lh-drawer" id="lh-drawer" role="dialog" aria-modal="true" aria-label="个人中心" inert>'
-    + '<div class="lh-dhead"><div><p class="lh-kicker">我的田野手记</p><h2>个人中心</h2></div><button type="button" class="lh-btn" id="lh-drawer-close" style="height:34px;padding:0 12px">关闭</button></div>'
+    + '<div class="lh-dhead"><div><h2>个人中心</h2></div><button type="button" class="lh-btn" id="lh-drawer-close" style="height:34px;padding:0 12px">关闭</button></div>'
     + '<div class="lh-dbody" id="lh-dbody"></div>'
     + '<div class="lh-dfoot"><span>学习记录仅存本机浏览器</span><a href="#me" id="lh-full-me" style="color:#2e4d3d;font-weight:700">完整记录与导出 →</a></div>'
     + '</aside>';

@@ -7,6 +7,8 @@ import './styles/atlas3d.css';
 import './styles/editorial.css';
 import './styles/refine.css';
 import './styles/immersive-home.css';
+import './styles/workshop.css';
+import './styles/food-quiz.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
@@ -25,10 +27,15 @@ import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute, syncBuildingProgress } from './pages/guangzhou-architecture.js';
 import { bindPaperNavigation } from './pages/directory.js';
-import { architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId } from './route-links.js';
+import { architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId, noAtlas3DRoutes } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
+import { workshopPage } from './pages/workshop.js';
+import { foodQuizPage } from './pages/food-quiz.js';
+import { syncWorkshopRecord } from './pages/field-me.js';
+import { readQuizRecord } from './food/quiz/record.js';
+import { readWorkshopCloth, describeWorkshopCloth } from './workshop-api.js';
 
 /* 三维地图层按需加载：three 单独成块（约 240KB gzip），首屏不等它；
    层加载完成后由 syncAtlas3D 接管「路由 → 镜头位姿」 */
@@ -39,8 +46,9 @@ function syncAtlas3D(route,param){
 }
 var forceSvgMap=false;
 try{forceSvgMap=new URLSearchParams(window.location.search).get('map')==='svg'}catch(e){}
-/* 三维层按需加载：首页用纸图、syncAtlas3D 对 home 直接移除画布，所以首页首屏不请求 three；
+/* 三维层按需加载：首页用纸图、syncAtlas3D 对不需要底图的路由直接移除画布，所以这些路由首屏不请求 three；
    其余路由都把 3D 当底图，切换时立即加载。 */
+function currentRoute(){return (location.hash||'').replace(/^#/,'').split('/')[0]||'home'}
 function loadAtlas3D(){
   if(atlas3d||forceSvgMap)return Promise.resolve(atlas3d);
   return import('./atlas3d/index.js').then(function(mod){
@@ -55,13 +63,14 @@ function loadAtlas3D(){
 }
 if(!forceSvgMap){
   var firstRoute=(location.hash||'').replace(/^#/,'').split('/')[0]||'home';
-  if(firstRoute!=='home'){
+  if(noAtlas3DRoutes.indexOf(firstRoute)<0){
     loadAtlas3D();
   }else{
     /* 首页：纸图不挂画布，先不下载 three。停留 5 秒后再用空闲时间预热，
-       避开首屏样式、主包和地图几何的带宽竞争；5 秒内就跳走的，hashchange 立即加载。 */
-    window.addEventListener('hashchange',loadAtlas3D);
-    window.addEventListener('load',function(){
+       避开首屏样式、主包和地图几何的带宽竞争；5 秒内就跳走的，hashchange 立即加载。
+       工坊与美食合成猜菜是全屏内嵌文档，不预热。 */
+    window.addEventListener('hashchange',function(){if(noAtlas3DRoutes.indexOf(currentRoute())<0)loadAtlas3D()});
+    if(firstRoute==='home')window.addEventListener('load',function(){
       setTimeout(function(){
         if('requestIdleCallback' in window)requestIdleCallback(loadAtlas3D,{timeout:4000});
         else loadAtlas3D();
@@ -191,7 +200,7 @@ function askQA(question){
 }
 
 /* 业务路由名；静态骨架内的锚点（如 index.html 的“跳到主要内容”→ #main-content）不属于它们 */
-var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','building'];
+var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','building','workshop','food-quiz'];
 var lastRoute='', cleanupBuilding=null;
 
 function render(){
@@ -204,7 +213,11 @@ function render(){
   if(h&&ROUTES.indexOf(p[0])<0&&document.getElementById(p[0])){location.hash=lastRoute||'#home';return}
   if(ROUTES.indexOf(p[0])>=0)lastRoute='#'+h;
   document.body.classList.toggle('is-immersive-home',p[0]==='home'&&!!state.data);
+  document.body.classList.toggle('is-workshop',p[0]==='workshop');
+  document.body.classList.toggle('is-food-quiz',p[0]==='food-quiz');
   if(p[0]==='regions')document.title='地区资料 · 岭南游纪';
+  if(p[0]==='workshop')document.title='墩头蓝织染工坊 · 岭南游纪';
+  if(p[0]==='food-quiz')document.title='岭南美食合成猜菜 · 岭南游纪';
   if(p[0]==='home'||p[0]==='atlas')document.title=p[0]==='home'?'岭南游纪 · 文化地图':'粤港澳 · 文化地图 · 岭南游纪';
   disposeAtlas();
   if(cleanupBuilding){cleanupBuilding();cleanupBuilding=null}
@@ -220,7 +233,7 @@ function render(){
   var journalDetail=(p[0]==='scene'&&!!scene(p[1]));
   var desktop=matchMedia('(min-width: 901px)').matches && journalDetail;
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1])):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):missingPage('页面');
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1])):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):p[0]==='workshop'?workshopPage():p[0]==='food-quiz'?foodQuizPage():missingPage('页面');
   app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
   bindJournal(app.querySelector('.journal-shell'));
   app.setAttribute('aria-busy','false');
@@ -248,6 +261,7 @@ function render(){
     document.title=app.querySelector('h1').textContent+' · 岭南游纪';
   }
   bindField(app.querySelector('.field-section'));
+  if(p[0]==='me')syncWorkshopRecord(app);
   mountAtlas();
   syncAtlas3D(p[0],p[1]);
   syncNav(p[0]);
@@ -360,8 +374,8 @@ function bind(){
   var ca=document.getElementById('clear-all');
   if(ca)ca.onclick=clearAll;
   var exp=document.getElementById('export-journal');
-  if(exp)exp.onclick=function(){
-    var lines=['# 岭南游纪 · 个人田野手记','导出时间：'+fmtDate(new Date().toISOString()),''];
+  if(exp)exp.onclick=async function(){
+    var lines=['# 岭南游纪 · 个人探索记录','导出时间：'+fmtDate(new Date().toISOString()),''];
     var doneRoutes=Object.keys(state.routeDone||{});
     lines.push('## 路线成果（'+doneRoutes.length+'）');
     if(doneRoutes.length)doneRoutes.forEach(function(rid){var rt=routes().find(function(r){return r.id===rid});lines.push('- '+(rt?rt.name:(rid==='route-gz-architecture'?'建筑与街巷（3D）':rid))+'（完成于 '+fmtDate(state.routeDone[rid])+'）');});
@@ -377,6 +391,11 @@ function bind(){
     var legacyYingge=readYinggeSummary();
     if(legacyYingge.hasAny)lines.push('','## 旧版英歌拓展记录',
       '- 已读章节：'+legacyYingge.chapters+'/4 · 探索知识点：'+legacyYingge.explored+' · 回顾题：'+legacyYingge.reviewCount+'/3 · 创作作品：'+legacyYingge.workCount);
+    var quiz=readQuizRecord();
+    lines.push('','## 美食合成猜菜','- 最佳成绩：'+quiz.high+' 分','- 已解锁图鉴：'+quiz.unlocked+' / '+quiz.total+' 道');
+    lines.push('','## 墩头蓝织染工坊');
+    try{lines.push('- '+describeWorkshopCloth(await readWorkshopCloth()))}
+    catch(error){lines.push('- 工坊记录读取失败（后端未运行）')}
     var blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lingnan-field-journal.md';a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href)},1000);

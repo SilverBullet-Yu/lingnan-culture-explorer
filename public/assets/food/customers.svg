@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="customer-1" viewBox="0 0 120 120">
+      <path d="M20 120c1-31 17-45 40-45s39 14 40 45" fill="#c85d43" stroke="#4e4134" stroke-width="4"/>
+      <path d="M46 73h28v20H46z" fill="#e8ae82" stroke="#4e4134" stroke-width="3"/>
+      <ellipse cx="60" cy="48" rx="31" ry="35" fill="#f2bd8f" stroke="#4e4134" stroke-width="4"/>
+      <path d="M30 49c-5-29 12-43 32-43 22 0 35 17 29 43-7-3-13-11-15-20-11 12-27 17-46 20Z" fill="#453a32" stroke="#4e4134" stroke-width="3"/>
+      <circle cx="48" cy="50" r="3" fill="#4e4134"/><circle cx="73" cy="50" r="3" fill="#4e4134"/>
+      <path d="M51 63c6 5 13 5 19 0" fill="none" stroke="#4e4134" stroke-width="3" stroke-linecap="round"/>
+      <path d="M43 91h34l-5 29H48Z" fill="#fff1ce" stroke="#4e4134" stroke-width="3"/>
+    </symbol>
+    <symbol id="customer-2" viewBox="0 0 120 120">
+      <path d="M17 120c3-30 18-44 43-44s40 14 43 44" fill="#568067" stroke="#4e4134" stroke-width="4"/>
+      <path d="M47 70h27v22H47z" fill="#dba477" stroke="#4e4134" stroke-width="3"/>
+      <ellipse cx="60" cy="47" rx="30" ry="34" fill="#e8b383" stroke="#4e4134" stroke-width="4"/>
+      <path d="M29 45C25 18 43 5 61 5c22 0 35 16 30 43-8-14-18-19-31-20-8 9-18 14-31 17Z" fill="#e4ded0" stroke="#4e4134" stroke-width="4"/>
+      <path d="M39 48h15m12 0h15m-27 0h12" stroke="#4e4134" stroke-width="3"/><circle cx="47" cy="49" r="7" fill="none" stroke="#4e4134" stroke-width="3"/><circle cx="73" cy="49" r="7" fill="none" stroke="#4e4134" stroke-width="3"/>
+      <path d="M51 64c6 3 12 3 18 0" fill="none" stroke="#4e4134" stroke-width="3" stroke-linecap="round"/>
+      <path d="m43 88 17 14 17-14" fill="#f4e7ca" stroke="#4e4134" stroke-width="3"/>
+    </symbol>
+    <symbol id="customer-3" viewBox="0 0 120 120">
+      <path d="M17 120c3-30 18-44 43-44s40 14 43 44" fill="#c18b35" stroke="#4e4134" stroke-width="4"/>
+      <path d="M46 72h28v20H46z" fill="#edba8b" stroke="#4e4134" stroke-width="3"/>
+      <ellipse cx="60" cy="49" rx="30" ry="34" fill="#f0bd90" stroke="#4e4134" stroke-width="4"/>
+      <path d="M29 52C21 28 35 7 59 7c25 0 38 20 31 46l-9-18c-16 2-28-4-36-11-2 13-7 22-16 28Z" fill="#51382e" stroke="#4e4134" stroke-width="4"/>
+      <path d="M84 23c15 9 16 28 7 40" fill="none" stroke="#51382e" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="48" cy="51" r="3" fill="#4e4134"/><circle cx="72" cy="51" r="3" fill="#4e4134"/>
+      <path d="M50 63c7 6 14 6 21 0" fill="none" stroke="#4e4134" stroke-width="3" stroke-linecap="round"/>
+      <path d="M42 88h36v32H42z" fill="#f6e7c8" stroke="#4e4134" stroke-width="3"/><path d="M51 88v32m18-32v32" stroke="#c18b35" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>

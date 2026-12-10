@@ -44,9 +44,7 @@ export function atlasMarkup({ immersive=false, heading='', markers='', overlays=
     '<div class="n-tools" role="group" aria-label="地图控制">'+
     '<span id="atlas-view-name" class="sr-only">纸本总览</span>'+
     '<button type="button" data-map-action="zoom-out" aria-label="缩小地图">−</button><output id="atlas-zoom" aria-label="地图缩放比例">100%</output>'+
-    '<button type="button" data-map-action="zoom-in" aria-label="放大地图">+</button><button type="button" data-map-action="reset" aria-label="重置地图视角">复位</button>'+
-    '<button type="button" class="n-more" aria-expanded="false" aria-controls="home-views">视角</button><div class="n-extra" id="home-views" hidden>'+
-    '<button type="button" data-map-action="rotate-left" aria-label="地图向左旋转">↶</button><button type="button" data-map-action="rotate-right" aria-label="地图向右旋转">↷</button></div></div>'+
+    '<button type="button" data-map-action="zoom-in" aria-label="放大地图">+</button><button type="button" data-map-action="reset" aria-label="重置地图视角">复位</button></div>'+
     '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>';
   return [
     '<section class="replica-atlas atlas-dimensional" aria-labelledby="atlas-heading">',
@@ -373,7 +371,7 @@ function mountDefaultAtlas(stage) {
       const paper = atlasPaperFor(territory.code);
       const endpoint = new DOMPoint(rectangle.left + x, rectangle.top + y).matrixTransform(matrix.inverse());
       leaderLayer.append(makeSvg('path', { d: 'M' + actual[0] + ',' + actual[1] + 'L' + endpoint.x + ',' + endpoint.y, fill: 'none', stroke: paper.dark, 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'stroke-dasharray': '4 4' }));
-      leaderLayer.append(makeSvg('circle', { cx: actual[0], cy: actual[1], r: 5.5, fill: paper.color, stroke: '#fffdf8', 'stroke-width': 2 }));
+      leaderLayer.append(makeSvg('circle', { cx: actual[0], cy: actual[1], r: 5.5, fill: paper.color, stroke: '#faf9f1', 'stroke-width': 2 }));
     });
     placeCityLabels();
     /* 字体加载与首帧布局会改变贴纸名字行的高度，等它们稳定后补测一次，避免边缘漏判 */

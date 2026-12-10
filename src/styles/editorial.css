@@ -135,7 +135,7 @@ a.card:hover,.region-card:hover{transform:none;border-color:var(--accent);box-sh
 .regions-spread .region-card .meta a{color:#204934;font-weight:750}
 /* 统一规格：2.03:1 封面 + cover + 圆角 0 + 1px 纸边；负外边距让图片贴合卡片左右边 */
 .region-card .region-media{margin:-1px -1px 16px;width:calc(100% + 2px)}
-.region-card .region-cover-image{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border-radius:var(--region-entry-radius);border:1px solid var(--region-entry-line);filter:saturate(.9)}
+.region-card .region-cover-image{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border-radius:var(--region-entry-radius);border:1px solid var(--region-entry-line)}
 .region-card .region-media figcaption{margin-top:6px;color:var(--regions-muted);font-size:var(--region-entry-caption);line-height:1.5}
 .region-card .region-media figcaption .asset-badge{vertical-align:baseline}
 /* 未开放占位：与 .regions-placeholder 同款虚线框 + 单字，比例与封面一致 */

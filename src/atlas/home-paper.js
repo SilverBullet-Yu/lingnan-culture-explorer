@@ -1,6 +1,10 @@
 /* 首页沿用「探索地区」图版；此模块只补充地名、选站锚点及纸图视角。 */
 const ns = 'http://www.w3.org/2000/svg';
 const mapAsset = 'assets/home-provincial-map.svg';
+/* 纸图视角：缩放档位、围绕图面中心缩放，平移以省界 bbox 为基准夹取。 */
+const ZOOM_LEVELS = [80, 100, 125, 150, 200, 250, 300, 350, 400];
+const MAP_CENTER = [239, 181];
+const PAN_PAD = 60;
 // 与正式效果稿同一套 478 × 362 图上标注；港澳及窄屏下避让的中山采用引线标注。
 const cities = [
   ['广州',237,176], ['韶关',251,44], ['深圳',272,196], ['珠海',241,216], ['汕头',447,153],
@@ -35,8 +39,14 @@ export function mountHomePaper(stage, onFailure) {
   const abort = new AbortController();
   let observer;
   let zoom = 100;
-  let angle = 0;
-  const dispose = () => { abort.abort(); observer?.disconnect(); };
+  let pan = { x: 0, y: 0 };
+  let contentBox = null;
+  let visibleBox = null;
+  let frame = 0;
+  const dispose = () => {
+    abort.abort(); observer?.disconnect();
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+  };
   actions.forEach(button => { button.disabled = true; });
 
   fetch(new URL(mapAsset, document.baseURI), { signal: abort.signal }).then(async response => {
@@ -70,6 +80,9 @@ export function mountHomePaper(stage, onFailure) {
     });
     svg.append(terrain, labelLayer);
     stage.prepend(svg);
+    contentBox = svg.querySelector('#hpm-province-rim').getBBox();
+    if (!contentBox.width || !contentBox.height) contentBox = terrain.getBBox();
+    measureVisible();
     const cultureLabels = [...terrain.querySelectorAll('#hpm-labels text')];
     const markerParts = [...stage.querySelectorAll('.n-mark-label, .n-pin-dot')];
     const compass = section.querySelector('.n-compass');
@@ -85,7 +98,7 @@ export function mountHomePaper(stage, onFailure) {
         const p = anchor.matrixTransform(mapMatrix);
         return [stationCodes[i], [p.x - rect.left, p.y - rect.top]];
       }));
-      stage.dispatchEvent(new CustomEvent('atlas:layout', { detail: { points, labels: cultureLabels, north: angle } }));
+      stage.dispatchEvent(new CustomEvent('atlas:layout', { detail: { points, labels: cultureLabels } }));
       const occupied = [...cultureLabels, compass].filter(Boolean).map(el => el.getBoundingClientRect())
         .filter(box => box.width && box.height);
       if (!matchMedia('(max-width:700px)').matches) {
@@ -109,6 +122,13 @@ export function mountHomePaper(stage, onFailure) {
       labelLayer.style.setProperty('--paper-label-size', (size / scale) + 'px');
       for (const { anchor, origin, link, text } of labels) {
         const p = anchor.matrixTransform(mapMatrix);
+        // 高倍率或平移后隐藏舞台外的地名，避免边缘出现无主标签。
+        const visible = p.x >= rect.left && p.x <= rect.right && p.y >= rect.top && p.y <= rect.bottom;
+        text.style.display = visible ? '' : 'none';
+        if (!visible) {
+          if (link) link.style.display = 'none';
+          continue;
+        }
         const base = p.matrixTransform(inverse);
         text.setAttribute('x', base.x);
         text.setAttribute('y', base.y);
@@ -125,7 +145,7 @@ export function mountHomePaper(stage, onFailure) {
         occupied.push(text.getBoundingClientRect());
         if (link) {
           const start = origin.matrixTransform(mapMatrix).matrixTransform(inverse);
-          link.style.display=text.textContent==='中山'&&!matchMedia('(max-width:700px)').matches?'none':'';
+          link.style.display = text.textContent === '中山' && !matchMedia('(max-width:700px)').matches ? 'none' : '';
           link.setAttribute('x1', start.x.toFixed(3).replace(/\.?0+$/, ''));
           link.setAttribute('y1', start.y.toFixed(3).replace(/\.?0+$/, ''));
           link.setAttribute('x2', x);
@@ -134,34 +154,129 @@ export function mountHomePaper(stage, onFailure) {
       }
     }
 
-    function update() {
-      // SVG 以原图中心缩放和旋转；比例尺与几何一同变化，文字保持正向。
-      terrain.setAttribute('transform', 'translate(239 181) rotate(' + angle + ') scale(' + zoom / 100 + ') translate(-239 -181)');
-      layout();
-      zoomOutput.textContent = zoom + '%';
-      status.textContent = '纸本地图，缩放 ' + zoom + '%，旋转 ' + angle + '°';
+    /* 舞台比 viewBox 宽，平移边界按 SVG 视口反算到图面坐标，不用 478×362 近似。 */
+    function measureVisible() {
+      const matrix = svg.getScreenCTM();
+      if (!matrix?.a) return;
+      const rect = stage.getBoundingClientRect();
+      const inverse = matrix.inverse();
+      const a = new DOMPoint(rect.left, rect.top).matrixTransform(inverse);
+      const b = new DOMPoint(rect.right, rect.bottom).matrixTransform(inverse);
+      visibleBox = {
+        minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x),
+        minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y)
+      };
+    }
+    function clampPan() {
+      if (!contentBox) return;
+      const area = visibleBox || { minX: 0, maxX: 478, minY: 0, maxY: 362 };
+      const z = zoom / 100;
+      const width = contentBox.width * z;
+      const height = contentBox.height * z;
+      const left = MAP_CENTER[0] + (contentBox.x - MAP_CENTER[0]) * z;
+      const top = MAP_CENTER[1] + (contentBox.y - MAP_CENTER[1]) * z;
+      // 内容小于视口时整块留在视口内；大于视口时最多露 PAN_PAD 的空白，保证各处都拖得到。
+      const range = (base, size, min, max) => size <= max - min - 2 * PAN_PAD
+        ? [min + PAN_PAD - base, max - PAN_PAD - base - size]
+        : [max - PAN_PAD - base - size, min + PAN_PAD - base];
+      const [minX, maxX] = range(left, width, area.minX, area.maxX);
+      const [minY, maxY] = range(top, height, area.minY, area.maxY);
+      pan.x = Math.min(maxX, Math.max(minX, pan.x));
+      pan.y = Math.min(maxY, Math.max(minY, pan.y));
+    }
+    function applyTransform() {
+      terrain.setAttribute('transform', 'translate(' + pan.x.toFixed(2) + ' ' + pan.y.toFixed(2) + ') translate(' +
+        MAP_CENTER[0] + ' ' + MAP_CENTER[1] + ') scale(' + zoom / 100 + ') translate(-' + MAP_CENTER[0] + ' -' + MAP_CENTER[1] + ')');
+    }
+    function syncControls() {
+      const percent = Math.round(zoom);
+      zoomOutput.textContent = percent + '%';
+      status.textContent = '纸本地图，缩放 ' + percent + '%';
       for (const button of actions) {
         const action = button.dataset.mapAction;
-        button.disabled = (action === 'zoom-in' && zoom === 130) || (action === 'zoom-out' && zoom === 80) ||
-          (action === 'rotate-left' && angle === -16) || (action === 'rotate-right' && angle === 16);
+        button.disabled = (action === 'zoom-in' && zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1]) ||
+          (action === 'zoom-out' && zoom <= ZOOM_LEVELS[0]);
       }
+    }
+    function update() {
+      // 比例尺与几何一同缩放、平移；文字保持正向。
+      clampPan();
+      applyTransform();
+      layout();
+      syncControls();
     }
     for (const button of actions) {
       button.onclick = () => {
         switch (button.dataset.mapAction) {
-          case 'zoom-in': zoom = Math.min(130, zoom + 10); break;
-          case 'zoom-out': zoom = Math.max(80, zoom - 10); break;
-          case 'rotate-left': angle = Math.max(-16, angle - 8); break;
-          case 'rotate-right': angle = Math.min(16, angle + 8); break;
-          case 'reset': zoom = 100; angle = 0; break;
+          case 'zoom-in': {
+            const next = ZOOM_LEVELS.find(value => value > zoom);
+            if (next) zoom = next;
+            break;
+          }
+          case 'zoom-out': {
+            const previous = [...ZOOM_LEVELS].reverse().find(value => value < zoom);
+            if (previous) zoom = previous;
+            break;
+          }
+          case 'reset': zoom = 100; pan = { x: 0, y: 0 }; break;
         }
         update();
       };
     }
+    // 指针拖拽平移：位移按根 SVG 比例换算成图上单位。拖动期间只更新 transform，
+    // 地名与站签统一在下一帧重排，避免高倍率下反复测量整张图。
+    let drag = null;
+    const endDrag = event => {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      const id = drag.id;
+      drag = null;
+      if (svg.hasPointerCapture?.(id)) svg.releasePointerCapture(id);
+      svg.classList.remove('is-panning');
+      layout();
+    };
+    svg.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
+      svg.setPointerCapture?.(event.pointerId);
+      svg.classList.add('is-panning');
+      event.preventDefault();
+    }, { signal: abort.signal });
+    svg.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const matrix = svg.getScreenCTM();
+      if (!matrix?.a) return;
+      pan.x = drag.panX + (event.clientX - drag.x) / matrix.a;
+      pan.y = drag.panY + (event.clientY - drag.y) / matrix.a;
+      clampPan();
+      applyTransform();
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; layout(); });
+    }, { signal: abort.signal });
+    svg.addEventListener('pointerup', endDrag, { signal: abort.signal });
+    svg.addEventListener('pointercancel', endDrag, { signal: abort.signal });
+    svg.addEventListener('lostpointercapture', endDrag, { signal: abort.signal });
+    // 滚轮缩放：锚定鼠标所在图面位置，缩放与位移一起夹取；布局重排仍走 rAF。
+    svg.addEventListener('wheel', event => {
+      event.preventDefault();
+      const matrix = svg.getScreenCTM();
+      if (!matrix?.a) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1;
+      const next = Math.min(ZOOM_LEVELS[ZOOM_LEVELS.length - 1],
+        Math.max(ZOOM_LEVELS[0], zoom * Math.exp(-event.deltaY * unit * 0.0015)));
+      if (next === zoom) return;
+      const ratio = next / zoom;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      zoom = next;
+      pan.x = point.x - MAP_CENTER[0] - ratio * (point.x - MAP_CENTER[0] - pan.x);
+      pan.y = point.y - MAP_CENTER[1] - ratio * (point.y - MAP_CENTER[1] - pan.y);
+      clampPan();
+      applyTransform();
+      syncControls();
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; layout(); });
+    }, { signal: abort.signal, passive: false });
     update();
-    observer = new ResizeObserver(layout);
+    observer = new ResizeObserver(() => { measureVisible(); update(); });
     observer.observe(stage);
-    document.fonts?.ready.then(layout);
+    document.fonts?.ready.then(() => { measureVisible(); layout(); });
   }).catch(() => {
     if (stage.isConnected && !abort.signal.aborted) onFailure();
   });

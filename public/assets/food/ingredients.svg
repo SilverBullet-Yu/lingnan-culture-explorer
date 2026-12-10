@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="protein" viewBox="0 0 120 120">
+      <path d="M30 79c-15-14-8-40 10-51 18-12 40-8 49 6 9 15 1 37-17 49-17 11-32 6-42-4Z" fill="#d98567" stroke="#4e4134" stroke-width="4"/>
+      <path d="m75 70 16 16m-5 2 7-7m-12 12 7-7" fill="none" stroke="#4e4134" stroke-width="7" stroke-linecap="round"/>
+      <path d="M36 39c10-8 24-9 34-3" fill="none" stroke="#f5b096" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="seafood" viewBox="0 0 120 120">
+      <path d="M22 61c18-30 49-31 69-5l18-13-2 36-17-12c-22 26-51 22-68-6Z" fill="#79b7b0" stroke="#4e4134" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="72" cy="52" r="4" fill="#4e4134"/>
+      <path d="M40 44c-8 9-8 23 0 33m13-40c-8 12-8 31 0 45" fill="none" stroke="#d8eee6" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="staple" viewBox="0 0 120 120">
+      <path d="M20 50h80c-3 31-15 46-40 46S23 81 20 50Z" fill="#6c9b88" stroke="#4e4134" stroke-width="4"/>
+      <path d="M14 50h92" stroke="#4e4134" stroke-width="5" stroke-linecap="round"/>
+      <path d="M31 45c2-22 18-31 30-31s28 9 29 31" fill="#fff7df" stroke="#4e4134" stroke-width="4"/>
+      <path d="m43 30 3 5m12-12 2 6m14-3-2 6m13 2-3 5" stroke="#d7bb81" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="vegetable" viewBox="0 0 120 120">
+      <path d="M60 90C24 81 19 49 38 28c15-17 45-14 54 7 11 25-5 48-32 55Z" fill="#77a957" stroke="#4e4134" stroke-width="4"/>
+      <path d="M39 69c17 3 33-10 39-29M49 82c18-4 32-17 38-35" fill="none" stroke="#c4d885" stroke-width="5" stroke-linecap="round"/>
+      <path d="m55 22 2-12m0 8 12-7" fill="none" stroke="#4e4134" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="aromatic" viewBox="0 0 120 120">
+      <path d="M45 72c-15 3-26-9-20-21 4-8 13-8 14-17 2-12 18-15 25-5 6-13 24-10 26 2 14-1 19 16 9 24 5 13-9 24-21 18-7 12-24 11-33-1Z" fill="#d7ad72" stroke="#4e4134" stroke-width="4"/>
+      <path d="m57 88-5 22m16-23 3 22m-26-15-11 10" fill="none" stroke="#6b994d" stroke-width="6" stroke-linecap="round"/>
+      <path d="m48 46 8 5m14-8 7 7m-34 10 8 3" stroke="#f2d19e" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="seasoning" viewBox="0 0 120 120">
+      <path d="M42 30h36l8 19v49H34V49Z" fill="#b76845" stroke="#4e4134" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M44 13h32v19H44z" fill="#e6c98f" stroke="#4e4134" stroke-width="4"/>
+      <path d="M34 56h52v26H34z" fill="#fff3d5" stroke="#4e4134" stroke-width="3"/>
+      <path d="M46 69h28" stroke="#b76845" stroke-width="5" stroke-linecap="round"/>
+      <path d="M51 20h18" stroke="#4e4134" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>

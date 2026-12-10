@@ -1,5 +1,8 @@
 /* 广州建筑观察与旧课深链共用的入口；新站点 ID 不复用旧路线记录。 */
 export const guangzhouRegionId = 'region-gz';
+/* 不需要三维底图的路由：首页用纸图，工坊与美食合成猜菜是全屏内嵌的独立文档。
+   主站与 atlas3d 共用这一份，避免两处各写一张表。 */
+export const noAtlas3DRoutes = ['home', 'workshop', 'food-quiz'];
 export const regionHash = id => '#region/' + encodeURIComponent(id);
 export const guangzhouRegionHash = regionHash(guangzhouRegionId);
 export const architectureRouteId = 'route-gz-architecture';

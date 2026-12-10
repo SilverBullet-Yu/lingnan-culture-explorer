@@ -177,7 +177,7 @@ check(mismatched.length === 0, '产物中保留件与源文件逐字节一致', 
 
 var required = [
   'assets/gz-arcade.png',
-  'assets/gz-teahouse.webp', 'assets/cz-paifang.webp',
+  'assets/cz-paifang.webp',
   'assets/opera.svg', 'assets/qilin.svg', 'assets/yulan.svg',
   'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/favicon.svg', 'assets/seed-data.json',

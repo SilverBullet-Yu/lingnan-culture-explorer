@@ -32,10 +32,11 @@ test('索引页：切换图文手记，展开目录保留潮汕真实数据卡',
   const section = probe(page).locator('.regions-spread.field-section[data-h5-page=route]');
   const rows = section.locator('button.field-row[aria-pressed]');
   const folio = section.locator('.regions-folio');
-  await expect(rows).toHaveCount(2);
+  /* 建筑、饮食（美食合成猜菜）、民俗、其他文化类型（墩头蓝织染工坊）各一行 */
+  await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText('建筑与街巷');
   await expect(folio.locator('a.regions-entry')).toHaveAttribute('href', '#route/route-gz-architecture');
-  const folk = rows.nth(1);
+  const folk = rows.filter({ hasText: '英歌上场前' });
   await expect(folk).toContainText('英歌上场前');
   await folk.press('Enter');
   await expect(folk).toHaveAttribute('aria-pressed', 'true');
@@ -171,9 +172,9 @@ test('广州与潮汕两条路线骨架类名序列一致', async ({ page }) => 
 test('窄屏 H5 列表保留建筑与唯一图文路线入口', async ({ page }) => {
   await render(page, '', false);
   const rows = probe(page).locator('button.field-row[aria-pressed]');
-  await expect(rows).toHaveCount(2);
-  for (const [i, id] of ['route-gz-architecture', 'route-yingge-before'].entries()) {
-    await rows.nth(i).click();
+  await expect(rows).toHaveCount(4);
+  for (const [title, id] of [['建筑与街巷', 'route-gz-architecture'], ['英歌上场前', 'route-yingge-before']]) {
+    await rows.filter({ hasText: title }).click();
     await expect(probe(page).locator('.regions-folio .regions-entry')).toHaveAttribute('href', '#route/' + id);
   }
 });

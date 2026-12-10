@@ -37,7 +37,11 @@ export default defineConfig({
   build: {
     target: 'es2020',
     rollupOptions: {
-      input: { main: fileURLToPath(new URL('index.html', import.meta.url)) },
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        // 美食合成猜菜是独立页面：它的全局样式与 document 级监听都留在自己的文档里，由 #food-quiz 以 iframe 内嵌。
+        foodQuiz: fileURLToPath(new URL('food-quiz.html', import.meta.url)),
+      },
       output: {
         // three/webgpu 体积大且极少变动，单独成 chunk：改业务代码时用户的渲染库缓存不失效。
         // 注意：atlas3d 仍由 main.js 动态 import 触发，首屏需要 3D 时才会请求这两个 chunk。

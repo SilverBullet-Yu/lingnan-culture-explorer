@@ -2,6 +2,10 @@
 body.has-lingnan-hud:not(:has(.replica-atlas:not(.immersive-home))) > header { display: none !important; }
 body.has-lingnan-hud { --lh-reserve: 62px; }
 body.has-lingnan-hud:not(.is-immersive-home) { padding-top: var(--lh-reserve); }
+/* 内嵌子应用（工坊、美食合成猜菜）是全屏独立文档：不显示常驻探索栏、不留顶部占位、不显示镜头指示牌 */
+body.has-lingnan-hud.is-workshop, body.has-lingnan-hud.is-food-quiz { padding-top: 0 !important; }
+body.is-workshop #lingnan-hud-root, body.is-food-quiz #lingnan-hud-root { display: none; }
+body.is-workshop .atlas3d-where, body.is-food-quiz .atlas3d-where { display: none !important; }
 .lingnan-hud {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -78,12 +82,7 @@ body.has-lingnan-hud:not(.is-immersive-home) { padding-top: var(--lh-reserve); }
 }
 .lh-profile:hover { background: #f5f0df; }
 .lh-profile[aria-expanded="true"] { background: #2e4d3d; color: #fffaf0; border-color: #2e4d3d; }
-.lh-profile[aria-expanded="true"] .lh-seal { border-color: #fffaf0; color: #fffaf0; }
 .lh-profile[aria-expanded="true"] .lh-count { background: #fffaf0; color: #2e4d3d; }
-.lh-seal {
-  display: grid; place-items: center; width: 20px; height: 20px;
-  border: 1px solid #8e4737; color: #8e4737; border-radius: 2px; font: 700 12px KaiTi, STKaiti, SimSun, serif;
-}
 .lh-count { padding: 1px 6px; border-radius: 2px; background: #e8ede0; color: #2e4d3d; font: 700 11px ui-monospace, monospace; }
 /* 个人中心抽屉 */
 .lh-backdrop { position: fixed; inset: 0; z-index: 70; background: #182b246e; opacity: 0; pointer-events: none; transition: opacity .2s; }

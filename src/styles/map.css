@@ -36,7 +36,7 @@ main:has(.replica-atlas){max-width:1288px;padding-top:28px}
 .atlas-compass{font-size:12px;fill:#6f7259}
 #replica-stickers{position:absolute;inset:0;pointer-events:none;z-index:3}
 .replica-sticker{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;transition:transform .2s;line-height:1}
-.replica-sticker .badge{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--sc);background:#ffffff;display:grid;place-items:center;overflow:hidden;box-shadow:none}
+.replica-sticker .badge{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--sc);background:#fffaf0;display:grid;place-items:center;overflow:hidden;box-shadow:none}
 .replica-sticker .badge img{display:block;width:100%;height:100%;object-fit:cover}
 .replica-sticker:hover{transform:translate(-50%,-50%) translateY(-5px) scale(1.08);z-index:8}
 .sticker-card{position:absolute;left:0;top:0;display:none;width:200px;padding:10px 12px;border-radius:2px;background:#ffffff;border:0;box-shadow:none;z-index:6;pointer-events:none;line-height:1.5}

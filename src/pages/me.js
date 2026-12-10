@@ -4,6 +4,7 @@ import { state, editingNote, isDone, doneAt, scene, phraseFor, fmtDate, esc, rou
 import {retiredRecordLabel} from '../route-links.js';
 import { CULTURES } from '../atlas/config.js';
 import { clearAllTakes } from '../audio/recorder.js';
+import { resetWorkshopCloth } from '../workshop-api.js';
 
 export function readYinggeSummary(){
   try{
@@ -71,10 +72,12 @@ function isLearning(id){
   return learningSteps(id).done.length>0;
 }
 export async function clearAll(){
-  if(!confirm('确定清除全部本机学习数据吗？将删除：学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音，以及首次使用提示条的关闭标记。界面设置（释义语言、动效开关）会保留。删除后不可恢复，确定继续吗？'))return;
+  if(!confirm('确定清除全部本机学习数据吗？将删除：学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音、美食合成猜菜的成绩与图鉴、墩头蓝工坊的作品，以及首次使用提示条的关闭标记。界面设置（释义语言、动效开关）会保留。删除后不可恢复，确定继续吗？'))return;
   try{await clearAllTakes()}catch(e){/* IndexedDB 不可用时仍继续清理 localStorage */}
-  ['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-notice-dismissed','lingnan-trace'].forEach(function(k){localStorage.removeItem(k)});
+  ['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-notice-dismissed','lingnan-trace','lingnan-food-quiz-highscore','lingnan-food-quiz-unlocked'].forEach(function(k){localStorage.removeItem(k)});
   clearObservations();
+  /* 工坊作品在后端会话里：清成本机数据后单独重置，失败要明确告知，不能静默跳过。 */
+  if(!await resetWorkshopCloth())alert('本机学习记录已清除；墩头蓝工坊的作品未能清除（后端未运行或请求失败），请启动 npm run backend 后重试。');
   location.reload();
 }
 function journalMe(list,learnIds,doneIds,h5=false){
@@ -165,5 +168,5 @@ export function me(desktop=false){
     +'<div class="head"><div><h2>探索笔记</h2><p>在场景页与路线页都能记录，这里可编辑、可删除。</p></div></div>'+(noteRows?'<div class="card">'+noteRows+'</div>':'<p class="muted">还没有笔记。</p>')
     +'<div class="head"><div><h2>任务结果</h2><p>记录每次提交的正误与日期，可回场景重做或删除单条记录。</p></div></div>'+(resultRows?'<div class="card">'+resultRows+'</div>':'<p class="muted">还没有提交过任务。</p>')
     +takesSection
-    +'<div class="head"><div><h2>导出与数据管理</h2><p>课堂回顾时，可把小结、笔记和自评导出为 Markdown 文件。原记录仍只保存在当前浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出田野手记（Markdown）</button><button class="btn danger" id="clear-all">清除全部本机数据</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；释义语言与动效开关等界面设置会保留。</p></div>';
+    +'<div class="head"><div><h2>导出与数据管理</h2><p>课堂回顾时，可把小结、笔记和自评导出为 Markdown 文件。原记录仍只保存在当前浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出探索记录（Markdown）</button><button class="btn danger" id="clear-all">清除全部本机数据</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；释义语言与动效开关等界面设置会保留。</p></div>';
 }

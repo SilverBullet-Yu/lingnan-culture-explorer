@@ -85,7 +85,7 @@ body:has(.gz-paper) .atlas3d-host.is-stage{display:block}
 .gz-region-photo{margin:0 0 20px}
 /* 2026-12-07：原固定 height:300px 在 1600px 视口下实测比例 4.45（严重超宽），
    改为 --region-entry-ratio 2.03:1，与其余 3 处地市入口一致。 */
-.gz-region-photo img{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);background:#e9e7d8;border:1px solid var(--region-entry-line);border-radius:var(--region-entry-radius)}
+.gz-region-photo img{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border:1px solid var(--region-entry-line);border-radius:var(--region-entry-radius)}
 .gz-region-photo figcaption{margin-top:6px;font-size:var(--region-entry-caption);color:var(--regions-muted)}
 .gz-region-photo figcaption a{color:inherit;text-decoration:underline}
 .gz-subback{margin:18px 0 0}
