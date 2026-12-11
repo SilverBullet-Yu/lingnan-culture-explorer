@@ -1,10 +1,17 @@
 /* Playwright E2E 配置（配置与启动说明见 README「快速开始」）。
    - 浏览器用本机 Edge（channel msedge），不另下 Chromium；
-   - webServer 先跑完整 build（generate + check:seed + vite build）再 preview，
-     保证断言跑在通过种子校验的产物上；若 4173 已有服务则按 reuseExistingServer 复用；
+   - 测试独占前端 48137 / 后端 48138，不复用已有服务；
+   - 前端产物写入 .e2e-dist，不修改正式 dist/；
+   - 后端由 Playwright 启动，工坊库使用内存库，退出即销毁；
    - 伪麦克风参数让 F-07 跟读录音可以在 headless 下走完入库链路。 */
 import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const FRONTEND_PORT = 48137;
+const BACKEND_PORT = 48138;
+const frontendOrigin = 'http://127.0.0.1:' + FRONTEND_PORT;
+const backendOrigin = 'http://127.0.0.1:' + BACKEND_PORT;
 
 export default defineConfig({
   testDir: 'tests',
@@ -15,7 +22,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: frontendOrigin,
     headless: true,
     viewport: { width: 1280, height: 800 },
     channel: 'msedge',
@@ -24,11 +31,29 @@ export default defineConfig({
     },
     permissions: ['microphone'],
   },
-  webServer: {
-    cwd: fileURLToPath(new URL('.', import.meta.url)),
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: true,
-    timeout: 180000,
-  },
+  webServer: [
+    {
+      cwd: root,
+      command: 'node backend/server.js',
+      url: backendOrigin + '/api/seed-data',
+      env: {
+        BACKEND_HOST: '127.0.0.1',
+        BACKEND_PORT: String(BACKEND_PORT),
+        WORKSHOP_DB: ':memory:',
+      },
+      reuseExistingServer: false,
+      timeout: 30000,
+    },
+    {
+      cwd: root,
+      command: 'npm run build:e2e && npm run preview -- --host 127.0.0.1 --port ' + FRONTEND_PORT,
+      url: frontendOrigin,
+      env: {
+        LINGNAN_API_PORT: String(BACKEND_PORT),
+        LINGNAN_BUILD_OUT: '.e2e-dist',
+      },
+      reuseExistingServer: false,
+      timeout: 180000,
+    },
+  ],
 });

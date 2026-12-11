@@ -4,14 +4,16 @@ const inner = '/?map=svg#route';
 test('手机手记目录：五个入口可达，不超出视口', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(inner);
-  const directory = page.locator('.regions-top .regions-directory');
-  await directory.locator('summary').press('Enter');
-  const nav = directory.getByRole('navigation');
+  const trigger = page.locator('#lh-menu-btn');
+  await trigger.click();
+  const nav = page.locator('#lh-menu nav');
   await expect(nav.getByRole('link')).toHaveCount(5);
   for (const link of await nav.getByRole('link').all()) await expect(link).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await nav.getByRole('link', { name: '主题索引' }).click();
   await expect(page.getByRole('heading', { name: '主题索引', exact: true })).toBeVisible();
+  await expect(page.locator('#lh-menu')).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
 for (const [width,height] of [[1440,900],[390,844]]) {

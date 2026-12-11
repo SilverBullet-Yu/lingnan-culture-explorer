@@ -108,7 +108,7 @@ test('地图图例区分学习与简介，文化圈入口不冒充地区学习',
 
 test('首屏与地区边界：广州、潮汕开放，其余四地未开放', async ({ page }) => {
   await page.goto(APP);
-  await expect(page.locator('.brand')).toContainText('岭南');
+  await expect(page.locator('.lh-brand')).toContainText('岭南');
   await expect(page.locator('.immersive-home .home-paper-map text[data-city]')).toHaveCount(23);
   await page.goto(APP + '#regions');
   const index = page.getByRole('group', { name: '地区索引' });
@@ -404,4 +404,13 @@ test('任务提交局部更新：结果就地出现，焦点与笔记草稿保�
   await expect(note).toHaveValue('任务草稿');
   expect(await note.evaluate((el) => el.selectionStart)).toBe(2);
   expect((await jsonKey(page, RESULTS))?.['task-cz-1']).toBeTruthy();
+});
+
+test('种子接口与静态种子都失败时提示启动后端', async ({ page }) => {
+  await page.route('**/api/seed-data', route => route.fulfill({ status: 500, body: 'fail' }));
+  await page.route('**/assets/seed-data.json', route => route.fulfill({ status: 500, body: 'fail' }));
+  await page.goto(APP + '#home');
+  const empty = page.locator('#app .empty');
+  await expect(empty).toContainText('npm run backend');
+  await expect(empty).toContainText('重试加载');
 });

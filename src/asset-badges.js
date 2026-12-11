@@ -5,7 +5,7 @@
    注意：类别名与页面文案均不得出现方案 §二 禁用词，本表已按此措辞。 */
 import { esc } from './store.js';
 
-/* 角标样式已由 src/styles/styles.css 的 .asset-badge 规则承接（底色 #FBEFD0 / 文字 #6B4E12 /
+/* 角标样式已由 src/styles/base.css 的 .asset-badge 规则承接（底色 #FBEFD0 / 文字 #6B4E12 /
    1px #A8801A 边框 / 圆角 2px），本文件不再内联 style，避免内联优先级盖住样式表。 */
 
 /* —— 需标注角标的素材（无公开许可的第三方来源照片）—— */

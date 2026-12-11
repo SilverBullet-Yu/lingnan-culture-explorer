@@ -267,3 +267,107 @@ for (const width of [1366, 390]) {
     });
   });
 }
+
+test('理解题与路线任务选项支持方向键和 Home/End', async ({ page }) => {
+  await seed(page, scenes);
+  await go(page, '#scene/' + scenes[0]);
+  const understanding = page.locator('#scene-interaction [data-understanding]');
+  await expect(understanding.first()).toHaveAttribute('tabindex', '0');
+  await understanding.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(understanding.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(understanding.nth(1)).toBeFocused();
+  await expect(understanding.nth(1)).toHaveAttribute('tabindex', '0');
+  await expect(understanding.first()).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('End');
+  await expect(understanding.last()).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Home');
+  await expect(understanding.first()).toHaveAttribute('aria-checked', 'true');
+  const task = page.locator('#task-card [data-a]');
+  await task.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(task.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(task.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(task.first()).toHaveAttribute('aria-checked', 'true');
+  /* 窄屏场景页是另一套模板，确认同样带 roving tabindex 与方向键选中 */
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, '#scene/' + scenes[0]);
+  const mobileUnderstanding = page.locator('#scene-interaction [data-understanding]');
+  await expect(mobileUnderstanding.first()).toHaveAttribute('tabindex', '0');
+  await mobileUnderstanding.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(mobileUnderstanding.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(mobileUnderstanding.nth(1)).toBeFocused();
+  await expect(mobileUnderstanding.nth(1)).toHaveAttribute('tabindex', '0');
+});
+
+test('收藏写入失败时回滚并提示，刷新后仍不是已收藏', async ({ page }) => {
+  await go(page, '#scene/' + scenes[0]);
+  const dialogs = [];
+  page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    window.failFavWrite = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'lingnan-favorites' && window.failFavWrite) throw new Error('Test storage failure');
+      return write.call(this, key, value);
+    };
+  });
+  const fav = page.locator('[data-fav="' + scenes[0] + '"]');
+  await fav.click();
+  await expect(fav).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => dialogs.length).toBeGreaterThan(0);
+  expect(dialogs[0]).toContain('本机存储不可用');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-favorites') || '[]'))).not.toContain(scenes[0]);
+  await page.reload();
+  await expect(page.locator('[data-fav="' + scenes[0] + '"]')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('移除场景记录写入失败时保留记录并提示', async ({ page }) => {
+  await seed(page, [scenes[0]]);
+  await go(page, '#me');
+  const remove = page.locator('[data-remove="' + scenes[0] + '"]');
+  await expect(remove).toBeVisible();
+  const dialogs = [];
+  page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    window.failProgressWrite = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'lingnan-progress' && window.failProgressWrite) throw new Error('Test storage failure');
+      return write.call(this, key, value);
+    };
+  });
+  await remove.click();
+  await expect.poll(() => dialogs.length).toBeGreaterThanOrEqual(2);
+  expect(dialogs[0]).toContain('移除');
+  expect(dialogs[1]).toContain('本机存储不可用');
+  await expect(remove).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-remove="' + scenes[0] + '"]')).toBeVisible();
+});
+
+test('删除路线成果写入失败时保留记录并提示', async ({ page }) => {
+  await seed(page, scenes, { 'route-yingge-before': '2026-12-06T00:00:00.000Z' });
+  await go(page, '#me');
+  const done = page.getByText('英歌上场前 · 已完成', { exact: true });
+  await expect(done).toBeVisible();
+  const dialogs = [];
+  page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    window.failRouteDoneWrite = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'lingnan-route-completed' && window.failRouteDoneWrite) throw new Error('Test storage failure');
+      return write.call(this, key, value);
+    };
+  });
+  await page.locator('[data-route-del="route-yingge-before"]').click();
+  await expect.poll(() => dialogs.length).toBeGreaterThanOrEqual(2);
+  expect(dialogs[0]).toContain('删除这条路线成果');
+  expect(dialogs[1]).toContain('本机存储不可用');
+  await expect(done).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('英歌上场前 · 已完成', { exact: true })).toBeVisible();
+});

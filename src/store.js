@@ -89,7 +89,30 @@ export function setEditingNote(v){editingNote=v}
 export function setMotion(v){settings.motion=!!v;saveSettings()}
 export function motionPref(){return !!settings.motion}
 export function resetSession(){editingNote=''}
-export function save(){try{localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));localStorage.setItem('lingnan-phrase-assess',JSON.stringify(state.phraseAssess));localStorage.setItem('lingnan-trace',JSON.stringify((state.trace||[]).slice(0,30)));return true}catch(e){/* 存储被禁或已满：保留会话内状态，但调用方必须显式处理失败 */return false}}
+/* 本机学习记录的持久化键；顺序写入，任一键失败时按写前快照恢复，避免只落盘一部分。 */
+var SAVE_KEYS=['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-trace'];
+export function save(){
+  var previous={};
+  try{
+    SAVE_KEYS.forEach(function(k){previous[k]=localStorage.getItem(k)});
+    localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));
+    localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));
+    localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));
+    localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));
+    localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));
+    localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));
+    localStorage.setItem('lingnan-phrase-assess',JSON.stringify(state.phraseAssess));
+    localStorage.setItem('lingnan-trace',JSON.stringify((state.trace||[]).slice(0,30)));
+    return true;
+  }catch(e){
+    /* 恢复写前值；调用方必须处理 false，并把内存状态回滚到操作前。 */
+    SAVE_KEYS.forEach(function(k){
+      if(previous[k]===undefined)return;
+      try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k])}catch(restoreError){}
+    });
+    return false;
+  }
+}
 export function recordTrace(type,text,hash){
   if(!text)return;
   state.trace=loadStore('lingnan-trace',[],'array');

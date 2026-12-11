@@ -286,7 +286,8 @@ function checkIchScope(url, allowed, label) {
 /* 未引用素材盘点：public/ 下的素材可能随构建分发（以复制过滤规则为准），
    「界面不引用」不等于「未发布」。这里按「种子引用 + 源码引用」做差集，
    把清单打印出来，供素材授权台账与发布前清理对账；只报告，不阻断构建。
-   判定为启发式：仅统计常见素材扩展名，路径拼接式引用可能漏判。 */
+   判定为启发式：仅统计常见素材扩展名；src/ 与 scripts/ 中的完整文件名会被收集，
+   recipes.js 的 `assets/food/${id}.jpg` 动态菜品图按菜谱 id 回填。 */
 var ASSET_EXT = /\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)$/i;
 function listFiles(dir, base, out) {
   var entries = [];
@@ -319,6 +320,16 @@ var entryFiles = ['index.html', 'public/learning/index.html', 'public/yingge/ind
 listSrcFiles(join(root, 'src'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
+/* scripts/ 下的素材校验脚本同样是活代码引用（如 check-food-data.mjs 读取 customers.svg）。 */
+listSrcFiles(join(root, 'scripts'), entryFiles).forEach(function (f) {
+  try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
+});
+/* recipes.js 用 `./assets/food/${id}.jpg` 拼接菜品图；按菜谱 id 回填实际文件名。 */
+try {
+  var recipesSrc = readFileSync(join(root, 'src', 'food', 'data', 'recipes.js'), 'utf8');
+  var recipeIdRe = /\bid:\s*'([a-z0-9-]+)'/g, recipeIdMatch;
+  while ((recipeIdMatch = recipeIdRe.exec(recipesSrc)) !== null) referenced.add(recipeIdMatch[1].toLowerCase() + '.jpg');
+} catch (e) { /* 读不到就跳过，不阻断 */ }
 var assetDirs = [join(root, 'public', 'assets'), join(root, 'public', 'yingge', 'assets')];
 var assetFiles = [];
 assetDirs.forEach(function (dir) { listFiles(dir, root, assetFiles); });

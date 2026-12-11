@@ -1,19 +1,10 @@
 /* 田野手记索引与纸面详情，不覆盖首页或旧完整地图。 */
 body:has(.regions-spread){background:radial-gradient(ellipse at 53% 45%,#f7f5e283,transparent 74%),repeating-linear-gradient(90deg,#52694813 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,#52694813 0 1px,transparent 1px 64px),#eaeddd}
-body:has(.regions-spread)>header,body:has(.regions-spread)>footer{display:none}
+body:has(.regions-spread)>footer{display:none}
 body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:0}
 .regions-spread{--regions-ink:#25392f;--regions-muted:#4e6254;--regions-line:#a8b39c;--regions-paper:#fbf8eb;--regions-red:#913f30;max-width:1920px;margin:auto;padding:clamp(24px,2.8vw,54px) clamp(25px,3.25vw,62px) 30px;color:var(--regions-ink)}
-.regions-top,.regions-tools,.regions-brand{display:flex;align-items:center;gap:12px}
-.regions-top{justify-content:space-between}
-.regions-brand{font-size:15px;font-weight:700;letter-spacing:.1em;color:inherit}
-.regions-brand span{display:grid;place-items:center;width:31px;height:31px;flex:none;background:var(--regions-red);color:#fff7e9;border-radius:2px;font:700 20px KaiTi,serif}
+.regions-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .regions-paper-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:var(--regions-paper);border:1px solid var(--regions-line);border-radius:3px;padding:0 15px;color:inherit;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px #1b362410}
-.regions-directory{position:relative}
-.regions-directory summary{list-style:none}
-.regions-directory summary::-webkit-details-marker{display:none}
-.regions-directory nav{position:absolute;z-index:8;right:0;top:calc(100% + 7px);width:160px;background:var(--regions-paper);border:1px solid var(--regions-line);box-shadow:0 3px 12px #1b362426;padding:8px 12px}
-.regions-directory nav a,.regions-directory nav button{display:block;width:100%;min-height:42px;padding:8px 2px;text-align:left;color:inherit;border:0;border-bottom:1px solid #bfc8b0;background:none}
-.regions-directory nav [aria-current]{font-weight:750;color:var(--regions-red)}
 .regions-layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(32px,3.65vw,70px);max-width:1550px;margin:30px auto 0}
 .regions-kicker{display:flex;align-items:center;gap:12px;margin:0;color:var(--regions-red);font-size:13px;font-weight:700;letter-spacing:.17em}
 .regions-kicker:after{content:'';width:58px;border-top:1px solid #ad7769}
@@ -73,4 +64,4 @@ body:has(.paper-detail) .atlas3d-host.is-ambient{visibility:hidden}
 .regions-spread :focus-visible{outline:2px solid var(--regions-red);outline-offset:3px}
 @media(max-width:1250px){.regions-folio{padding:24px}}
 @media(max-width:850px){.regions-layout{grid-template-columns:minmax(0,1fr);gap:12px}.regions-folio{margin-top:12px}.regions-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.regions-end{margin-top:24px}}
-@media(max-width:500px){.regions-spread{padding:20px 18px 26px}.regions-top,.regions-tools,.regions-brand{gap:6px}.regions-brand{font-size:11px;letter-spacing:0}.regions-brand span{width:22px;height:22px;font-size:14px}.regions-paper-button{min-height:44px;padding:0 7px;font-size:12px}.regions-spread h1{font-size:49px}.regions-intro{font-size:13px}.regions-compass svg{width:29px;height:29px}.regions-folio{padding:16px}.regions-index-head small,.regions-end{font-size:11px}.regions-note-foot{font-size:12px}.regions-pin span{font-size:11px}}
+@media(max-width:500px){.regions-spread{padding:20px 18px 26px}.regions-top{gap:6px}.regions-paper-button{min-height:44px;padding:0 7px;font-size:12px}.regions-spread h1{font-size:49px}.regions-intro{font-size:13px}.regions-compass svg{width:29px;height:29px}.regions-folio{padding:16px}.regions-index-head small,.regions-end{font-size:11px}.regions-note-foot{font-size:12px}.regions-pin span{font-size:11px}}

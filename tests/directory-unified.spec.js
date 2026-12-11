@@ -24,6 +24,28 @@ for (const width of [1422, 390]) {
   });
 }
 
+test('常驻目录：五项入口、当前项与键盘关闭', async ({ page }) => {
+  await page.setViewportSize({ width: 1422, height: 844 });
+  await page.goto('/?map=svg#route');
+  const trigger = page.locator('#lh-menu-btn');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.click();
+  const menu = page.locator('#lh-menu');
+  await expect(menu).toBeVisible();
+  const links = menu.getByRole('navigation').getByRole('link');
+  await expect(links).toHaveCount(5);
+  await expect(links.filter({ hasText: '文化路线' })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await links.filter({ hasText: '地区资料' }).click();
+  await expect(page).toHaveURL(/#regions$/);
+  await trigger.click();
+  await expect(page.locator('#lh-menu nav a[href="#regions"]')).toHaveAttribute('aria-current', 'page');
+});
+
 test('页面进度与探索足迹在刷新后持续保留', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');

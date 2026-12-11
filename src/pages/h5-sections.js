@@ -1,4 +1,4 @@
-import { directoryPanel } from './directory.js';
+import { paperFooter } from './directory.js';
 import {state,esc,isDone,routes,scene} from '../store.js';
 import {TOPICS,TOPIC_ORDER,SCENE_TOPICS} from '../atlas/config.js';
 import {desktopItinerary} from './route.js';
@@ -28,9 +28,9 @@ function routeEntries(){
   const entries=[{id:architectureRouteId,group:'architecture',mark:'广',title:architectureTitle,sub:'广州　/　'+architectureStops.length+' 站 3D 观察'}];
   routeTypes.filter(([key])=>key!=='architecture').forEach(([key])=>{
     list.filter(r=>r.theme_key===key).forEach(r=>entries.push({id:r.id,group:key,mark:r.region_ids.includes('region-gz')?'广':'潮',title:r.name,sub:r.region_ids.includes('region-gz')?'广州　/　图文学习':'普宁　/　'+r.scene_ids.length+' 站图文 · '+state.data.tasks.filter(t=>t.route_id===r.id).length+' 道任务'}));
-    if(key==='food')entries.push({id:'food-quiz',group:'food',mark:'食',title:'美食合成猜菜',sub:'岭南饮食　/　合成猜菜互动'});
+    if(key==='food')entries.push({id:'food-quiz',group:'food',mark:'食',title:'美食合成猜菜',sub:'广府 / 潮汕 / 客家　/　合成猜菜互动'});
   });
-  entries.push({id:'workshop',group:'other',mark:'染',title:'墩头蓝织染工坊',sub:'河源和平　/　织布浸染互动'});
+  entries.push({id:'workshop',group:'other',mark:'染',title:'墩头蓝织染工坊',sub:'客家 · 河源和平　/　织布浸染互动'});
   return entries;
 }
 function routeTypeRows(){
@@ -60,8 +60,8 @@ function sheet(key,id){
   const i=entries.findIndex(e=>e.id===id),e=entries[i];
   if(!e)return '';
   if(e.id===architectureRouteId)return noteHead('路线手记 / '+num(i),'广州 · '+architectureStops.length+' 站 3D')+'<h2>'+architectureTitle+'</h2><div class="field-journey">'+architectureStops.map((s,k)=>'<a href="'+buildingHash(s.id)+'"><i>'+num(k)+'</i><span><b>'+esc(s.title)+'</b><small>'+esc(s.kind)+'</small></span></a>').join('')+'</div><p class="regions-hint"><b>站点进度</b>'+architectureProgress()+' · 成果：提交对比小结</p>'+foot(architectureRouteHash,'查看路线');
-  if(e.id==='food-quiz')return noteHead('互动学习 / '+num(i),'岭南饮食')+'<h2>美食合成猜菜</h2><p class="regions-hint"><b>怎么玩</b>看目标菜名，从食材手牌里挑对原料并选对灶台，60 秒内合成地道岭南味；答对解锁菜品图鉴。</p>'+foot('#food-quiz','进入美食合成猜菜');
-  if(e.id==='workshop')return noteHead('互动学习 / '+num(i),'河源 · 和平墩头')+'<h2>墩头蓝织染工坊</h2><p class="regions-hint"><b>怎么玩</b>织布、浸染、晾晒，再给蓝布搭配纹样并做成明信片；作品保存在后端会话。</p>'+foot('#workshop','进入墩头蓝织染工坊');
+  if(e.id==='food-quiz')return noteHead('互动学习 / '+num(i),'广府 / 潮汕 / 客家')+'<h2>美食合成猜菜</h2><p class="regions-hint"><b>怎么玩</b>看目标菜名，从食材手牌里挑对原料并选对灶台，60 秒内合成地道岭南味；答对解锁菜品图鉴。</p>'+foot('#food-quiz','进入美食合成猜菜');
+  if(e.id==='workshop')return noteHead('互动学习 / '+num(i),'客家文化 · 河源和平')+'<h2>墩头蓝织染工坊</h2><p class="regions-hint"><b>怎么玩</b>织布、浸染、晾晒，再给蓝布搭配纹样并做成明信片；作品保存在后端会话。</p>'+foot('#workshop','进入墩头蓝织染工坊');
   const r=routes().find(x=>x.id===e.id),ids=r.scene_ids,tasks=state.data.tasks.filter(t=>t.route_id===r.id);
   const done=ids.filter(sid=>isDone(sid)).length,submitted=tasks.filter(t=>state.results[t.id]).length;
   return noteHead('路线手记 / '+num(i),(r.region_ids.includes('region-gz')?'广州':'普宁')+' · '+ids.length+' 站图文')+'<h2>'+esc(r.name)+'</h2><div class="field-journey">'+ids.map((sid,k)=>{const [t,sub]=scene(sid).title.split('：');return '<a href="#scene/'+sid+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div><p class="regions-hint"><b>站点进度</b>站点 '+done+'/'+ids.length+' 已完成 · 任务已提交 '+submitted+'/'+tasks.length+'</p>'+foot('#route/'+r.id,'查看路线');
@@ -74,7 +74,7 @@ export function h5Section(key){
   const [t,intro]=pages[key];const rows=key==='topics'?prompts.map((p,i)=>row(p.id,num(i),p.mark,p.ask,i===0)).join(''):key==='route'?routeTypeRows():'';
   const firstId=key==='topics'?prompts[0].id:architectureRouteId;
   const inner=key==='me'?fieldMe():'<div class="regions-left"><h1>'+t+'</h1><p class="regions-intro">'+intro+'</p><div class="field-rows">'+rows+'</div>'+(key==='route'?'<p class="field-margin">按站序观察；路线任务不计分。</p>':'')+catalog(key)+'</div><article class="regions-folio" id="field-sheet" aria-live="polite">'+sheet(key,firstId)+'</article>';
-  return '<section class="regions-spread field-section" data-h5-page="'+key+'"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 粤港澳文化地图</a><div class="regions-tools"><a class="regions-paper-button" href="#home">← 返回文化地图</a><details class="regions-directory"><summary class="regions-paper-button">▤　目录</summary>'+directoryPanel(key)+'</details></div></div><div class="regions-layout">'+inner+'</div><div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
+  return '<section class="regions-spread field-section" data-h5-page="'+key+'"><div class="regions-layout">'+inner+'</div>'+paperFooter()+'</section>';
 }
 export function bindField(root){if(!root)return;
   // 复用实际续学书签，不复制节点、记录 ID 或操作事件。

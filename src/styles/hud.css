@@ -1,5 +1,4 @@
 /* 常驻田野手记顶栏、进度条与个人中心抽屉 */
-body.has-lingnan-hud:not(:has(.replica-atlas:not(.immersive-home))) > header { display: none !important; }
 body.has-lingnan-hud { --lh-reserve: 62px; }
 body.has-lingnan-hud:not(.is-immersive-home) { padding-top: var(--lh-reserve); }
 /* 内嵌子应用（工坊、美食合成猜菜）是全屏独立文档：不显示常驻探索栏、不留顶部占位、不显示镜头指示牌 */
@@ -84,6 +83,12 @@ body.is-workshop .atlas3d-where, body.is-food-quiz .atlas3d-where { display: non
 .lh-profile[aria-expanded="true"] { background: #2e4d3d; color: #fffaf0; border-color: #2e4d3d; }
 .lh-profile[aria-expanded="true"] .lh-count { background: #fffaf0; color: #2e4d3d; }
 .lh-count { padding: 1px 6px; border-radius: 2px; background: #e8ede0; color: #2e4d3d; font: 700 11px ui-monospace, monospace; }
+/* 五项目录与动效开关：常驻导航的唯一入口 */
+.lh-right { display: flex; align-items: center; gap: 8px; flex: none; }
+.lh-motion { font-size: 12px; padding: 0 10px; }
+.lh-menu-wrap { position: relative; flex: none; }
+.lh-menu { position: fixed; top: calc(var(--lh-reserve) + 6px); left: clamp(12px, 2.6vw, 36px); z-index: 80; }
+.lh-dfoot-actions { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; }
 /* 个人中心抽屉 */
 .lh-backdrop { position: fixed; inset: 0; z-index: 70; background: #182b246e; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .lh-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -134,7 +139,9 @@ body.has-lingnan-hud.is-immersive-home .n-compass { top: calc(var(--lh-reserve) 
   .lh-left { grid-area: 1 / 1; gap: 6px; }
   .lh-brand, .lh-left .lh-btn, .lh-profile { min-height: 44px; }
   .lh-left .lh-btn, .lh-profile { padding-inline: 8px; }
-  .lh-profile { grid-area: 1 / 2; }
+  .lh-right { grid-area: 1 / 2; }
+  #motion { display: none; }
+  .lh-menu { left: 12px; }
   .lh-progress { grid-area: 2 / 1 / 3 / -1; height: 44px; padding-inline: 8px; }
   .lh-global { gap: 6px; }
   .lh-global:has(.lh-region-status) { min-width: 0; }

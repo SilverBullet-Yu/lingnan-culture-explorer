@@ -341,3 +341,41 @@ test('清除全部本机学习数据会清除两站新观察与打开的小结�
   await page.reload();
   await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
 });
+
+test('录音库清除失败时明确告知，不宣称全部清除', async ({ page }) => {
+  await page.goto(pageUrl('#home'));
+  await page.evaluate(() => localStorage.setItem('lingnan-progress', JSON.stringify({ 'scene-cz-yingge-role': true })));
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.open('lingnan-audio', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('takes', { autoIncrement: true });
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('takes', 'readwrite');
+      tx.objectStore('takes').add({ scene_id: 'scene-cz-yingge-role', phrase_id: 'phrase-cz-yingge-01', phrase_text: '英歌槌', at: new Date().toISOString(), duration_ms: 1000, blob: new Blob(['test'], { type: 'audio/webm' }) });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+    request.onerror = () => reject(request.error);
+  }));
+  await page.goto(pageUrl('#me'));
+  await expect(page.locator('#takes-list')).toContainText('英歌槌');
+  /* 只让第一次 IndexedDB 打开失败：清除录音失败，其余记录仍可清除 */
+  await page.evaluate(() => {
+    const open = IDBFactory.prototype.open;
+    let failed = false;
+    IDBFactory.prototype.open = function () {
+      if (!failed) { failed = true; throw new Error('Test IndexedDB failure'); }
+      return open.apply(this, arguments);
+    };
+  });
+  const dialogs = [];
+  page.on('dialog', async (dialog) => { dialogs.push(dialog.message()); await dialog.accept(); });
+  /* #me 的封面图与录音列表异步填充会持续改变布局，直接触发按钮以校验清除行为本身 */
+  await page.evaluate(() => document.getElementById('clear-all').click());
+  await expect.poll(() => dialogs.length, { timeout: 10000 }).toBeGreaterThanOrEqual(2);
+  expect(dialogs[1]).toContain('跟读录音未能清除');
+  /* 清除后页面会整页刷新并重新落盘空状态，只校验原场景键已被移除 */
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-progress') || '{}')['scene-cz-yingge-role'])).toBeUndefined();
+  await page.reload();
+  await expect(page.locator('#takes-list')).toContainText('英歌槌');
+});

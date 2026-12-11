@@ -1,4 +1,4 @@
-/* 跟读录音与音频播放（F-06/F-07/F-12）样式，类名前缀 rec- 避免与 styles.css/map.css 冲突 */
+/* 跟读录音与音频播放（F-06/F-07/F-12）样式，类名前缀 rec- 避免与 base.css 冲突 */
 .rec-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .rec-mini{border:1px solid var(--line);background:#ffffff;border-radius:2px;padding:4px 12px;font-size:.75rem;color:var(--muted)}
 .rec-mini:hover{color:var(--ink);border-color:var(--accent)}

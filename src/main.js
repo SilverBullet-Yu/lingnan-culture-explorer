@@ -1,11 +1,6 @@
 /* 入口：样式、首次使用提示条、hash 路由与种子数据加载。
    #home 为沉浸式地图；#atlas 保留既有完整地图深链。 */
-import './styles/styles.css';
-import './styles/map.css';
-import './styles/photo.css';
-import './styles/atlas3d.css';
-import './styles/editorial.css';
-import './styles/refine.css';
+import './styles/base.css';
 import './styles/immersive-home.css';
 import './styles/workshop.css';
 import './styles/food-quiz.css';
@@ -17,7 +12,7 @@ import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 
 import './styles/desktop-journal.css';
-import { journalShell, bindJournal } from './pages/journal-shell.js';
+import { journalShell } from './pages/journal-shell.js';
 import { home, bindHome } from './pages/home.js';
 import { regions, bindRegions } from './pages/regions.js';
 import { route } from './pages/route.js';
@@ -26,7 +21,6 @@ import { me, clearAll, routeFavCount, noteRecordHtml, readYinggeSummary } from '
 import { culturePage } from './pages/culture.js';
 import { regionPage } from './pages/region.js';
 import { buildingPage, bindBuildingPage, guangzhouArchitecture, guangzhouRoutes, syncArchitectureRoute, syncBuildingProgress } from './pages/guangzhou-architecture.js';
-import { bindPaperNavigation } from './pages/directory.js';
 import { architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, replacementHash, observationId, noAtlas3DRoutes } from './route-links.js';
 import { topicsPage } from './pages/topics.js';
 import { missingPage } from './pages/missing.js';
@@ -85,12 +79,14 @@ function shell(x){return '<div>'+x+'</div>'}
 /* ---------- 操作级局部更新：收藏 / 笔记 / 任务 ----------
    这三类操作不改变路由，只更新受影响的 DOM，不再整页重建 #app：
    触发控件不被替换（焦点保留），笔记草稿与光标不丢，<audio> 不被销毁。 */
+/* 写操作失败统一提示：必须显式告诉用户未保存，不能用界面状态冒充成功。 */
+function saveFailed(message){alert('本机存储不可用：'+message+'，请检查浏览器存储权限后重试。')}
 function toggle(id){
-  var on=!fav(id);
-  if(on)state.favorites.push(id);else state.favorites=state.favorites.filter(function(x){return x!==id});
+  var on=!fav(id), before=state.favorites;
+  state.favorites=on?before.concat(id):before.filter(function(x){return x!==id});
+  if(!save()){state.favorites=before;saveFailed('收藏未保存');return}
   var favScene=scene(id);
   recordTrace('fav',(on?'收藏':'取消收藏')+'「'+(favScene?favScene.title.split('：')[0]:id)+'」',favScene?'#scene/'+id:'');
-  save();
   syncFavorite(id,on);
   var hp=(location.hash.slice(1)||'home').split('/');
   syncHud(hp[0],hp[1]);
@@ -153,7 +149,17 @@ function syncTaskResult(t){
   var btn=document.getElementById('task-submit');
   if(btn)btn.textContent='重新提交';
 }
-function syncNav(p0){document.querySelectorAll('nav a').forEach(function(a){var current=a.hash==='#'+p0||((p0==='culture'||p0==='atlas')&&a.hash==='#home')||(p0==='region'&&a.hash==='#regions')||(p0==='scene'&&a.hash==='#route');if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function syncNav(p0){
+  document.querySelectorAll('nav a').forEach(function(a){
+    var current=a.hash==='#'+p0
+      ||((p0==='culture'||p0==='atlas')&&a.hash==='#home')
+      ||(p0==='region'&&a.hash==='#regions')
+      ||((p0==='scene'||p0==='building')&&a.hash==='#route');
+    if(current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    var small=a.querySelector('small');
+    if(small)small.textContent=current?'当前':'→';
+  });
+}
 
 /* 「跳到主要内容」：#main-content 是页面内锚点，不是业务路由。浏览器默认先改 hash，
    再触发 hashchange → routeRender 整页重渲，历史里多一条 #main-content；按返回又被
@@ -199,6 +205,16 @@ function askQA(question){
   }
 }
 
+/* 页面标题与当前页 h1 同源：深链首开也走这里，不再只在 hashchange 后补标题。 */
+function setPageTitle(p0){
+  if(p0==='home'){document.title='岭南游纪 · 文化地图';return}
+  if(p0==='atlas'){document.title='粤港澳 · 文化地图 · 岭南游纪';return}
+  if(p0==='workshop'){document.title='墩头蓝织染工坊 · 岭南游纪';return}
+  if(p0==='food-quiz'){document.title='岭南美食合成猜菜 · 岭南游纪';return}
+  var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
+  if(heading)document.title=heading.textContent.trim().replace(/\s+/g,' ')+' · 岭南游纪';
+}
+
 /* 业务路由名；静态骨架内的锚点（如 index.html 的“跳到主要内容”→ #main-content）不属于它们 */
 var ROUTES=['home','atlas','regions','topics','route','scene','me','culture','region','building','workshop','food-quiz'];
 var lastRoute='', cleanupBuilding=null;
@@ -215,33 +231,30 @@ function render(){
   document.body.classList.toggle('is-immersive-home',p[0]==='home'&&!!state.data);
   document.body.classList.toggle('is-workshop',p[0]==='workshop');
   document.body.classList.toggle('is-food-quiz',p[0]==='food-quiz');
-  if(p[0]==='regions')document.title='地区资料 · 岭南游纪';
-  if(p[0]==='workshop')document.title='墩头蓝织染工坊 · 岭南游纪';
-  if(p[0]==='food-quiz')document.title='岭南美食合成猜菜 · 岭南游纪';
-  if(p[0]==='home'||p[0]==='atlas')document.title=p[0]==='home'?'岭南游纪 · 文化地图':'粤港澳 · 文化地图 · 岭南游纪';
   disposeAtlas();
   if(cleanupBuilding){cleanupBuilding();cleanupBuilding=null}
   if(!state.data){
     app.innerHTML='<div class="empty">正在载入地图和学习路线…</div>';
     app.setAttribute('aria-busy','true');
-    syncAtlas3D(p[0],p[1]);
+    syncHud(p[0],p[1]);
     syncNav(p[0]);
+    syncAtlas3D(p[0],p[1]);
+    applyMotion(motionPref());
     return;
   }
-  /* 路线详情页与地区页统一走纸页框架（route-paper.js），不再套 journal-shell；
-     场景详情、主题索引与我的探索仍用田野手记外壳。 */
+  /* 路线详情、地区页、主题详情与文化圈统一走纸页框架；只有场景详情使用田野手记外壳。
+     五项分区导航统一由常驻 HUD 承接，页面内不再重复一套目录。 */
   var journalDetail=(p[0]==='scene'&&!!scene(p[1]));
   var desktop=matchMedia('(min-width: 901px)').matches && journalDetail;
   var h5=!p[1]&&['topics','route','me'].includes(p[0]);
-  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?'<div class="crumb"><a href="#home">← 返回首页</a></div>'+atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1],desktop):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1])):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):p[0]==='workshop'?workshopPage():p[0]==='food-quiz'?foodQuizPage():missingPage('页面');
+  var html=h5?h5Section(p[0]):p[0]==='home'?home():p[0]==='atlas'?atlasMarkup():p[0]==='regions'?regions():p[0]==='topics'?topicsPage(p[1]):p[0]==='route'?(p[1]===architectureRouteId?guangzhouArchitecture(p[2]===architectureReadingSlug):route(p[1])):p[0]==='scene'?scenePage(p[1],desktop):p[0]==='me'?me(desktop):p[0]==='culture'?culturePage(p[1]):p[0]==='region'?(p[1]==='region-gz'?guangzhouRoutes():regionPage(p[1])):p[0]==='building'?buildingPage(p.length===2?p[1]:null):p[0]==='workshop'?workshopPage():p[0]==='food-quiz'?foodQuizPage():missingPage('页面');
   app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
-  bindJournal(app.querySelector('.journal-shell'));
   app.setAttribute('aria-busy','false');
   bind();
   bindHome(app.querySelector('.immersive-home'));
   bindRegions(app.querySelector('.regions-spread:not(.gz-paper):not(.paper-detail)'));
   const paper=app.querySelector('.gz-paper, .paper-detail');
-  if(paper){bindPaperNavigation(paper);document.title=paper.querySelector('h1').textContent+' · 岭南游纪';
+  if(paper){
     const archBtn=paper.querySelector('[data-arch-compare-submit]');
     if(archBtn){
       archBtn.onclick=()=>{
@@ -256,18 +269,18 @@ function render(){
       };
     }
   }
-  if(p[0]==='building'){
-    cleanupBuilding=bindBuildingPage(app);
-    document.title=app.querySelector('h1').textContent+' · 岭南游纪';
-  }
+  if(p[0]==='building')cleanupBuilding=bindBuildingPage(app);
   bindField(app.querySelector('.field-section'));
   if(p[0]==='me')syncWorkshopRecord(app);
   mountAtlas();
-  syncAtlas3D(p[0],p[1]);
+  /* HUD 必须先挂载，目录当前项、动效按钮和镜头指示牌才能同步到本次路由 */
+  syncHud(p[0],p[1]);
   syncNav(p[0]);
+  syncAtlas3D(p[0],p[1]);
+  applyMotion(motionPref());
+  setPageTitle(p[0]);
   if(p[0]==='scene'&&scene(p[1]))recordTrace('visit','进入「'+scene(p[1]).title.split('：')[0]+'」','#scene/'+p[1]);
   else if(p[0]==='building'&&p[1])recordTrace('visit','进入 3D 观察「'+(p[1]==='arcade-typical'?'恩宁路骑楼':'陈家祠正门厅')+'」','#building/'+p[1]);
-  syncHud(p[0],p[1]);
 }
 
 function bind(){
@@ -282,11 +295,17 @@ function bind(){
     if(revoke.length)msg+='清除后「'+revoke.join('、')+'」不再满足完成条件（场景未全部完成），其成果记录会被撤销。';
     msg+='删除后不可恢复，学习进度只影响这一条场景。';
     if(!confirm(msg))return;
-    delete state.progress[id];
-    delete state.sceneSteps[id];
-    if(resetTask)delete state.results[t.id];
+    var before={progress:state.progress,sceneSteps:state.sceneSteps,results:state.results,routeDone:state.routeDone};
+    state.progress=Object.assign({},before.progress);delete state.progress[id];
+    state.sceneSteps=Object.assign({},before.sceneSteps);delete state.sceneSteps[id];
+    state.results=Object.assign({},before.results);if(resetTask)delete state.results[t.id];
+    state.routeDone=Object.assign({},before.routeDone);
     pruneRouteDone();
-    save();render();
+    if(!save()){
+      state.progress=before.progress;state.sceneSteps=before.sceneSteps;state.results=before.results;state.routeDone=before.routeDone;
+      saveFailed('浏览记录未删除');return;
+    }
+    render();
   }});
   document.querySelectorAll('[data-note]').forEach(function(x){x.onclick=function(){
     var el=document.getElementById('note-text');
@@ -321,8 +340,10 @@ function bind(){
     btn.onclick=function(){
       var pid=btn.dataset.phraseId, level=btn.dataset.phraseAssess;
       if(!pid||!level)return;
+      var before=state.phraseAssess;
+      state.phraseAssess=Object.assign({},before);
       state.phraseAssess[pid]={level:level,at:new Date().toISOString()};
-      save();
+      if(!save()){state.phraseAssess=before;saveFailed('方言自评未保存');return}
       document.querySelectorAll('[data-phrase-assess][data-phrase-id="'+pid+'"]').forEach(function(b){
         var active=b.dataset.phraseAssess===level;
         b.classList.toggle('on',active);
@@ -332,10 +353,16 @@ function bind(){
       if(st)st.textContent='已记录自评：'+level;
     };
   });
-  document.querySelectorAll('#task-card .option').forEach(function(x){x.onclick=function(){document.querySelectorAll('#task-card .option').forEach(function(y){y.classList.remove('selected');y.setAttribute('aria-checked','false')});x.classList.add('selected');x.setAttribute('aria-checked','true')}});
+  document.querySelectorAll('#task-card .option').forEach(function(x){x.onclick=function(){document.querySelectorAll('#task-card .option').forEach(function(y){var on=y===x;y.classList.toggle('selected',on);y.setAttribute('aria-checked',String(on));y.tabIndex=on?0:-1});}});
   document.querySelectorAll('[data-note-edit]').forEach(function(x){x.onclick=function(){setEditingNote(x.dataset.noteEdit);render()}});
   document.querySelectorAll('[data-note-cancel]').forEach(function(x){x.onclick=function(){setEditingNote('');render()}});
-  document.querySelectorAll('[data-note-del]').forEach(function(x){x.onclick=function(){if(confirm('删除这条笔记？删除后不可恢复。')){delete state.notes[x.dataset.noteDel];save();render()}}});
+  document.querySelectorAll('[data-note-del]').forEach(function(x){x.onclick=function(){
+    if(!confirm('删除这条笔记？删除后不可恢复。'))return;
+    var before=state.notes;
+    state.notes=Object.assign({},before);delete state.notes[x.dataset.noteDel];
+    if(!save()){state.notes=before;saveFailed('笔记未删除');return}
+    render();
+  }});
   document.querySelectorAll('[data-note-save]').forEach(function(x){x.onclick=function(){
     var el=document.getElementById('edit-note-text');
     var t=el?el.value.replace(/^\s+|\s+$/g,''):'';
@@ -368,9 +395,36 @@ function bind(){
       if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
     }
   }});
-  document.querySelectorAll('[data-result-del]').forEach(function(x){x.onclick=function(){if(confirm('删除这条任务结果？删除后不可恢复；若路线不再满足完成条件，成果记录也会撤销。')){delete state.results[x.dataset.resultDel];pruneRouteDone();save();render()}}});
-  document.querySelectorAll('[data-route-del]').forEach(function(x){x.onclick=function(){if(confirm('删除这条路线成果记录？删除后不可恢复；学习进度与任务结果不受影响。')){delete state.routeDone[x.dataset.routeDel];save();render()}}});
-  document.querySelectorAll('[data-route-reset]').forEach(function(x){x.onclick=function(){if(confirm('重做本路线全部任务？已提交的任务结果会被清除；路线成果记录也会撤销，完成场景仍保留。')){var rid=x.dataset.routeReset;Object.keys(state.results).forEach(function(tid){var t=null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].id===tid)t=state.data.tasks[i];if(t&&t.route_id===rid)delete state.results[tid]});pruneRouteDone();save();render()}}});
+  document.querySelectorAll('[data-result-del]').forEach(function(x){x.onclick=function(){
+    if(!confirm('删除这条任务结果？删除后不可恢复；若路线不再满足完成条件，成果记录也会撤销。'))return;
+    var before={results:state.results,routeDone:state.routeDone};
+    state.results=Object.assign({},before.results);delete state.results[x.dataset.resultDel];
+    state.routeDone=Object.assign({},before.routeDone);
+    pruneRouteDone();
+    if(!save()){state.results=before.results;state.routeDone=before.routeDone;saveFailed('任务结果未删除');return}
+    render();
+  }});
+  document.querySelectorAll('[data-route-del]').forEach(function(x){x.onclick=function(){
+    if(!confirm('删除这条路线成果记录？删除后不可恢复；学习进度与任务结果不受影响。'))return;
+    var before=state.routeDone;
+    state.routeDone=Object.assign({},before);delete state.routeDone[x.dataset.routeDel];
+    if(!save()){state.routeDone=before;saveFailed('路线成果未删除');return}
+    render();
+  }});
+  document.querySelectorAll('[data-route-reset]').forEach(function(x){x.onclick=function(){
+    if(!confirm('重做本路线全部任务？已提交的任务结果会被清除；路线成果记录也会撤销，完成场景仍保留。'))return;
+    var rid=x.dataset.routeReset, before={results:state.results,routeDone:state.routeDone};
+    state.results=Object.assign({},before.results);
+    Object.keys(state.results).forEach(function(tid){
+      var t=null;
+      for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].id===tid)t=state.data.tasks[i];
+      if(t&&t.route_id===rid)delete state.results[tid];
+    });
+    state.routeDone=Object.assign({},before.routeDone);
+    pruneRouteDone();
+    if(!save()){state.results=before.results;state.routeDone=before.routeDone;saveFailed('路线任务未重做');return}
+    render();
+  }});
   var ca=document.getElementById('clear-all');
   if(ca)ca.onclick=clearAll;
   var exp=document.getElementById('export-journal');
@@ -414,16 +468,28 @@ function syncPhrase(){
   meaning.innerHTML='<b>'+(en?'Meaning (EN)：':'普通话释义：')+'</b>'+esc(en?p.meaning_en:p.meaning_zh);
   b.textContent=en?'中文释义':'英文释义';b.setAttribute('aria-pressed',String(en));
 }
-function applyMotion(on){document.body.classList.toggle('reduced-motion',on);var btn=document.getElementById('motion');if(btn){btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'恢复动效':'减少动效'}}
+/* 动效开关只有一个状态：HUD 顶栏、个人中心抽屉和场景页脚共用同一组按钮 */
+function applyMotion(on){
+  document.body.classList.toggle('reduced-motion',on);
+  document.querySelectorAll('[data-motion-toggle]').forEach(function(btn){
+    btn.setAttribute('aria-pressed',String(on));
+    btn.textContent=on?'恢复动效':'减少动效';
+  });
+}
 applyMotion(motionPref());
-document.getElementById('motion').onclick=function(){var on=!document.body.classList.contains('reduced-motion');applyMotion(on);setMotion(on)};
+document.addEventListener('click',function(e){
+  var btn=e.target.closest('[data-motion-toggle]');
+  if(!btn)return;
+  var on=!document.body.classList.contains('reduced-motion');
+  applyMotion(on);setMotion(on);
+});
 
 render();
 /* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换走 startViewTransition，
    同页局部更新（收藏、笔记、任务）已不再重渲，释义切换等仍走重渲但不产生过渡；减少动效
    （手动开关或系统偏好）或浏览器不支持时直接重渲，F-13 两条关闭通道不受影响 */
-/* 回顶与焦点/标题更新必须等新 DOM 就绪：VT 下 render 异步执行，若跟在
-   routeRender() 调用之后同步执行，拿到的是即将被替换的旧页面 h1 */
+/* 回顶与焦点交接必须等新 DOM 就绪：VT 下 render 异步执行，若跟在
+   routeRender() 调用之后同步执行，拿到的是即将被替换的旧页面 h1；标题已在 render 内同源设置 */
 function focusLearningAction(){
   if(location.hash===architectureCompareHash){
     const compare=document.getElementById('gz-compare-text');
@@ -439,14 +505,14 @@ function settlePage(previousHash){
   window.scrollTo(0,0);
   if(previousHash?.startsWith('#building/')&&location.hash===architectureRouteHash){
     const entry=[...app.querySelectorAll('.gz-stops a')].find(a=>a.hash===previousHash);
-    if(entry){document.title=app.querySelector('h1').textContent+' · 岭南游纪';entry.focus();return;}
+    if(entry){entry.focus();return;}
   }
   if(location.hash===architectureRouteHash+'/'+architectureReadingSlug){
     const summary=app.querySelector('#enning-reading > summary');
     if(summary){summary.scrollIntoView({block:'start'});summary.focus({preventScroll:true});return;}
   }
   var heading=app.querySelector('h1, [role=heading][aria-level="1"]');
-  if(heading){heading.setAttribute('tabindex','-1');if(!focusLearningAction())heading.focus({preventScroll:true});if(!document.body.classList.contains('is-immersive-home'))document.title=heading.textContent+' · 岭南游纪'}
+  if(heading){heading.setAttribute('tabindex','-1');if(!focusLearningAction())heading.focus({preventScroll:true})}
 }
 function routeRender(previousHash){
   var reduced=document.body.classList.contains('reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -457,7 +523,7 @@ window.addEventListener('hashchange',function(event){resetSession();routeRender(
 /* 加载失败不逼用户整页刷新：页内一键重试（验收演示时直接恢复，不用碰开发者工具） */
 function loadSeedFailed(){
   app.setAttribute('aria-busy','false');
-  app.innerHTML='<div class="empty">种子数据加载失败，请在 原型/ 目录运行 npm run dev（或 npm run preview）后访问对应本地地址。<br><button class="btn" id="seed-retry" style="margin-top:12px">重试加载</button></div>';
+  app.innerHTML='<div class="empty">种子数据加载失败。请确认数据接口已启动：在 原型/ 目录运行 npm run backend；若使用开发或预览服务，再确认 npm run dev（或 npm run preview）仍在运行。<br><button class="btn" id="seed-retry" style="margin-top:12px">重试加载</button></div>';
   var retry=document.getElementById('seed-retry');if(retry)retry.onclick=loadSeed;
 }
 function fetchSeedData(){
@@ -483,9 +549,6 @@ window.addEventListener('storage',function(e){
   const oldCompare=compare&&state.notes[architectureRouteId];
   reloadState();
   applyMotion(motionPref());
-  document.querySelectorAll('[data-jmotion], [data-regions-motion]').forEach(function(btn){
-    btn.textContent=document.getElementById('motion').textContent;btn.setAttribute('aria-pressed',String(motionPref()));
-  });
   syncPhrase();
   // clear() 或整键删除即使原来没有这条笔记，也要丢弃未保存草稿。
   var cleared=!e.key||(e.key==='lingnan-notes'&&e.newValue===null);

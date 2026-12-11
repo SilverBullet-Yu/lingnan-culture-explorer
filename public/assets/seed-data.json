@@ -18,9 +18,9 @@
         "门厅",
         "街区变迁"
       ],
-      "cover_image": "assets/gz-arcade.png",
-      "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
-      "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
+      "cover_image": "assets/regions/region-gz.webp",
+      "cover_caption": "恩宁路骑楼街景 · Tombus20032000 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Enning_Lu_2026.jpg"
     },
     {
       "id": "region-fs",
@@ -35,7 +35,9 @@
         "饮食",
         "岭南生活"
       ],
-      "source_url": "https://news.qq.com/rain/a/20240211A05HA100"
+      "cover_image": "assets/regions/region-fs.webp",
+      "cover_caption": "佛山祖庙 · Yumeto 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20251122_Foshan_Shi_Zumiao_Bowuguan_%28132626%29.jpg"
     },
     {
       "id": "region-cz",
@@ -50,9 +52,9 @@
         "牌坊街",
         "潮汕饮食"
       ],
-      "cover_image": "assets/cz-paifang.webp",
-      "cover_caption": "潮州牌坊街：四柱三间的牌坊横跨街道，两侧是连续柱廊。图源：岭南游纪项目原创空间示意，非特定牌坊复原。",
-      "source_url": "https://www.chaozhou.gov.cn/czzjj/gkmlpt/content/3/3771/mpost_3771701.html"
+      "cover_image": "assets/regions/region-cz.webp",
+      "cover_caption": "潮州下西平路老街坊 · 三猎 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%E6%BD%AE%E5%B7%9E%E8%80%81%E8%A1%97%E5%9D%8A_%E4%B8%8B%E8%A5%BF%E5%B9%B3%E8%B7%AF.jpg"
     },
     {
       "id": "region-mz",
@@ -66,7 +68,10 @@
         "围龙屋",
         "酿豆腐",
         "客家山歌"
-      ]
+      ],
+      "cover_image": "assets/regions/region-mz.webp",
+      "cover_caption": "兴宁围龙屋 · HKB08 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hakka_WeiLong_House_in_Xingning_City.jpg"
     },
     {
       "id": "region-hk",
@@ -81,7 +86,9 @@
         "城市街区",
         "大坑舞火龙"
       ],
-      "source_url": "https://www.icho.hk/en/web/icho/representative_list_taihang.html"
+      "cover_image": "assets/regions/region-hk.webp",
+      "cover_caption": "大坑舞火龙 · TheGarrulousMky 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tai_Hang_Fire_Dragon_Dance_2024_01.jpg"
     },
     {
       "id": "region-mo",
@@ -96,7 +103,9 @@
         "中西文化",
         "澳门博物馆"
       ],
-      "source_url": "https://www.macaumuseum.gov.mo/"
+      "cover_image": "assets/regions/region-mo.webp",
+      "cover_caption": "议事亭前地 · LN9267 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Largo_do_Senado_11-12-2025%281%29.jpg"
     }
   ],
   "architecture_reading": {

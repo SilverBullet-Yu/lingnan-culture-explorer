@@ -35,7 +35,7 @@ test('独立完整地图深链仍可直接打开并返回首页', async ({ page 
   await page.goto('/?map=svg#atlas');
   await expect(page.locator('.atlas-region')).toHaveCount(23);
   await expect(page.locator('.atlas-side-layer')).toBeAttached();
-  await page.getByRole('link', { name: /返回首页/ }).click();
+  await page.locator('#lh-back-map').click();
   await expect(page).toHaveURL(/#home$/);
   await expect(atlas(page)).toBeVisible();
   await expect(page).toHaveTitle('岭南游纪 · 文化地图');

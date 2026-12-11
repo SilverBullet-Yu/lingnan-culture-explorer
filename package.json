@@ -14,10 +14,12 @@
     "test:api": "node --test tests-api/*.test.js",
     "test:workshop": "node --test backend/workshop/*.test.js",
     "build": "npm run generate && npm run check:seed && vite build",
+    "build:e2e": "npm run generate && npm run check:seed && vite build",
     "preview": "vite preview",
     "generate": "node scripts/convert-geo.mjs && node scripts/generate-map.mjs",
     "check:seed": "node scripts/check-seed-refs.mjs",
     "test:e2e": "playwright test",
+    "test:perf": "playwright test tests/performance.spec.js --workers=1",
     "evidence": "playwright test --config=playwright.evidence.config.js"
   },
   "devDependencies": {

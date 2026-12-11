@@ -43,7 +43,7 @@ document.addEventListener('click',function(event){
   var read=event.target.closest('[data-scene-read]');
   if(read){var id=read.dataset.sceneRead;if(!step(id,'read',true))return;read.disabled=true;read.textContent='图文已确认阅读';var status=document.querySelector('[data-step-state="read"]');if(status)status.textContent='已完成';return}
   var choice=event.target.closest('[data-understanding]');
-  if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected');x.setAttribute('aria-checked','false')});choice.classList.add('selected');choice.setAttribute('aria-checked','true');return}
+  if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected');x.setAttribute('aria-checked','false');x.tabIndex=x===choice?0:-1});choice.classList.add('selected');choice.setAttribute('aria-checked','true');return}
   var submit=event.target.closest('[data-understanding-submit]');
   if(submit){
     var picked=document.querySelector('#scene-interaction .option.selected'),status1=document.querySelector('[data-step-state="interaction"]');
@@ -57,6 +57,26 @@ document.addEventListener('click',function(event){
   }
   var fallback=event.target.closest('[data-scene-fallback]');
   if(fallback){var fallbackId=fallback.dataset.sceneFallback;if(!state.sceneSteps[fallbackId]||!state.sceneSteps[fallbackId].read){var completion=document.querySelector('[data-scene-completion]');if(completion)completion.textContent='请先确认已阅读图文卡，再使用文字稿替代。';return}if(!step(fallbackId,'fallback',true))return;fallback.disabled=true;fallback.textContent='已使用文字稿替代';var audioState=document.querySelector('[data-step-state="audio"]');if(audioState)audioState.textContent='声音：已使用文字稿替代';return}
+});
+
+/* 选项组键盘操作：方向键/Home/End 移动并选中，符合 radiogroup 的预期；
+   选中后派发 click，复用理解动作与路线任务已有的选择处理。 */
+document.addEventListener('keydown',function(event){
+  var option=event.target.closest('.journal-options [role="radio"]');
+  if(!option)return;
+  var group=option.closest('[role="radiogroup"]');
+  if(!group)return;
+  var options=Array.prototype.slice.call(group.querySelectorAll('[role="radio"]'));
+  var index=options.indexOf(option),next=-1;
+  if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(index+1)%options.length;
+  else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(index-1+options.length)%options.length;
+  else if(event.key==='Home')next=0;
+  else if(event.key==='End')next=options.length-1;
+  else return;
+  event.preventDefault();
+  options.forEach(function(x,i){x.tabIndex=i===next?0:-1});
+  options[next].focus();
+  options[next].click();
 });
 
 document.addEventListener('ended',function(event){

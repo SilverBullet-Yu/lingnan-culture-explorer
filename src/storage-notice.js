@@ -3,7 +3,7 @@
    包含进度、收藏、任务结果与笔记；清除浏览器数据或使用“我的探索”中的
    “清除全部本机数据”会删除这些记录且不可恢复。点击“知道了”后写入
    lingnan-notice-dismissed 标记，之后不再显示。
-   无依赖；重复引入不会叠加；样式由本文件注入，不改动 styles.css。 */
+   无依赖；重复引入不会叠加；样式由本文件注入，不改动 base.css。 */
 (function () {
   'use strict';
   if (window.__LINGNAN_STORAGE_NOTICE__) return; // 幂等：重复引入直接返回

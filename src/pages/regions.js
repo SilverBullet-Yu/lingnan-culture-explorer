@@ -1,12 +1,16 @@
-import { directoryPanel } from './directory.js';
+import { paperFooter } from './directory.js';
 /* 探索地区：地图选站与地区索引共用一个手记。 */
 import '../styles/regions-journal.css';
 import { state, esc, routes, scene } from '../store.js';
 import {architectureStops, regionHash} from '../route-links.js';
 
 const stations = {
-  'region-gz': { x:46.97, y:45.12, image:'architecture/chen-clan-entrance-hall/assembled.png', caption:'陈家祠正门厅 · 教学模型，非测绘复原', question:'进入广州后，沿建筑路线观察骑楼廊道和正门厅。' },
-  'region-cz': { x:83.84, y:41.93, image:'assets/sticker-6.jpg', caption:'潮汕工夫茶 · 项目原创示意' },
+  'region-gz': { x:46.97, y:45.12, image:'assets/regions/region-gz.webp', caption:'恩宁路骑楼街景 · Tombus20032000 摄 · CC BY-SA 4.0 · 缩放裁切', question:'进入广州后，沿建筑路线观察骑楼廊道和正门厅。' },
+  'region-cz': { x:83.84, y:41.93, image:'assets/regions/region-cz.webp', caption:'潮州下西平路老街坊 · 三猎 摄 · CC BY-SA 4.0 · 缩放裁切' },
+  'region-fs': { image:'assets/regions/region-fs.webp', caption:'佛山祖庙 · Yumeto 摄 · CC BY-SA 4.0 · 缩放裁切' },
+  'region-mz': { image:'assets/regions/region-mz.webp', caption:'兴宁围龙屋 · HKB08 摄 · CC BY-SA 4.0 · 缩放裁切' },
+  'region-hk': { image:'assets/regions/region-hk.webp', caption:'大坑舞火龙 · TheGarrulousMky 摄 · CC BY-SA 4.0 · 缩放裁切' },
+  'region-mo': { image:'assets/regions/region-mo.webp', caption:'议事亭前地 · LN9267 摄 · CC BY-SA 4.0 · 缩放裁切' },
 };
 const observations = {
   'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 内部演示，公开使用授权待核验', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
@@ -23,7 +27,8 @@ function entries(){
 function journal(region,index,total){
   const station=stations[region.id];
   const routeCount=region.open?routes().filter(route=>(route.scene_ids||[]).some(id=>scene(id)?.region_id===region.id)).length:0;
-  const picture=region.open&&station?.image
+  /* 六地都有 CC BY-SA 4.0 地区照片：开放与未开放地区统一显示封面，未开放仍只提供简介入口。 */
+  const picture=station?.image
     ? '<figure class="regions-photo"><img src="'+esc(station.image)+'" alt="'+esc(station.caption)+'"><figcaption>'+esc(station.caption)+'</figcaption></figure>'
     : '<div class="regions-placeholder" aria-hidden="true">'+esc(region.icon||region.name)+'</div>';
   return '<div class="regions-note-head"><b>'+String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'　·　'+esc(region.culture_name)+'</b><span>'+(region.open?'可进入学习':'仅可查看简介')+'</span></div>'
@@ -44,13 +49,13 @@ export function regions(){
     const {x,y}=stations[r.id];
     return '<button type="button" class="regions-pin" style="--x:'+x+'%;--y:'+y+'%" data-select-region="'+esc(r.id)+'" aria-controls="regions-journal" aria-pressed="'+(r===current)+'"><span>'+esc(r.name)+'</span></button>';
   }).join('');
-  return '<section class="regions-spread" aria-labelledby="regions-heading"><div class="regions-top"><a href="#home" class="regions-brand"><span aria-hidden="true">岭</span>岭南游纪 · 粤港澳文化地图</a>'
-    +'<div class="regions-tools"><a class="regions-paper-button" href="#home" aria-label="返回文化地图">← 返回文化地图</a><details class="regions-directory"><summary class="regions-paper-button"><span aria-hidden="true">▤</span> 目录</summary>'+directoryPanel('regions')+'</details></div></div>'
+  return '<section class="regions-spread" aria-labelledby="regions-heading">'
     +'<div class="regions-layout"><div class="regions-left"><h1 id="regions-heading">地区资料</h1><p class="regions-intro">从地图或地区索引选一站，再查看该地区的路线或简介。</p>'
     +'<div class="regions-map"><img src="assets/home-provincial-map.svg" alt="广东文化分区示意图"><div class="regions-compass" aria-hidden="true">北'+compass+'</div><div role="group" aria-label="地图选站">'+pins+'</div></div>'
     +'<div class="regions-ledger"><div class="regions-index-head"><b>地区索引</b><small>选择地区，查看右侧手记</small></div><div class="regions-tabs" role="group" aria-label="地区索引">'+tabs+'</div></div></div>'
     +'<article class="regions-folio" id="regions-journal" aria-label="地区手记" aria-live="polite">'+(current?journal(current,0,list.length):'<p>暂无地区资料。</p>')+'</article></div>'
-    +'<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><button class="directory-motion" type="button" data-regions-motion>减少动效</button><span>内部演示版 · 素材待授权</span></div></section>';
+    + paperFooter()
+    +'</section>';
 }
 
 export function showRegionObservation(id, entry, section, closeLabel='返回观察案例'){
@@ -72,22 +77,7 @@ export function bindRegions(section){
   if(!section)return;
   const list=entries();
   const panel=section.querySelector('#regions-journal');
-  const menu=section.querySelector('.regions-directory');
-  const summary=menu.querySelector('summary');
-  const motion=section.querySelector('[data-regions-motion]');
-  const globalMotion=document.getElementById('motion');
-  const syncMotion=()=>{
-    motion.textContent=globalMotion.textContent;
-    motion.setAttribute('aria-pressed',globalMotion.getAttribute('aria-pressed'));
-  };
-  syncMotion();
-  section.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&menu.open){menu.open=false;summary.focus();event.preventDefault();}
-  });
   section.addEventListener('click',event=>{
-    if(!menu.contains(event.target))menu.open=false;
-    if(event.target.closest('[data-regions-motion]')){globalMotion.click();syncMotion();return;}
-    if(event.target.closest('[aria-current="page"]')){menu.open=false;summary.focus();return;}
     const entry=event.target.closest('[data-observe]');
     if(entry){
       showRegionObservation(entry.dataset.observe,entry,section,'返回地区选站');

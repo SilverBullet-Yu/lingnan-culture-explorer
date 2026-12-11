@@ -78,6 +78,7 @@ function mobileScenePage(id){
   var rt=routeForScene(id);if(!rt)return missingPage('场景');
   var t=taskFor(id);
   var d=isDone(id);var steps=state.sceneSteps[id]||{};var note=state.notes[id];var en=phraseLang==='en';
+  var chosen=Number.isInteger(steps.understandingChoice)?steps.understandingChoice:-1;
   var idx=(rt.scene_ids||[]).indexOf(id);
   var prevS=idx>0?scene(rt.scene_ids[idx-1]):null;
 
@@ -86,11 +87,11 @@ function mobileScenePage(id){
 
   var langCard='<div class="language"><div class="phrase-head"><strong>'+esc(p.text)+'</strong><span class="phrase-tools"><button class="fav-chip'+(fav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" data-fav-off="☆ 收藏这句表达" data-fav-on="★ 已收藏这句表达" aria-pressed="'+fav(p.id)+'">'+(fav(p.id)?'★ 已收藏这句表达':'☆ 收藏这句表达')+'</button><button id="phrase-lang" aria-pressed="'+en+'">'+(en?'中文释义':'英文释义')+'</button></span></div><p class="reading"><b>读音：</b>'+esc(p.reading)+'</p><p class="reading-note">'+esc(p.reading_note)+'</p><p class="phrase-meaning">'+(en?'<b>Meaning (EN)：</b>'+esc(p.meaning_en):'<b>普通话释义：</b>'+esc(p.meaning_zh))+'</p><div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b>说话人</b>'+esc(p.speaker)+'</div><div class="fact"><b>使用对象</b>'+esc(p.audience)+'</div><div class="fact"><b>使用场合</b>'+esc(p.occasion)+'</div><div class="fact"><b>来源地区</b>'+esc(p.source_region)+'</div></div><p style="margin:10px 0 0"><small class="muted">状态：'+(p.review_status==='pending_review'?'待母语者复核':'已由母语者复核')+' · 音频'+(p.audio_url?'已提供（'+esc(p.audio_label||(p.audio_source==='synthetic'?'合成语音 · 非真人录音':p.audio_source==='spliced'?'真人单字发音拼接':'真人录音'))+'）':'待提供')+'</small></p>'+playerMarkup(p.audio_url,(p.audio_url?(p.audio_label||'合成语音 · 非真人录音')+' · ':'示范音频 · ')+p.text,p.audio_url?((p.audio_note?p.audio_note+' ':'')+'可切换 0.75× 慢速或重听，再录下自己的跟读做对比。'):(p.audio_note||'示范音频待提供，可先阅读读音与释义。'),false,'phrase')+readingsBlock(p)+'<div class="rec-practice" data-rec data-scene="'+esc(id)+'" data-phrase="'+esc(p.id)+'" role="group" aria-label="跟读练习"><div class="rec-head"><b>跟读练习</b><span class="rec-chip">仅保存在本机</span></div><p class="muted rec-hint">'+(p.audio_url?'先播放上方示范音频（可慢速），再录下自己的跟读；录音结束后可用「原声 → 我的跟读」连续对比。':'示范音频待提供，可先自己录一句跟读，回放练习。')+'</p><div class="rec-row"><button class="rec-btn" data-rec-act="toggle">● 开始录音</button><span class="rec-status" id="rec-status" role="status">未开始</span></div><div class="rec-result" id="rec-result" hidden><audio class="rec-playback" controls></audio><div class="rec-row" style="margin-top:8px"><button class="rec-mini" data-rec-act="rerecord">重录</button><button class="rec-mini" data-rec-act="save">保存到本机</button>'+(p.audio_url?'<button class="rec-mini" data-rec-act="compare">原声 → 我的跟读</button>':'')+'</div></div><p class="muted rec-legal">录音仅保存在本机浏览器（IndexedDB），不会上传，也不做任何评分。</p>'+phraseAssessBlock(p)+'</div></div>';
 
-  var interaction='<div class="card scene-interaction" id="scene-interaction"><span class="tag">场景理解动作</span><h2>'+esc(s.understanding_prompt||'看完图文，选出最符合现场线索的一项。')+'</h2>'+'<div role="radiogroup" aria-label="理解动作选项">'+(s.understanding_options||[]).map(function(o,i){return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" data-understanding="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button><span role="status" data-step-state="interaction">'+esc(understandingFeedback(s,steps))+'</span></div></div>';
+  var interaction='<div class="card scene-interaction" id="scene-interaction"><span class="tag">场景理解动作</span><h2>'+esc(s.understanding_prompt||'看完图文，选出最符合现场线索的一项。')+'</h2>'+'<div role="radiogroup" aria-label="理解动作选项">'+(s.understanding_options||[]).map(function(o,i){return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" tabindex="'+(i===(chosen>=0?chosen:0)?'0':'-1')+'" data-understanding="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button><span role="status" data-step-state="interaction">'+esc(understandingFeedback(s,steps))+'</span></div></div>';
   var sceneReady=d;
   var taskCard='';
   if(t){var res=state.results[t.id];var ok=res&&res.answer===t.answer;
-    taskCard='<div class="card" style="margin-top:16px" id="task-card"><span class="tag">文化任务 · '+TASK_TYPES[t.type]+'</span><h2 style="margin:8px 0 4px">理解检查</h2><p>'+esc(t.prompt)+'</p>'+'<div role="radiogroup" aria-label="任务答案选项">'+t.options.map(function(o,i){return '<button class="option" role="radio" aria-checked="false" data-a="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions" style="margin-top:12px"><button class="btn" id="task-submit" '+(!sceneReady?'disabled':'')+'>'+(res?'重新提交':'提交答案')+'</button>'+(sceneReady?'':'<span class="muted">提交本场景理解动作后开放</span>')+'</div><div id="task-result" class="result '+(res?(ok?'good':'bad'):'')+'" role="status" aria-live="polite"'+(res?'':' hidden')+'>'+taskResultHtml(t,res)+'</div></div>';
+    taskCard='<div class="card" style="margin-top:16px" id="task-card"><span class="tag">文化任务 · '+TASK_TYPES[t.type]+'</span><h2 style="margin:8px 0 4px">理解检查</h2><p>'+esc(t.prompt)+'</p>'+'<div role="radiogroup" aria-label="任务答案选项">'+t.options.map(function(o,i){return '<button class="option" role="radio" aria-checked="false" tabindex="'+(i===0?'0':'-1')+'" data-a="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+'<div class="actions" style="margin-top:12px"><button class="btn" id="task-submit" '+(!sceneReady?'disabled':'')+'>'+(res?'重新提交':'提交答案')+'</button>'+(sceneReady?'':'<span class="muted">提交本场景理解动作后开放</span>')+'</div><div id="task-result" class="result '+(res?(ok?'good':'bad'):'')+'" role="status" aria-live="polite"'+(res?'':' hidden')+'>'+taskResultHtml(t,res)+'</div></div>';
   }
   var prevLink=prevS?'<a class="btn secondary" href="#scene/'+esc(prevS.id)+'">← 上一站：'+esc(prevS.title)+'</a>':'';
   var nextLink=sceneNext(id,'btn secondary');
@@ -201,12 +202,13 @@ function desktopScenePage(id){
   +'</article>';
 
   /* 理解动作：选项、提交与反馈 */
+  var chosen=Number.isInteger(steps.understandingChoice)?steps.understandingChoice:-1;
   var interaction='<article id="scene-interaction" class="journal-understanding">'
     +'<div class="kicker">理解动作</div>'
     +'<h2 class="q">'+esc(s.understanding_prompt||'看完图文，选出最符合现场线索的一项。')+'</h2>'
     +'<div role="radiogroup" aria-label="理解动作选项" class="journal-options">'
     +(s.understanding_options||[]).map(function(o,i){
-      return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" data-understanding="'+i+'">'+esc(o)+'</button>';
+      return '<button type="button" class="option'+(steps.understandingChoice===i?' selected':'')+'" role="radio" aria-checked="'+(steps.understandingChoice===i)+'" tabindex="'+(i===(chosen>=0?chosen:0)?'0':'-1')+'" data-understanding="'+i+'">'+esc(o)+'</button>';
     }).join('')
     +'</div>'
     +'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button>'
@@ -221,7 +223,7 @@ function desktopScenePage(id){
       +'<div class="kicker">路线任务 <i></i> '+taskIndex+' / '+routeTasks.length+'</div>'
       +'<h2 class="q">'+esc(t.prompt)+'</h2>'
       +'<div role="radiogroup" aria-label="任务答案选项" class="journal-options">'
-      +t.options.map(function(o,i){return '<button type="button" class="option" role="radio" aria-checked="false" data-a="'+i+'">'+esc(o)+'</button>'}).join('')
+      +t.options.map(function(o,i){return '<button type="button" class="option" role="radio" aria-checked="false" tabindex="'+(i===0?'0':'-1')+'" data-a="'+i+'">'+esc(o)+'</button>'}).join('')
       +'</div>'
       +'<div class="actions"><button class="btn" id="task-submit"'+(!done?' disabled':'')+'>'+(res?'重新提交':'提交路线任务')+'</button>'
       +(done?'':'<span class="muted">提交本场景理解动作后开放</span>')+'</div>'

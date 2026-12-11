@@ -4,19 +4,18 @@
       的差异只体现在 descriptor 内容，骨架与分类口径完全一致。
    —— descriptor 契约见规范第 4 节；模板不感知站点类型。 */
 import '../styles/route-paper.css';
-import { paperNavigation } from './directory.js';
+import { paperTop, paperFooter } from './directory.js';
 import { esc, fmtDate } from '../store.js';
 
 /* 顶栏 + 报头 + 正文 + 页脚：路线页与地区页唯一的外壳入口 */
 function paperShell({ backHash, backLabel, kicker, title, proposition, body }) {
   return '<section class="regions-spread gz-paper">'
-    + paperNavigation('route', backHash, backLabel)
+    + paperTop(backHash, backLabel)
     + '<div class="gz-mast"><div><p class="regions-kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1></div>'
     + '<p>' + proposition + '</p></div>'
     + body
-    + '<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span>'
-    + '<button class="directory-motion" type="button" data-regions-motion>减少动效</button>'
-    + '<span>内部演示版 · 素材待授权</span></div></section>';
+    + paperFooter()
+    + '</section>';
 }
 
 /* 站点卡 / 路线分类卡：同一张 gz-tile，kicker 统一为「序号 ／ 类型 ／ 状态」 */

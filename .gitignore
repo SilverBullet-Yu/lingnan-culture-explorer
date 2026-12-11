@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Playwright 隔离构建产物（E2E 专用，不参与正式分发）
+.e2e-dist/
 *.log
 .DS_Store
 Thumbs.db

@@ -73,11 +73,16 @@ function isLearning(id){
 }
 export async function clearAll(){
   if(!confirm('确定清除全部本机学习数据吗？将删除：学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音、美食合成猜菜的成绩与图鉴、墩头蓝工坊的作品，以及首次使用提示条的关闭标记。界面设置（释义语言、动效开关）会保留。删除后不可恢复，确定继续吗？'))return;
-  try{await clearAllTakes()}catch(e){/* IndexedDB 不可用时仍继续清理 localStorage */}
-  ['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-notice-dismissed','lingnan-trace','lingnan-food-quiz-highscore','lingnan-food-quiz-unlocked'].forEach(function(k){localStorage.removeItem(k)});
-  clearObservations();
-  /* 工坊作品在后端会话里：清成本机数据后单独重置，失败要明确告知，不能静默跳过。 */
-  if(!await resetWorkshopCloth())alert('本机学习记录已清除；墩头蓝工坊的作品未能清除（后端未运行或请求失败），请启动 npm run backend 后重试。');
+  var failures=[], localCleared=true;
+  /* 录音库失败不能静默：明确记录失败项，避免用户误以为录音也已清除。 */
+  try{await clearAllTakes()}catch(e){failures.push('跟读录音未能清除（浏览器录音库不可用，请检查存储权限）')}
+  try{
+    ['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-notice-dismissed','lingnan-trace','lingnan-food-quiz-highscore','lingnan-food-quiz-unlocked'].forEach(function(k){localStorage.removeItem(k)});
+    clearObservations();
+  }catch(e){localCleared=false;failures.push('本机学习记录未能清除（浏览器存储不可用，请检查存储权限）')}
+  /* 工坊作品在后端会话里：清成本机数据后单独重置，失败同样进入失败清单。 */
+  if(!await resetWorkshopCloth())failures.push('墩头蓝工坊的作品未能清除（请启动 npm run backend 后重试）');
+  if(failures.length)alert('清除未全部完成：'+failures.join('；')+'。'+(localCleared?'其余本机记录已清除。':'')+'请在「我的探索」再次点击「清除全部本机数据」重试。');
   location.reload();
 }
 function journalMe(list,learnIds,doneIds,h5=false){

@@ -57,25 +57,30 @@ function diff(a, b) {
   return out.sort();
 }
 
-/* 收集活代码文件（种子 JSON + src 代码 + 入口 HTML），用于「退役件是否还有加载路径引用」核查 */
+/* 收集活代码文件（入口 HTML、种子 JSON、主站 src、工坊与建筑嵌入页），用于「退役件是否还有加载路径引用」核查 */
 function collectLiveCodeFiles() {
   var files = [];
-  [join(publicDir, 'assets', 'seed-data.json'), join(root, 'index.html'),
+  [join(root, 'index.html'), join(root, 'food-quiz.html'),
+    join(publicDir, 'assets', 'seed-data.json'),
+    join(publicDir, 'learning', 'index.html'),
     join(publicDir, 'yingge', 'index.html')].forEach(function (f) {
     if (existsSync(f)) files.push(f);
   });
-  (function walk(d) {
+  function walk(d) {
     if (!existsSync(d)) return;
     readdirSync(d, { withFileTypes: true }).forEach(function (entry) {
       var full = join(d, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (/\.(js|mjs|css|html)$/i.test(entry.name)) files.push(full);
+      else if (/\.(js|mjs|css|html|json)$/i.test(entry.name)) files.push(full);
     });
-  })(join(root, 'src'));
+  }
+  /* 主站源码、工坊子应用、广州建筑嵌入页都可能引用 public/assets/ 下的素材 */
+  [join(root, 'src'), join(publicDir, 'workshop'), join(publicDir, 'architecture')].forEach(walk);
   return files;
 }
 
 var LIVE_CODE_FILES = collectLiveCodeFiles();
+console.log('[verify] 活代码扫描 ' + LIVE_CODE_FILES.length + ' 件（根入口、种子、src、工坊与建筑嵌入页）');
 
 /* 查某素材的活引用：strong = 「assets/<文件名>」加载路径（硬失败）；weak = 仅出现文件名（标签映射等，仅报告） */
 function scanLiveReferences(relFile) {
@@ -177,7 +182,12 @@ check(mismatched.length === 0, '产物中保留件与源文件逐字节一致', 
 
 var required = [
   'assets/gz-arcade.png',
-  'assets/cz-paifang.webp',
+  'assets/regions/region-gz.webp',
+  'assets/regions/region-cz.webp',
+  'assets/regions/region-fs.webp',
+  'assets/regions/region-mz.webp',
+  'assets/regions/region-hk.webp',
+  'assets/regions/region-mo.webp',
   'assets/opera.svg', 'assets/qilin.svg', 'assets/yulan.svg',
   'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/favicon.svg', 'assets/seed-data.json',

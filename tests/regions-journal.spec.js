@@ -37,23 +37,27 @@ test('地图与地区索引联动，只展开一份手记并进入开放地区',
 test('手机地区索引保留简介和原有导航，无横向滚动', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?map=svg#regions');
-  const directory = page.locator('.regions-directory');
-  await directory.locator('summary').press('Enter');
-  await expect(directory.getByRole('navigation', {name: '手记目录'}).getByRole('link')).toHaveCount(5);
+  const trigger = page.locator('#lh-menu-btn');
+  await trigger.click();
+  const menu = page.locator('#lh-menu');
+  await expect(menu.getByRole('navigation', {name: '手记目录'}).getByRole('link')).toHaveCount(5);
   await page.keyboard.press('Escape');
-  await expect(directory).not.toHaveAttribute('open', '');
-  await expect(directory.locator('summary')).toBeFocused();
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   for(const name of ['佛山','梅州','香港','澳门']) {
     await index(page).getByRole('button', {name: new RegExp(name)}).click();
     await expect(note(page).getByText('仅可查看简介', {exact:true})).toBeVisible();
-    await expect(note(page).getByRole('img')).toHaveCount(0);
+    const photo = note(page).getByRole('img');
+    await expect(photo).toHaveCount(1);
+    await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(note(page).locator('figcaption')).toContainText('CC BY-SA 4.0');
     await expect(note(page).getByRole('link', {name: /查看简介/})).toBeVisible();
   }
   await note(page).getByRole('link', {name: /查看简介/}).click();
   await expect(page).toHaveURL(new RegExp('#region/region-mo$'));
   await expect(page.getByRole('heading', {name:'澳门的学习内容暂未开放'})).toBeVisible();
   await page.goBack();
-  await page.locator('.regions-tools').getByRole('link', {name:/返回文化地图/}).click();
+  await page.locator('#lh-back-map').click();
   await expect(page.locator('.immersive-home')).toBeVisible();
 });

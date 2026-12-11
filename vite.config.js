@@ -3,9 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { PUBLIC_BUILD_EXCLUDE, createPublicCopyFilterPlugin } from './scripts/build-public-filter.mjs';
 
 // base 用相对路径：构建产物可放在任意子路径或直接静态托管
+// E2E 通过环境变量改用独立端口与独立产物目录，避免测试复用开发服务或改写正式 dist/。
+const apiPort = process.env.LINGNAN_API_PORT || '3001';
+const buildOutDir = process.env.LINGNAN_BUILD_OUT || 'dist';
 const apiProxy = {
   '/api': {
-    target: 'http://127.0.0.1:3001',
+    target: 'http://127.0.0.1:' + apiPort,
     changeOrigin: true,
   },
 };
@@ -35,6 +38,7 @@ export default defineConfig({
     { name: 'lingnan:legacy-yingge-entry', configureServer: legacyYinggeEntry, configurePreviewServer: legacyYinggeEntry },
   ],
   build: {
+    outDir: buildOutDir,
     target: 'es2020',
     rollupOptions: {
       input: {

@@ -1,10 +1,12 @@
 import '../styles/hud.css';
 import { state, isDone, routes, scene, routeForScene, taskFor, nextReadyTask, esc } from '../store.js';
 import { architectureStops, architectureCompareHash, architectureRouteHash, architectureRouteId, architectureTitle, buildingHash, guangzhouRegionId, observationId } from '../route-links.js';
+import { directoryPanel } from './directory.js';
 
 let mounted = false;
 let drawerOpen = false;
 let drawerTrigger = null;
+let menuOpen = false;
 
 function allTrackableStops() {
   const list = [];
@@ -62,15 +64,17 @@ function ensureMount() {
   wrap.id = 'lingnan-hud-root';
   wrap.innerHTML =
     '<div class="lingnan-hud" role="navigation" aria-label="常驻探索栏">'
-    + '<div class="lh-left"><a class="lh-btn" id="lh-back-map" href="#home" hidden>← 文化地图</a><a class="lh-brand" href="#home" aria-label="岭南游纪 · 文化地图"><span class="lh-stamp" aria-hidden="true">岭</span><span>岭南游纪</span></a></div>'
+    + '<div class="lh-left"><a class="lh-btn" id="lh-back-map" href="#home" hidden>← 文化地图</a><a class="lh-brand" href="#home" aria-label="岭南游纪 · 文化地图"><span class="lh-stamp" aria-hidden="true">岭</span><span>岭南游纪</span></a>'
+    + '<div class="lh-menu-wrap" id="lh-menu-wrap"><button type="button" class="lh-btn" id="lh-menu-btn" aria-expanded="false" aria-controls="lh-menu">目录</button><div class="lh-menu" id="lh-menu" hidden>' + directoryPanel('') + '</div></div>'
+    + '<span id="atlas3d-where" class="atlas3d-where"><i></i><b>当前镜头</b></span></div>'
     + '<div class="lh-progress" id="lh-progress" aria-live="polite"></div>'
-    + '<button type="button" class="lh-profile" id="lh-profile-btn" aria-expanded="false" aria-controls="lh-drawer"><span>个人中心</span><span class="lh-count" id="lh-profile-count">0/0</span></button>'
+    + '<div class="lh-right"><button type="button" class="lh-btn lh-motion" id="motion" data-motion-toggle aria-pressed="false">减少动效</button><button type="button" class="lh-profile" id="lh-profile-btn" aria-expanded="false" aria-controls="lh-drawer"><span>个人中心</span><span class="lh-count" id="lh-profile-count">0/0</span></button></div>'
     + '</div>'
     + '<div class="lh-backdrop" id="lh-backdrop"></div>'
     + '<aside class="lh-drawer" id="lh-drawer" role="dialog" aria-modal="true" aria-label="个人中心" inert>'
     + '<div class="lh-dhead"><div><h2>个人中心</h2></div><button type="button" class="lh-btn" id="lh-drawer-close" style="height:34px;padding:0 12px">关闭</button></div>'
     + '<div class="lh-dbody" id="lh-dbody"></div>'
-    + '<div class="lh-dfoot"><span>学习记录仅存本机浏览器</span><a href="#me" id="lh-full-me" style="color:#2e4d3d;font-weight:700">完整记录与导出 →</a></div>'
+    + '<div class="lh-dfoot"><span>学习记录仅存本机浏览器</span><span class="lh-dfoot-actions"><button type="button" class="lh-btn lh-motion" data-motion-toggle aria-pressed="false">减少动效</button><a href="#me" id="lh-full-me" style="color:#2e4d3d;font-weight:700">完整记录与导出 →</a></span></div>'
     + '</aside>';
   document.body.appendChild(wrap);
 
@@ -78,12 +82,26 @@ function ensureMount() {
   document.getElementById('lh-drawer-close').onclick = () => setDrawer(false);
   document.getElementById('lh-backdrop').onclick = () => setDrawer(false);
   document.getElementById('lh-full-me').onclick = e => setDrawer(false, e.currentTarget.hash === location.hash);
+  document.getElementById('lh-menu-btn').onclick = () => setMenu(!menuOpen);
+  document.getElementById('lh-menu').querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false, false)));
+  document.addEventListener('click', e => {
+    if (menuOpen && !document.getElementById('lh-menu-wrap').contains(e.target)) setMenu(false, false);
+  });
   document.addEventListener('keydown', e => {
-    if (!drawerOpen) return;
     if (e.key === 'Escape') {
-      e.preventDefault();
-      setDrawer(false);
-    } else if (e.key === 'Tab') {
+      if (menuOpen) {
+        e.preventDefault();
+        setMenu(false);
+        return;
+      }
+      if (drawerOpen) {
+        e.preventDefault();
+        setDrawer(false);
+        return;
+      }
+    }
+    if (!drawerOpen) return;
+    if (e.key === 'Tab') {
       const items = wrap.querySelectorAll('.lh-drawer button:not([disabled]), .lh-drawer a[href]');
       const first = items[0];
       const last = items[items.length - 1];
@@ -103,6 +121,7 @@ function setDrawer(open, restoreFocus = true) {
   const backdrop = document.getElementById('lh-backdrop');
   const btn = document.getElementById('lh-profile-btn');
   if (!drawer || !backdrop || !btn) return;
+  if (drawerOpen && menuOpen) setMenu(false, false);
   drawer.classList.toggle('open', drawerOpen);
   backdrop.classList.toggle('open', drawerOpen);
   btn.setAttribute('aria-expanded', String(drawerOpen));
@@ -114,6 +133,22 @@ function setDrawer(open, restoreFocus = true) {
   } else {
     if (restoreFocus) (drawerTrigger?.isConnected ? drawerTrigger : btn).focus({ preventScroll: true });
     drawerTrigger = null;
+  }
+}
+
+/* 手记目录是常驻导航的唯一入口：只做展开/收起，不做模态焦点陷阱 */
+function setMenu(open, restoreFocus = true) {
+  if (open === menuOpen) return;
+  const panel = document.getElementById('lh-menu');
+  const btn = document.getElementById('lh-menu-btn');
+  if (!panel || !btn) return;
+  menuOpen = open;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) {
+    if (drawerOpen) setDrawer(false, false);
+  } else if (restoreFocus) {
+    btn.focus({ preventScroll: true });
   }
 }
 
@@ -157,6 +192,7 @@ function renderDrawer() {
 
 export function syncHud(routeName, param) {
   ensureMount();
+  if (menuOpen) setMenu(false, false);
   const backBtn = document.getElementById('lh-back-map');
   const progBox = document.getElementById('lh-progress');
   const countEl = document.getElementById('lh-profile-count');

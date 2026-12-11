@@ -1,11 +1,13 @@
-/* 桌面及窄屏目录采用首页纸本弹层；各页只负责锚定到自己的触发按钮。 */
-#app nav.handbook-menu{display:block;box-sizing:border-box;z-index:12;width:208px;min-width:0;max-width:calc(100vw - 32px);max-height:70svh;overflow:auto;margin:0;padding:15px 18px 10px;background:#fffaf0;color:#405149;border:1px solid #afbba5;border-radius:3px;box-shadow:0 9px 26px #1f352324;font:400 14px/21px var(--font-body);letter-spacing:normal;text-align:left}
-#app nav.handbook-menu[hidden]{display:none}
-#app .handbook-menu>strong{display:block;padding:1px 6px 12px;color:#8e4737;font:600 12px/1.2 var(--font-body);letter-spacing:.18em}
-#app .handbook-menu>a{box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;min-height:0;margin:0;padding:7px 6px;border:0;border-top:1px solid #dedace;border-radius:8px;color:#405149;background:none;font:inherit;letter-spacing:0;text-decoration:none}
-#app .handbook-menu>a:hover,#app .handbook-menu>a:focus-visible{background:#f1f1e5}
-#app .handbook-menu>a[aria-current=page]{color:#285441;background:#edf3ed;font-weight:750}
-#app .handbook-menu>a[aria-current=page]::after{content:'';position:absolute;left:6px;right:6px;bottom:2px;height:2px;border-radius:2px;background:#285e4d}
-#app .handbook-menu small{display:block;color:#566858;font-size:12px;line-height:17.5px}
-#app .directory-motion{background:transparent;border:0;padding:3px 6px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:700px){#app nav.handbook-menu{width:237px}}
+/* 手记目录：常驻 HUD 的唯一五项分区入口，使用纸本弹层。 */
+nav.handbook-menu{display:block;box-sizing:border-box;z-index:12;width:208px;min-width:0;max-width:calc(100vw - 32px);max-height:70svh;overflow:auto;margin:0;padding:15px 18px 10px;background:#fffaf0;color:#405149;border:1px solid #afbba5;border-radius:3px;box-shadow:0 9px 26px #1f352324;font:400 14px/21px var(--font-body);letter-spacing:normal;text-align:left}
+nav.handbook-menu[hidden]{display:none}
+.handbook-menu>strong{display:block;padding:1px 6px 12px;color:#8e4737;font:600 12px/1.2 var(--font-body);letter-spacing:.18em}
+.handbook-menu>a{box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;min-height:0;margin:0;padding:7px 6px;border:0;border-top:1px solid #dedace;border-radius:8px;color:#405149;background:none;font:inherit;letter-spacing:0;text-decoration:none}
+.handbook-menu>a:hover,.handbook-menu>a:focus-visible{background:#f1f1e5}
+.handbook-menu>a[aria-current=page]{color:#285441;background:#edf3ed;font-weight:750}
+/* 旧页头已移除，清除全局 nav a::after 的下划线与目录当前项样式互串 */
+.handbook-menu>a::after{content:none}
+.handbook-menu>a[aria-current=page]::after{content:'';position:absolute;left:6px;right:6px;bottom:2px;height:2px;border-radius:2px;background:#285e4d}
+.handbook-menu small{display:block;color:#566858;font-size:12px;line-height:17.5px}
+.directory-motion{background:transparent;border:0;padding:3px 6px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+@media(max-width:700px){nav.handbook-menu{width:237px}}

@@ -8,11 +8,11 @@ import { readWorkshopCloth, describeWorkshopCloth } from '../workshop-api.js';
 /* 美食合成猜菜记录：只读 quiz 自己的本机键，不进主站 state。 */
 function quizCard(record){
   const text=record.hasAny?'最佳成绩 '+record.high+' 分 · 已解锁 '+record.unlocked+' / '+record.total+' 道':'还没有猜菜记录。';
-  return '<div class="field-blank"><span>岭南饮食　/　互动学习</span><h3>美食合成猜菜</h3><p>'+text+'</p><a class="regions-entry" href="#food-quiz">'+(record.hasAny?'再玩一局':'开始猜菜')+'　→</a></div>';
+  return '<div class="field-blank"><span>广府 / 潮汕 / 客家　/　互动学习</span><h3>美食合成猜菜</h3><p>'+text+'</p><a class="regions-entry" href="#food-quiz">'+(record.hasAny?'再玩一局':'开始猜菜')+'　→</a></div>';
 }
 /* 工坊作品在后端会话里：先渲染占位，渲染后由 syncWorkshopRecord 异步填充。 */
 function workshopCard(){
-  return '<div class="field-blank" id="workshop-record"><span>河源和平　/　互动学习</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊　→</a></div>';
+  return '<div class="field-blank" id="workshop-record"><span>客家文化 · 河源和平　/　互动学习</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊　→</a></div>';
 }
 export function syncWorkshopRecord(root){
   const box=root&&root.querySelector('#workshop-record');

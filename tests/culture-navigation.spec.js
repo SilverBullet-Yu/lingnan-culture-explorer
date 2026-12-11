@@ -58,8 +58,11 @@ test('广府饮食无正式场景，筛选后仍保留地区卡', async ({ page 
   await food.click();
   await expect(food).toHaveAttribute('aria-pressed', 'true');
   await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(0);
-  await expect(overview.locator('.culture-empty')).toContainText('这个主题暂无学习场景');
+  await expect(overview.locator('.culture-empty')).toContainText('该主题暂无图文学习场景');
   await expect(overview.locator('.region-card')).toHaveCount(2);
+  /* 广府饮食主题接入猜菜，但不冒充图文场景 */
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toBeVisible();
+  await expect(overview.locator('[data-interaction="food-quiz"] a')).toHaveAttribute('href', '#food-quiz');
 });
 
 test('潮汕主题筛选更新真实场景列表并保留地区卡', async ({ page }) => {
@@ -70,11 +73,36 @@ test('潮汕主题筛选更新真实场景列表并保留地区卡', async ({ pa
   const scenes = overview.locator('a[href^="#scene/"]');
   await food.click();
   await expect(scenes).toHaveCount(0);
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toBeVisible();
   await folk.click();
   await expect(folk).toHaveAttribute('aria-pressed', 'true');
   await expect(scenes).toHaveCount(3);
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toHaveCount(0);
   for (const suffix of ['role', 'team', 'legacy']) {
     await expect(overview.locator('a[href="#scene/scene-cz-yingge-' + suffix + '"]')).toBeVisible();
   }
+  await expect(overview.locator('.region-card')).toHaveCount(1);
+});
+
+test('客家文化圈按饮食与非遗主题进入互动模块', async ({ page }) => {
+  await page.goto('/?map=svg#culture/kejia');
+  const overview = page.locator('.culture-overview');
+  /* 全部主题：猜菜与工坊同时出现在互动学习区块 */
+  await expect(overview.getByRole('heading', { name: '互动学习', exact: true })).toBeVisible();
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toBeVisible();
+  await expect(overview.locator('[data-interaction="workshop"]')).toBeVisible();
+  await expect(overview.locator('.culture-empty')).toContainText('客家文化暂无图文学习场景');
+  /* 地方饮食只保留猜菜 */
+  await overview.getByRole('button', { name: '地方饮食', exact: true }).click();
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toBeVisible();
+  await expect(overview.locator('[data-interaction="workshop"]')).toHaveCount(0);
+  /* 非遗技艺只保留工坊 */
+  await overview.getByRole('button', { name: '非遗技艺', exact: true }).click();
+  await expect(overview.locator('[data-interaction="workshop"]')).toBeVisible();
+  await expect(overview.locator('[data-interaction="workshop"] a')).toHaveAttribute('href', '#workshop');
+  await expect(overview.locator('[data-interaction="food-quiz"]')).toHaveCount(0);
+  /* 客家暂无图文场景，空态与地区卡保留 */
+  await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(0);
+  await expect(overview.locator('.culture-empty')).toContainText('该主题暂无图文学习场景');
   await expect(overview.locator('.region-card')).toHaveCount(1);
 });

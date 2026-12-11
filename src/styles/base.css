@@ -1,0 +1,771 @@
+/* 全局基础样式：由 styles.css、map.css、photo.css、atlas3d.css、editorial.css、refine.css
+   按原导入顺序合并（2026-12-11）。同一选择器同一属性只保留最终生效值，
+   被后续层覆盖的声明已删除；@media 等条件规则原样保留。不要在此之上再叠加覆盖层。 */
+/* ===== 合并自 styles.css ===== */
+:root{--panel:#ffffff;--leaf:#245b4d;--indigo:#3b423c;--gold:#245b4d;--sand:#eceee9;--focus:#245b4d;--panel-tint:rgba(36,91,77,.05);--mint:#245b4d;--blue:#fbfcfa;--yellow:#245b4d;--shadow-float:none;--font-display:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--font-body:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--ease-out-soft:cubic-bezier(.2,.6,.2,1);--ease:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:.24s;--dur-page:.4s}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.92 var(--font-body);font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
+.brand{font-weight:800}
+.brand b{display:inline-grid;place-items:center;background:var(--accent);font-weight:700;margin-right:8px}
+nav{display:flex;font-weight:300}
+header button{border:1px solid var(--line);border-radius:2px}
+main{max-width:960px;margin:auto}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center;min-height:420px}
+.hero h1{font-size:clamp(2.625rem,6vw,4.5rem);line-height:1.08;font-weight:300;letter-spacing:.06em;margin:14px 0}
+.hero em{font-style:normal;color:var(--accent-deep)}
+.hero p{max-width:560px;color:var(--muted);font-size:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;border:0;background:var(--accent);color:var(--on-accent);letter-spacing:.04em}
+.btn.secondary{color:var(--ink);border:1px solid var(--line-strong)}
+.sun{position:absolute;right:12%;top:12%;width:118px;height:118px;border-radius:50%;background:#f0e6c8;box-shadow:none}
+.head{display:flex;justify-content:space-between;align-items:end}
+.head h2{margin:0;font-size:1.75rem}
+.muted,.head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line)}
+.card h3{font-size:1.25rem;letter-spacing:.06em}
+.card p{margin:0;color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.region{height:120px;border-radius:2px;display:grid;place-items:center;font-size:40px;margin-bottom:14px}
+.gz{background:#e6efe8}
+.fs{background:#eef2ee}
+.banner{margin:27px 0;background:var(--ink);padding:22px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.banner p{margin:4px 0;font-size:14px}
+.banner .btn{background:var(--accent);color:var(--on-accent)}
+.map{height:275px;border-radius:2px;background:#eef2ee;border:1px solid #eceee9;position:relative;overflow:hidden}
+.map:before{content:"";position:absolute;inset:32px;border:2px solid #b9c0b8;border-radius:2px;transform:rotate(-8deg)}
+.map small{position:absolute;left:18px;top:14px;color:#3b423c}
+.dot{position:absolute;width:18px;height:18px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(36,91,77,.12)}
+.dot span{position:absolute;top:22px;left:-10px;white-space:nowrap;font-size:12px}
+.crumb{color:var(--muted);margin-bottom:20px}
+.scene-cover{display:flex;align-items:end;background:linear-gradient(145deg,#e6efe8,#f4f7f4);position:relative;overflow:hidden}
+.scene-cover.has-image{background:#26221d;color:#f8f2e6}
+.scene-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.scene-cover.has-image:before{content:"";position:absolute;inset:0;z-index:0}
+.scene-cover-body{position:relative;z-index:1;width:100%}
+.scene-cover.has-image .tag{background:#ffffffeb;color:#3d3328}
+.scene-cover.has-image h1{color:#f8f3e9;text-shadow:0 2px 18px #00000066}
+.scene-cover-caption{display:inline-block;margin:8px 0 0;padding:3px 9px;border-radius:2px;font-size:12px;color:#f1e7d6}
+.scene-cover-caption a{text-decoration:underline;text-underline-offset:2px}
+.scene-cover h1{line-height:1.15;margin:8px 0}
+.columns{display:grid;grid-template-columns:1.35fr .65fr}
+.facts{display:grid;grid-template-columns:repeat(3,1fr)}
+.fact{background:var(--plate-bg);font-size:.75rem}
+.fact b{display:block}
+.player-row{display:flex;align-items:center;gap:11px}
+.play{border-radius:50%;border:0;background:var(--accent);color:var(--on-accent)}
+.bar{flex:1;overflow:hidden}
+.bar i{display:block;height:100%;width:0}
+.option{width:100%;margin:7px 0;text-align:left;border:1px solid var(--line-strong);background:var(--card)}
+.option.selected{border-color:var(--accent);background:#fbfcfa}
+.result{margin-top:10px;padding:10px;background:var(--plate-bg)}
+.step{width:28px;height:28px;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:400}
+.empty{text-align:center;border:1px dashed var(--line-strong);color:var(--muted)}
+footer{color:var(--muted);display:flex;justify-content:space-between;gap:15px}
+.reduced-motion *{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+
+/* 地市文化入口卡片统一规格（4 处入口共用，2026-12-07）：
+   首页地点手记 .n-note img ／ 地区资料手记 .regions-photo img ／
+   文化圈「相关地区」.region-card 封面与占位 ／ 地区页封面 .gz-region-photo img。
+   比例与 contain 例外依据 DESIGN.md §1「封面裁切比 2.03:1；观察弹层改为 contain，不裁掉证据」：
+   封面一律 cover，contain 只保留给 .regions-observation 观察弹层。 */
+:root{--region-entry-ratio:2.03/1;--region-entry-fit:cover;--region-entry-radius:0;--region-entry-line:#a8b39c;--region-entry-caption:12px}
+
+/* 显式动效总闸：与 prefers-reduced-motion 等价，供设置 data-motion="off" 的场景使用 */
+html[data-motion="off"] *{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;animation-iteration-count:1!important;transition:none!important}
+@media(max-width:800px){nav{display:none}.hero,.columns{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.banner{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){main{padding:35px 16px 60px}.grid{grid-template-columns:1fr}.hero h1{font-size:46px}.facts{grid-template-columns:1fr 1fr}footer{flex-direction:column}}
+.fav-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);padding:4px 11px;font-size:.75rem;color:var(--muted)}
+.fav-chip:hover{color:var(--ink)}
+.fav-chip.on{background:var(--plate-bg);border-color:var(--accent);color:var(--accent-deep)}
+.phrase-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.phrase-tools{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.phrase-tools button{border:1px solid var(--line);background:var(--card);padding:4px 11px;font-size:.75rem;color:var(--muted)}
+.phrase-tools button:hover{color:var(--ink)}
+.phrase-tools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.reading{margin:10px 0 0;font-size:14px}
+.reading-note{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.phrase-meaning{margin:10px 0 0;font-size:15px}
+.note-area{width:100%;min-height:92px;margin:9px 0;padding:10px 12px;border-radius:2px;font:inherit;font-size:14px;color:var(--ink);resize:vertical}
+.note-area:focus{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #1d1e20,inset 0 0 0 4px #e6ff02}
+.result.good{background:var(--plate-bg)}
+.result.bad{background:#fbf0ee}
+.result.warn{background:#fdf3e3}
+.result b{margin-right:6px}
+.record{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:.875rem}
+.record:first-of-type{border-top:0}
+.record .info{min-width:0;flex:1}
+.record .info b{display:block;font-size:14px}
+.record .info p{margin:3px 0 0}
+.record .info .muted,.record .info span.muted{font-size:12px}
+.record-actions{flex:none;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.mini-btn,a.mini-btn{display:inline-block;border:1px solid var(--line);background:var(--card);padding:5px 11px;font-size:.75rem;color:var(--muted)}
+.mini-btn:hover{color:var(--ink);border-color:var(--accent)}
+.grid.cols2{grid-template-columns:1fr 1fr}
+.grid.cols4{grid-template-columns:repeat(4,1fr)}
+
+@media(max-width:800px){.grid.cols2,.grid.cols4{grid-template-columns:1fr 1fr}}
+
+@media(max-width:520px){.grid.cols2,.grid.cols4{grid-template-columns:1fr}}
+
+@media(max-width:520px){.scene-cover{min-height:220px;padding:18px}.scene-cover h1{font-size:29px}.scene-cover-caption{font-size:11px}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* v0.3：多路线、首屏样本、主题索引、答疑、读音对照与记录中心 */
+.route-card{display:block;text-decoration:none}
+.region-card{position:relative}
+
+/* 定位与内边距在此；top/left/背景/字号由后面的同名规则统一承接（2026-12-07 清理 4 个被覆盖的死值） */
+.region-status{position:absolute;z-index:1;padding:3px 9px;border-radius:2px;color:#fff}
+.region-locked{opacity:1;filter:none}
+
+/* 2026-12-07 删除：原「.region-locked{background:var(--plate-bg)}」被后续层的 rgba(238,242,238,.9) 覆盖；
+   原「.region-locked .region-cover-image{filter:grayscale(.5)}」在 locked 状态下无 <img> 可匹配（见 region-card.js），整条为死规则。 */
+.scene-cover-fav{position:absolute;top:16px;right:16px;z-index:2;box-shadow:none}
+.content-status{margin:8px 0}
+.readings{margin-top:14px}
+.readings .head{margin:0 0 10px}
+.readings h3{margin:0;font-size:18px}
+.reading-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reading-item{padding:10px;border-radius:2px;background:var(--plate-bg);font-size:.75rem}
+.reading-item b{display:block;color:var(--muted);font-size:11px}
+.reading-item .reading-text{display:block;font-size:18px;margin:2px 0}
+.reading-item small{display:block;color:#5b615c}
+.reading-item p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.reading-item a{text-decoration:underline;text-underline-offset:2px}
+.qa-row{display:flex;gap:8px;margin-top:10px}
+.qa-row input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line-strong);border-radius:2px;font:inherit;color:var(--ink)}
+.qa-row input:focus{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #1d1e20,inset 0 0 0 4px #e6ff02}
+.qa-suggest{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qa-suggest-btn{border:1px dashed var(--line-strong);background:var(--card);padding:6px 11px;font-size:.75rem;color:var(--muted);text-align:left}
+.qa-suggest-btn:hover{color:var(--ink);border-color:var(--accent)}
+.qa-result{margin-top:12px;padding:12px;background:var(--plate-bg)}
+.qa-result.good{background:var(--plate-bg)}
+.qa-result.warn{background:#fdf3e3}
+.qa-result p{margin:6px 0 0}
+.qa-result a{text-decoration:underline;text-underline-offset:2px}
+.scene-nav{display:flex;flex-direction:column;gap:8px}
+.topic-card-empty{opacity:.8}
+.topic-card-empty .tag{background:var(--plate-bg);color:var(--muted)}
+.topic-scene .region-cover-image{height:150px}
+
+@media(max-width:800px){.reading-grid{grid-template-columns:1fr}}
+
+@media(max-width:520px){.qa-row{flex-direction:column}.qa-row .btn{width:100%}}
+footer a{text-decoration:underline}
+
+
+/* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换由 JS 启用，
+   同页重渲不产生过渡；减少动效时 JS 直接跳过，这里再兜底媒体查询与类选择器两条通道 */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;animation-timing-function:ease-out}
+
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+html.reduced-motion::view-transition-old(root),html.reduced-motion::view-transition-new(root){animation:none!important}
+
+
+/* 交互反馈：按压跟手约 80ms，颜色/边框过渡约 160ms；情绪反馈与层级动画分开设置 */
+.btn,.mini-btn,.fav-chip,.phrase-tools button,.rec-mini,.rec-btn,.qa-suggest-btn,.culture-topic-row button,header button,.atlas-controls button,.play{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,opacity .16s ease,transform .08s ease}
+.btn:hover{background:var(--accent-deep)}
+.btn.danger:hover{background:#a03e33}
+.btn.secondary:hover{background:var(--plate-bg);border-color:var(--accent)}
+.banner .btn:hover{background:var(--accent-deep)}
+header button:hover{color:var(--ink);border-color:var(--accent)}
+.mini-btn:hover{background:var(--plate-bg)}
+.play:hover{opacity:.9}
+.btn:active,.mini-btn:active,.phrase-tools button:active,.rec-mini:active,.rec-btn:active,.qa-suggest-btn:active,.culture-topic-row button:active,header button:active,.atlas-controls button:active{transform:translateY(1px)}
+.fav-chip:active,.play:active{transform:scale(.96)}
+
+
+/* 动态结果按块柔边渐显，不逐字蹦；减少动效时由全局规则关闭 */
+
+@keyframes soft-in{from{opacity:0;filter:blur(2px);transform:translateY(2px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+.qa-result:empty{display:none}
+.qa-result:not(:empty),.result:not([hidden]){animation:soft-in .2s ease-out}
+
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+.rec-toast:not([hidden]){animation:toast-in .2s ease-out}
+
+
+/* 展开/收起：可动画的网格行，替代瞬开的 details；不支持时保持原生瞬间展开 */
+
+@supports (interpolate-size:allow-keywords) and (selector(details::details-content)){
+}
+
+@media(prefers-reduced-motion:reduce){}
+
+
+
+/* ===== G 落地补充：大标题短色线（56×3 / 40×3） ===== */
+.hero h1::after{content:"";display:block;width:56px;height:3px;background:var(--accent);margin-top:18px}
+.head h2::after{content:"";display:block;width:40px;height:3px;background:var(--accent);margin-top:12px}
+
+@media(max-width:640px){}
+
+@media(max-width:640px){}
+
+/* G 大标题短色线（主线真实大标题选择器；56×3） */
+.replica-header h1::after,.culture-overview h1::after,.region-overview h1::after{content:"";display:block;width:56px;height:3px;background:var(--accent);margin-top:16px}
+
+
+
+/* 素材授权角标（.asset-badge）：映射表在 src/asset-badges.js，样式单一来源在此，JS 侧不再内联。
+   底色 #FBEFD0 / 文字 #6B4E12 = 6.74（文字级达标）；边框 #A8801A 对纯白底 3.64（图形级达标）。
+   圆角 2px，与 G 皮肤统一圆角一致。 */
+.asset-badge{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid #A8801A;border-radius:2px;background:#FBEFD0;color:#6B4E12;font-size:.75rem;line-height:1.6;letter-spacing:.04em;vertical-align:baseline}
+
+
+/* 全局演示版徽标（.demo-badge）：与 .asset-badge 同族同色，圆角随 G 皮肤统一 2px（原文案是 999px 胶囊，是 G 落地后唯一漏掉的圆角组件）。
+   可见性口径同 .asset-badge：底色 #FBEFD0 对纯白底仅 1.14，靠 1px #A8801A 边框（对白底 3.64，图形级达标）补足。
+   字号/字重/字距/内边距沿用现行值，只把 13px 换算成等值的 .8125rem，不改视觉尺寸。
+   注意：index.html:17 的内联 style 优先级高于样式表，本规则要生效须由前端架构师删掉那段内联。 */
+.demo-badge{display:inline-block;padding:4px 10px;border:1px solid #A8801A;border-radius:2px;background:#FBEFD0;color:#6B4E12;font-size:.8125rem;line-height:1.5;font-weight:700;letter-spacing:.04em}
+
+
+/* 页脚演示版提示（.demo-notice b）：原文是 index.html:21 的内联 color:#6B4E12，移入样式表并补回 <b> 的默认字重 700，避免删内联后字重掉档。 */
+.demo-notice b{color:#6B4E12;font-weight:700}
+
+/* ===== 合并自 map.css ===== */
+/* 粤港澳文化地图：保留三色分区，统一绘制立体地块与直立标识。 */
+.replica-atlas{color:#1a1d1a;overflow:hidden}
+.atlas-eyebrow{display:block;margin-bottom:7px}
+.replica-header h1{font-family:var(--font-display);line-height:1.3;margin:0}
+.replica-dot{letter-spacing:0}
+.replica-sub{display:flex;flex-wrap:wrap}
+.replica-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.replica-tag i{display:block;border-radius:2px;box-shadow:none}
+.atlas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.atlas-view-label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.atlas-view-label>i{width:7px;height:7px;border-radius:50%;box-shadow:none}
+.atlas-view-label small{color:#5b615c;font-size:11px;margin-left:8px}
+.atlas-controls{display:flex;align-items:center;gap:5px}
+.atlas-controls button{border-radius:2px;min-height:34px;padding:4px 9px;font-size:13px;line-height:1.6;box-shadow:none}
+.atlas-controls button:hover:not(:disabled){border-color:var(--accent)}
+.atlas-controls button:disabled{opacity:.35;cursor:default}
+.atlas-controls button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.atlas-controls output{font-size:11px;min-width:40px;text-align:center;color:#5b615c;font-variant-numeric:tabular-nums}
+.control-divider{height:18px;width:1px;background:#eceee9;margin:0 4px}
+.replica-wrap{position:relative}
+#replica-map{position:relative;width:100%;height:clamp(570px,67vh,740px);overflow:hidden}
+.atlas-svg{display:block;width:100%;height:100%;overflow:visible}
+.atlas-surface{stroke:#ffffff;stroke-width:1.4;vector-effect:non-scaling-stroke;transition:filter .16s,stroke .16s}
+.atlas-region{cursor:pointer;outline:none}
+.atlas-region:hover .atlas-surface{filter:brightness(1.07);stroke:#ffffff;stroke-width:2.3}
+.atlas-region:focus-visible .atlas-surface{stroke:#245b4d;stroke-width:3;filter:brightness(1.08)}
+.atlas-unavailable{cursor:default}
+.atlas-unavailable:hover .atlas-surface{filter:none;stroke-width:1.4}
+.atlas-city-label{font-size:12px;text-anchor:middle;stroke-width:2.6;paint-order:stroke fill}
+.atlas-unavailable .atlas-city-label,.atlas-city-label.is-unavailable{fill:#565b53}
+.atlas-sea-label{font-family:var(--font-display);font-size:25px;letter-spacing:14px;fill:#5b615c}
+.atlas-wave{fill:none;stroke:#afcabc;stroke-width:2.2;stroke-linecap:round}
+.atlas-compass{font-size:12px;fill:#6f7259}
+#replica-stickers{position:absolute;inset:0;pointer-events:none;z-index:3}
+.replica-sticker{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;transition:transform .2s;line-height:1}
+.replica-sticker .badge{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--sc);background:#fffaf0;display:grid;place-items:center;overflow:hidden;box-shadow:none}
+.replica-sticker .badge img{display:block;width:100%;height:100%;object-fit:cover}
+.replica-sticker:hover{transform:translate(-50%,-50%) translateY(-5px) scale(1.08);z-index:8}
+.sticker-card{position:absolute;left:0;top:0;display:none;width:200px;padding:10px 12px;border-radius:2px;background:#ffffff;border:0;box-shadow:none;z-index:6;pointer-events:none;line-height:1.5}
+.sticker-card.on{display:block}
+.sticker-card b{display:inline-block;font-size:14px;margin-right:6px;color:#3b423c}
+.sticker-card small{font-size:10px;font-weight:700;color:color-mix(in srgb,var(--sc,#1c463b) 55%,#1a1d1a)}
+.sticker-card p{margin:6px 0 0;font-size:12px;color:#5b615c}
+.atlas-region-pin{position:absolute;transform:translate(-50%,-50%);display:flex;gap:9px;align-items:center;pointer-events:auto;width:163px;min-height:70px;padding:7px 10px 7px 6px;border:1.5px solid var(--pin-color);border-radius:2px;background:#ffffff;box-shadow:none;line-height:1.3;transition:background .2s,box-shadow .2s}
+.atlas-region-pin:hover{background:white;box-shadow:none}
+.territory-art{display:block;flex:none;width:37px;height:46px}
+.territory-art svg{display:block;width:100%;height:100%}
+.atlas-region-pin b{display:block;font-family:var(--font-display);font-size:21px;letter-spacing:2px;color:#3b423c}
+.atlas-region-pin small{display:block;font-size:9px;color:#6f6b56;margin-top:3px;white-space:nowrap}
+.atlas-region-pin>i{font-style:normal;margin-left:auto;color:#66755f;font-size:12px}
+.atlas-hover-label{position:absolute;padding:7px 12px;border-radius:2px;font-size:.6875rem;pointer-events:none;z-index:2}
+
+/* 图例改为地图下方的横排条：不再压住地图（3D 沙盘与 SVG 地图通用） */
+.replica-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0}
+.replica-legend h3{font-family:var(--font-display);font-size:1rem;margin:0;flex:none}
+.replica-legend-row{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:.8125rem;min-height:28px;border-radius:2px}
+.replica-legend-row i,.legend-muted i{display:inline-block;flex:none;width:11px;height:11px;border-radius:2px}
+.replica-legend-row small{font-size:10px;color:#5b615c;margin-left:auto}
+.legend-muted{display:flex;align-items:center;gap:6px;font-size:11px;color:#5b615c;margin:0 0 0 auto}
+.replica-footer{margin:0;text-align:center;font-size:11px;line-height:1.8}
+:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #1d1e20,inset 0 0 0 4px #e6ff02}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:12px;top:-70px;z-index:20;padding:10px 16px;background:#1a1d1a;color:#fff;border-radius:2px}
+.skip-link:focus{top:8px}
+
+/* 跳过链接的落点：主内容区用 tabindex="-1" 接收焦点，但不给整块页面加描边 */
+#main-content:focus,#main-content:focus-visible{outline:none}
+header{z-index:10}
+nav a[aria-current=page]{font-weight:700}
+.culture-overview{--accent:#B4442F}
+.culture-overview h1{font-family:var(--font-display);font-size:2.625rem;margin:0}
+.culture-overview .tag{background:color-mix(in srgb,var(--accent) 12%,#fbfcfa);color:#3b423c}
+.culture-overview .culture-photo img{display:block;width:100%;height:270px;object-fit:cover;border-radius:2px}
+.culture-photo{margin:0}
+.culture-photo figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+.culture-overview h2{font-size:1.5rem}
+.culture-topic-row{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}
+.culture-topic-row button{border:1px solid var(--line);border-radius:2px;background:var(--card);padding:8px 14px}
+.culture-topic-row button[aria-pressed=true]{background:var(--ink);color:white}
+.culture-keywords{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.culture-keywords span{padding:4px 12px;border-radius:2px;background:var(--plate-bg);font-size:.8125rem}
+.culture-empty{border:1px dashed var(--line);border-radius:2px;padding:20px;color:var(--muted)}
+
+/* 2026-12-07：原「.region-cover-image{...height:140px...}」收窄为 .topic-scene 专用 ——
+   .region-card 的封面已由 editorial.css 的 --region-entry-* 规格全权定义，
+   通用选择器的 height:140px 对 .region-card 与 .topic-scene 都是被覆盖的死值。
+   .topic-scene 不是地市入口，保留原 2px 圆角与 150px 高度（高度在 styles.css）。 */
+.topic-scene .region-cover-image{display:block;width:100%;object-fit:cover;margin-bottom:14px;border-radius:2px}
+
+@media(max-width:860px){.atlas-toolbar{padding:12px 16px;flex-wrap:wrap;gap:9px}.atlas-controls{margin-left:auto}.atlas-view-label small{margin-left:4px}.replica-legend{gap:9px;padding:11px 14px}.replica-legend h3{font-size:1rem}.legend-muted{margin-left:0}.replica-legend-row small{display:none}.replica-header h1{font-size:2.125rem;letter-spacing:.08em}.replica-sub{gap:12px}#replica-map{height:540px}.replica-sticker .badge{width:42px;height:42px}.atlas-region-pin{width:143px;min-height:64px;gap:6px;padding:5px}.territory-art{width:31px;height:40px}.atlas-region-pin b{font-size:20px}.atlas-region-pin small{font-size:8px}}
+
+@media(max-width:800px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:12px}nav{display:flex;order:3;width:100%;justify-content:space-between;gap:8px;font-size:13px}header button{font-size:12px}main:has(.replica-atlas){padding:20px 10px 50px}.replica-header{padding:24px 12px 18px}.atlas-introduction{max-width:400px;margin:12px auto 0}.atlas-city-label{font-size:13px}.replica-footer{font-size:10px}}
+
+@media(max-width:520px){.replica-atlas{border-radius:2px}.replica-header h1{font-size:1.8125rem;letter-spacing:.06em}.atlas-eyebrow{font-size:10px}.replica-sub{gap:8px 12px;font-size:11px}.atlas-introduction{font-size:11px;line-height:1.9;max-width:270px}.atlas-toolbar{padding:11px 12px}.atlas-view-label{width:100%;font-size:12px}.atlas-view-label small{margin-left:auto;font-size:9px}.atlas-controls{width:100%;margin:0;justify-content:space-between;gap:3px}.atlas-controls button{min-width:30px;min-height:34px;padding:3px 7px;font-size:.6875rem}.atlas-controls output{min-width:32px;font-size:10px}.control-divider{margin:0 1px}#replica-map{height:490px}.atlas-hover-label{left:12px;top:14px;font-size:.625rem;padding:6px 9px}.replica-sticker{gap:5px}.replica-sticker .badge{width:35px;height:35px;border-width:2px;box-shadow:none}.atlas-region-pin{width:133px;min-height:62px}.replica-legend{padding:10px 12px;font-size:11px;gap:7px}.replica-legend-row{font-size:.75rem;min-height:26px;padding:0 10px}.replica-legend h3{font-size:1rem}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* F-02：地图加载失败时叠加在 #replica-map 内的等价列表降级视图。
+   定位依据：#replica-map 自身 position:relative 且 height:clamp(570px,67vh,740px)（≤860px 为 540px，≤520px 为 490px），
+   inset:0 只占舞台区域，工具栏是舞台的兄弟节点，不会被压住；容器 overflow:auto 兜住内容超高。 */
+.atlas-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:24px;overflow:auto;overscroll-behavior:contain;text-align:center;border-radius:2px;box-shadow:none}
+.atlas-fallback>*{flex:none}
+
+/* 空间足够时上下 auto 外边距居中，内容超高时自动归零，保证顶部内容不被 flex 居中裁掉、可滚动到底 */
+.atlas-fallback>:first-child{margin-top:auto}
+.atlas-fallback>:last-child{margin-bottom:auto}
+.atlas-fallback-note{margin:0 0 12px;padding:9px 14px;border:1px dashed var(--line);border-radius:2px;color:var(--muted);font-size:13px;background:#ffffff}
+.atlas-fallback h3{margin:0 0 8px;font-family:var(--font-display);font-size:1.1875rem;letter-spacing:3px;color:#3b423c}
+.atlas-fallback .replica-legend-row{width:min(260px,100%);min-height:30px;margin:0;padding:4px 10px;border:1px solid var(--hairline);border-radius:2px;background:#ffffff;font-size:.8125rem}
+.atlas-fallback .replica-legend-row small{color:#5b615c}
+.atlas-fallback .legend-muted{margin:8px 0 0}
+.atlas-fallback .btn{margin-top:16px;font-size:13px}
+
+/* 降级后视角控件无效：标签灯变灰；图例内容已并入列表，隐藏桌面悬浮图例以免与列表重叠 */
+.atlas-fallback-active .atlas-view-label>i{background:#b9c0b8;box-shadow:none}
+.atlas-fallback-active .replica-legend{display:none}
+
+@media(max-width:520px){.atlas-fallback{padding:16px 12px}.atlas-fallback-note{font-size:11px;padding:8px 10px;margin-bottom:10px}.atlas-fallback h3{font-size:1.0625rem;margin-bottom:6px}.atlas-fallback .replica-legend-row{min-height:28px;font-size:.75rem}.atlas-fallback .btn{margin-top:12px;font-size:12px}}
+
+/* ===== 合并自 photo.css ===== */
+
+@media(max-width:700px){}
+
+@media(max-width:400px){}
+
+/* A 方案试水：场景封面 2.5D 微动（静图缓慢推拉），为零新增资产的最小做法。
+   减少动效时由全局规则 .reduced-motion * 与 prefers-reduced-motion 统一关闭，无需额外判断。 */
+.scene-cover.has-image .scene-cover-image{animation:cover-drift 26s ease-in-out infinite alternate;transform-origin:52% 46%}
+
+@keyframes cover-drift{from{transform:scale(1.015) translate3d(0,0,0)}to{transform:scale(1.075) translate3d(-10px,-6px,0)}}
+
+/* ===== 合并自 atlas3d.css ===== */
+/* 三维地图层（阶段 1 · 镜头即路由）
+   —— 常驻画布：首页嵌进地图舞台（.atlas3d-host.is-stage），其它路由作为页面底图（is-ambient）
+   —— 城市名与贴纸仍是 DOM：中文可读、可选中、无障碍不因 canvas 退化 */
+.atlas3d-host{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .28s ease}
+.atlas3d-host.is-stage{position:absolute;inset:0;opacity:1;pointer-events:auto}
+.atlas3d-host.is-ambient{position:fixed;inset:0}
+.atlas3d-canvas{display:block;width:100%;height:100%}
+.atlas3d-leaders{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.atlas3d-labels{position:absolute;inset:0;z-index:2;pointer-events:none}
+.atlas3d-stickers{position:absolute;inset:0;z-index:3;pointer-events:none}
+.atlas3d-label{position:absolute;transform:translate(-50%,-50%);color:#3b423c;white-space:nowrap;pointer-events:none;font-weight:600;letter-spacing:.02em}
+.atlas3d-label.is-leader{font-weight:700;color:#3b423c}
+.atlas3d-sticker{position:absolute;transform:translate(-50%,-50%);display:flex;pointer-events:auto;width:48px;height:48px}
+.atlas3d-sticker .badge{width:48px;height:48px;border-radius:50%;border:2.5px solid rgba(90,74,48,.16);background:#ffffff;display:grid;place-items:center;overflow:hidden;box-shadow:none}
+.atlas3d-sticker img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* 3D 模式下让出底层给画布：SVG 地图与 SVG 贴纸隐藏，但保留在 DOM 里（降级与回归断言用） */
+.atlas3d-mode .atlas-svg,.atlas3d-mode #replica-stickers{display:none}
+
+/* 路线页的路线地图：仅 3D 就绪时显示；光带串起该路线 3 个场景 */
+.atlas3d-route-map{display:none;margin-top:18px}
+html.atlas3d-on .atlas3d-route-map{display:block}
+.atlas3d-route-map-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.atlas3d-route-map-head b{font-size:15px}
+.atlas3d-route-map-head span{font-size:12px;color:#46594c}
+.atlas3d-route-slot{position:relative;height:320px;overflow:hidden}
+.atlas3d-route-slot .atlas3d-host{opacity:1}
+
+
+/* 路由切换后焦点会移到新页标题（无障碍需要）。整块 outline 在封面照上像一道误加的边框，
+   改成标题左侧的一道细竖条：可被看见，但不破坏版面。 */
+main h1:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #245b4d;border-radius:2px}
+
+
+/* 页眉里的「当前镜头」指示牌：说明镜头落在哪，不遮挡任何页面内容 */
+.atlas3d-where{display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:2px;border:1px solid var(--line);font-size:.75rem;white-space:nowrap}
+html.atlas3d-on .atlas3d-where{display:inline-flex}
+.atlas3d-where i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(36,91,77,.14)}
+
+@media(max-width:800px){.atlas3d-where{display:none!important}}
+
+
+/* 画布是 fixed 定位层：正文与页脚需要自建层叠上下文，否则会被画布盖住 */
+html.atlas3d-on main,html.atlas3d-on footer{position:relative;z-index:1}
+
+@media(prefers-reduced-motion:reduce){.atlas3d-host{transition:none}}
+
+/* ===== 合并自 editorial.css ===== */
+/* 纸墨地图志视觉层：只覆盖视觉，不改变页面结构、业务逻辑与状态模型。 */
+:root{--leaf:#245b4d;--indigo:#3b423c;--gold:#245b4d;--sand:#eceee9;--shadow-float:none;--font-display:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--font-body:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;/* 动效语义分组（去廉价感报告 P2-6）：跟手按压最快、悬停反馈居中、章节进入最缓，共用同一软缓动 */
+  --ease-out-soft:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:.24s;--dur-page:.4s}
+html{scroll-padding-top:92px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);line-height:1.92}
+body::before{display:none}
+::selection{background:var(--accent);color:#fff}
+
+
+/* 顶栏：像地图册的书脊，导航退后，品牌与当前镜头成为第一识别点。 */
+header{height:76px;padding:0 clamp(20px,5vw,72px);background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:blur(16px) saturate(1.1)}
+.brand{display:inline-flex;align-items:center;font-family:var(--font-display);color:var(--ink);white-space:nowrap}
+.brand b{margin:0;display:inline-grid;place-items:center;color:#ffffff;background:var(--accent);font-size:20px;letter-spacing:0;transform:none}
+.brand:hover{color:var(--accent-deep);opacity:1}
+nav{gap:3px;color:var(--muted-strong);font-size:13px;letter-spacing:.04em}
+nav a{position:relative;transition:color .16s ease,background-color .16s ease}
+nav a::after{content:"";position:absolute;left:12px;right:12px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .18s ease}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{font-weight:700}
+nav a[aria-current=page]::after{transform:scaleX(1)}
+header button{border:1px solid var(--line);border-radius:2px;background:#fff;padding:8px 13px;color:var(--muted-strong);font-size:.75rem;letter-spacing:.04em}
+header button:hover{color:var(--ink);border-color:var(--accent);background:var(--plate-bg)}
+
+
+/* 页面骨架：减少“浮在一起”的卡片感，拉开章节层级。 */
+main{max-width:960px;padding:58px 28px 92px}
+main h1,main h2,main h3,.head h2,.banner h2,.scene-cover h1{font-family:var(--font-display);font-weight:300;color:var(--ink)}
+main h1{line-height:1.18}
+.head{align-items:end}
+.head h2{font-size:1.75rem;line-height:1.25}
+.head p,.muted{color:var(--muted);font-size:.8125rem}
+.crumb{color:var(--muted);font-size:.75rem;letter-spacing:.03em}
+.crumb a{text-decoration:underline;text-underline-offset:3px}
+.card{border:1px solid var(--line)}
+.card{background:var(--card)}
+.scene-learning-card,.scene-interaction{background:linear-gradient(180deg,var(--card),#eef2ee);border-color:var(--line)}
+.card h3{margin:7px 0 5px;font-size:1.25rem}
+.card p{font-size:.8125rem}
+a.card:hover,.region-card:hover{transform:none}
+.tag{background:var(--jade-soft);font-size:.75rem}
+.meta{margin-top:18px;color:var(--muted);font-size:.75rem}
+.btn{padding:11px 18px;background:var(--accent);color:var(--on-accent);font-size:.8125rem;letter-spacing:.04em;transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform var(--dur-press) ease}
+.btn:hover{background:var(--accent-deep);box-shadow:none}
+.btn:active{transform:translateY(1px)}
+.btn.secondary{color:var(--ink);border:1px solid var(--line-strong);box-shadow:none}
+.btn.secondary:hover{background:var(--plate-bg);border-color:var(--accent)}
+.banner{position:relative;overflow:hidden;border:0;background:var(--ink);color:#fbfcfa}
+.banner::after{content:"";position:absolute;right:-46px;top:-70px;width:190px;height:190px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:none;pointer-events:none}
+.banner h2{color:#ffffff}
+.banner p{color:#d6d9d3}
+.banner .tag{background:rgba(225,237,228,.14);color:#d6eadb}
+.banner .btn{position:relative;z-index:1;background:var(--accent);color:var(--on-accent);box-shadow:none}
+.banner .btn:hover{background:var(--accent-deep)}
+.empty{border:1px dashed var(--line-strong);padding:42px;color:var(--muted)}
+
+
+/* 路线/地区卡片：图片与信息之间留“编辑边”。
+   2026-12-07：.region-card 封面与占位统一到 --region-entry-* 规格，与其余 3 处地市入口一致。
+   .route-card 仍用固定高度（它不是地市入口，不在本次统一范围）。 */
+.route-card,.region-card{overflow:hidden}
+.route-card .region-cover-image{height:168px;margin:-1px -1px 16px;width:calc(100% + 2px);border-radius:2px;filter:saturate(.9)}
+.route-card:hover .region-cover-image,.region-card:hover .region-cover-image{transform:scale(1.025)}
+
+/* 卡片本体对齐纸页风（与 .regions-folio 同款）：纸色底、1px 纸边、3px 圆角。
+   必须带 .regions-spread 前缀：.card 的白底/浅边/2px 圆角在后面的 refine 来源规则里，
+   同特异性下会覆盖 .region-card，这里用 (0,2,0) 特异性压过它。 */
+.regions-spread .card.region-card{background:var(--regions-paper);border-color:var(--regions-line);border-radius:3px;box-shadow:3px 4px 0 #bcc7ab54}
+.regions-spread .region-card .tag{background:color-mix(in srgb,var(--regions-red) 10%,var(--regions-paper));color:var(--regions-ink)}
+.regions-spread .region-card h3{font-family:KaiTi,STKaiti,SimSun,serif;font-weight:700;color:var(--regions-ink)}
+.regions-spread .region-card p{color:var(--regions-muted)}
+.regions-spread .region-card .meta{color:var(--regions-muted)}
+.regions-spread .region-card .meta a{color:#204934;font-weight:750}
+
+/* 统一规格：2.03:1 封面 + cover + 圆角 0 + 1px 纸边；负外边距让图片贴合卡片左右边 */
+.region-card .region-media{margin:-1px -1px 16px;width:calc(100% + 2px)}
+.region-card .region-cover-image{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border-radius:var(--region-entry-radius);border:1px solid var(--region-entry-line)}
+.region-card .region-media figcaption{margin-top:6px;color:var(--regions-muted);font-size:var(--region-entry-caption);line-height:1.5}
+.region-card .region-media figcaption .asset-badge{vertical-align:baseline}
+
+/* 未开放占位：与 .regions-placeholder 同款虚线框 + 单字，比例与封面一致 */
+.region-card .region{display:grid;place-items:center;height:auto;aspect-ratio:var(--region-entry-ratio);margin:-1px -1px 16px;width:calc(100% + 2px);border:1px dashed var(--region-entry-line);border-radius:var(--region-entry-radius);background:#ededdc;color:#546752;font:700 42px KaiTi,STKaiti,SimSun,serif}
+.region-status{top:13px;left:13px;border-radius:2px;background:rgba(26,29,26,.88);font-size:10px;letter-spacing:.05em}
+
+/* 未开放卡片与开放卡片同为纸色底，仅靠「未开放」标签与虚线占位区分 */
+.regions-spread .card.region-locked{background:var(--regions-paper)}
+.route-card .bar{margin-top:11px}
+.bar{border-radius:999px}
+.bar i{border-radius:999px}
+
+
+/* 场景页：封面像杂志跨页，侧栏像索引卡。 */
+.scene-cover{min-height:350px;padding:30px;box-shadow:none}
+.scene-cover.has-image:before{background:linear-gradient(180deg,rgba(26,29,26,.04) 0%,rgba(26,29,26,.43) 52%,rgba(26,29,26,.9) 100%)}
+.scene-cover h1{font-size:clamp(2.125rem,4vw,3.25rem)}
+.scene-cover-caption{border-radius:2px;background:rgba(26,29,26,.7);letter-spacing:.03em}
+.columns{margin-top:26px}
+.columns>aside{position:sticky;align-self:start}
+.facts{gap:8px;margin:18px 0}
+.fact{padding:11px 13px;background:var(--plate-bg);border-left:2px solid var(--accent);font-size:.75rem}
+.fact b{color:var(--muted-strong);font-size:.6875rem;letter-spacing:.08em}
+.player{padding:16px;border:1px solid var(--line)}
+.play{width:42px;height:42px;background:var(--accent);box-shadow:none}
+.play:hover{background:var(--accent-deep)}
+.language{margin-top:18px;padding:20px 20px 22px;border:1px solid rgba(36,91,77,.24);border-left:4px solid var(--jade)}
+.language strong{font-family:var(--font-display);font-size:1.75rem;color:var(--ink)}
+.reading{color:var(--muted-strong)}
+.readings{padding:16px;border:1px solid var(--line)}
+.reading-item{background:var(--plate-bg);border-radius:2px;border-top:2px solid var(--accent)}
+.option{border:1px solid var(--line-strong);background:var(--card);transition:border-color .16s ease,background-color .16s ease,transform .08s ease}
+.option:hover{border-color:var(--accent);background:var(--card);transform:none}
+.option.selected{border-color:var(--accent);background:#fbfcfa;box-shadow:none}
+.result,.qa-result{border-left:3px solid var(--jade)}
+.qa-card{margin-top:18px}
+.qa-row input,.note-area{border:1px solid var(--line-strong);border-radius:2px;background:#ffffff}
+.qa-row input:focus,.note-area:focus{outline:2px solid transparent;outline-offset:2px;border-color:var(--accent);box-shadow:inset 0 0 0 2px #1d1e20,inset 0 0 0 4px #e6ff02}
+.rec-practice{border:1px solid var(--line);padding:16px}
+.rec-chip{background:var(--jade-soft);color:#3b423c;border-radius:2px}
+.rec-btn,.rec-mini{border-radius:2px}
+.step{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
+.step.done{background:#fbfcfa;color:#245b4d;border-color:rgba(36,91,77,.24)}
+.grid.cols4 .card{position:relative;overflow:hidden;padding-top:24px}
+.grid.cols4 .card::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--accent)}
+.grid.cols4 .card:nth-child(2)::before{background:var(--accent)}
+.grid.cols4 .card:nth-child(3)::before{background:var(--accent)}
+.grid.cols4 .card:nth-child(4)::before{background:var(--accent)}
+.grid.cols4 .card h2{font-size:2.125rem;margin:12px 0 2px}
+.record{padding:13px 0;border-top:1px solid var(--line)}
+.mini-btn,a.mini-btn{background:var(--card);border-color:var(--line)}
+.mini-btn:hover{color:var(--ink);border-color:var(--accent);background:var(--plate-bg)}
+
+
+/* 地图：把三维舞台收进一张有书口的地图纸。 */
+main:has(.replica-atlas){max-width:1320px;padding-top:30px}
+.replica-atlas{overflow:hidden}
+.replica-header{text-align:left;padding:36px 42px 26px;border-bottom:1px solid var(--line);background:#fff}
+.atlas-eyebrow{color:var(--accent-deep);letter-spacing:.28em;font-size:.75rem}
+.replica-header h1{font-family:var(--font-display);font-size:clamp(2.125rem,4.2vw,3.375rem);letter-spacing:.08em;font-weight:300;color:var(--ink)}
+.replica-dot{color:var(--accent);padding:0 .18em}
+.replica-sub{justify-content:flex-start;gap:14px;margin-top:13px;color:var(--muted-strong);font-size:.75rem}
+.replica-tag{font-weight:700}
+.replica-tag i{width:9px;height:9px;border-radius:2px;box-shadow:none}
+.atlas-introduction{max-width:640px;margin:14px 0 0;color:var(--muted);font-size:.75rem;line-height:1.9}
+.atlas-toolbar{padding:13px 24px;background:#fff;border-top:0;border-bottom:1px solid var(--line)}
+.atlas-view-label{color:var(--muted-strong);font-size:.75rem;letter-spacing:.03em}
+.atlas-view-label>i{background:var(--jade);box-shadow:none}
+.atlas-controls button{border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--muted-strong);box-shadow:none;min-width:35px}
+.atlas-controls button:hover:not(:disabled){background:var(--plate-bg);border-color:var(--accent);color:var(--ink)}
+.replica-wrap{background:#fbfcfa}
+#replica-map{background:radial-gradient(ellipse at 50% 58%,rgba(255,255,255,.62),transparent 64%),linear-gradient(180deg,#fbfcfa,#eef2ee)}
+.atlas-city-label{fill:#3b423c;stroke:#ffffff;font-weight:600}
+.atlas-sea-label{fill:#5b615c;opacity:.72}
+.atlas-hover-label{left:24px;top:18px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.92);color:var(--muted-strong)}
+.replica-legend{padding:13px 22px;background:var(--plate-bg);border-top:1px solid var(--line)}
+.replica-legend h3{font-family:var(--font-display);font-size:1rem;letter-spacing:.1em;color:var(--ink)}
+.replica-legend-row{border:0;border-radius:2px;background:transparent;color:var(--muted-strong);padding:0 7px}
+.replica-legend-row:hover{background:var(--plate-bg);color:var(--ink)}
+.replica-footer{padding:13px 18px;background:#fff;color:var(--muted);border-top:1px solid var(--line)}
+
+
+/* 三维常驻层：环境底图更像淡墨，不与正文争夺阅读层级。 */
+.atlas3d-host.is-ambient{opacity:.13;filter:grayscale(.8) saturate(.58)}
+.atlas3d-label{color:#3b423c;font-size:.8125rem;text-shadow:0 1px 2px rgba(255,255,255,.98),0 0 6px rgba(255,255,255,.9)}
+.atlas3d-route-map-head b{font-family:var(--font-display);letter-spacing:.06em}
+.atlas3d-where{border-color:rgba(36,91,77,.28);border-radius:2px;background:rgba(255,255,255,.78);color:var(--muted-strong)}
+.atlas3d-where i{background:var(--accent);box-shadow:0 0 0 3px rgba(36,91,77,.14)}
+
+
+/* 页脚与焦点：低调但稳定，保留可见键盘路径。 */
+footer{margin-top:24px;padding:22px clamp(20px,5vw,72px);background:#fff;border-top:1px solid var(--line);color:var(--muted);font-size:.75rem}
+footer a{text-decoration:underline;text-decoration-color:rgba(36,91,77,.55);text-underline-offset:3px}
+:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #1d1e20,inset 0 0 0 4px #e6ff02}
+main h1:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 2px #245b4d;border-radius:2px}
+
+
+@media(max-width:900px){
+  main{padding:46px 22px 74px}
+  header{padding:0 24px}
+  .columns>aside{position:static}
+  .replica-header{padding:30px 28px 22px}
+}
+
+@media(max-width:800px){
+  header{height:auto;min-height:72px;padding:12px 18px;gap:10px}
+  nav{order:3;width:100%;justify-content:space-between;gap:2px;font-size:12px}
+  nav a{padding:7px 8px}
+  nav a::after{left:8px;right:8px}
+  main{padding:42px 18px 68px}
+  .head{align-items:flex-start;gap:12px;flex-direction:column}
+  .grid.cols4{grid-template-columns:1fr 1fr}
+  .replica-header{text-align:left;padding:28px 20px 20px}
+  .replica-sub{gap:8px 13px}
+  .atlas-toolbar{padding:12px 16px;flex-wrap:wrap}
+  .atlas-controls{margin-left:auto}
+}
+
+@media(max-width:520px){
+  main{padding:34px 15px 58px}
+  .grid,.grid.cols2,.grid.cols4{grid-template-columns:1fr}
+  .card{padding:18px}
+  .scene-cover{min-height:245px;padding:20px}
+  .scene-cover h1{font-size:2rem}
+  .facts{grid-template-columns:1fr 1fr}
+  .qa-row{flex-direction:column}
+  .qa-row .btn{width:100%}
+  .replica-atlas{border-radius:2px}
+  .replica-header{padding:24px 16px 18px}
+  .replica-header h1{font-size:1.9375rem;letter-spacing:.06em}
+  .replica-sub{font-size:.6875rem}
+  .atlas-introduction{font-size:.6875rem}
+  #replica-map{height:490px}
+  .replica-legend{padding:10px 12px;gap:7px}
+  .replica-legend-row{font-size:11px;padding:0 4px}
+  footer{flex-direction:column;gap:8px}
+}
+.region-cover-image,.route-card img{transition:transform .4s var(--ease-out-soft)}
+
+/* 2026-12-07：原「.region-cover-image,.route-card img{border-radius:2px}」里的圆角已按作用域拆开 ——
+   .region-card 封面 → --region-entry-radius（0）；.topic-scene → map.css 的 2px；
+   .route-card img（route.js:179 输出的是无类名 img）→ 此处保留 2px。 */
+.route-card img{border-radius:2px}
+a.card:hover .region-cover-image,.region-card:hover .region-cover-image{transform:scale(1.02)}
+.note-area,.qa-row input{transition:box-shadow .16s ease,border-color .16s ease}
+
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app>*{animation:page-in var(--dur-page) var(--ease-out-soft) both}
+
+@media(max-width:800px){}
+
+@media(max-width:520px){}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}a.card:hover,.region-card:hover{transform:none}}
+.reduced-motion *{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] *{animation:none!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;animation-iteration-count:1!important;transition:none!important}
+
+@media(max-width:720px){}
+
+/* PC 观察图不是气氛横幅：把整幅作品与题签并排，门槛、队列和持槌的手不被标题压住。 */
+
+@media(min-width:1000px){
+ .scene-cover.has-image{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center;gap:clamp(24px,3vw,50px);min-height:0;padding:0 32px 0 0;background:#f4f1e6;color:var(--ink);border:1px solid var(--line)}
+ .scene-cover.has-image:before{display:none}.scene-cover.has-image .scene-cover-image{position:static;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;animation:none;transform:none}
+ .scene-cover.has-image h1{color:var(--ink);text-shadow:none}.scene-cover.has-image .scene-cover-caption{background:none;color:#526052;padding:0;line-height:1.65}.scene-cover.has-image .scene-cover-body{padding:18px 0}.scene-cover.has-image .scene-cover-fav{top:10px;right:10px}
+ /* 2026-12-07：.region-card 已移出本行 —— 地市入口封面统一 cover（--region-entry-fit），
+    contain 只保留给需要完整显示的非入口图：路线卡、主题场景卡、文化圈介绍大图。 */
+ .route-card .region-cover-image,.topic-scene .region-cover-image,.culture-overview .culture-photo img{object-fit:contain;background:#f1ecde}
+}
+
+/* ===== 合并自 refine.css ===== */
+/* 岭南主应用视觉收敛层：只覆盖共享组件，不触碰英歌子应用。 */
+:root{--bg:#f5f4ef;--paper:#fffdf8;--paper-deep:#f1f2ec;--card:#fffdf9;--plate-bg:#eff3ed;--ink:#1d2b25;--ink-soft:#405149;--muted:#66736b;--muted-strong:#405149;--line:#e2e0d7;--line-strong:#b9b9aa;--hairline:#deded5;--accent:#216653;--accent-deep:#174b3d;--on-accent:#fffdf8;--jade:#216653;--jade-soft:#edf3ed;--peach:#f2e4d8;--r-card:14px;--r-btn:8px;--r-tag:999px;--shadow-card:0 10px 28px rgba(42,55,45,.06);--shadow-lift:0 16px 32px rgba(42,55,45,.11)}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-weight:400;letter-spacing:.01em}
+body>header{height:78px;padding:0 clamp(20px,4vw,64px);gap:clamp(8px,1.1vw,16px);background:rgba(255,253,248,.9);border-bottom:1px solid var(--hairline);box-shadow:0 4px 18px rgba(42,55,45,.04);backdrop-filter:blur(18px) saturate(1.08)}
+.brand{gap:10px;font-weight:800;letter-spacing:.1em}
+.brand b{width:38px;height:38px;border-radius:10px;background:var(--accent);box-shadow:0 5px 12px rgba(33,102,83,.18)}
+body>header nav{gap:4px;font-weight:500}
+nav a{padding:9px clamp(6px,1vw,13px);border-radius:8px;white-space:nowrap}
+nav a:hover{background:var(--jade-soft)}
+nav a[aria-current=page]{background:var(--jade-soft);color:var(--accent-deep)}
+nav a::after{inset-inline:clamp(6px,1vw,13px);bottom:3px;height:2px;border-radius:999px}
+body>header button{white-space:nowrap;border-color:var(--line);border-radius:8px;background:var(--card);padding:8px 13px}
+body:has(.replica-atlas){background:var(--bg)}
+body>main{max-width:1120px;padding:clamp(26px,4vw,50px) 28px 72px}
+body>main:has(.replica-atlas){max-width:1320px}
+main h1,main h2,main h3,.head h2,.banner h2,.scene-cover h1{letter-spacing:.025em}
+main h1{font-weight:650}
+.head h1{margin:8px 0 0;font-size:clamp(1.9rem,4vw,2.65rem)}
+.head p{margin:6px 0 0;max-width:64ch;line-height:1.65}
+.card .head{margin-top:0}
+.head{margin:42px 0 20px}
+.head h2{font-weight:650}
+.crumb{margin-bottom:20px;color:var(--muted)}
+.crumb a{text-decoration-color:rgba(33,102,83,.38)}
+.grid{gap:24px}
+.card{border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);box-shadow:var(--shadow-card)}
+.card{padding:24px}
+a.card,.region-card{transition:transform .22s var(--ease-out-soft),box-shadow .22s ease,border-color .22s ease}
+a.card:hover,.region-card:hover{transform:none;border-color:rgba(33,102,83,.42);box-shadow:var(--shadow-lift)}
+.card h3{font-weight:650}
+.tag{padding:5px 10px;border-radius:var(--r-tag);background:var(--jade-soft);color:var(--accent-deep);font-weight:650;letter-spacing:.05em}
+.btn{border-radius:var(--r-btn);padding:11px 18px;font-weight:650;box-shadow:0 5px 12px rgba(33,102,83,.1)}
+.btn.secondary{box-shadow:none;background:var(--card)}
+.btn.danger{background:#a94b3d}
+.actions{gap:10px;margin-top:24px}
+.banner{border-radius:var(--r-card);background:var(--ink);box-shadow:0 12px 26px rgba(29,43,37,.12)}
+.banner::after{border-color:rgba(185,216,202,.22)}
+.empty{border-radius:var(--r-card);background:var(--card)}
+.route-card,.region-card{overflow:hidden}
+
+/* 2026-12-07：原「.route-card .region-cover-image,.region-card .region-cover-image{border-radius:10px}」已删除 ——
+   .region-card 封面圆角由 editorial.css 的 --region-entry-radius（0）统一承接；
+   .route-card 封面圆角由 editorial.css 的 2px 承接，此处不再覆盖。 */
+.bar{height:8px;border-radius:999px;background:#e5e7df}
+.bar i{border-radius:999px;background:linear-gradient(90deg,var(--accent),#9b7a46)}
+.scene-cover{border-radius:var(--r-card)}
+.scene-cover.has-image{border-color:var(--line)}
+.columns{gap:30px}
+.columns>aside{top:100px}
+.columns>*{min-width:0}
+.meta{flex-wrap:wrap;gap:4px 12px}
+.fact{border-left-width:3px;border-radius:10px;background:var(--plate-bg)}
+.player,.readings,.rec-practice{border-radius:12px;background:var(--paper-deep)}
+.language{border-radius:12px;background:linear-gradient(135deg,var(--paper-deep),var(--card))}
+.option{border-radius:10px;padding:13px 15px}
+.result,.qa-result{border-radius:10px}
+.step{border-radius:9px}
+.grid.cols4 .card{border-radius:12px}
+.mini-btn,a.mini-btn,.fav-chip,.phrase-tools button,.qa-suggest-btn{border-radius:8px}
+
+/* 完整地图：SVG 与三维共用首页纸图口径（纸色 #fffaf0、纸边 #afbba5、墨 #283c32、次要 #46594c、朱 #8e4737）；
+   只对齐外观，形态、交互与控件尺寸不变。 */
+.replica-atlas{--atlas-rule:#afbba5;--atlas-ink:#202e28;--atlas-paper:#fffaf0;border:1px solid var(--atlas-rule);border-radius:3px;background:var(--atlas-paper);box-shadow:0 3px 8px #1b362414}
+.replica-atlas .replica-header{background:var(--atlas-paper);padding:clamp(14px,2vw,26px) clamp(16px,3.2vw,44px) 16px;border-color:var(--atlas-rule)}
+.replica-atlas .atlas-eyebrow{color:var(--accent-deep);font-weight:650;letter-spacing:.15em}
+.replica-atlas .replica-header h1{font:600 clamp(1.75rem,3.6vw,3.25rem)/1.17 SimSun,"Songti SC",serif;letter-spacing:.035em;margin-top:5px}
+.replica-atlas .replica-dot{padding:0;font-size:.72em}
+.replica-atlas .replica-header h1::after{display:none}
+.replica-atlas .replica-sub{gap:5px 15px;margin-top:12px}
+.replica-atlas .replica-tag{color:var(--atlas-ink);font-weight:500}
+.replica-atlas .replica-tag i,.replica-atlas .replica-legend-row i{border:1px solid var(--swatch-line);border-radius:2px}
+.replica-atlas .atlas-introduction{margin:8px 0 0;color:var(--ink-soft)}
+.replica-atlas .atlas-toolbar{padding:8px clamp(12px,3.2vw,44px);background:var(--atlas-paper);border-color:var(--atlas-rule)}
+.replica-atlas .atlas-controls button{border:1px solid #afbba5;border-radius:3px;background:var(--atlas-paper);color:#283c32}
+.replica-atlas .atlas-controls button:hover:not(:disabled){background:var(--jade-soft);border-color:var(--accent)}
+.replica-atlas .atlas-controls button:not(:disabled)[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.replica-atlas #replica-map{height:clamp(470px,54vh,680px);background:repeating-linear-gradient(90deg,#566d4c14 0 1px,transparent 1px 36px),repeating-linear-gradient(0deg,#566d4c14 0 1px,transparent 1px 36px),#fffaf0}
+.replica-atlas .atlas-hover-label{color:#46594c;border-color:#afbba5;background:var(--atlas-paper);max-width:calc(100% - 32px);border-radius:3px}
+.replica-atlas .atlas3d-label{color:#263a2f;text-shadow:0 1px 1px #f9f6e9,0 0 5px #f9f6e9}
+.replica-atlas .atlas-surface{stroke:#a2957a;stroke-width:1}
+.replica-atlas .atlas-region:hover .atlas-surface{stroke:#59523f;stroke-width:1.5}
+.replica-atlas .atlas-region:focus-visible .atlas-surface{stroke:var(--accent-deep);stroke-width:3}
+.replica-atlas .atlas-city-label{fill:#263a2f;stroke:#f9f6e9;stroke-width:1.45;paint-order:stroke;font-weight:700;vector-effect:non-scaling-stroke}
+.replica-atlas .replica-legend,.replica-atlas .replica-footer{border-color:var(--atlas-rule);background:var(--atlas-paper)}
+.replica-atlas .replica-legend-row{border-radius:3px}
+.atlas3d-route-slot{border-radius:3px;background:#fffaf0;border:1px solid #afbba5}
+body>footer{background:var(--paper);border-top:1px solid var(--hairline);flex-wrap:wrap}
+
+@media(max-width:880px){
+  body>header{height:auto;min-height:0;flex-wrap:wrap;gap:4px 8px;padding:8px 16px 6px}
+  body>header nav{order:3;display:flex;flex-basis:100%;justify-content:space-between;gap:0}
+  body>header nav a{font-size:.75rem;padding:9px clamp(3px,1.6vw,12px);line-height:1.45}
+  html.atlas3d-on body>header .atlas3d-where{display:none}
+  body>main{padding-inline:20px}
+}
+
+@media(max-width:720px){
+}
+
+@media(max-width:520px){
+  body>main{padding:28px 15px 52px}
+  .card{padding:18px}
+  .grid,.columns{gap:16px}
+  .replica-atlas .atlas-controls button{min-height:40px}
+  .replica-atlas .replica-sub{gap:5px 12px}
+  .replica-atlas #replica-map{height:420px}
+}
