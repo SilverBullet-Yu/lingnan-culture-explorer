@@ -1,7 +1,7 @@
 /* 文化圈互动模块归属的单元测试：验证数据契约与主题筛选，不启动浏览器。 */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { interactionsFor } from '../src/pages/culture-interactions.js';
+import { interactionsFor } from '../../src/pages/culture-interactions.js';
 
 const CULTURES = ['guangfu', 'chaoshan', 'kejia'];
 const ids = list => list.map(item => item.id);

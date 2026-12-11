@@ -1,5 +1,5 @@
 /* 桌面学习主线预览（design-preview/h5-learning-game.html）答题状态回归测试。
-   运行：node --test scripts/desktop-preview-answer.test.mjs
+   运行：node --test tests/unit/desktop-preview-answer.test.mjs
    浏览器：本机 Edge（channel msedge），直接以 file:// 打开本地预览页，不启动任何共享服务、不新增依赖。
    覆盖：
    1. 解释关答对后改选错误，必须重新判定，不能进入迁移关；
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 
-const previewUrl = pathToFileURL(fileURLToPath(new URL('../design-preview/h5-learning-game.html', import.meta.url))).href;
+const previewUrl = pathToFileURL(fileURLToPath(new URL('../../design-preview/h5-learning-game.html', import.meta.url))).href;
 
 let browser;
 let page;
@@ -119,6 +119,6 @@ test('正确路径可完成主线，奖励只发放一次', async () => {
 });
 
 test('独立预览不进正式构建入口', () => {
-  const cfg = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+  const cfg = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
   assert.doesNotMatch(cfg, /design-preview/, 'design-preview/ 不得进入 Vite 正式构建入口');
 });

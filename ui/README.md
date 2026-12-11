@@ -2,13 +2,13 @@
 
 这是田野手记主题的原生 DOM 组件库。它由 [设计规范](../DESIGN.md) 约束，由 [开发预览](../design-preview/ui-library/index.html) 直接调用。不依赖框架、不运行路由、不读写学习数据；不是现有页面的替代实现，也不包含独立学习页和英歌主题。
 
-最后核对：2026-12-08（`v0.6.1` 之后的清理提交 `98d11bc`）；`ui/components.js` 的 8 个导出与本文件登记一致，`scripts/ui-library.test.mjs` 随 Node 测试套件运行（当前 39/39 通过）。
+最后核对：2026-12-11（工作区结构整理）；`ui/components.js` 的 8 个导出与本文件登记一致，`tests/unit/ui-library.test.mjs` 随 `npm run test:unit` 运行（单元测试当前 70/70 通过）。
 
 ## 查看与验证
 
 在原型根目录执行 `npm run dev`，打开 `http://localhost:5173/design-preview/ui-library/`（如 Vite 另选端口，以终端为准）。仅预览组件不需启动后端，不要双击 HTML。本预览不在 `public/` 或 Vite 生产入口中，不进入 `dist/` 和课堂包。
 
-有本机 Edge 时可运行 `node --test scripts/ui-library.test.mjs`。测试自行启动并关闭独立 Vite 服务，不复用现成的端口，不要求后台运行主站。
+有本机 Edge 时可运行 `node --test tests/unit/ui-library.test.mjs`。测试自行启动并关闭独立 Vite 服务，不复用现成的端口，不要求后台运行主站。
 
 ## 组件登记
 

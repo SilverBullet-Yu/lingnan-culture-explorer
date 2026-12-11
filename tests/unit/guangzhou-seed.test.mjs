@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const seedUrl = new URL('../public/assets/seed-data.json', import.meta.url);
-const checkUrl = new URL('./check-seed-refs.mjs', import.meta.url);
+const seedUrl = new URL('../../public/assets/seed-data.json', import.meta.url);
+const checkUrl = new URL('../../scripts/check-seed-refs.mjs', import.meta.url);
 const seedText = readFileSync(seedUrl, 'utf8');
 const seed = JSON.parse(seedText);
 const firstRoute = (data) => data.routes[0];

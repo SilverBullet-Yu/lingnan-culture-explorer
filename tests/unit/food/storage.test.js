@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOOD_STORAGE_KEY } from './data.js';
-import { loadFoodRecord, saveFoodRecord, discoverFoodRecipe, completeFoodRound, sanitizeFoodRecord } from './storage.js';
+import { FOOD_STORAGE_KEY } from '../../../src/food/kitchen/data.js';
+import { loadFoodRecord, saveFoodRecord, discoverFoodRecipe, completeFoodRound, sanitizeFoodRecord } from '../../../src/food/kitchen/storage.js';
 
 function fakeStorage(initial = {}) {
   const data = new Map(Object.entries(initial));

@@ -2,7 +2,7 @@
    断言的是前端真实调用的契约，改接口时需同步本文件。 */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApiServer } from '../backend/server.js';
+import { createApiServer } from '../../backend/server.js';
 
 const server = createApiServer({ workshopDb: ':memory:' });
 let baseUrl;

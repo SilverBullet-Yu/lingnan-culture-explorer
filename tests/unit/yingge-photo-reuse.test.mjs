@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-const get=p=>readFileSync(new URL('../'+p,import.meta.url));
+const get=p=>readFileSync(new URL('../../'+p,import.meta.url));
 const main=JSON.parse(get('public/assets/seed-data.json'));
 const hero='pn-yingge-performance.png', role='pn-yingge-costume.jpg', team='pn-yingge-team.jpg', train='yg-train.png';
 test('main route and scenes point at the four retained local images',()=>{

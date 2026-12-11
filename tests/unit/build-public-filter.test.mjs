@@ -1,5 +1,5 @@
 /* 构建期 public 复制过滤的单元测试（Node 内置 test runner，无额外依赖）。
-   运行：node --test scripts/build-public-filter.test.mjs
+   运行：node --test tests/unit/build-public-filter.test.mjs
    覆盖：两组排除清单（A 组固定 6 件 / B 组退役件）、路径归一化、精确匹配语义、
         复制过滤行为、源目录只读性。 */
 import { test } from 'node:test';
@@ -19,7 +19,7 @@ import {
   copyPublicWithFilter,
   createPublicCopyFilterPlugin,
   resolveOutDir,
-} from './build-public-filter.mjs';
+} from '../../scripts/build-public-filter.mjs';
 
 /* A 组：用户确认未展示、必须排除的固定 6 件（原件仍保留在 public/ 内） */
 var EXPECTED_CONFIRMED = [

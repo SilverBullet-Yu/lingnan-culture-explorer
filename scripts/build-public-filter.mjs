@@ -17,7 +17,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
         public 兼容页与工坊/建筑嵌入页、种子 JSON 和 src/** 里查「assets/<文件名>」形式的引用。
         （src/asset-badges.js 里按文件名登记的角标映射属标签映射、不是加载路径，可暂留待 Chief 清理。）
      2) 把该旧图的相对路径追加到 PUBLIC_BUILD_EXCLUDE_RETIRED（A 组不要动）。
-     3) 跑 node --test scripts/build-public-filter.test.mjs：A 组 6 件回归必须仍然全绿。
+     3) 跑 node --test tests/unit/build-public-filter.test.mjs：A 组 6 件回归必须仍然全绿。
      4) 跑 node scripts/verify-build-assets.mjs --out <全新目录>：脚本会核对退役件无加载路径引用、
         排除件确实不在产物、正控件齐备、public/ 与 dist/ 零改动。
      5) 输出目录必须是全新目录：复用旧目录会被安全守卫拒绝（不清空、不删除）。

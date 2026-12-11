@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FoodEngine } from './engine.js';
-import { RECIPES, RECIPE_MAP, CUISINES, createRoundMenu, createOrderPlanner } from './data.js';
+import { FoodEngine } from '../../../src/food/kitchen/engine.js';
+import { RECIPES, RECIPE_MAP, CUISINES, createRoundMenu, createOrderPlanner } from '../../../src/food/kitchen/data.js';
 
 function harness() {
   let time = 0;

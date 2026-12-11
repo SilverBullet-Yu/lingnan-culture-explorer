@@ -6,8 +6,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { SETUP, StateConflict, advance, newCloth, snapshot } from './state.js';
-import { WorkshopStore } from './store.js';
+import { SETUP, StateConflict, advance, newCloth, snapshot } from '../../../backend/workshop/state.js';
+import { WorkshopStore } from '../../../backend/workshop/store.js';
 
 const finishedCloth = () => ({ ...newCloth(), rows: Array.from({ length: 6 }, () => ['cotton', 'indigo']).flat() });
 

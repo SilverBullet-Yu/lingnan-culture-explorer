@@ -14,7 +14,7 @@ const frontendOrigin = 'http://127.0.0.1:' + FRONTEND_PORT;
 const backendOrigin = 'http://127.0.0.1:' + BACKEND_PORT;
 
 export default defineConfig({
-  testDir: 'tests',
+  testDir: 'tests/e2e',
   testIgnore: /evidence\.spec\.js/,
   timeout: 30000,
   expect: { timeout: 5000 },

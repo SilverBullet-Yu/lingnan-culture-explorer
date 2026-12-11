@@ -4,7 +4,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createApiServer } from '../backend/server.js';
+import { createApiServer } from '../../backend/server.js';
 
 const server = createApiServer();
 let baseUrl;
@@ -23,7 +23,7 @@ test('GET /api/seed-data returns the current frontend seed JSON', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type') || '', /application\/json/i);
   const actual = await response.json();
-  const expected = JSON.parse(await readFile(new URL('../public/assets/seed-data.json', import.meta.url), 'utf8'));
+  const expected = JSON.parse(await readFile(new URL('../../public/assets/seed-data.json', import.meta.url), 'utf8'));
   assert.deepEqual(actual, expected);
 });
 

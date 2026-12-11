@@ -20,7 +20,7 @@ async function shot(page, dir, name) {
 test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索/三维地图）', async ({ page }) => {
   const parent = process.env.LINGNAN_EVIDENCE_ROOT
     ? resolve(process.env.LINGNAN_EVIDENCE_ROOT)
-    : fileURLToPath(new URL('../backups/证据截图/', import.meta.url));
+    : fileURLToPath(new URL('../../backups/证据截图/', import.meta.url));
   await mkdir(parent, { recursive: true });
   const dir = await mkdtemp(join(parent, '主站-'));
   await page.goto('/');

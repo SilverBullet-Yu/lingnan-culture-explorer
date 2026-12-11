@@ -1,5 +1,7 @@
 # Sprint 0｜测试稳定契约与源码特判盘点
 
+> 2026-12-11 迁移注：测试已统一迁至 `tests/e2e/`、`tests/api/`、`tests/unit/`；本文中的 `tests/*.spec.js`、`scripts/*.test.mjs` 与 spec 数量均为 2026-12-07 快照，按当时记录保留，现行位置见[目录索引](../目录索引.md)。
+
 生成日期：2026-12-03（当时由执行者 A 静态核对 29 个 `.spec.js`）；2026-12-07 按提交 `ff07e9f` 复核重写。当前 `tests/` 有 34 个 `.spec.js`，默认 Playwright 套件排除 `tests/evidence.spec.js`；旧英歌套件已随 `yingge/` 下线。
 
 ## 1. 稳定契约（不可随意破坏，若改必须同批同步测试）

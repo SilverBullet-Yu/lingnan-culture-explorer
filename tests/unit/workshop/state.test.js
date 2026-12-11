@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BLUE_STEPS, InvalidRequest, SETUP, StateConflict, advance, newCloth, snapshot,
-} from './state.js';
+} from '../../../backend/workshop/state.js';
 
 const finishedCloth = () => ({ ...newCloth(), rows: Array.from({ length: 6 }, () => ['cotton', 'indigo']).flat() });
 const dip = (cloth, start, duration) => {

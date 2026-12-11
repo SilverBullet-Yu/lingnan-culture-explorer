@@ -1,6 +1,6 @@
 /* 美食合成猜菜接入：路由内嵌独立页面、外壳豁免、返回链接与「我的探索」记录区。 */
 import { expect, test } from '@playwright/test';
-import { RECIPES } from '../src/food/data/recipes.js';
+import { RECIPES } from '../../src/food/data/recipes.js';
 
 const FRAME = 'iframe[title="岭南美食合成猜菜"]';
 /* 图鉴总数与示例菜谱都取自数据源，菜谱增删后不再需要改用例。 */

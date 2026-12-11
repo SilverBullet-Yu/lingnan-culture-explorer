@@ -324,6 +324,10 @@ listSrcFiles(join(root, 'src'), entryFiles).forEach(function (f) {
 listSrcFiles(join(root, 'scripts'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
+/* tests/ 下的单元与接口测试同样会引用素材（如 yingge-photo-reuse.test.mjs 读取英歌照片）。 */
+listSrcFiles(join(root, 'tests'), entryFiles).forEach(function (f) {
+  try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
+});
 /* recipes.js 用 `./assets/food/${id}.jpg` 拼接菜品图；按菜谱 id 回填实际文件名。 */
 try {
   var recipesSrc = readFileSync(join(root, 'src', 'food', 'data', 'recipes.js'), 'utf8');

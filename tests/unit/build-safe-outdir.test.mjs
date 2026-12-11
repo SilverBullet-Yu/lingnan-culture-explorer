@@ -1,5 +1,5 @@
 /* 构建输出目录安全性守卫的单元测试（Node 内置 test runner，无额外依赖）。
-   运行：node --test scripts/build-safe-outdir.test.mjs
+   运行：node --test tests/unit/build-safe-outdir.test.mjs
    覆盖：已存在目录（含空目录）/ public / dist / 工程根及其祖先 / 符号链接与 junction 一律拒绝，
         且拒绝时不写入、不删除、不清空；全新目录以原子方式创建。
    所有负向用例都在自建临时目录内用哨兵文件自证「未被改动」，不触碰任何用户内容。 */
@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { assertSafeOutDir, createFreshOutDir, isInside, findSymlinkComponent } from './build-safe-outdir.mjs';
+import { assertSafeOutDir, createFreshOutDir, isInside, findSymlinkComponent } from '../../scripts/build-safe-outdir.mjs';
 
 /* 自建假工程：root / public / dist，全部在临时目录内 */
 function makeFakeProject() {

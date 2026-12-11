@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 let server, browser, baseURL;
 before(async () => {
   server = await createServer({
-    root: fileURLToPath(new URL('..', import.meta.url)),
+    root: fileURLToPath(new URL('../..', import.meta.url)),
     server: { host: '127.0.0.1', port: 0, strictPort: true },
   });
   await server.listen();
