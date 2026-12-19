@@ -1,4 +1,7 @@
-/* 首页沿用「探索地区」图版；此模块只补充地名、选站锚点及纸图视角。 */
+/* 首页与地区资料共用行政底图；沿用原图坐标绘制山水、纸签和到访连线。 */
+import { visit } from '../visit.js';
+import { places } from '../route-links.js';
+import { readTravel } from '../travel.js';
 const ns = 'http://www.w3.org/2000/svg';
 const mapAsset = 'assets/home-provincial-map.svg';
 /* 纸图视角：缩放档位、围绕图面中心缩放，平移以省界 bbox 为基准夹取。 */
@@ -13,7 +16,7 @@ const cities = [
   ['清远',211,117], ['东莞',257,171], ['中山',236,206,230.7,203.2], ['潮州',450,118], ['揭阳',414,169],
   ['云浮',127,180], ['香港',290,231,279,216.5], ['澳门',230,241,240.9,224.5],
 ];
-const stationCodes = ['440100', '445200'];
+const stationCodes = ['440100', '445200', '441600'];
 const offsets = [[0, 0]];
 for (const radius of [6, 11, 17, 24, 34, 46]) {
   for (let i = 0; i < 12; i++) {
@@ -31,6 +34,58 @@ function intersects(a, b, gap) {
   return a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap;
 }
 
+// 分区、界线和比例尺保留在原分组。山纹单独裁进原图 23 个行政区。
+function decorate(svg) {
+  const rim = svg.querySelector('#hpm-province-rim');
+  const surfaces = () => [...rim.children].map(use => use.cloneNode(true));
+  const defs = node('defs');
+  const clip = node('clipPath', { id:'hpm-land' });
+  const outline = [...svg.querySelectorAll('defs path[id^=hpm-c]')].map(path => path.getAttribute('d')).join(' ');
+  clip.append(node('path', { d:outline, 'clip-rule':'evenodd' }));
+  defs.append(clip);
+  svg.append(defs);
+  for (const [name, offset, fill, stroke] of [['n-base','1 3.7','#6d8871','#81683a'], ['n-gilt','.4 2','#c2a261','#be8c4a']]) {
+    const edge = node('g', { class:name, transform:'translate('+offset+')', fill, stroke, 'stroke-linejoin':'round' });
+    edge.append(...surfaces());
+    rim.before(edge);
+  }
+  const borders = svg.querySelector('#hpm-prefecture-borders');
+  borders.before(node('image', {href:'assets/journey-map/mountains.svg', width:478, height:362, 'clip-path':'url(#hpm-land)'}));
+  const gold = node('g', { fill:'none', stroke:'#ffe7a7', 'stroke-width':.58, 'stroke-linejoin':'round' });
+  gold.append(...surfaces());
+  borders.after(gold);
+  const captions = svg.querySelector('#hpm-labels');
+  captions.before(node('image', {href:'assets/journey-map/boat.svg', x:263, y:243, width:96, height:53}));
+  const locations = [[201,199],[346,117],[422,135],[282,264]];
+  [...captions.children].forEach((text,i) => {
+    text.setAttribute('x',locations[i][0]);
+    text.setAttribute('y',locations[i][1]);
+  });
+}
+
+function travelLayer(anchors) {
+  const history = readTravel();
+  const points = new Map(Object.values(places).map(s => [s.key, anchors[stationCodes.indexOf(s.code)]]));
+  const bends = {'gz-hy':[256,102], 'cs-gz':[298,119], 'cs-hy':[379,96]};
+  const legs = new Map();
+  // 同两地往返只保留最后一次的方向，最近一段绘在最上层。
+  for (let i = 1; i < history.length; i++) {
+    const from = history[i-1], to = history[i], key = [from, to].sort().join('-');
+    legs.set(key, {a:points.get(from), b:points.get(to), bend:bends[key], i});
+  }
+  const layer = node('g', {class:'n-trail', 'aria-hidden':'true'});
+  for (const {a,b,bend:[cx,cy],i} of [...legs.values()].sort((u,v) => u.i-v.i)) {
+    const leg = node('g', {class:i === history.length-1 ? 'latest' : 'past'});
+    const d = 'M'+a.x+' '+a.y+' Q'+cx+' '+cy+' '+b.x+' '+b.y;
+    const x = (a.x+2*cx+b.x)/4, y = (a.y+2*cy+b.y)/4;
+    const angle = Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    leg.append(node('path',{d,class:'edge'}),node('path',{d,class:'thread'}),
+      node('path',{d:'M-4-4 5 0-4 4-2 0Z',class:'direction',transform:'translate('+x+' '+y+') rotate('+angle+')'}));
+    layer.append(leg);
+  }
+  return layer;
+}
+
 export function mountHomePaper(stage, onFailure) {
   const section = stage.closest('.immersive-home');
   const actions = [...section.querySelectorAll('[data-map-action]')];
@@ -38,8 +93,9 @@ export function mountHomePaper(stage, onFailure) {
   const status = section.querySelector('#atlas-status');
   const abort = new AbortController();
   let observer;
-  let zoom = 100;
-  let pan = { x: 0, y: 0 };
+  const view = visit().map;
+  let zoom = view?.zoom ?? 100;
+  let pan = { x:view?.x ?? 0, y:view?.y ?? 0 };
   let contentBox = null;
   let visibleBox = null;
   let frame = 0;
@@ -58,16 +114,21 @@ export function mountHomePaper(stage, onFailure) {
     if (svg.namespaceURI !== ns || svg.localName !== 'svg' || source.querySelector('parsererror') ||
         !svg.querySelector('#hpm-zones') || !svg.querySelector('#hpm-province-rim') ||
         !svg.querySelector('#hpm-prefecture-borders') || !svg.querySelector('#hpm-scalebar') ||
-        stationDots.length !== stationCodes.length) throw new Error('纸图资源结构无效');
+        stationDots.length !== stationCodes.length - 1) throw new Error('纸图资源结构无效');
     const stationAnchors = stationDots.map(dot => new DOMPoint(+dot.getAttribute('cx'), +dot.getAttribute('cy')));
+    // 底图只印了广州和普宁；河源和平县位于市区北侧，沿用本图坐标系。
+    stationAnchors.push(new DOMPoint(315, 90));
     // 用原有可交互选站按钮替换源图静态圆点，避免叠画。
     svg.querySelector('#hpm-stations').remove();
     svg.setAttribute('class', 'home-paper-map');
     svg.setAttribute('aria-label', '粤港澳文化地图，含广东21市、香港与澳门');
     svg.removeAttribute('aria-labelledby');
     svg.setAttribute('aria-describedby', 'hpm-desc');
-    const terrain = node('g');
-    [...svg.querySelectorAll(':scope > g')].forEach(layer => terrain.append(layer));
+    svg.querySelector('#hpm-desc').textContent='广东 21 市与香港、澳门。可从广州、潮汕普宁和河源和平三处出发。';
+    decorate(svg);
+    const terrain = node('g', { class:'home-paper-terrain' });
+    [...svg.querySelectorAll(':scope > g, :scope > image')].forEach(layer => terrain.append(layer));
+    terrain.append(travelLayer(stationAnchors));
     const labelLayer = node('g', { class: 'home-paper-labels', 'aria-hidden': 'true' });
     const labels = cities.map(([name, x, y, ax, ay]) => {
       const anchor = new DOMPoint(x, y);
@@ -86,6 +147,9 @@ export function mountHomePaper(stage, onFailure) {
     const cultureLabels = [...terrain.querySelectorAll('#hpm-labels text')];
     const markerParts = [...stage.querySelectorAll('.n-mark-label, .n-pin-dot')];
     const compass = section.querySelector('.n-compass');
+    // 地图放大时保留原比例尺长度，靠近缩放工具时只调整注记位置。
+    const scaleBar = svg.querySelector('#hpm-scalebar');
+    const tools = section.querySelector('.n-tools');
 
     function layout() {
       if (!stage.isConnected || abort.signal.aborted) return;
@@ -98,27 +162,20 @@ export function mountHomePaper(stage, onFailure) {
         const p = anchor.matrixTransform(mapMatrix);
         return [stationCodes[i], [p.x - rect.left, p.y - rect.top]];
       }));
-      stage.dispatchEvent(new CustomEvent('atlas:layout', { detail: { points, labels: cultureLabels } }));
-      const occupied = [...cultureLabels, compass].filter(Boolean).map(el => el.getBoundingClientRect())
-        .filter(box => box.width && box.height);
-      if (!matchMedia('(max-width:700px)').matches) {
-        // 现有 atlas:layout 监听器在窄屏已经处理标签和圆点避让；桌面只需移动站签。
-        for (const tag of markerParts.filter(el => el.classList.contains('n-mark-label'))) {
-          tag.style.removeProperty('--paper-tag-offset');
-          const { left, top, right, bottom, width } = tag.getBoundingClientRect();
-          if (!width) continue;
-          const [dx, dy] = [[0, 0], [-20, 0], [20, 0], [-28, -7], [28, -7], [0, -18]].find(([x, y]) => {
-            const box = { left: left + x, top: top + y, right: right + x, bottom: bottom + y };
-            return occupied.every(other => !intersects(box, other, 2));
-          }) || [0, 0];
-          tag.style.setProperty('--paper-tag-offset', dx + 'px ' + dy + 'px');
-          occupied.push(tag.getBoundingClientRect());
-        }
+      section.classList.toggle('map-shifted', zoom > 110 || Math.abs(pan.x) > 24 || Math.abs(pan.y) > 24);
+      stage.dispatchEvent(new CustomEvent('atlas:layout', { detail: { points, width:478*rootMatrix.a } }));
+      scaleBar.style.transform = 'translate(-40px,-18px)';
+      const bar = scaleBar.getBoundingClientRect(), controls=tools.getBoundingClientRect();
+      if(intersects(bar,controls,8)){
+        const shift = (bar.bottom-controls.top+12)/mapMatrix.a;
+        scaleBar.style.transform = 'translate(-40px,'+(-18-shift)+'px)';
       }
+      const occupied = [...cultureLabels, compass, scaleBar, ...section.querySelectorAll('.map-stamps,.n-tools')]
+        .map(el => el.getBoundingClientRect()).filter(box => box.width && box.height);
       occupied.push(...markerParts.map(el => el.getBoundingClientRect()).filter(box => box.width && box.height));
       const scale = rootMatrix.a;
       // 窄屏保持可读，不把桌面字跟随图面缩小到 5px。
-      const size = Math.max(9, Math.min(15, 7 * scale));
+      const size = Math.max(9, Math.min(16, 7.65 * scale));
       labelLayer.style.setProperty('--paper-label-size', (size / scale) + 'px');
       for (const { anchor, origin, link, text } of labels) {
         const p = anchor.matrixTransform(mapMatrix);
@@ -156,6 +213,17 @@ export function mountHomePaper(stage, onFailure) {
 
     /* 舞台比 viewBox 宽，平移边界按 SVG 视口反算到图面坐标，不用 478×362 近似。 */
     function measureVisible() {
+      // 只改变取景范围。地图、比例尺、站点和轨迹始终共用等比变换。
+      const {width, height} = stage.getBoundingClientRect();
+      if (!width || !height) return;
+      const portrait = width < height || width <= 700 && height > 450;
+      const short = height <= 450;
+      const ratio = portrait ? .92 : width <= 1150 ? .70 : .65;
+      const mapWidth = Math.min(ratio*width, (short ? .79 : .87)*height*478/362);
+      const w = width*478/mapWidth, h = height*478/mapWidth;
+      const x = 239 - w*(portrait ? .495 : .54);
+      const y = 181 - h*(portrait ? .465 : .47);
+      svg.setAttribute('viewBox', [x,y,w,h].join(' '));
       const matrix = svg.getScreenCTM();
       if (!matrix?.a) return;
       const rect = stage.getBoundingClientRect();
@@ -185,6 +253,8 @@ export function mountHomePaper(stage, onFailure) {
       pan.y = Math.min(maxY, Math.max(minY, pan.y));
     }
     function applyTransform() {
+      // 只在离开地图时读取快照，不在拖动或滚轮每一帧写历史记录。
+      stage.paperView = {zoom, x:pan.x, y:pan.y};
       terrain.setAttribute('transform', 'translate(' + pan.x.toFixed(2) + ' ' + pan.y.toFixed(2) + ') translate(' +
         MAP_CENTER[0] + ' ' + MAP_CENTER[1] + ') scale(' + zoom / 100 + ') translate(-' + MAP_CENTER[0] + ' -' + MAP_CENTER[1] + ')');
     }

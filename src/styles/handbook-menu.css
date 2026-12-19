@@ -1,13 +1,58 @@
-/* 手记目录：常驻 HUD 的唯一五项分区入口，使用纸本弹层。 */
-nav.handbook-menu{display:block;box-sizing:border-box;z-index:12;width:208px;min-width:0;max-width:calc(100vw - 32px);max-height:70svh;overflow:auto;margin:0;padding:15px 18px 10px;background:#fffaf0;color:#405149;border:1px solid #afbba5;border-radius:3px;box-shadow:0 9px 26px #1f352324;font:400 14px/21px var(--font-body);letter-spacing:normal;text-align:left}
-nav.handbook-menu[hidden]{display:none}
-.handbook-menu>strong{display:block;padding:1px 6px 12px;color:#8e4737;font:600 12px/1.2 var(--font-body);letter-spacing:.18em}
-.handbook-menu>a{box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;min-height:0;margin:0;padding:7px 6px;border:0;border-top:1px solid #dedace;border-radius:8px;color:#405149;background:none;font:inherit;letter-spacing:0;text-decoration:none}
-.handbook-menu>a:hover,.handbook-menu>a:focus-visible{background:#f1f1e5}
-.handbook-menu>a[aria-current=page]{color:#285441;background:#edf3ed;font-weight:750}
-/* 旧页头已移除，清除全局 nav a::after 的下划线与目录当前项样式互串 */
-.handbook-menu>a::after{content:none}
-.handbook-menu>a[aria-current=page]::after{content:'';position:absolute;left:6px;right:6px;bottom:2px;height:2px;border-radius:2px;background:#285e4d}
-.handbook-menu small{display:block;color:#566858;font-size:12px;line-height:17.5px}
-.directory-motion{background:transparent;border:0;padding:3px 6px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
-@media(max-width:700px){nav.handbook-menu{width:237px}}
+/* 同册切换地区、主题与路线，左页负责索引，右页只出现一次正文。 */
+.guide-tabs,.guide-picks,.guide-heading,.guide-stats{display:flex;align-items:center;flex-wrap:wrap;font:15px/1.6 var(--book-ui)}
+.guide-tabs{gap:8px;border-bottom:1px solid var(--regions-line);margin-top:20px}
+.guide-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;flex:1;color:var(--book-green);font-size:17px;letter-spacing:.1em}
+.guide-tabs a[aria-current]{background:var(--book-green);color:var(--ln-paper);box-shadow:inset 0 -3px var(--book-gold)}
+.guide-tabs a:not([aria-current]):hover,.guide-picks a:hover{background:#d3ae6436}
+.guide-heading{justify-content:space-between;margin:clamp(19px,3vh,38px) 0 12px;color:var(--regions-red)}
+.guide-heading b{font:700 22px KaiTi,serif;letter-spacing:.08em}
+.guide-map{color:var(--book-green);font-size:14px}
+.guide-picks{gap:10px}
+.guide-picks a{padding:7px 16px;border:1px solid var(--regions-line);color:var(--book-green);font:600 16px/1.5 var(--book-ui);flex:1;text-align:center;white-space:nowrap}
+.guide-picks a[aria-current]{border-color:var(--regions-red);color:var(--regions-red);background:#a3351b0d}
+.guide-book .regions-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.guide-book .regions-tab{padding:8px;gap:14px;font-family:var(--book-ui)}
+.guide-book .regions-tab img{width:42%;height:clamp(48px,6.75vh,82px);max-width:112px}
+.guide-book .regions-tab small{font-size:13px;margin-top:5px}
+.guide-book .regions-folio{padding-top:10px}
+.guide-book .field-sketch{height:clamp(100px,16vh,166px)}
+.guide-book .field-journey>a{padding-block:8px}
+.guide-book .regions-note-foot>span{font-size:12px}
+.guide-book .regions-left{position:sticky;top:calc(var(--lh-reserve,68px) + 18px);align-self:start}
+.guide-book .regions-layout{align-items:start}
+.guide-book .regions-note-foot{margin-top:14px}
+.guide-book .regions-note-head span{font-size:12px}
+.guide-book .regions-folio>h2{margin-bottom:14px}
+.guide-book .regions-note-head{padding-right:30px}
+.guide-book .regions-photo img{max-height:clamp(165px,28vh,340px)}
+.guide-book .field-rows{margin-top:10px}
+.guide-book .field-row{padding:15px 6px}
+.guide-book .regions-note-foot:empty{display:none}
+.guide-book .guide-copy{margin:12px 0;font-size:17px;line-height:1.75}
+.guide-book .regions-hint{margin:12px 0;padding:12px 0}
+.guide-book .regions-hint strong{font:600 14px var(--book-ui);color:var(--regions-red)}
+.guide-book .regions-note-foot{flex-wrap:wrap;gap:10px}
+.guide-book .regions-entry{margin-left:auto}
+.guide-book .culture-overview{display:block;padding:0;margin:0;background:none;border:none;box-shadow:none}
+.guide-book .culture-overview .columns,.guide-book .topic-plates{display:block}
+.guide-book .culture-overview .columns .tag{display:none}
+.guide-book .culture-overview .columns h2{font:36px/1.25 var(--book-title);margin:14px 0}
+.guide-book .culture-overview .columns p{font:17px/1.7 var(--book-copy)}
+.guide-book .culture-overview .culture-photo{margin:14px 0}
+.guide-book .culture-photo img,.guide-book .topic-plates img{object-fit:contain;height:auto;max-height:226px}
+.guide-book .culture-overview .grid{grid-template-columns:1fr}
+.guide-book .culture-overview .head{margin:18px 0 10px}
+.guide-book .culture-overview .head h2{font-size:26px}
+.guide-book .culture-topic-row{flex-wrap:wrap}
+.guide-book .topic-scene{display:block;text-align:left;margin-top:16px}
+.guide-stats{margin:14px 0;gap:30px;color:var(--regions-muted)}
+.guide-stats b{color:var(--regions-red)}
+.guide-activity{grid-column:1/-1;border-block:1px solid var(--regions-line);padding:14px 0}
+.guide-activity summary{font-weight:600;cursor:pointer}
+.guide-activity p{margin:8px 0}
+.guide-activity small{color:var(--regions-muted);margin-right:10px}
+.guide-atlas{width:min(1350px,94vw);height:90dvh;margin:auto;max-height:94dvh;padding:22px 32px;color:var(--ln-ink);background:var(--ln-leaf);border:6px solid var(--ln-green)}
+.guide-atlas::backdrop{background:#07281fd9}
+.guide-atlas>button{position:sticky;top:0;z-index:8;background:var(--ln-paper);color:var(--ln-ink);border:1px solid var(--ln-gold);padding:9px 18px;cursor:pointer}
+body:has(.guide-atlas[open]){overflow:hidden}
+.guide-atlas #replica-map{height:clamp(450px,55vh,700px)}

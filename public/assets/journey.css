@@ -1,0 +1,47 @@
+/* 同一套纸张、题字与状态色也供内嵌文档使用。 */
+:root {
+  --ln-green:#154c3f;
+  --ln-ink:#193e36;
+  --ln-paper:#fff8e8;
+  --ln-gold:#d3ae64;
+  --ln-red:#9e3828;
+  --ln-title:STXingkai,KaiTi,STKaiti,'Kaiti SC',serif;
+  --ln-serif:SimSun,'Songti SC',serif;
+  --ln-sans:'Microsoft YaHei','PingFang SC',sans-serif;
+  --ln-leaf:linear-gradient(107deg,#d7b47b30,transparent 16%,#fffefa36 64%,#d9bc8429),url('./journey-map/grain.webp') center/480px,var(--ln-paper);
+  --ln-control:220ms;
+  --ln-scene:480ms;
+  --ln-shadow:0 5px 18px #21180726,0 1px 4px #3727153d;
+}
+:where(button,a,input,summary,select,textarea):focus-visible{
+  outline:3px solid var(--ln-gold);
+  outline-offset:3px;
+  box-shadow:0 0 0 3px var(--ln-ink)
+}
+:where(button,a){touch-action:manipulation}
+:where(button)::selection{background:transparent}
+[data-fullscreen][hidden]{display:none!important}
+:where([data-fullscreen]){display:grid;place-items:center}
+:where([data-fullscreen]) svg{width:1.25em;height:1.25em}
+dialog.journey-confirm{
+  color:var(--ln-ink);font:16px/1.75 var(--ln-sans);
+  width:min(28rem,calc(100vw - 36px));padding:0;border:5px solid var(--ln-green);
+  outline:1px solid var(--ln-gold);outline-offset:-10px;border-radius:5px;
+  background:var(--ln-leaf);box-shadow:0 22px 100px #05170f80;
+}
+.journey-confirm::backdrop{background:#091f1ac2}
+.journey-confirm form{padding:2rem}
+.journey-confirm h2{font:600 1.8rem/1.25 var(--ln-title);letter-spacing:.07em;margin:0;color:var(--ln-green)}
+.journey-confirm p{margin:1rem 0 1.8rem;max-height:46dvh;overflow:auto}
+.journey-confirm .choices{display:flex;justify-content:flex-end;gap:14px}
+.journey-confirm button{font:600 15px var(--ln-sans);min-height:44px;padding:0 1.15em;cursor:pointer;color:var(--ln-ink);border:1px solid #9d8965;background:var(--ln-paper);border-radius:3px}
+.journey-confirm button[value=accept]{background:var(--ln-green);color:var(--ln-paper);border-color:var(--ln-green)}
+.journey-confirm[data-risk] button[value=accept]{background:var(--ln-red);border-color:var(--ln-red)}
+.journey-confirm button:hover{filter:brightness(.93)}
+@media (prefers-reduced-motion: reduce){
+  :root{--ln-scene:0s;--ln-control:0s}
+}
+:root.reduced-motion{--ln-scene:0s;--ln-control:0s}
+
+
+html.reduced-motion :is(.scene,.workshop,.knowledge-box) *{animation:none!important;transition:none!important}

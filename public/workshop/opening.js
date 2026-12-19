@@ -2,7 +2,7 @@ import { createScene, DIP_DISTANCE } from "./scene.js";
 import { mixColor } from "./textile.js";
 
 const WIDTH = 960;
-const HEIGHT = 632;
+const HEIGHT = 960;
 const DURATION = 3000;
 const VIEWED_KEY = "duntou-blue:opening-seen";
 const COTTON = "#eee1c9";
@@ -85,8 +85,8 @@ function drawDrops(ctx, time) {
     const age = (time - start) / 230;
     if (age < 0 || age >= 1) continue;
     const x = 417 + index * 24;
-    const releaseY = 404 + (1 - ease(start, 1450, 1900)) * 38;
-    const y = releaseY + (445 - releaseY) * age * age;
+    const releaseY = 597 + (1 - ease(start, 1450, 1900)) * 65;
+    const y = releaseY + (673 - releaseY) * age * age;
     ctx.fillStyle = "#86a4a4b3";
     ctx.beginPath();
     ctx.ellipse(x, y, 1.6 - age * .35, 3.2, -.14, 0, Math.PI * 2);
@@ -120,7 +120,7 @@ export function showWorkshopOpening(textile, onEnter) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const stages = [...dialog.querySelectorAll("[data-opening-step]")];
   const start = performance.now();
-  let elapsed = reduced.matches ? DURATION : 0;
+  let elapsed = (reduced.matches || document.documentElement.classList.contains('reduced-motion')) ? DURATION : 0;
   let request = 0;
   let activeStage = -1;
 
@@ -136,13 +136,14 @@ export function showWorkshopOpening(textile, onEnter) {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const scale = Math.min(canvas.width / WIDTH, canvas.height / HEIGHT);
+    const scale = elapsed < 1280 ? Math.min(canvas.width / WIDTH, canvas.height / HEIGHT) : Math.max(canvas.width / WIDTH, canvas.height / HEIGHT);
     const left = (canvas.width - WIDTH * scale) / 2;
     const top = (canvas.height - HEIGHT * scale) / 2;
     if (elapsed < 1280) {
       canvas.style.opacity = 1 - ease(elapsed, 980, 1280);
       ctx.drawImage(paper, 0, 0, canvas.width, canvas.height);
       ctx.setTransform(scale, 0, 0, scale, left, top);
+      ctx.translate(0, 185);
       drawThreads(ctx, textile, elapsed);
     } else {
       canvas.style.opacity = 1;
@@ -169,7 +170,7 @@ export function showWorkshopOpening(textile, onEnter) {
 
   function frame(now) {
     if (!dialog.open) return;
-    elapsed = reduced.matches ? DURATION : Math.min(DURATION, Math.max(0, now - start));
+    elapsed = (reduced.matches || document.documentElement.classList.contains('reduced-motion')) ? DURATION : Math.min(DURATION, Math.max(0, now - start));
     draw();
     if (elapsed < DURATION) request = requestAnimationFrame(frame);
   }

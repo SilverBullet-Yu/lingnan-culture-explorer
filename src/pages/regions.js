@@ -1,22 +1,16 @@
-import { paperFooter } from './directory.js';
-/* 探索地区：地图选站与地区索引共用一个手记。 */
+import { guideSpread } from './directory.js';
+import { state, esc } from '../store.js';
+import { architectureStops, regionHash } from '../route-links.js';
+import { CULTURES } from '../atlas/config.js';
+import { culturePage } from './culture.js';
+import { missingPage } from './missing.js';
+import { regionDescriptor } from './region.js';
+import { guangzhouRegionDescriptor } from './guangzhou-architecture.js';
 import '../styles/regions-journal.css';
-import { state, esc, routes, scene } from '../store.js';
-import {architectureStops, regionHash} from '../route-links.js';
 
-const stations = {
-  'region-gz': { x:46.97, y:45.12, image:'assets/regions/region-gz.webp', caption:'恩宁路骑楼街景 · Tombus20032000 摄 · CC BY-SA 4.0 · 缩放裁切', question:'进入广州后，沿建筑路线观察骑楼廊道和正门厅。' },
-  'region-cz': { x:83.84, y:41.93, image:'assets/regions/region-cz.webp', caption:'潮州下西平路老街坊 · 三猎 摄 · CC BY-SA 4.0 · 缩放裁切' },
-  'region-fs': { image:'assets/regions/region-fs.webp', caption:'佛山祖庙 · Yumeto 摄 · CC BY-SA 4.0 · 缩放裁切' },
-  'region-mz': { image:'assets/regions/region-mz.webp', caption:'兴宁围龙屋 · HKB08 摄 · CC BY-SA 4.0 · 缩放裁切' },
-  'region-hk': { image:'assets/regions/region-hk.webp', caption:'大坑舞火龙 · TheGarrulousMky 摄 · CC BY-SA 4.0 · 缩放裁切' },
-  'region-mo': { image:'assets/regions/region-mo.webp', caption:'议事亭前地 · LN9267 摄 · CC BY-SA 4.0 · 缩放裁切' },
-};
 const observations = {
-  'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 内部演示，公开使用授权待核验', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
+  'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 仅限课堂内部演示，素材待授权', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
 };
-const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="#879980"/><path d="M24 1v46M1 24h46" stroke="#879980" stroke-width=".7"/><path d="m24 6 6 18-6-3-6 3z" fill="#315645"/><path d="m24 42 6-18-6 3-6-3z" stroke="#315645"/></svg>';
-
 function entries(){
   return state.data.regions.map(region=>{
     const count=state.data.scenes.filter(s=>s.region_id===region.id).length;
@@ -24,38 +18,37 @@ function entries(){
   }).sort((a,b)=>Number(b.open)-Number(a.open));
 }
 
-function journal(region,index,total){
-  const station=stations[region.id];
-  const routeCount=region.open?routes().filter(route=>(route.scene_ids||[]).some(id=>scene(id)?.region_id===region.id)).length:0;
-  /* 六地都有 CC BY-SA 4.0 地区照片：开放与未开放地区统一显示封面，未开放仍只提供简介入口。 */
-  const picture=station?.image
-    ? '<figure class="regions-photo"><img src="'+esc(station.image)+'" alt="'+esc(station.caption)+'"><figcaption>'+esc(station.caption)+'</figcaption></figure>'
-    : '<div class="regions-placeholder" aria-hidden="true">'+esc(region.icon||region.name)+'</div>';
-  return '<div class="regions-note-head"><b>'+String(index+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'　·　'+esc(region.culture_name)+'</b><span>'+(region.open?'可进入学习':'仅可查看简介')+'</span></div>'
-    +'<h2>'+esc(region.name)+'</h2><p class="regions-keywords">'+(region.keywords||[]).map(esc).join(' / ')+'</p>'+picture
-    +'<p class="regions-hint"><b>'+(station?.question?'观察提示':'地区手记')+'</b>'+esc(station?.question||region.description)+'</p>'
-    +'<div class="regions-note-foot"><span>'+(region.id==='region-gz'?architectureStops.length+' 站 3D 观察 · 街区选读':region.open?routeCount+' 条路线 · '+region.count+' 个学习场景':'暂无学习场景')+'</span>'
-    +(region.open&&observations[region.id]?'<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">进入观察</button>':'')
-    +'<a class="regions-entry" href="'+regionHash(region.id)+'">'+(region.open?'进入'+esc(region.name):'查看简介')+'　→</a></div>';
+
+// 六地的封面、背景资料和可用学习入口在同一页呈现。
+function journal(region,index,total) {
+  const detail = region.id==='region-gz' ? guangzhouRegionDescriptor() : regionDescriptor(region.id);
+  const photo = detail.photo;
+  const route = detail.routes.find(item=>item.href);
+  const cover = photo ? '<figure class="regions-photo"><img src="'+esc(photo.image)+'" alt="'+esc(photo.alt)+'"><figcaption>'+photo.credit+'</figcaption></figure>' : '';
+  const observation = observations[region.id]
+    ? '<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">观察脸谱与双槌</button>' : '';
+  const learn = route ? '<a class="regions-entry" href="'+esc(route.href)+'">'+esc(route.title)+'　→</a>' : '';
+  const number = value=>String(value).padStart(2,'0');
+  return '<div class="regions-note-head"><b>'+number(index+1)+' / '+number(total)+'　·　'+esc(region.culture_name)+'</b><span>'+esc((region.keywords||[]).join(' / '))+'</span></div>'
+    +'<h2>'+esc(region.name)+'</h2>'+cover
+    +(route ? '<p class="regions-hint">'+detail.proposition+'</p>' : '<p class="guide-copy">'+esc(region.description)+'</p>')
+    +'<div class="regions-note-foot">'+observation+learn+'</div>';
 }
 
-export function regions(){
-  const list=entries(), current=list[0];
-  const openList=list.filter(r=>r.open), plannedList=list.filter(r=>!r.open);
-  const renderTab=r=>'<button type="button" class="regions-tab" data-select-region="'+esc(r.id)+'" aria-controls="regions-journal" aria-pressed="'+(r===current)+'"><b>'+esc(r.name)+'</b><small>'+(r.open?'已开放':'可看简介')+'</small></button>';
-  const tabs=openList.map(renderTab).join('')
-    +(plannedList.length?'<div class="regions-planned-label" style="grid-column:1/-1;font-size:12px;color:var(--regions-muted);margin-top:4px;border-top:1px dashed var(--regions-line);padding-top:6px">以下 '+plannedList.length+' 个地区仅可查看简介</div>'+plannedList.map(renderTab).join(''):'');
-  const pins=list.filter(r=>r.open&&stations[r.id]).map(r=>{
-    const {x,y}=stations[r.id];
-    return '<button type="button" class="regions-pin" style="--x:'+x+'%;--y:'+y+'%" data-select-region="'+esc(r.id)+'" aria-controls="regions-journal" aria-pressed="'+(r===current)+'"><span>'+esc(r.name)+'</span></button>';
-  }).join('');
-  return '<section class="regions-spread" aria-labelledby="regions-heading">'
-    +'<div class="regions-layout"><div class="regions-left"><h1 id="regions-heading">地区资料</h1><p class="regions-intro">从地图或地区索引选一站，再查看该地区的路线或简介。</p>'
-    +'<div class="regions-map"><img src="assets/home-provincial-map.svg" alt="广东文化分区示意图"><div class="regions-compass" aria-hidden="true">北'+compass+'</div><div role="group" aria-label="地图选站">'+pins+'</div></div>'
-    +'<div class="regions-ledger"><div class="regions-index-head"><b>地区索引</b><small>选择地区，查看右侧手记</small></div><div class="regions-tabs" role="group" aria-label="地区索引">'+tabs+'</div></div></div>'
-    +'<article class="regions-folio" id="regions-journal" aria-label="地区手记" aria-live="polite">'+(current?journal(current,0,list.length):'<p>暂无地区资料。</p>')+'</article></div>'
-    + paperFooter()
-    +'</section>';
+export function regions(page,id){
+  const list=entries();
+  const culture = page==='culture';
+  const city = page==='region' ? list.find(r=>r.id===id) : list[0];
+  if(!city)return missingPage('地区');
+  const circles=['guangfu','kejia','chaoshan'];
+  if(culture && !circles.includes(id))return missingPage('文化圈');
+  const tabs=list.map(r=>'<a class="regions-tab" href="'+regionHash(r.id)+'" '+(!culture && r===city?'aria-current="page"':'')+'>'
+    +(r.cover_image?'<img src="'+esc(r.cover_image)+'" alt="">':'')+'<span><b>'+esc(r.name)+'</b><small>'+esc(r.culture_name)+'</small></span></a>').join('');
+  const cultures=circles.map(k=>'<a href="#culture/'+k+'" '+(culture&&id===k?'aria-current="page"':'')+'>'+esc(CULTURES[k].name)+'</a>').join('');
+  const index='<div class="guide-heading"><b>六地风物</b><a class="guide-map" href="#atlas" aria-haspopup="dialog">展开完整地图　↗</a></div>'
+    +'<div class="regions-tabs">'+tabs+'</div>'
+    +'<div class="guide-heading"><b>文化圈</b></div><div class="guide-picks">'+cultures+'</div>';
+  return guideSpread('regions',index,culture?culturePage(id):journal(city,list.indexOf(city),list.length));
 }
 
 export function showRegionObservation(id, entry, section, closeLabel='返回观察案例'){
@@ -74,21 +67,6 @@ export function showRegionObservation(id, entry, section, closeLabel='返回观�
 }
 
 export function bindRegions(section){
-  if(!section)return;
-  const list=entries();
-  const panel=section.querySelector('#regions-journal');
-  section.addEventListener('click',event=>{
-    const entry=event.target.closest('[data-observe]');
-    if(entry){
-      showRegionObservation(entry.dataset.observe,entry,section,'返回地区选站');
-      return;
-    }
-    const button=event.target.closest('[data-select-region]');
-    if(!button||button.getAttribute('aria-pressed')==='true')return;
-    const id=button.dataset.selectRegion;
-    const index=list.findIndex(r=>r.id===id);
-    if(index<0)return;
-    section.querySelectorAll('[data-select-region]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.selectRegion===id)));
-    panel.innerHTML=journal(list[index],index,list.length);
-  });
+  const button=section?.querySelector('[data-observe]');
+  if(button)button.onclick=()=>showRegionObservation(button.dataset.observe,button,section,'返回图录');
 }

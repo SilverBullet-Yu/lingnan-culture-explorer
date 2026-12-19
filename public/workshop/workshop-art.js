@@ -1,96 +1,88 @@
 import { mixColor } from "./textile.js";
 import { drawDesignedTextile } from "./motifs.js";
 
-const WIDTH = 960;
-const HEIGHT = 632;
+const WIDTH = 900;
+const HEIGHT = 900;
 const SERIF = '"Source Han Serif SC", "Noto Serif CJK SC", SimSun, serif';
 const SANS = '"Microsoft YaHei", "PingFang SC", sans-serif';
 
-function wood(ctx, x, y, width, height) {
-  const tone = ctx.createLinearGradient(x, y, x, y + height);
-  tone.addColorStop(0, "#aa8665");
-  tone.addColorStop(.2, "#91674a");
-  tone.addColorStop(1, "#573d31");
-  ctx.fillStyle = tone;
-  ctx.fillRect(x, y, width, height);
-  ctx.fillStyle = "rgba(255,229,188,.18)";
-  ctx.fillRect(x + 2, y + 2, width - 4, 2);
-  ctx.strokeStyle = "#593d31";
-  ctx.strokeRect(x, y, width, height);
-}
-
-export function drawLoom(canvas, textile, cloth, gesture = null) {
+// 纬线随木织机的透视投影，真实布纹与后续工序共用。
+export function createLoom(canvas, textile, repaint) {
   const ctx = canvas.getContext("2d");
-  const room = ctx.createRadialGradient(470, 230, 36, 480, 290, 570);
-  room.addColorStop(0, "#eee9dc");
-  room.addColorStop(1, "#c6c6b6");
-  ctx.fillStyle = room;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  ctx.save();
-  ctx.shadowColor = "#34302951";
-  ctx.shadowBlur = 31;
-  ctx.shadowOffsetX = 20;
-  ctx.shadowOffsetY = 20;
-  wood(ctx, 193, 56, 52, 515);
-  wood(ctx, 715, 56, 52, 515);
-  wood(ctx, 183, 64, 594, 43);
-  wood(ctx, 180, 515, 600, 46);
-  ctx.restore();
-  wood(ctx, 229, 146, 502, 23);
-  wood(ctx, 222, 454, 516, 28);
-
-  ctx.lineWidth = 1;
-  for (let index = 0; index <= 125; index += 1) {
-    ctx.strokeStyle = index % 5 ? "#9694849e" : "#fff9ebdc";
-    ctx.beginPath();
-    ctx.moveTo(314 + index * 2.65, 165);
-    ctx.lineTo(290 + index * 3.04, 455);
-    ctx.stroke();
-  }
-
-  const wovenHeight = 286 * cloth.rows.length / cloth.rowCount;
-  if (wovenHeight) {
+  const picture = new Image();
+  picture.addEventListener("load", repaint, { once: true });
+  picture.src = "./assets/close-loom.jpg";
+  const fabric = document.createElement("canvas");
+  fabric.width = 820;
+  fabric.height = 468;
+  const tex = fabric.getContext("2d");
+  const mid = 452;
+  const half = y => 276 + (y - 290) * 145 / fabric.height;
+  return (cloth, pose, yarn) => {
+    if (!picture.naturalWidth) return;
+    ctx.drawImage(picture, 0, 0, WIDTH, HEIGHT);
+    const n = cloth.rows.length;
+    const height = Math.round(fabric.height * n / cloth.rowCount);
+    const y = 290 + height + (pose?.press ?? 0) * 16;
+    const travel = pose?.shuttle ?? 0;
+    const shuttle = n % 2 ? 1 - travel : travel;
+    const blue = yarn === "indigo";
+    const spread = Math.sin(travel * Math.PI) * 6;
+    if (spread > .1) {
+      for (let j = y; j < 758; j += 3) {
+        const left = mid - half(j);
+        const dx = spread * Math.sin(Math.PI * (j - y) / (758 - y));
+        const sx = picture.naturalWidth / WIDTH;
+        const sy = picture.naturalHeight / HEIGHT;
+        ctx.drawImage(picture, left * sx, j * sy, half(j) * 2 * sx, 3 * sy, left - dx, j, half(j) * 2 + 2 * dx, 3);
+      }
+    }
+    if (height) {
+      textile(tex, cloth, 0, 0, fabric.width, fabric.height);
+      for (let j = 0; j < height; j++) {
+        const radius = half(290 + j);
+        ctx.drawImage(fabric, 0, j, fabric.width, 1, mid - radius, 290 + j, radius * 2, 1.2);
+      }
+    }
+    const x = mid + (2 * shuttle - 1) * (half(y) - 83);
     ctx.save();
-    ctx.shadowColor = "#423f34aa";
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 7;
-    ctx.fillStyle = cloth.color;
-    ctx.fillRect(304, 169, 352, wovenHeight);
-    ctx.restore();
-    textile(ctx, cloth, 304, 169, 352, 286);
-  }
-
-  const line = Math.min(444, 165 + wovenHeight);
-  const bar = line + (gesture?.press ?? 0) * 15;
-  const start = cloth.rows.length % 2 ? 675 : 285;
-  const x = start + (960 - 2 * start) * (gesture?.shuttle ?? 0);
-  if (gesture?.shuttle > 0) {
-    ctx.strokeStyle = gesture.yarn === "indigo" ? "#233d64" : "#fff4d8";
-    ctx.lineWidth = 2;
+    ctx.shadowColor = "#100905bf";
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 6;
+    ctx.strokeStyle = blue ? "#1c3c63" : "#f4e3bf";
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(start, line - 12);
-    ctx.lineTo(x, bar - 12);
+    ctx.moveTo(mid + (n % 2 ? 1 : -1) * half(y), y);
+    ctx.lineTo(x, y);
     ctx.stroke();
-  }
-  wood(ctx, 249, bar, 462, 12);
-  ctx.beginPath();
-  ctx.moveTo(x - 30, bar - 10);
-  ctx.quadraticCurveTo(x, bar - 28, x + 34, bar - 10);
-  ctx.quadraticCurveTo(x + 1, bar + 3, x - 30, bar - 10);
-  ctx.fillStyle = "#51392d";
-  ctx.fill();
-  ctx.fillStyle = "#bd945d";
-  ctx.fillRect(x - 14, bar - 15, 32, 5);
+    ctx.translate(x, y - 12);
+    ctx.rotate((shuttle - .5) * .12);
+    const wood = ctx.createLinearGradient(0, -22, 0, 22);
+    ["#502311", "#efb46c", "#9e5121", "#592612", "#c98749"].forEach((color, i) => wood.addColorStop(i / 4, color));
+    ctx.fillStyle = wood;
+    ctx.beginPath();
+    ctx.moveTo(-105, 0);
+    ctx.bezierCurveTo(-57, -31, 56, -31, 105, 0);
+    ctx.bezierCurveTo(56, 31, -57, 31, -105, 0);
+    ctx.fill();
+    ctx.shadowBlur = ctx.shadowOffsetY = 0;
+    ctx.fillStyle = "#37190c";
+    ctx.fillRect(-63, -10, 126, 20);
+    for (let i = -47; i < 48; i += 2) {
+      ctx.fillStyle = blue ? (i % 3 ? "#183563" : "#567898") : (i % 3 ? "#efdebb" : "#b79568");
+      ctx.fillRect(i, -10, 2, 20);
+    }
+    ctx.restore();
+  };
 }
 
 function drawHangingCloth(ctx, textile, cloth, sceneX, sceneWidth, length, sway, top) {
   const width = 245;
   const drop = 287;
   ctx.save();
-  // This origin sits on the upper edge of the illustrated foreground bamboo pole.
+  // 竹竿上沿是所有布匹的悬挂基准。
   ctx.translate(sceneX, top);
-  ctx.scale(sceneWidth / width, length);
+  ctx.scale(sceneWidth / width, length * 1.55);
   ctx.shadowColor = "#25252160";
   ctx.shadowBlur = 15;
   ctx.shadowOffsetX = 9;
@@ -134,7 +126,7 @@ function drawHangingCloth(ctx, textile, cloth, sceneX, sceneWidth, length, sway,
 
 function measureHangingBatch(count) {
   const gap = 19;
-  const width = Math.min(245, (724 - gap * (count - 1)) / count);
+  const width = Math.min(333, (682 - gap * (count - 1)) / count);
   const span = count * width + gap * (count - 1);
   return { gap, width, span };
 }
@@ -144,8 +136,8 @@ function drawHangingBatch(ctx, textile, cloth, sway, pose) {
   const { gap, width, span } = measureHangingBatch(count);
   const spread = pose ? .33 + .67 * pose.spread : 1;
   const rise = pose?.rise ?? 1;
-  const left = 483.5 - span * spread / 2;
-  const top = 223 + 119 * (1 - rise);
+  const left = 450 - span * spread / 2;
+  const top = 279 + 210 * (1 - rise);
   for (let index = 0; index < count; index++) {
     const x = left + index * (width + gap) * spread;
     const length = (count === 1 ? 1 : .94 + (index % 3) * .03) * (.68 + .32 * rise);
@@ -163,13 +155,6 @@ export function createYard(canvas, textile) {
   let sway = 0;
   let animation = 0;
 
-  function fitBatch() {
-    const count = currentCloth?.batchCount ?? 1;
-    const { span } = measureHangingBatch(count);
-    const visibleWidth = HEIGHT * canvas.clientWidth / canvas.clientHeight;
-    canvas.toggleAttribute("data-fit-batch", count > 1 && visibleWidth < span + 38);
-  }
-
   function draw() {
     if (!picture.complete || !picture.naturalWidth) {
       ctx.fillStyle = "#d6d2c4";
@@ -183,16 +168,15 @@ export function createYard(canvas, textile) {
   }
 
   picture.addEventListener("load", draw);
-  const observer = new ResizeObserver(fitBatch);
-  observer.observe(canvas);
+
 
   function paint(cloth, isHung) {
     currentCloth = cloth;
     hung = isHung;
     const count = cloth.batchCount ?? 1;
-    fitBatch();
+
     canvas.setAttribute("aria-label", hung ? `晒场挂着 ${count} 条蓝布` : `晒场竹竿待挂 ${count} 条蓝布`);
-    if (!picture.getAttribute("src")) picture.src = "./assets/yard-illustration.jpg";
+    if (!picture.getAttribute("src")) picture.src = "./assets/close-yard.jpg";
     draw();
   }
 
@@ -231,9 +215,14 @@ export function drawPostcard(canvas, textile, cloth, dips, motifs) {
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#1e3a6e";
   ctx.fillRect(0, 0, width, 16);
+  for (let x = 6; x < width; x += 24) {
+    ctx.fillRect(x, 22, 12, 7);
+    ctx.fillRect(x, height - 29, 12, 7);
+  }
+  ctx.fillRect(0, height - 16, width, 16);
   ctx.font = `600 39px ${SANS}`;
   ctx.fillText("墩头蓝", 76, 124);
-  ctx.font = `500 82px ${SERIF}`;
+  ctx.font = `500 82px STXingkai, KaiTi, serif`;
   ctx.fillText("一块布的旅程", 70, 244);
   ctx.strokeStyle = "#a9a38d";
   ctx.lineWidth = 2;
@@ -242,7 +231,27 @@ export function drawPostcard(canvas, textile, cloth, dips, motifs) {
   ctx.fillRect(76, 294, width - 152, 762);
 
   const clothWidth = 492;
-  const clothX = (width - clothWidth) / 2;
+  const clothX = 116;
+  ctx.strokeStyle = "#b3ab96";
+  for (const line of [560, 663, 766, 869]) {
+    ctx.beginPath();
+    ctx.moveTo(666, line);
+    ctx.lineTo(965, line);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(943, 148);
+  ctx.rotate(-.12);
+  ctx.fillStyle = "#9e3828";
+  ctx.fillRect(-55, -55, 110, 110);
+  ctx.strokeStyle = "#fff8e8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-48, -48, 96, 96);
+  ctx.fillStyle = "#fff8e8";
+  ctx.font = "44px KaiTi, serif";
+  ctx.fillText("岭南", -44, -5);
+  ctx.fillText("游纪", -44, 39);
+  ctx.restore();
   ctx.save();
   ctx.shadowColor = "#16243e63";
   ctx.shadowBlur = 36;

@@ -72,7 +72,7 @@ export function setupKnowledgeBox(launch, dialog) {
 
   async function turn(from, view, focus) {
     if (turning) return;
-    if (!motion.matches) {
+    if (!(motion.matches || document.documentElement.classList.contains('reduced-motion'))) {
       const animation = from.animate([
         { transform: "perspective(900px) rotateY(0deg)", opacity: 1 },
         { transform: "perspective(900px) rotateY(84deg)", opacity: .35 },

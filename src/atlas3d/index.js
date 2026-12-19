@@ -6,7 +6,7 @@ import { createAtlas3D } from './scene.js';
 import { poseFor, cityForRegion } from './poses.js';
 import { CULTURES, MAP_DISPLAY_ONLY, MAP_HELP } from '../atlas/config.js';
 import { architectureRouteId, architectureTitle, noAtlas3DRoutes } from '../route-links.js';
-import { state, scene as sceneById, routeById, region as regionById, isDone } from '../store.js';
+import { state, scene as sceneById, routeById, region as regionById, isDone, routeCompletedAt } from '../store.js';
 
 let atlas = null;
 let mode = 'pending';          /* pending | 3d | svg */
@@ -39,7 +39,7 @@ function progressSummary(){
     if (!city) return;
     cities[city] = (cities[city] || 0) + 1;
   });
-  Object.keys(state.routeDone || {}).forEach(function (rid){
+  Object.keys(state.routeDone || {}).filter(routeCompletedAt).forEach(function (rid){
     const r = routeById(rid);
     if (!r || !Array.isArray(r.scene_ids)) return;
     r.scene_ids.forEach(function (id){
@@ -149,7 +149,7 @@ export function syncAtlas3D(route, param){
   atlas.setPose(pose, instant);
   /* 进度 → 地形：每次渲染都同步一次（进度变化本身会触发重渲） */
   const summary = progressSummary();
-  summary.routeCompleted = lastRoute === 'route' && !!state.routeDone[lastParam];
+  summary.routeCompleted = lastRoute === 'route' && !!routeCompletedAt(lastParam);
   atlas.setProgress(summary);
 
   /* 页眉指示牌：告诉用户镜头现在落在哪 */
@@ -164,9 +164,9 @@ export function syncAtlas3D(route, param){
 /* 位姿 → 人话标签（用种子数据里的真实名称，不用 id） */
 function poseLabel(route, param){
   if (route === 'home' || route === 'atlas') return '俯瞰广东';
-  if (route === 'culture') return '文化圈 · ' + ((CULTURES[param] && CULTURES[param].name) || param);
-  if (route === 'region') return '地区 · ' + ((regionById(param) && regionById(param).name) || param.replace('region-', ''));
-  if (route === 'route') return '路线 · ' + (param === architectureRouteId ? architectureTitle : ((routeById(param) && routeById(param).name) || param));
+  if (route === 'culture') return '文化圈 · ' + ((CULTURES[param] && CULTURES[param].name) || '未找到');
+  if (route === 'region') return '地区 · ' + ((regionById(param) && regionById(param).name) || '资料未找到');
+  if (route === 'route') return '路线 · ' + (param === architectureRouteId ? architectureTitle : ((routeById(param) && routeById(param).name) || '未找到'));
   if (route === 'scene'){
     const item = sceneById(param);
     const region = item ? regionById(item.region_id) : null;

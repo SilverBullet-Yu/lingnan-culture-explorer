@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-type="service" data-radius="sharp" data-buttons="solid" data-motion="quiet">
 <head>
+  <link rel="stylesheet" href="../assets/journey.css">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2ebdd">
@@ -14,25 +15,15 @@
   <meta property="og:image" content="./assets/loom-reference.jpg?v=2">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/workshop-mark.png" type="image/png">
-  <link rel="stylesheet" href="./assets/motion/motion.css">
   <link rel="stylesheet" href="./style.css">
-  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-  <script type="module" src="./assets/motion/motion.js"></script>
-  <script type="module" src="./assets/moments/moments.js"></script>
   <script type="module" src="./app.js"></script>
   <title>墩头蓝织染工坊</title>
 </head>
-<body>
-  <!-- Culture workshop, service. Screen-by-screen CSS grid with cotton and indigo tokens,
-       local Chinese serif and sans, and the reference photograph's once-only reveal. -->
-  <header class="nav masthead">
-    <div class="wrap nav__bar masthead-inner">
+<body data-step="weave">
+  <header class="masthead">
+    <div class="masthead-inner">
       <a class="skip-link" href="#top">跳到主内容</a>
-      <a class="brand nav__logo" href="./" aria-label="墩头蓝，回到工坊首页">
-        <span class="woven-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        墩头蓝
-      </a>
-      <a class="back-to-site" href="../#route" target="_top">← 岭南游纪</a>
+      <a class="back-to-site" href="../#home" target="_top">← 返回地图</a>
       <nav class="workshop-nav" aria-label="织染工序">
         <button type="button" class="step-link" data-step="weave" aria-current="step">织布</button>
         <button type="button" class="step-link" data-step="dye" aria-disabled="true">染坊</button>
@@ -49,14 +40,23 @@
   </header>
 
   <main id="top" tabindex="-1">
-    <section class="hero" data-enter aria-labelledby="workshop-title">
+    <section class="hero" aria-labelledby="workshop-title">
       <div class="wrap">
-        <div class="hero-text hero-grid grid">
+        <div class="hero-grid">
           <div class="intro">
-            <p class="eyebrow"><span></span> 广东河源 · 和平墩头</p>
-            <h1 id="workshop-title" data-enter-whole>织一块布</h1>
+            <div class="note-heading">
+              <span id="chapter">壹</span>
+              <div>
+                <p class="eyebrow">墩头蓝 · 随行手记</p>
+                <h1 id="workshop-title">织一块布</h1>
+              </div>
+            </div>
+            <details class="guide" open>
+              <summary>工序说明</summary>
             <p class="pull-quote" id="stage-lead">一道纬线，一行织纹。</p>
             <p class="intro-copy" id="stage-intro">选一色纬线，每次织入一行。织满后，把自己的布带进染坊。</p>
+            </details>
+            <p id="cloth-log" hidden></p>
             <fieldset class="yarn-choice" id="yarn-choice">
               <legend>纬线颜色</legend>
               <div class="yarn-options">
@@ -142,10 +142,11 @@
               <div class="motif-palette" id="motif-palette"></div>
               <p class="motif-limit" id="motif-limit" role="status" hidden></p>
             </div>
-            <div class="reference" data-moment="picture-develops">
+            <details class="reference">
+              <summary>翻看工坊原照</summary>
               <img id="reference" src="./assets/loom-reference.jpg?v=2" width="1080" height="1440"
                    alt="院落檐下的木织机和搭在机架上的靛蓝布">
-            </div>
+            </details>
             <div id="studio-options" class="studio-options" role="region" aria-labelledby="studio-options-title" hidden>
               <h2 id="studio-options-title">选择样机</h2>
               <div class="studio-picker" role="group" aria-label="产品款式">
@@ -184,9 +185,10 @@
                 <div class="stage-count" id="stage-count">0 / 12 行</div>
               </div>
               <div class="stage-view" id="stage-view">
-                <canvas id="loom" class="drawing" width="960" height="632" aria-hidden="true"></canvas>
+                <canvas id="loom" class="drawing" width="900" height="900" aria-hidden="true"></canvas>
                 <canvas id="scene" width="960" height="632" aria-hidden="true" hidden></canvas>
-                <canvas id="yard" class="drawing" width="960" height="632" role="img" aria-label="墩头晒场院落" hidden></canvas>
+                <canvas id="yard" class="drawing" width="900" height="900" role="img" aria-label="墩头晒场院落" hidden></canvas>
+                <span id="pole-guide" hidden>挂布处</span>
                 <div id="pattern-view" class="pattern-view" hidden>
                   <div class="pattern-display">
                     <canvas id="pattern-art" width="640" height="500" tabindex="0"
@@ -237,7 +239,7 @@
   <dialog id="workshop-opening" class="opening" aria-labelledby="opening-title" aria-describedby="opening-lead">
     <div class="opening-layout">
       <div class="opening-copy">
-        <p class="eyebrow"><span></span> 广东河源 · 和平墩头</p>
+        <p class="eyebrow">广东河源 · 和平墩头</p>
         <h1 id="opening-title">墩头蓝</h1>
         <p id="opening-lead">每一抹蓝，<br>都从绿开始。</p>
         <form method="dialog">
@@ -290,12 +292,19 @@
     <details class="knowledge-notes">
       <summary>工坊与图片说明</summary>
       <p>织布、浸染和晾晒均为简化演示。页面上的时长、色深百分比和三次浸染上限均为体验设置。</p>
-      <p>晾晒院落的插画参考了现场空晒场的构图和布匹搭过竹竿的方式。织机、晒场、染缸与坯布照片由项目提供。</p>
+      <p>织机、染缸与晒场近景为工序示意。下方原照可用来对照院落和布匹搭过竹竿的方式。</p>
       <ul>
         <li><a href="./assets/yard.jpg" target="_blank" rel="noopener">查看空晒场照片</a></li>
         <li><a href="./assets/drying-reference.jpg" target="_blank" rel="noopener">查看挂布照片</a></li>
       </ul>
     </details>
+  </dialog>
+  <dialog class="journey-confirm" data-risk id="exit-workshop" aria-labelledby="exit-title" aria-describedby="exit-message">
+    <form method="dialog">
+      <h2 id="exit-title">离开工坊</h2>
+      <p id="exit-message">上次操作尚未确认保存。现在离开，可能会丢失这次修改。</p>
+      <div class="choices"><button value="cancel" autofocus>留在工坊</button><button value="accept">仍然离开</button></div>
+    </form>
   </dialog>
 </body>
 </html>

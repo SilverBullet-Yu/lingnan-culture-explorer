@@ -2,21 +2,21 @@
    按路线分类卡呈现；未开放地区给实义空态，不伪造入口。 */
 import { state, esc, safeUrl, routes, scene } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
-import { missingPage } from './missing.js';
-import { regionPaper } from './route-paper.js';
 
-export function regionPage(id) {
+
+
+export function regionDescriptor(id) {
   const r = state.data.regions.find(function (region) { return region.id === id; });
-  if (!r) return missingPage('地区');
+  if (!r) return null;
   const regionRoutes = routes().filter(function (rt) {
     return (rt.scene_ids || []).some(function (sid) { var s = scene(sid); return s && s.region_id === id; });
   });
   const locked = r.status !== 'open' || !regionRoutes.length;
-  const proposition = '<strong>核心教育命题</strong><br>'
+  const proposition = '<strong>' + (locked ? '地区简介' : '观察问题') + '</strong><br>'
     + esc(regionRoutes[0] && regionRoutes[0].core_proposition ? regionRoutes[0].core_proposition : r.description);
-  return regionPaper({
+  return {
     kicker: '地区资料 ／ ' + r.name,
-    title: r.name + '文化路线',
+    title: r.name + (locked ? '地区简介' : '文化路线'),
     proposition: proposition,
     photo: r.cover_image ? {
       image: r.cover_image,
@@ -39,5 +39,5 @@ export function regionPage(id) {
     }),
     emptyTitle: r.name + '的学习内容暂未开放',
     emptyIntro: '这里可以查看地区简介。想开始学习，请到地区资料选择广州或潮汕。'
-  });
+  };
 }

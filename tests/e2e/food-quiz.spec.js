@@ -1,6 +1,101 @@
 /* 美食合成猜菜接入：路由内嵌独立页面、外壳豁免、返回链接与「我的探索」记录区。 */
 import { expect, test } from '@playwright/test';
-import { RECIPES } from '../../src/food/data/recipes.js';
+import { RECIPES, REGIONS, comboKey, displayNameOf } from '../../src/food/data/recipes.js';
+
+async function startQuiz(page, lockedIds = []) {
+  await page.clock.install();
+  await page.addInitScript(ids => {
+    localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify(ids));
+    Math.random = () => 0;
+  }, RECIPES.map(r => r.id).filter(id => !lockedIds.includes(id)));
+  await page.goto('/food-quiz.html');
+  await page.locator('#btn-start').click();
+}
+
+async function answerCorrectly(page) {
+  const name = await page.locator('.dish-name').innerText();
+  const recipe = RECIPES.find(r => displayNameOf(r) === name);
+  for (const ingredient of recipe.ingredients) {
+    await page.locator('.bag').getByText(ingredient, { exact: true }).click();
+  }
+  await page.locator(`[data-region="${recipe.region}"]`).click();
+  await page.locator('.submit-btn').press('Enter');
+}
+
+test('文化卡隔离底层提交，关闭后恢复下一题焦点', async ({ page }) => {
+  await startQuiz(page);
+  await answerCorrectly(page);
+  const next = page.locator('[data-act="culture-ok"]');
+  const submit = page.locator('.submit-btn');
+  await submit.dispatchEvent('click');
+  await expect(page.locator('.stats .stat').filter({ hasText: '分数' }).locator('b')).toHaveText('100');
+  await expect(next).toBeFocused();
+  await submit.focus();
+  await expect(next).toBeFocused();
+  await page.clock.fastForward(61000);
+  await page.keyboard.press('Enter');
+  await expect(submit).toBeFocused();
+  await expect(page.locator('.round')).toContainText('第 2 题');
+});
+
+test('鱼丸选错灶台且混入干扰项时只指出多余食材', async ({ page }) => {
+  await startQuiz(page, ['chaoshan-yuwan']);
+  await expect(page.locator('.dish-name')).toHaveText('鱼丸');
+  const extra = (await page.locator('.bag .label').allTextContents()).find(i => !['海鱼', '面粉'].includes(i));
+  for (const item of ['海鱼', extra]) await page.locator('.bag').getByText(item, { exact: true }).click();
+  await page.locator('[data-region="广府"]').click();
+  await page.locator('.submit-btn').click();
+  await expect(page.locator('.toast')).toContainText(extra);
+  await expect(page.locator('.toast')).not.toContainText(/海鱼|面粉/);
+});
+
+test('演示食材与选中灶台对应题库中的同一道菜', async ({ page }) => {
+  await page.goto('/food-quiz.html');
+  const ingredients = await page.locator('.tut-chip i').allTextContents();
+  const stove = await page.locator('.tut-stove.on').innerText();
+  const region = REGIONS.find(r => r.label === stove);
+  expect(RECIPES.some(r => r.region === region.id && comboKey(r.ingredients) === comboKey(ingredients))).toBe(true);
+});
+
+test('零分结算打开图鉴后返回本局结算', async ({ page }) => {
+  await startQuiz(page);
+  await page.clock.fastForward(61000);
+  await page.locator('[data-act="gallery"]').click();
+  await page.locator('[data-act="close-gallery"]').click();
+  await expect(page.locator('.result-big .score')).toHaveText('0 分');
+});
+
+test('重复答对累计次数和分数，结算菜品去重', async ({ page }) => {
+  await startQuiz(page);
+  // 全部解锁后固定抽候选首项，前三题依次为甲、乙、甲。
+  for (let i = 0; i < 3; i++) {
+    await answerCorrectly(page);
+    await page.locator('[data-act="culture-ok"]').click();
+  }
+  await expect(page.locator('.stats')).toContainText('答对 3');
+  await page.clock.fastForward(61000);
+  await expect(page.locator('.score')).toHaveText('370 分');
+  await expect(page.locator('.result-stats')).toContainText('累计答对 3 次');
+  await expect(page.locator('.result-stats')).toContainText('做出菜品 2 道');
+  await expect(page.locator('.answered-item')).toHaveCount(2);
+});
+
+test('倒计时同一秒内不重复写入秒数', async ({ page }) => {
+  await startQuiz(page);
+  const time = page.locator('#stat-time b');
+  const writes = await time.evaluate(el => new Promise(resolve => {
+    let count = 0;
+    const observer = new MutationObserver(records => { count += records.length; });
+    observer.observe(el, { childList: true, characterData: true, subtree: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      observer.disconnect();
+      resolve(count);
+    }));
+  }));
+  expect(writes).toBe(0);
+  await page.clock.fastForward(1000);
+  await expect(time).toHaveText('59 秒');
+});
 
 const FRAME = 'iframe[title="岭南美食合成猜菜"]';
 /* 图鉴总数与示例菜谱都取自数据源，菜谱增删后不再需要改用例。 */
@@ -18,21 +113,32 @@ test('猜菜路由内嵌独立页面，隐藏常驻探索栏且不加载三维�
   expect(threeRequests).toEqual([]);
 });
 
-test('猜菜页内没有美食地图死链，返回链接让顶层窗口回到文化路线', async ({ page }) => {
+test('无来源猜菜深链没有美食地图死链，返回链接让顶层窗口回到地图', async ({ page }) => {
   await page.goto('/#food-quiz');
   const frame = page.frameLocator(FRAME);
   await expect(frame.locator('a[href*="food-map"]')).toHaveCount(0);
-  const back = frame.getByRole('link', { name: /返回文化路线/ });
+  const back = frame.getByRole('link', { name: /返回地图/ });
   await expect(back).toHaveAttribute('target', '_top');
   await back.click();
-  await expect(page).toHaveURL(/#route$/);
-  await expect(page.locator('[data-h5-page="route"]')).toBeVisible();
+  await expect(page).toHaveURL(/#home$/);
+  await expect(page.locator('.immersive-home')).toBeVisible();
+});
+
+test('图鉴排除已下线菜品，异常分数不作为历史成绩', async ({ page }) => {
+  await page.addInitScript(id => {
+    localStorage.setItem('lingnan-food-quiz-highscore', '-15');
+    localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([id, id, 'old', null]));
+  }, RECIPES[0].id);
+  await page.goto('/food-quiz.html');
+  await page.locator('#btn-gallery-start').click();
+  await expect(page.getByText('历史最高分：0', {exact:true})).toBeVisible();
+  await expect(page.locator('.gallery .sub')).toContainText(`已解锁 1 / ${RECIPES.length} 道`);
 });
 
 test('我的探索显示猜菜成绩与图鉴', async ({ page }) => {
   await page.addInitScript((ids) => {
     localStorage.setItem('lingnan-food-quiz-highscore', '360');
-    localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify(ids));
+    localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([...ids, ids[0], 'removed-recipe']));
   }, UNLOCKED_IDS);
   await page.goto('/#me');
   const card = page.locator('.regions-folio .field-blank').filter({ hasText: '美食合成猜菜' });

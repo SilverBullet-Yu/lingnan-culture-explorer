@@ -8,8 +8,8 @@ import { paperTop, paperFooter } from './directory.js';
 import { esc, fmtDate } from '../store.js';
 
 /* 顶栏 + 报头 + 正文 + 页脚：路线页与地区页唯一的外壳入口 */
-function paperShell({ backHash, backLabel, kicker, title, proposition, body }) {
-  return '<section class="regions-spread gz-paper">'
+function paperShell({ backHash, backLabel, kicker, title, proposition, body, region = false }) {
+  return '<section class="regions-spread gz-paper'+(region?' region-edition':'')+'">'
     + paperTop(backHash, backLabel)
     + '<div class="gz-mast"><div><p class="regions-kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1></div>'
     + '<p>' + proposition + '</p></div>'
@@ -105,24 +105,6 @@ export function routePaper(d) {
   });
 }
 
-/** 统一地区页：报头 + 地区封面 + 路线分类卡 + 返回文化地图次入口；无开放路线时给实义空态。 */
-export function regionPaper(d) {
-  const photo = d.photo
-    ? '<figure class="culture-photo gz-region-photo"><img src="' + esc(d.photo.image) + '" alt="' + esc(d.photo.alt) + '" width="600" height="360">'
-      + '<figcaption>' + d.photo.credit + '</figcaption></figure>'
-    : '';
-  const body = photo + (d.routes.length
-    ? '<div class="gz-grid gz-categories">' + d.routes.map(tile).join('') + '</div>'
-    : '<section class="gz-outcome"><h2>' + esc(d.emptyTitle || '本地区暂无开放路线') + '</h2>'
-      + '<p>' + esc(d.emptyIntro || '') + '</p>'
-      + '<div class="gz-outcome-actions"><a class="gz-action gz-primary" href="#regions">返回地区资料 →</a></div></section>')
-    + '<p class="gz-subback"><a class="gz-action" href="#home">← 返回文化地图</a></p>';
-  return paperShell({
-    backHash: '#regions', backLabel: '返回地区资料',
-    kicker: d.kicker, title: d.title, proposition: d.proposition, body
-  });
-}
-
 /**
  * 跨页进度同步：只刷新与进度有关的节点，不重建正在输入的成果表单与笔记。
  * descriptor 由调用方重新构造，保证读的是最新 state。
@@ -149,3 +131,5 @@ export function syncRoutePaper(root, d) {
     favBtn.setAttribute('aria-pressed', String(d.fav.on));
   }
 }
+
+export { banner, sequence, outcome, noteBlock, info };

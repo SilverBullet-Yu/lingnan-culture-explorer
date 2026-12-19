@@ -47,7 +47,8 @@ function sessionCookie(session) {
 /* 读取 JSON 请求体：只接受 application/json，先看 Content-Length，流式读取时同样兜底限额 */
 function readJsonBody(request, limit) {
   return new Promise((resolveBody, rejectBody) => {
-    if (!String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
+    const mediaType = String(request.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
+    if (mediaType !== 'application/json') {
       request.resume();
       rejectBody(new InvalidRequest('unsupported content type'));
       return;
@@ -100,13 +101,18 @@ async function handleSeedData(response, seedPath) {
 
 function handleWorkshopRead(request, response, getStore) {
   const session = readSession(request.headers.cookie);
-  const result = getStore().read(session);
+  const summary = request.headers['x-workshop-view'] === 'summary';
+  const result = getStore().read(session, !summary);
   const headers = result.session !== session ? { 'Set-Cookie': sessionCookie(result.session) } : {};
   sendJson(response, 200, result.state, headers);
 }
 
-async function handleWorkshopChange(request, response, getStore) {
+async function handleWorkshop(request, response, getStore) {
   try {
+    if (request.method === 'GET') {
+      handleWorkshopRead(request, response, getStore);
+      return;
+    }
     const payload = await readJsonBody(request, WORKSHOP_BODY_LIMIT);
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new InvalidRequest('invalid payload');
@@ -147,12 +153,8 @@ export function createApiServer(options = {}) {
       return;
     }
     if (pathname === WORKSHOP_PATH) {
-      if (request.method === 'GET') {
-        handleWorkshopRead(request, response, getStore);
-        return;
-      }
-      if (request.method === 'POST') {
-        handleWorkshopChange(request, response, getStore);
+      if (request.method === 'GET' || request.method === 'POST') {
+        handleWorkshop(request, response, getStore);
         return;
       }
       sendJson(response, 405, { error: 'Method not allowed' }, { Allow: 'GET, POST' });

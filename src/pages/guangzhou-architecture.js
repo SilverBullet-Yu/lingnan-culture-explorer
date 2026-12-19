@@ -1,9 +1,10 @@
 import './guangzhou-architecture.css';
-import { routePaper, regionPaper, syncRoutePaper } from './route-paper.js';
+import { visitBack } from '../visit.js';
+import { routePaper, syncRoutePaper } from './route-paper.js';
 import { esc, state, isDone, fav, saveObservation, safeUrl, recordTrace } from '../store.js';
 import { assetBadge } from '../asset-badges.js';
 import { syncHud } from './hud.js';
-import { architectureStops, architectureTitle, architectureRouteHash, architectureCompareHash, architectureRouteId, guangzhouRegionId, guangzhouRegionHash, buildingHash, observationId } from '../route-links.js';
+import { architectureStops, architectureTitle, architectureRouteHash, architectureCompareHash, architectureRouteId, guangzhouRegionId, buildingHash, observationId } from '../route-links.js';
 
 const buildingId = architectureStops[1].id;
 const arcadeBuildingId = architectureStops[0].id;
@@ -24,34 +25,40 @@ export function guangzhouRegionDescriptor() {
   return {
     kicker: '地区资料 ／ 广州',
     title: '广州文化路线',
-    proposition: '<strong>核心教育命题</strong><br>沿街廊道和正门厅怎样组织通行？完成两站 3D 观察，也可选读恩宁路街区变迁。',
+    proposition: '<strong>观察问题</strong><br>沿街廊道和正门厅怎样组织通行？完成两站 3D 观察，也可选读恩宁路街区变迁。',
     photo: gz && gz.cover_image ? {
       image: gz.cover_image,
       alt: gz.cover_caption || gz.name,
       credit: assetBadge(gz.cover_image) + esc(gz.cover_caption || '') + (gz.source_url ? ' · <a href="' + esc(safeUrl(gz.source_url)) + '" target="_blank" rel="noopener noreferrer">查看背景资料 ↗</a>' : '')
     } : null,
     routes: [
-      { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', image: architectureStops[1].cover, alt: '陈家祠正门厅教学模型', href: architectureRouteHash, label: '查看建筑文化路线', primary: true },
+      { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true },
       { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: 'assets/opera.svg', alt: '粤剧戏服、水袖与折扇教学插画' }
     ]
   };
 }
-export function guangzhouRoutes() { return regionPaper(guangzhouRegionDescriptor()); }
+
 
 const buildingQuiz = {
   'arcade-typical': {
-    prompt: '观察微判断：哪组构件共同构成了骑楼下“可连续通行的遮雨空间”？',
-    options: ['临街柱列、后退铺面与上方楼板', '仅靠店招与门口台阶', '独立的院墙与天井'],
-    answer: 0,
-    hint: '提示：切到「沿廊看店」，先找靠街的柱子，再看后退的铺面和头顶的楼板。',
-    explain: '临街柱列靠街、铺面后退，上方楼板覆盖其间，形成连续遮雨的步行廊道。'
+    prompt: '下雨了，两家店都没开门。从 142 号走到 140 号，哪条路全程有楼板遮挡？',
+    options: ['沿柱列外侧，贴着街边走到隔壁', '在临街柱列与后退的铺面之间走到隔壁', '走进 142 号铺面，从店里穿到 140 号'],
+    answer: 1,
+    hints: {
+      0: '假如你站在柱列外侧，抬头看，头顶还有楼板遮雨吗？',
+      2: '两家店都没开门，你从哪里进去，又能从哪里走到隔壁？'
+    },
+    explain: '临街柱列和后退的铺面之间留出了通廊，上方楼板跨过通廊。沿廊走既不用进店，也不用绕到柱外的街边。'
   },
   'chen-clan-entrance-hall': {
-    prompt: '观察微判断：对照正门厅的完整态与拆解态，以下哪项准确描述了屋面与山墙的位置关系？',
-    options: ['屋面在上方覆盖，山墙位于屋面两端的侧面', '屋面和山墙是同一块正面墙体', '前檐石柱直接替代了两侧山墙'],
-    answer: 0,
-    hint: '提示：拖动拆解滑块，先找最上方的屋面，再沿屋面左右两端往下看。',
-    explain: '屋面位于上方，沿屋面两端向下可见两侧山墙；前檐石柱则沿正面入口排开。'
+    prompt: '从前场走进正门厅，哪条路线与完整建筑上的入口位置相符？',
+    options: ['登上台阶，沿前檐石柱横走到侧墙', '沿台阶下缘横走，绕到山墙外侧', '从前场登上台阶，穿过前檐石柱之间的门洞'],
+    answer: 2,
+    hints: {
+      0: '在完整态上沿柱列横走，看看你会经过哪些开口，最后停在哪里？',
+      1: '从台阶下缘望向山墙，比较一下你脚下的位置和门厅地面的高度。'
+    },
+    explain: '台阶与正面的门洞相对，前檐石柱分列入口两旁。顺着台阶向里走能穿过门洞，沿柱列横走只会经过门前。'
   }
 };
 
@@ -77,13 +84,14 @@ export function architectureDescriptor(openReading = false) {
   const completedAt = state.routeDone[architectureRouteId] || '';
   const nextStop = architectureStops.find(s => !isDone(observationId(s.id)));
   const pct = Math.round(done / total * 100);
+  const back = visitBack();
   return {
     id: architectureRouteId,
     name: architectureTitle,
     kicker: '广州 ／ 建筑文化路线',
-    proposition: '<strong>核心教育命题</strong><br>沿街廊道和正门厅怎样组织通行？先在骑楼找廊道，再在门厅辨构件，最后对照两处证据。',
-    backHash: guangzhouRegionHash,
-    backLabel: '返回广州地区',
+    proposition: '<strong>观察问题</strong><br>沿街廊道和正门厅怎样组织通行？先在骑楼找廊道，再找出门厅的入内路径，最后对照两处证据。',
+    backHash: back.hash,
+    backLabel: back.label,
     sequence: { label: '观察顺序', text: '街道空间 → 单体入口 → 对照两处证据' },
     progressText: architectureProgress() + (routeDone ? ' · 路线已完成' : ''),
     pct,
@@ -106,8 +114,9 @@ export function architectureDescriptor(openReading = false) {
     outcome: {
       intro: '两站均已观察后，提交对比小结即可达成路线成果；未完成两站时可先暂存。',
       html: '<h3>对照两处观察 · 路线小结</h3>'
-        + '<p>骑楼让人沿街走，也方便进店；陈家祠正门厅引导人从台阶走向门洞。请在两处各找一个构件，说说它怎样帮助人通行。</p>'
-        + '<textarea class="gz-compare-input" id="gz-compare-text" aria-label="对照两处观察的路线小结" rows="3" placeholder="例如：骑楼靠临街柱列和后退铺面连成廊道；陈家祠正门厅通过前檐石柱和门洞组织入口…">' + esc(savedCompare) + '</textarea>',
+        + '<p id="gz-compare-frame">可以这样写：骑楼的____让人能____；陈家祠正门厅的____引导人____。两处走法的不同是____。</p>'
+        + '<p id="gz-compare-check">自检：两站各举了一个构件吗？说清了各自的作用吗？比较了两处的通行方向吗？</p>'
+        + '<textarea class="gz-compare-input" id="gz-compare-text" aria-label="对照两处观察的路线小结" aria-describedby="gz-compare-frame gz-compare-check" rows="3" placeholder="用自己的话写下观察和比较。">' + esc(savedCompare) + '</textarea>',
       actions: '<div class="gz-compare-actions"><button type="button" class="gz-action gz-primary" data-arch-compare-submit>' + compareAction(routeDone, bothDone) + '</button>'
         + '<span role="status" aria-live="polite" data-arch-compare-status>' + compareStatus(routeDone, bothDone) + '</span>'
         + '<a data-arch-outcome class="gz-action" href="#me"' + (routeDone ? '' : ' hidden') + '>查看建筑路线成果 →</a></div>',
@@ -128,7 +137,7 @@ export function architectureDescriptor(openReading = false) {
     completedAt,
     guide: (!routeDone && bothDone) ? {
       title: '两站已观察，还需提交对比小结',
-      intro: '在两处各举一个构件，说明它怎样帮助人通行。',
+      intro: '两站各选一个构件，说明它的作用，再比较两处的通行方向。',
       href: architectureCompareHash,
       label: '去写小结'
     } : null,
@@ -164,41 +173,134 @@ export function syncBuildingProgress(root) {
     next.textContent = action?.label || '';
     if (action) next.setAttribute('href', action.href);
     else next.removeAttribute('href');
-    next.classList.toggle('gz-action', Boolean(action));
     next.hidden = !action;
   }
   syncHud('building', id);
 }
 
+const stationIcons = {
+  back: 'M20 12H4m7-7-7 7 7 7',
+  photo: 'M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4M16 8h1',
+  full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  lens: 'M20 20l-5-5M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M7 10h6m-3-3v6',
+  model: 'M13 7C7 7 2 9 2 12s5 5 10 5h3m-3 3 3-3-3-3M17 8c3 1 5 2 5 4 0 1-1 2-3 3M9 4 6 7l3 3',
+  book: 'M6 3h14v18H6zM3 7h5m-5 5h5m-5 5h5m4-10h4m-4 4h3',
+  close: 'M5 5l14 14M19 5 5 19'
+};
+function stationIcon(name) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${stationIcons[name]}"/></svg>`;
+}
+
+function buildingNotes(id, index, title, evidence) {
+  const q = buildingQuiz[id];
+  const next = nextBuildingAction(id);
+  const checked = isDone(observationId(id));
+  return `<aside class="gz-quiz" id="gz-quiz" data-quiz-id="${id}" aria-label="学习手记" hidden>
+    <div class="gz-sheet-head"><span>${stationIcon('book')} 学习手记 · 第 ${index + 1} 站</span>
+      <button type="button" data-gz-fold aria-label="收起手记">${stationIcon('close')}</button>
+    </div>
+    <div class="gz-sheet-body">
+      <p class="gz-sheet-tag">观察判断</p>
+      <h3>${title}</h3>
+      <p class="gz-evidence">${evidence}</p>
+      <h2 tabindex="-1" id="gz-question">${esc(q.prompt)}</h2>
+      <div class="gz-quiz-options" role="radiogroup" aria-labelledby="gz-question">
+        ${q.options.map((opt, idx) => `<button type="button" class="gz-quiz-opt" role="radio" aria-checked="false" tabindex="${idx === 0 ? '0' : '-1'}" data-gz-opt="${idx}">${esc(opt)}</button>`).join('')}
+      </div>
+      <div class="gz-response" aria-live="polite" role="status">
+        <p data-gz-quiz-status>${checked ? '已保留本站观察记录，可重新作答。' : '提交正确判断后，将自动记录本站已观察。'}</p>
+        <p data-observed-status></p>
+      </div>
+    </div>
+    <div class="gz-building-next">
+      <span data-observed="${id}">${checked ? '本站已观察' : '答对后自动记录'}</span>
+      <button type="button" data-gz-quiz-submit>提交观察判断</button>
+      <a data-building-next${next ? ' href="' + next.href + '"' : ' hidden'}>${next ? esc(next.label) : ''}</a>
+    </div>
+  </aside>`;
+}
+
 export function buildingPage(id) {
   if (id !== buildingId && id !== arcadeBuildingId) return '<section class="empty"><h1>没有找到这个建筑</h1><p>请从地区索引重新选择观察案例。</p><a class="btn" href="#regions">← 返回地区索引</a></section>';
+  const back = visitBack();
   const arcade = id === arcadeBuildingId;
-  const title = architectureStops[arcade ? 0 : 1].title;
-  const caseNo = arcade ? '第 1 站 · 街道空间' : '第 2 站 · 单体入口';
-  const checked = isDone(observationId(id));
-  const next = nextBuildingAction(id);
-  const evidence = arcade ? '左 142 号、右 140 号；基于现状形态的教学示意，非测绘复原。' : '首进正门厅教学示意，非测绘复原。拆解不代表实际营造顺序。';
-  const question = arcade ? '切到「沿廊看店」：比较临街柱列与后退铺面，找出两开间之间可连续通行的遮雨空间。' : '对照正面和侧面，再看拆解状态：你能指出前檐石柱、屋面和山墙各在哪里吗？';
-  const clues = arcade ? '廊柱靠街、铺面后退，楼板覆盖其间的步行空间。切到「正面对照」，还可比较左侧的彩玻窗带与右侧的浅弧山花。' : '前檐石柱沿正面排开；屋面与山墙不是同一个构件：屋面在上方，沿屋面两端往下找，可见侧面的山墙。';
-  const fig = arcade ? '<figure><img decoding="async" data-src="' + arcadeAsset + 'front.webp" alt="恩宁路骑楼正面：左 142 号，右 140 号"><figcaption>左 142 号看连续彩玻窗带，右 140 号看中央浅弧山花。临街柱列和后退铺面之间是连续廊道。</figcaption></figure>' : '<figure><img decoding="async" data-src="' + asset + 'assembled.png" alt="正门厅完整态"><figcaption>完整态 · 从入口两侧找沿前檐排列的石柱。</figcaption></figure><figure><img decoding="async" data-src="' + asset + 'exploded.png" alt="正门厅拆解态"><figcaption>拆解态 · 屋面与下方体块拉开，可对照两端山墙的位置。</figcaption></figure>';
-  return '<section class="gz-building" aria-labelledby="gz-building-title">'
-    + '<div class="gz-building-bar"><a class="gz-action" href="' + architectureRouteHash + '">← 返回建筑路线</a><span class="gz-kicker">广州 / 建筑与街巷 / ' + caseNo + '</span></div>'
-    + '<div class="gz-building-brief"><div><h1 id="gz-building-title" tabindex="-1">' + title + '</h1><p class="gz-evidence">' + evidence + '</p></div>'
-    + '<div class="gz-question"><p><strong>观察任务</strong>｜' + question + '</p>'
-    + '<details><summary>查看观察线索</summary><p>' + clues + '</p></details></div></div>'
-    + '<div class="gz-building-tools"><button class="gz-action" type="button" data-gz-mode hidden>切换为图文观察</button><p data-gz-status role="status"></p></div>'
-    + '<div data-gz-stage></div><div class="gz-building-figures" data-gz-figures hidden>' + fig + '</div>'
-    + (function () {
-        const q = buildingQuiz[id];
-        if (!q) return '';
-        return '<div class="gz-quiz" id="gz-quiz" data-quiz-id="' + id + '"><h2>' + esc(q.prompt) + '</h2>'
-          + '<div class="gz-quiz-options" role="radiogroup" aria-label="建筑观察微判断">'
-          + q.options.map((opt, idx) => '<button type="button" class="gz-quiz-opt" role="radio" aria-checked="false" data-gz-opt="' + idx + '">' + esc(opt) + '</button>').join('')
-          + '</div><div class="gz-compare-actions"><button type="button" class="gz-action" data-gz-quiz-submit>提交观察判断</button>'
-          + '<span role="status" aria-live="polite" data-gz-quiz-status>' + (checked ? '已保留本站观察记录，可重新作答。' : '提交正确判断后，将自动记录本站已观察。') + '</span></div></div>';
-      })()
-    + '<div class="gz-building-next"><button type="button" class="gz-action gz-primary" data-observed="' + id + '" disabled>' + (checked ? '本站已观察' : '答对后自动记录') + '</button><p data-observed-status role="status" aria-live="polite"></p>'
-    + '<a data-building-next' + (next ? ' class="gz-action" href="' + next.href + '">' + esc(next.label) : ' hidden>') + '</a></div></section>';
+  const index = arcade ? 0 : 1;
+  const other = architectureStops[1 - index];
+  const title = arcade ? '恩宁路骑楼' : '陈家祠正门厅';
+  const photo = stopPhotos[index];
+  const lead = arcade ? '下雨时，怎样从一家店走到隔壁，又不被淋湿？' : '站在前场，找一条穿过石柱、走进正门厅的路。';
+  const evidence = arcade ? '左 142 号、右 140 号。模型依据现状绘制，非测绘复原。' : '首进正门厅教学示意，非测绘复原。拆解不代表实际营造顺序。';
+  const question = arcade ? '从街边往里看，哪一段路头顶有楼板？' : '看台阶正对着哪里，找出进入正门厅的路。';
+  const clues = arcade ? '先辨认靠街的廊柱，再找后退的店门。沿两家铺面看过去，哪一段路上方一直有楼板？' : '从台阶下往上看，找出两侧石柱之间的开口。再看侧面，山墙的位置与门洞有什么不同？判断走法时请看完整态。';
+  const fig = arcade ? '<figure><img decoding="async" data-src="' + arcadeAsset + 'front.webp" alt="恩宁路骑楼正面：左 142 号，右 140 号"><figcaption>左 142 号、右 140 号。找出临街柱列、后退的店门和跨在通廊上方的楼板，看看通廊在哪里接到隔壁。</figcaption></figure>' : '<figure><img decoding="async" data-src="' + asset + 'assembled.png" alt="正门厅完整态"><figcaption>完整态 · 从前场的台阶向上看，比较门洞和两侧前檐石柱的位置。</figcaption></figure><figure><img decoding="async" data-src="' + asset + 'exploded.png" alt="正门厅拆解态"><figcaption>拆解态 · 对照两侧山墙的位置。判断通行方向时请看完整态。</figcaption></figure>';
+  return `<section class="gz-building" aria-labelledby="gz-building-title" data-stop="${index}">
+    <div class="gz-station-nav">
+      <div class="gz-building-bar">
+        <a href="${esc(back.hash)}">${stationIcon('back')}${esc(back.label)}</a>
+        <button type="button" data-gz-return hidden>${stationIcon('back')}返回实景</button>
+      </div>
+      <nav class="gz-station-step" aria-label="广州建筑观察站">
+        <span>广州　／　建筑与街巷</span>
+        <a href="${buildingHash(other.id)}" aria-label="${arcade ? '下一站' : '上一站'} · ${other.title}" title="${other.title}">
+          ${arcade ? '' : '‹　'}第 ${index + 1} 站 · 共 2 站${arcade ? '　›' : ''}
+        </a>
+      </nav>
+      <div class="gz-station-right">
+        <button type="button" data-lens-open="${index}" data-lens-original aria-haspopup="dialog" aria-label="查看原图">${stationIcon('photo')}<span>查看原图</span></button>
+        <button type="button" data-fullscreen aria-label="全屏">${stationIcon('full')}</button>
+      </div>
+    </div>
+    <div class="gz-station-scene" data-gz-scene>
+      <div class="gz-daylight" style="background-image:url('${photo.image}')"></div>
+      <img class="gz-station-photo" src="${photo.image}" alt="${photo.alt}" data-lens="${index}">
+      <div class="gz-station-prompt">
+        <div class="gz-station-tag">${arcade ? '西关 · 柱廊观察' : '前场与门厅'}
+          <button type="button" data-lens-open="${index}" aria-haspopup="dialog">${stationIcon('lens')}点图看细节</button>
+        </div>
+        <h1 id="gz-building-title" tabindex="-1">${title}</h1>
+        <p>${lead}</p>
+        <div class="gz-station-actions">
+          <button type="button" data-gz-model>${stationIcon('model')}<span>观察模型</span></button>
+          <button type="button" data-gz-notes>${stationIcon('book')}学习手记</button>
+        </div>
+      </div>
+      <div class="gz-station-credit">${photo.credit}</div>
+    </div>
+    <div class="gz-workbench" data-gz-bench hidden>
+      <div class="gz-drawing">
+        <div class="gz-building-brief">
+          <div><h2 tabindex="-1">${title}<small>教学模型</small></h2>
+            <p>${question}</p>
+          </div>
+          <details><summary>观察线索</summary><p>${clues}</p></details>
+        </div>
+        <div data-gz-stage></div>
+        <div class="gz-building-figures" data-gz-figures hidden>${fig}</div>
+        <div class="gz-building-tools">
+          <div><p data-gz-status role="status"></p><p>${evidence}</p></div>
+          <button type="button" data-gz-mode hidden>切换为图文观察</button>
+          <button type="button" data-gz-open aria-controls="gz-quiz">${stationIcon('book')}学习手记</button>
+        </div>
+      </div>
+      ${buildingNotes(id, index, title, evidence)}
+    </div>
+  </section>`;
+}
+
+// 原正门厅按控制台左边界布置构件标注。将常用操作放在画布下面，其余原控件按需展开。
+function arrangeHallControls(doc) {
+  const panel = doc.querySelector('.right');
+  const strip = doc.createElement('div');
+  strip.className = 'model-strip';
+  const tools = doc.createElement('details');
+  const title = doc.createElement('summary');
+  title.textContent = '更多设置';
+  const fields = doc.createElement('div');
+  fields.className = 'model-fields';
+  strip.append(panel.querySelector('.ctrl'), panel.querySelector('.controls'), tools);
+  fields.append(...panel.children);
+  tools.append(title, fields);
+  panel.append(strip);
 }
 
 /* 独立页是同源静态交付物；以原有加载指示和拆解控件判断就绪，不只看 iframe load。 */
@@ -220,10 +322,16 @@ export function bindBuildingPage(root) {
   const quizBox = root.querySelector('#gz-quiz');
   if (quizBox) {
     const q = buildingQuiz[quizBox.dataset.quizId];
-    let attempts = 0;
+    // 建筑错答只在本页提示，不生成观察记录。
+    let wrongAttempts = 0;
     quizBox.querySelectorAll('[data-gz-opt]').forEach(btn => {
       btn.onclick = () => {
-        quizBox.querySelectorAll('[data-gz-opt]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-checked', 'false'); });
+        if (!btn.classList.contains('selected')) {
+          quizBox.dataset.result = '';
+          qStatus.textContent = '选好后，请提交观察判断。';
+          root.querySelector('[data-observed-status]').textContent = '';
+        }
+        quizBox.querySelectorAll('[data-gz-opt]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-checked', 'false'); b.tabIndex = b === btn ? 0 : -1; });
         btn.classList.add('selected'); btn.setAttribute('aria-checked', 'true');
       };
     });
@@ -233,16 +341,18 @@ export function bindBuildingPage(root) {
       qSubmit.onclick = () => {
         const picked = quizBox.querySelector('[data-gz-opt].selected');
         if (!picked) { qStatus.textContent = '请先选择一个选项，再提交判断。'; return; }
-        attempts++;
         const ans = Number(picked.dataset.gzOpt);
+        quizBox.dataset.result = ans === q.answer ? 'right' : 'retry';
         if (ans === q.answer) {
           qStatus.textContent = '判断准确：' + q.explain;
           markObserved();
-        } else if (attempts < 2) {
-          qStatus.textContent = '再想想（第 1 次尝试）：' + q.hint;
+          if (isDone(observationId(mark.dataset.observed))) wrongAttempts = 0;
+        } else if (++wrongAttempts === 1) {
+          qStatus.textContent = '再想想（第 1 次尝试）：' + q.hints[ans] + '再试一次。';
         } else {
           qStatus.textContent = '参考结论：' + q.options[q.answer] + '。' + q.explain + '请重新选择并提交正确判断。';
         }
+        qStatus.scrollIntoView?.({ block: 'nearest' });
       };
     }
   }
@@ -258,7 +368,7 @@ export function bindBuildingPage(root) {
     figures.hidden = false;
     figures.querySelectorAll('img[data-src]').forEach(img => { img.src = img.dataset.src; delete img.dataset.src; });
     toggle.hidden = !allow3D; toggle.textContent = '打开 3D 观察'; status.textContent = message;
-    if (hadFrameFocus) (allow3D ? toggle : root.querySelector('h1')).focus({ preventScroll: true });
+    if (hadFrameFocus) (allow3D ? toggle : root.querySelector('.gz-building-brief h2')).focus({ preventScroll: true });
   }
   function failed() { showFigures('3D 无法使用，已切换到图文观察。', false); }
   function showViewer() {
@@ -276,7 +386,8 @@ export function bindBuildingPage(root) {
           if (frame !== current) return;
           if (!loading || !slider || /无法(?:加载|绘制)/.test(loading.textContent)) { failed(); return; }
           if (!loading.hidden || slider.disabled) return;
-          clearWatch(); status.textContent = '';
+          clearWatch(); status.textContent = '拖动旋转 · 滚轮缩放';
+          if (!arcade) arrangeHallControls(doc);
           if (document.body.classList.contains('reduced-motion') || systemMotion.matches) {
             for (const id of ['auto', 'dust']) { const control = doc.getElementById(id); if (control) { control.disabled = true; control.title = '已启用减少动效'; } }
           }
@@ -286,14 +397,57 @@ export function bindBuildingPage(root) {
         sync();
       } catch { failed(); }
     });
-    current.src = (arcade ? arcadeAsset : asset) + 'index.html';
+    current.src = (arcade ? arcadeAsset : asset) + 'index.html#viewport';
     timer = setTimeout(failed, 15000);
     stage.append(current);
   }
-  const narrow = () => showFigures(root.dataset.building === arcadeBuildingId ? '窄屏使用图文观察；请参照下方模型图。' : '窄屏使用图文观察；对照两张图也能完成同一个问题。', false);
-  const adapt = () => { if (compact.matches) narrow(); else if (!frame) showFigures('', true); };
+  const scene = root.querySelector('[data-gz-scene]');
+  const bench = root.querySelector('[data-gz-bench]');
+  const goBack = root.querySelector('[data-gz-return]');
+  const link = root.querySelector('.gz-building-bar a');
+  const model = root.querySelector('[data-gz-model]');
+  const notes = root.querySelector('[data-gz-notes]');
+  const open = root.querySelector('[data-gz-open]');
+  let opener;
+  function updateModelLabel() {
+    root.querySelector('[data-gz-model] span').textContent = compact.matches ? '图文观察' : '观察模型';
+  }
+  function adapt() {
+    updateModelLabel();
+    if (bench.hidden && !frame && figures.hidden) return;
+    if (compact.matches) showFigures('窄屏可对照图文完成同一判断。', false);
+    else if (!frame) showFigures('', true);
+  }
+  function setNotes(visible) {
+    quizBox.hidden = !visible;
+    open.hidden = visible;
+    if (visible) quizBox.querySelector('h2').focus();
+    else open.focus({ preventScroll: true });
+  }
+  function enter(withNotes) {
+    opener = withNotes ? notes : model;
+    scene.hidden = link.hidden = true;
+    bench.hidden = goBack.hidden = false;
+    if (compact.matches) adapt();
+    else if (!frame && figures.hidden) showViewer();
+    setNotes(withNotes);
+    if (!withNotes) {
+      bench.querySelector('h2').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+  model.onclick = () => enter(false);
+  notes.onclick = () => enter(true);
+  open.onclick = () => setNotes(true);
+  root.querySelector('[data-gz-fold]').onclick = () => setNotes(false);
+  goBack.onclick = () => {
+    bench.hidden = goBack.hidden = true;
+    scene.hidden = link.hidden = false;
+    opener.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  };
   toggle.onclick = () => frame ? showFigures('', true) : showViewer();
   compact.addEventListener('change', adapt);
-  if (compact.matches) narrow(); else showViewer();
+  updateModelLabel();
   return () => { compact.removeEventListener('change', adapt); removeFrame(); };
 }

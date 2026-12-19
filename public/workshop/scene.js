@@ -1,159 +1,20 @@
 const WIDTH = 960;
-const HEIGHT = 632;
+const HEIGHT = 960;
 const CENTER = 480;
-const CLOTH_TOP = 105;
+// 染缸与吊杆共用画布坐标，拖动命中范围随下沉位置变化。
+const CLOTH_TOP = 298;
 const CLOTH_HEIGHT = 307;
 const HOIST_LEFT = 338;
 const HOIST_WIDTH = 273;
 const CLOTH_GAP = 12;
-const VAT_Y = 435;
-const VAT_RADIUS = 317;
-const VAT_DEPTH = 75;
+const VAT_Y = 673;
 
-export const DIP_DISTANCE = 173;
-
-function makeLayer() {
-  const layer = document.createElement("canvas");
-  layer.width = WIDTH;
-  layer.height = HEIGHT;
-  return layer;
-}
-
-function randomSource(seed) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
+export const DIP_DISTANCE = 265;
 
 function gradient(ctx, x0, y0, x1, y1, colors) {
   const fill = ctx.createLinearGradient(x0, y0, x1, y1);
   for (const [offset, color] of colors) fill.addColorStop(offset, color);
   return fill;
-}
-
-function ellipse(ctx, x, y, rx, ry, color) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.fill();
-}
-
-function drawBackdrop(ctx) {
-  const wash = ctx.createRadialGradient(458, 208, 45, 467, 293, 612);
-  wash.addColorStop(0, "#f1ecdd");
-  wash.addColorStop(.68, "#dcded2");
-  wash.addColorStop(1, "#b7c2b5");
-  ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  const rand = randomSource(571);
-  for (let i = 0; i < 13000; i += 1) {
-    ctx.fillStyle = i % 3 === 0 ? "rgba(255,249,224,.23)" : "rgba(54,62,51,.10)";
-    ctx.fillRect(rand() * WIDTH, rand() * HEIGHT, .5 + rand() * 1.6, .5 + rand());
-  }
-}
-
-function drawVatBack(ctx) {
-  const ground = ctx.createRadialGradient(CENTER, 568, 20, CENTER, 568, 348);
-  ground.addColorStop(0, "rgba(36,43,33,.37)");
-  ground.addColorStop(1, "rgba(36,43,33,0)");
-  ctx.save();
-  ctx.translate(CENTER, 568);
-  ctx.scale(1, .17);
-  ctx.translate(-CENTER, -568);
-  ellipse(ctx, CENTER, 568, 348, 348, ground);
-  ctx.restore();
-
-  const rim = gradient(ctx, 150, 385, 800, 490, [
-    [0, "#322621"], [.22, "#715039"], [.53, "#a17b52"], [.82, "#68503a"], [1, "#332722"],
-  ]);
-  ellipse(ctx, CENTER, VAT_Y, VAT_RADIUS, VAT_DEPTH, rim);
-  ellipse(ctx, CENTER, VAT_Y + 3, VAT_RADIUS - 13, VAT_DEPTH - 10, "#211c1b");
-  ellipse(ctx, CENTER, VAT_Y + 12, VAT_RADIUS - 23, VAT_DEPTH - 20, gradient(ctx, 300, 399, 597, 490, [
-    [0, "#171e26"], [.36, "#293d4d"], [.72, "#202b38"], [1, "#111921"],
-  ]));
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(CENTER, VAT_Y + 12, VAT_RADIUS - 24, VAT_DEPTH - 21, 0, 0, Math.PI * 2);
-  ctx.clip();
-  const rand = randomSource(181);
-  for (let i = 0; i < 42; i += 1) {
-    const x = 190 + rand() * 580;
-    const y = 397 + rand() * 89;
-    const long = 3 + rand() * 51;
-    ctx.strokeStyle = i % 3 === 0 ? "rgba(186,214,220,.23)" : "rgba(141,178,189,.12)";
-    ctx.lineWidth = .5 + rand() * 1.4;
-    ctx.beginPath();
-    ctx.ellipse(x, y, long, 1 + rand() * 3, 0, .15, .8 * Math.PI);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function rimY(x) {
-  return VAT_Y + VAT_DEPTH * Math.sqrt(Math.max(0, 1 - ((x - CENTER) / VAT_RADIUS) ** 2));
-}
-
-function drawVatFront(ctx) {
-  ctx.beginPath();
-  ctx.ellipse(CENTER, VAT_Y, VAT_RADIUS, VAT_DEPTH, 0, Math.PI, 0, true);
-  ctx.bezierCurveTo(795, 485, 776, 550, 748, 563);
-  ctx.bezierCurveTo(640, 622, 321, 622, 212, 563);
-  ctx.bezierCurveTo(184, 550, 166, 485, 163, VAT_Y);
-  ctx.closePath();
-  ctx.save();
-  ctx.clip();
-  ctx.fillStyle = gradient(ctx, 140, 480, 820, 565, [
-    [0, "#342521"], [.17, "#6b4532"], [.39, "#8e6648"], [.59, "#795039"], [.8, "#63422e"], [1, "#332823"],
-  ]);
-  ctx.fillRect(151, 429, 660, 206);
-
-  const rand = randomSource(434);
-  for (let i = 0; i < 370; i += 1) {
-    const x = 152 + rand() * 658;
-    const y = 435 + rand() * 177;
-    const len = 3 + rand() * 42;
-    const end = x + (CENTER - x) * len / 950;
-    ctx.lineWidth = .4 + rand() * 2;
-    ctx.strokeStyle = i % 3 ? "rgba(39,25,19,.18)" : "rgba(255,200,132,.17)";
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(x + (end - x) * .8 + 1, y + len * .66, end, y + len);
-    ctx.stroke();
-  }
-  for (let x = 174; x < 799; x += 28) {
-    const end = CENTER + (x - CENTER) * .88;
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = "rgba(35,25,23,.51)";
-    ctx.beginPath();
-    ctx.moveTo(x, rimY(x));
-    ctx.quadraticCurveTo(x + (end - x) * .45, 536, end, 617);
-    ctx.stroke();
-  }
-
-  ctx.beginPath();
-  ctx.ellipse(CENTER, VAT_Y, VAT_RADIUS, VAT_DEPTH, 0, 0, Math.PI);
-  ctx.strokeStyle = "#a8825b";
-  ctx.lineWidth = 17;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(CENTER, VAT_Y + 5, VAT_RADIUS - 4, VAT_DEPTH, 0, 0, Math.PI);
-  ctx.strokeStyle = "rgba(60,38,27,.62)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.ellipse(CENTER, 501, 300, 72, 0, 0, Math.PI);
-  ctx.strokeStyle = "#473931";
-  ctx.lineWidth = 9;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(CENTER, 499, 300, 69, 0, 0, Math.PI);
-  ctx.strokeStyle = "#746453";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
 }
 
 function clothOutline(ctx, y) {
@@ -223,7 +84,7 @@ function drawHoist(ctx, left, width, y, ceiling) {
   ctx.fillStyle = gradient(ctx, left, y - 14, left, y + 2,
     [[0, "#c3a37c"], [.42, "#8c6747"], [1, "#584333"]]);
   ctx.beginPath();
-  ctx.roundRect(left, y - 13, width, 12, 5);
+  ctx.roundRect(left, y - 9, width, 18, 5);
   ctx.fill();
   for (const x of knots) {
     ctx.strokeStyle = "#5d584a";
@@ -238,10 +99,10 @@ function drawRipples(ctx, amount) {
   if (amount <= 0) return;
   ctx.save();
   ctx.globalAlpha = amount;
-  for (const size of [34, 57, 83]) {
+  for (const size of [140, 176, 208]) {
     ctx.beginPath();
-    ctx.ellipse(CENTER, VAT_Y + 11, size * (1.3 - .24 * amount), size * .12, 0, 0, 2 * Math.PI);
-    ctx.strokeStyle = "rgba(171,203,204,.43)";
+    ctx.ellipse(CENTER, VAT_Y + 2, size * (1.3 - .24 * amount), size * .12, 0, 0, 2 * Math.PI);
+    ctx.strokeStyle = "rgba(201,228,250,.75)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
@@ -250,12 +111,9 @@ function drawRipples(ctx, amount) {
 
 export function createScene(canvas, textile) {
   const ctx = canvas.getContext("2d");
-  const backdrop = makeLayer();
-  const vatBack = makeLayer();
-  const foreground = makeLayer();
-  drawBackdrop(backdrop.getContext("2d"));
-  drawVatBack(vatBack.getContext("2d"));
-  drawVatFront(foreground.getContext("2d"));
+  const backdrop = new Image();
+  backdrop.addEventListener("load", () => paint(), { once: true });
+  backdrop.src = "./assets/close-vat.jpg";
 
   let state = { offset: 0, color: "#eee1c9", rows: [], rowCount: 12, wet: false, ripple: 0 };
   let scale = 1;
@@ -265,11 +123,13 @@ export function createScene(canvas, textile) {
 
   function paint(next = state) {
     state = next;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(backdrop, 0, 0, canvas.width, canvas.height);
+    if (!backdrop.naturalWidth) return;
     ctx.setTransform(scale, 0, 0, scale, left, top);
-    ctx.drawImage(vatBack, 0, 0);
-    drawRipples(ctx, state.ripple);
+    ctx.drawImage(backdrop, 0, 0, WIDTH, HEIGHT);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, WIDTH, VAT_Y);
+    ctx.clip();
     const count = state.batchCount ?? 1;
     const batch = measureBatch(count);
     for (let index = 0; index < count; index++) {
@@ -281,7 +141,12 @@ export function createScene(canvas, textile) {
       ctx.restore();
     }
     drawHoist(ctx, batch.left, batch.span, CLOTH_TOP + state.offset, -top / scale);
-    ctx.drawImage(foreground, 0, 0);
+    if (state.offset > 45) {
+      ctx.fillStyle = gradient(ctx, CENTER, VAT_Y - 55, CENTER, VAT_Y, [[0, "#0b284300"], [1, "#001432bf"]]);
+      ctx.fillRect(batch.left, VAT_Y - 55, batch.span, 55);
+    }
+    ctx.restore();
+    drawRipples(ctx, state.ripple);
   }
 
   function resize() {
@@ -289,7 +154,7 @@ export function createScene(canvas, textile) {
     density = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(box.width * density));
     canvas.height = Math.max(1, Math.round(box.height * density));
-    scale = Math.min(canvas.width / WIDTH, canvas.height / HEIGHT);
+    scale = Math.max(canvas.width / WIDTH, canvas.height / HEIGHT);
     left = (canvas.width - WIDTH * scale) / 2;
     top = (canvas.height - HEIGHT * scale) / 2;
     paint();
@@ -307,7 +172,7 @@ export function createScene(canvas, textile) {
     const topEdge = CLOTH_TOP + state.offset - 14;
     const { left, span } = measureBatch(state.batchCount ?? 1);
     return point.x >= left - 5 && point.x <= left + span + 5
-      && point.y >= topEdge && point.y <= Math.min(topEdge + CLOTH_HEIGHT + 24, rimY(point.x));
+      && point.y >= topEdge && point.y <= Math.min(topEdge + CLOTH_HEIGHT + 24, VAT_Y);
   }
 
   const observer = new ResizeObserver(resize);

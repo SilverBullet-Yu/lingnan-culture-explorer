@@ -17,9 +17,11 @@ export class WorkshopStore {
   }
 
   /* 读取会话：没有会话或会话已失效时新建一块坯布，并返回新的会话号 */
-  read(session) {
+  read(session, create = true) {
     const row = session ? this.select.get(session) : undefined;
     if (row) return { session, state: snapshot(JSON.parse(row.state), nowMs()) };
+    // 查询地图、游记时，空档只返回空快照，不创建作品或更换会话。
+    if (!create) return { session, state: snapshot(newCloth(), nowMs()) };
     const fresh = randomBytes(24).toString('hex');
     const state = newCloth();
     this.insert.run(fresh, JSON.stringify(state));
@@ -37,6 +39,9 @@ export class WorkshopStore {
       if (!Number.isInteger(request.revision) || request.revision !== state.revision) {
         throw new StateConflict('作品已在其他页面更新，当前进度已同步。', snapshot(state, now));
       }
+      // 老版仅存工序；改变当前布前先保留已保存的达成事实，不生成历史日期。
+      const completed = state.completed === true || (state.rows.length === 12 && state.dips >= 1
+        && state.hung === true && !state.liftAfter && !(state.oxidationUntil > now));
       /* 重织会换一块新布：状态机返回的是新对象，必须用返回值落库 */
       const next = advance(state, request.action, request.yarn, now, {
         layout: request.motifs,
@@ -46,6 +51,8 @@ export class WorkshopStore {
         gestureDip: Object.hasOwn(request, 'gestureDip') ? request.gestureDip : false,
         gestureSoakMs: request.gestureSoakMs,
       });
+      if (!(request.action === 'reweave' && request.clearHistory === true) &&
+          (completed || (request.action === 'hang' && next.hung))) next.completed = true;
       delete next.patternSample;
       this.update.run(JSON.stringify(next), session);
       this.db.exec('COMMIT');
