@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 async function expectDecoded(img) {
   await img.scrollIntoViewIfNeeded();
@@ -11,40 +11,46 @@ async function expectDecoded(img) {
   expect(size[1]).toBeGreaterThan(0);
 }
 
-test('替换后的恩宁路街景与英歌练习图可以从正式页面加载',async({page})=>{
+test('首页进入恩宁路街景、街区选读和英歌练习图均能加载', async ({ page }) => {
   await page.goto('/?map=svg#home');
-  await page.getByRole('button',{name:'广州 · 建筑',exact:true}).press('Enter');
-  const home = page.locator('#home-location-note');
-  await expect(home.getByRole('link')).toHaveAttribute('href','#region/region-gz');
-  await expect(home.locator('img')).toHaveAttribute('src',/assets\/regions\/region-gz\.webp$/);
-  await expectDecoded(home.locator('img'));
-  await page.goto('/?map=svg#region/region-gz');
-  const cover = page.locator('.gz-region-photo img[src$="assets/regions/region-gz.webp"]');
-  await expectDecoded(cover);
-  await expect(page.locator('.gz-region-photo')).toContainText('Tombus20032000 摄 · CC BY-SA 4.0');
-  await page.goto('/?map=svg#route/route-gz-architecture/enning-reading');
-  const reading = page.locator('details[open]').filter({has:page.locator('summary',{hasText:'恩宁路街区 · 选读'})});
-  const arcade = reading.locator('img[src$="gz-arcade.png"]');
-  await expect(arcade).toHaveAttribute('src',/gz-arcade.png$/);
-  await expectDecoded(arcade);
+  await page.getByRole('button', { name: '广州', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/#explore\/guangzhou$/);
+  const street = page.getByRole('img', { name: /西关 · 恩宁路/ });
+  await expect(street).toHaveAttribute('src', 'assets/guangzhou-explore/street.webp');
+  await expectDecoded(street);
+  await page.getByRole('button', { name: '建筑与街巷' }).click();
+  await page.getByRole('link', { name: '街区选读' }).click();
+  await expect(page).toHaveURL(/#route\/route-gz-architecture\/enning-reading$/);
+  const reading = page.getByRole('dialog', { name: '街区选读' }).locator('details[open]');
+  await expect(reading.locator('summary')).toHaveText('恩宁路街区 · 选读');
+  await expectDecoded(reading.locator('img[src$="gz-arcade.png"]'));
   await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
-  const practice = page.locator('img[src$="yg-train.png"]').first();
+  const practice = page.getByRole('img', { name: /多人英歌练习场景/ });
+  await expect(practice).toHaveAttribute('src', 'yingge/assets/yg-train.png');
   await expectDecoded(practice);
-  await expect(practice).toHaveAttribute('alt', /多人英歌练习场景|练习/);
 });
 
-// 文化圈页需要检查「相关地区」卡；页首的文化照片不是本次替换的封面。
-for(const [route,container,file,subject,caption] of [
-  ['region/region-cz','.culture-photo','regions/region-cz.webp','下西平路',/三猎 摄 · CC BY-SA 4\.0/],
-  ['culture/guangfu','.region-card','regions/region-gz.webp','恩宁路',/Tombus20032000 摄 · CC BY-SA 4\.0/],
-  ['culture/chaoshan','.region-card','regions/region-cz.webp','下西平路',/三猎 摄 · CC BY-SA 4\.0/],
-]){
-  test('入口封面：'+route,async({page})=>{
-    await page.goto('/?map=svg#'+route);
-    const img=page.locator(container+' img[src="assets/'+file+'"]');
-    await expectDecoded(img);
-    await expect(img).toHaveAttribute('alt',new RegExp(subject));
-    const block=page.locator(container).filter({has:page.locator('img[src="assets/'+file+'"]')});
-    await expect(block.getByText(caption)).toBeVisible();
+// 文化圈与地区共用左页索引，照片说明与作者署名展示在点开的地区正文里。
+for (const [culture, id, subject, caption] of [
+  ['guangfu', 'gz', '恩宁路', 'Tombus20032000 摄 · CC BY-SA 4.0'],
+  ['chaoshan', 'cz', '下西平路', '三猎 摄 · CC BY-SA 4.0'],
+]) {
+  test('文化圈索引与地区封面使用同一张已署名街景图 · ' + culture, async ({ page }) => {
+    await page.goto('/?map=svg#culture/' + culture);
+    await expect(page.locator('#field-sheet .culture-overview')).toBeVisible();
+    const hash = '#region/region-' + id;
+    const tab = page.locator('.regions-tabs a[href="' + hash + '"]');
+    const path = 'assets/regions/region-' + id + '.webp';
+    await expect(tab.locator('img')).toHaveAttribute('src', path);
+    await expectDecoded(tab.locator('img'));
+    await tab.click();
+    await expect(page).toHaveURL('/?map=svg' + hash);
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    const cover = page.locator('#field-sheet .regions-photo');
+    const image = cover.getByRole('img', { name: new RegExp(subject) });
+    await expect(image).toHaveAttribute('src', path);
+    await expectDecoded(image);
+    await expect(cover.locator('figcaption')).toContainText(caption);
+    await expect(cover.locator('figcaption')).toBeVisible();
   });
 }

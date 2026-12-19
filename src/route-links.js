@@ -2,7 +2,15 @@
 export const guangzhouRegionId = 'region-gz';
 /* 不需要三维底图的路由：首页用纸图，工坊与美食合成猜菜是全屏内嵌的独立文档。
    主站与 atlas3d 共用这一份，避免两处各写一张表。 */
-export const noAtlas3DRoutes = ['home', 'workshop', 'food-quiz'];
+export const noAtlas3DRoutes = ['home', 'workshop', 'food-quiz', 'explore', 'building', 'scene', 'route', 'region', 'culture', 'regions', 'topics', 'me'];
+export const guangzhouExploreHash = '#explore/guangzhou';
+export const yinggeRouteId = 'route-yingge-before';
+export const yinggeRouteHash = '#route/' + yinggeRouteId;
+export const places = {
+  [guangzhouExploreHash]: { href:guangzhouExploreHash, code:'440100', city:'广州', label:'广州', tag:'广州', name:'广州', key:'gz', local:'建筑与街巷', title:'广州 · 西关恩宁路' },
+  '#explore/chaoshan': { href:'#explore/chaoshan', code:'445200', city:'揭阳', label:'普宁 · 英歌', tag:'潮汕', name:'潮汕', key:'cs', local:'民俗文化', title:'潮汕 · 普宁英歌' },
+  '#explore/heyuan': { href:'#explore/heyuan', code:'441600', city:'河源', label:'河源', tag:'河源', name:'河源', key:'hy', local:'非遗技艺', title:'河源 · 和平县墩头村' }
+};
 export const regionHash = id => '#region/' + encodeURIComponent(id);
 export const guangzhouRegionHash = regionHash(guangzhouRegionId);
 export const architectureRouteId = 'route-gz-architecture';
@@ -14,8 +22,8 @@ export const retiredSceneId = 'scene-gz-qilou';
 export const retiredRouteId = 'route-arcade-market';
 
 export const architectureStops = [
-  { id:'arcade-typical', title:'恩宁路 142、140 号骑楼', kind:'街道空间', question:'沿廊观察：左 142 号、右 140 号，柱列和后退的铺面怎样连成连续廊道？', cover:'architecture/arcade-enning-142-140/cover.webp' },
-  { id:'chen-clan-entrance-hall', title:'陈家祠正门厅', kind:'单体入口', question:'旋转并拆解模型：区分前檐石柱、屋面和山墙，再看它们如何组织门厅入口。', cover:'architecture/chen-clan-entrance-hall/assembled.png' },
+  { id:'arcade-typical', title:'恩宁路 142、140 号骑楼', kind:'街道空间', question:'下雨时，从左边 142 号走到右边 140 号，哪里能一路遮雨？', cover:'architecture/arcade-enning-142-140/cover.webp' },
+  { id:'chen-clan-entrance-hall', title:'陈家祠正门厅', kind:'单体入口', question:'从前场看向正门厅，台阶、石柱和门洞怎样引导人入内？', cover:'architecture/chen-clan-entrance-hall/assembled.png' },
 ];
 export const architectureTitle = '建筑与街巷';
 export const buildingHash = id => '#building/' + encodeURIComponent(id);

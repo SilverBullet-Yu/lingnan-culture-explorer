@@ -320,7 +320,7 @@ var entryFiles = ['index.html', 'public/learning/index.html', 'public/yingge/ind
 listSrcFiles(join(root, 'src'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
-/* scripts/ 下的素材校验脚本同样是活代码引用（如 check-food-data.mjs 读取 customers.svg）。 */
+/* 统计校验脚本中的素材引用。 */
 listSrcFiles(join(root, 'scripts'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });

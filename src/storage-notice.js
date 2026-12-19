@@ -20,12 +20,12 @@
   }
 
   var CSS = [
-    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fffdf8;border:0;border-left:4px solid #a8dcc7;border-radius:16px;box-shadow:0 10px 28px #4c3f2b10;color:#29313d;font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
-    '#' + BAR_ID + ' p{margin:0;flex:1;min-width:220px;font:inherit;color:#29313d}',
+    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ln-leaf);border:1px solid var(--ln-gold);border-left:5px solid var(--ln-green);border-radius:3px;box-shadow:0 10px 28px #4c3f2b10;color:var(--ln-ink);font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
+    '#' + BAR_ID + ' p{margin:0;flex:1;min-width:220px;font:inherit;color:var(--ln-ink)}',
     '#' + BAR_ID + ' p strong{font-weight:bold}',
-    '#' + BAR_ID + ' button{flex:none;border:0;border-radius:999px;padding:7px 16px;background:#29313d;color:#fff;font:inherit;font-weight:bold;font-size:12.5px;cursor:pointer}',
+    '#' + BAR_ID + ' button{flex:none;border:0;border-radius:3px;padding:7px 16px;background:var(--ln-ink);color:#fff;font:inherit;font-weight:bold;font-size:12.5px;cursor:pointer}',
     '#' + BAR_ID + ' button:hover{opacity:.85}',
-    '#' + BAR_ID + ' button:focus-visible{outline:2px solid #29313d;outline-offset:2px}',
+    '#' + BAR_ID + ' button:focus-visible{outline:2px solid var(--ln-ink);outline-offset:2px}',
     '@media(max-width:520px){#' + BAR_ID + '{width:calc(100% - 32px);padding:12px 14px}}'
   ].join('');
 
@@ -44,7 +44,7 @@
     // 先插入空的 live region 再填入内容，确保读屏软件播报提示；
     // 用 setTimeout 而非 rAF：后台标签页中 rAF 会暂停，提示条会一直空白
     var fill = function () {
-      bar.innerHTML = '<p><strong>学习记录只保存在当前浏览器，不会上传。</strong>'
+      bar.innerHTML = '<p><strong>学习记录保存在本机浏览器，织染作品单独保存在工坊会话。</strong>'
         + '进度、收藏、任务结果和笔记使用 localStorage，跟读录音使用 IndexedDB。'
         + '在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。</p>'
         + '<button type="button">知道了</button>';

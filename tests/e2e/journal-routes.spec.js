@@ -1,10 +1,3 @@
-/* 统一纸页路线框架回归（routePaper / regionPaper）：
-   1) 索引页：建筑与民俗入口可切换，折叠目录保留一张图文 .itinerary，站序与进度口径与路线页一致；
-   2) 图文详情：gz-mast 报头 + gz-sequence 顺序条 + 三张 gz-tile 站卡 + gz-outcome 成果区 + gz-info 信息与笔记；
-   3) 详情保留收藏、笔记、任务行（含未解锁口径）、三维 slot 与 #scene/<id>/task 深链；
-   4) 桌面与窄屏共用同一套骨架，不再有 jdesk / station / logbar 旧结构；
-   5) 进度变化后顺序条进度、百分比、完成横幅与任务入口同步。
-   针对正式路由与可见 DOM 做验收。 */
 import { test, expect } from '@playwright/test';
 
 const APP = '/?map=svg#route';
@@ -27,13 +20,19 @@ async function render(page, id, desktop) {
 }
 const probe = page => page.locator('#app');
 
-test('索引页：切换图文手记，展开目录保留潮汕真实数据卡', async ({ page }) => {
+async function openNotes(page) {
+  await page.getByRole('button', { name: '学习手记' }).click();
+  const dialog = page.getByRole('dialog', { name: '英歌上场前 · 学习手记' });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test('图录切换两地行程，站序、任务和进度与实景行程一致', async ({ page }) => {
   await render(page, '', true);
   const section = probe(page).locator('.regions-spread.field-section[data-h5-page=route]');
   const rows = section.locator('button.field-row[aria-pressed]');
   const folio = section.locator('.regions-folio');
-  /* 建筑、饮食（美食合成猜菜）、民俗、其他文化类型（墩头蓝织染工坊）各一行 */
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('建筑与街巷');
   await expect(folio.locator('a.regions-entry')).toHaveAttribute('href', '#route/route-gz-architecture');
   const folk = rows.filter({ hasText: '英歌上场前' });
@@ -47,42 +46,44 @@ test('索引页：切换图文手记，展开目录保留潮汕真实数据卡',
   for (const [i, id] of CZ_SCENES.entries()) await expect(stops.nth(i)).toHaveAttribute('href', '#scene/' + id);
   await expect(folio.locator('a.regions-entry')).toHaveAttribute('href', '#route/route-yingge-before');
 
-  const catalog = section.locator('details.field-catalog');
-  await catalog.locator('summary').click();
-  const cz = catalog.locator('.itinerary');
-  await expect(cz).toHaveCount(1);
-  await expect(cz).toHaveAttribute('href', '#route/route-yingge-before');
-  for (const text of ['英歌上场前', '节庆与民俗', '潮汕 · 潮汕文化', '3 个站点', '3 道任务', '站点 0/3', '任务 0/3', '0%']) {
-    await expect(cz).toContainText(text);
-  }
-  await expect(cz.locator('.stops span')).toHaveCount(3);
-  for (const title of ['角色与装备', '声音与协作', '排练与传承']) await expect(cz.locator('.stops')).toContainText(title);
-  await expect(cz).toHaveClass(/route-card/);
-  await expect(cz).toHaveAttribute('data-route-card', 'route-yingge-before');
-  await expect(cz.locator('.bar i')).toHaveAttribute('style', /width:\s*0%/);
-  await expect(cz.locator('.asset-badge')).toHaveCount(1);
-  await expect.poll(() => cz.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(folk).toContainText('3 站图文 · 3 道任务');
+  await expect(folio.locator('.regions-note-head')).toContainText('普宁 · 3 站图文');
+  await expect(folio.locator('.regions-hint')).toContainText('站点 0/3 已完成 · 任务已提交 0/3');
+  await expect(stops.locator('b')).toHaveText(['角色与装备', '声音与协作', '排练与传承']);
+  await expect.poll(() => folio.locator('img.field-sketch').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await folio.locator('a.regions-entry').click();
+  await expect(page.locator('.trip-bar a')).toHaveAttribute('href', '#route');
+  const dialog = await openNotes(page);
+  await expect(dialog.locator('[data-route-progress]')).toHaveText('站点 0/3 已完成 · 任务已提交 0/3');
+  await expect(dialog.locator('[data-route-pct]')).toHaveText('0%');
+  await dialog.locator('.trip-meta summary').click();
+  await expect(dialog.locator('.gz-facts')).toContainText('节庆与民俗');
+  await expect(dialog.locator('.gz-facts')).toContainText('潮汕 · 潮汕文化');
+  await expect(dialog.locator('.trip-meta .asset-badge')).toHaveCount(2);
 });
 
-test('路线详情：统一纸页骨架，站卡、顺序条、成果区与信息笔记齐备', async ({ page }) => {
+test('路线详情：实景行程，站卡、顺序条、成果区与信息笔记齐备', async ({ page }) => {
   await render(page, 'route-yingge-before', true);
-  await expect(probe(page).locator('.regions-spread.gz-paper')).toHaveCount(1);
-  await expect(probe(page).locator('.gz-mast h1')).toHaveText('英歌上场前');
-  await expect(probe(page).locator('.gz-mast .regions-kicker')).toContainText('潮汕');
+  await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
+  await expect(probe(page).locator('.trip-main h1')).toHaveText('英歌上场前');
+  await expect(probe(page).locator('.trip-bar')).toContainText('潮汕');
 
   const tiles = probe(page).locator('.gz-stops .gz-tile');
   await expect(tiles).toHaveCount(3);
-  await expect(tiles.first().locator('.gz-kicker')).toContainText('01 ／ 图文 · 方言 ／ 待探索');
-  await expect(tiles.first().locator('h2')).toHaveText('角色与装备');
-  await expect(tiles.first().locator('p:not(.gz-kicker)')).toHaveText('脸谱和英歌槌');
+  await expect(tiles.locator('.trip-thumb i')).toHaveText(['01', '02', '03']);
+  await expect(tiles.locator('.trip-title')).toHaveText(['角色与装备', '声音与协作', '排练与传承']);
+  await expect(tiles.first().locator('.trip-state')).toHaveText('实拍 · 文化任务');
+  await expect(tiles.first().locator('small')).toHaveText('看脸谱与双槌');
   for (const [i, id] of CZ_SCENES.entries()) {
     await expect(tiles.nth(i).locator('a.gz-action')).toHaveAttribute('href', '#scene/' + id);
   }
 
-  await expect(probe(page).locator('.gz-sequence [data-route-progress]')).toContainText('站点 0/3 已完成');
+  await expect(probe(page).locator('.trip-start[data-route-next]')).toHaveAttribute('href', '#scene/scene-cz-yingge-role');
+  const notes = await openNotes(page);
+  await notes.locator('.trip-meta summary').click();
+  await expect(notes.locator('.gz-sequence [data-route-progress]')).toContainText('站点 0/3 已完成');
   await expect(probe(page).locator('.gz-sequence [data-route-progress]')).toContainText('任务已提交 0/3');
   await expect(probe(page).locator('.gz-sequence [data-route-pct]')).toHaveText('0%');
-  await expect(probe(page).locator('.gz-sequence [data-route-next]')).toHaveAttribute('href', '#scene/scene-cz-yingge-role');
   await expect(probe(page).locator('.gz-outcome')).toHaveCount(1);
   await expect(probe(page).locator('.gz-outcome h2')).toHaveText('路线成果');
   await expect(probe(page).locator('.gz-info .gz-facts')).toHaveCount(1);
@@ -91,6 +92,8 @@ test('路线详情：统一纸页骨架，站卡、顺序条、成果区与信�
 
 test('详情保留收藏、笔记、任务行、三维 slot 与未解锁口径', async ({ page }) => {
   await render(page, 'route-yingge-before', true);
+  const notes = await openNotes(page);
+  await notes.locator('.trip-meta summary').click();
   await expect(probe(page).locator('[data-fav="route-yingge-before"]')).toHaveAttribute('data-fav-off', '收藏路线');
   await expect(probe(page).locator('#note-text')).toHaveCount(1);
   await expect(probe(page).locator('[data-note="route-yingge-before"]')).toHaveCount(1);
@@ -111,13 +114,17 @@ test('站点完成后顺序条进度与任务入口同步，任务行解锁为�
   CZ_SCENES.forEach((id) => { progress[id] = true; });
   await seed(page, { 'lingnan-progress': progress });
   await render(page, 'route-yingge-before', true);
-  await expect(probe(page).locator('.gz-sequence [data-route-progress]')).toContainText('站点 3/3 已完成');
+  await expect(page.locator('[data-trip-count]')).toHaveText('3 / 3');
+  await expect(probe(page).getByRole('link', { name: '补交文化任务', exact: true })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
+  const notes = await openNotes(page);
+  await expect(notes.locator('.gz-sequence [data-route-progress]')).toContainText('站点 3/3 已完成');
   await expect(probe(page).locator('.gz-sequence [data-route-pct]')).toHaveText('50%');
   for (const [i, id] of CZ_SCENES.entries()) {
     await expect(probe(page).locator('[data-route-task="task-cz-' + (i + 1) + '"]')).toHaveAttribute('href', '#scene/' + id + '/task');
   }
-  await expect(probe(page).getByRole('link', { name: '去作答任务 →' })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
-  await expect(probe(page).getByRole('link', { name: '补交文化任务', exact: true })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
+  await expect(notes.locator('a[data-route-task]')).toHaveCount(3);
+  await notes.locator('a[data-route-task]').first().click();
+  await expect(page.locator('#task-card')).toBeFocused();
 });
 
 test('全部提交后显示完成横幅，不再出现开始第一站与继续探索', async ({ page }) => {
@@ -131,18 +138,24 @@ test('全部提交后显示完成横幅，不再出现开始第一站与继续�
     'lingnan-route-completed': { 'route-yingge-before': '2026-01-05T00:00:00.000Z' },
   });
   await render(page, 'route-yingge-before', true);
+  await expect(page.locator('[data-route-next]')).toHaveAttribute('href', '#me');
+  await expect(page.locator('[data-route-next]')).toHaveText('查看探索成果');
+  await openNotes(page);
   await expect(probe(page).getByText('「英歌上场前」已完成')).toBeVisible();
   await expect(probe(page).locator('.gz-banner')).toHaveCount(1);
   await expect(probe(page).locator('.gz-sequence [data-route-pct]')).toHaveText('100%');
-  await expect(probe(page).getByRole('link', { name: '开始第一站' })).toHaveCount(0);
+  await expect(probe(page).getByRole('link', { name: '从首站开始' })).toHaveCount(0);
   await expect(probe(page).getByRole('link', { name: '继续探索' })).toHaveCount(0);
-  await expect(probe(page).getByRole('link', { name: '去作答任务 →' })).toHaveCount(0);
+  await expect(probe(page).getByRole('link', { name: '补交文化任务' })).toHaveCount(0);
 });
 
-test('窄屏与桌面共用同一套纸页骨架，旧手记类名不外泄', async ({ page }) => {
+test('窄屏与桌面共用同一套实景行程，旧手记类名不外泄', async ({ page }) => {
   const html = await render(page, 'route-yingge-before', false);
-  await expect(probe(page).locator('.regions-spread.gz-paper')).toHaveCount(1);
+  await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
   await expect(probe(page).locator('.gz-stops .gz-tile')).toHaveCount(3);
+  await expect(page.locator('.trip-start')).toBeInViewport();
+  await openNotes(page);
+  await expect(page.locator('#note-text')).toBeVisible();
   await expect(probe(page).locator('.jdesk')).toHaveCount(0);
   await expect(probe(page).locator('.station')).toHaveCount(0);
   await expect(probe(page).locator('.logbar')).toHaveCount(0);
@@ -154,10 +167,13 @@ test('窄屏与桌面共用同一套纸页骨架，旧手记类名不外泄', as
   await expect(html).not.toContain('<script');
 });
 
-test('广州与潮汕两条路线骨架类名序列一致', async ({ page }) => {
+test('广州行程与潮汕共用站卡、成果和进度，建筑小结独立于任务', async ({ page }) => {
   await render(page, 'route-gz-architecture', true);
-  await expect(probe(page).locator('.regions-spread.gz-paper')).toHaveCount(1);
-  await expect(probe(page).locator('.gz-mast')).toHaveCount(1);
+  await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
+  await expect(probe(page).locator('.trip-main')).toHaveCount(1);
+  await page.locator('[data-trip-open="compare"]').click();
+  await expect(page.locator('#gz-compare-text')).toBeFocused();
+  await page.locator('[data-trip-sheet="compare"] .trip-meta summary').click();
   await expect(probe(page).locator('.gz-sequence')).toHaveCount(1);
   await expect(probe(page).locator('.gz-stops .gz-tile')).toHaveCount(2);
   await expect(probe(page).locator('.gz-outcome')).toHaveCount(1);
@@ -166,13 +182,13 @@ test('广州与潮汕两条路线骨架类名序列一致', async ({ page }) => 
   /* 3D 路线不配 tasks：任务数量如实为 0，不伪造题目 */
   await expect(probe(page).locator('.fact', { hasText: '任务数量' })).toContainText('0 道任务');
   await expect(probe(page).locator('[data-route-task]')).toHaveCount(0);
-  await expect(probe(page).locator('.gz-stops .gz-kicker').first()).toContainText('01 ／ 街道空间');
+  await expect(probe(page).locator('.trip-pair [data-stop-kicker]').first()).toContainText('01 ／ 街道空间');
 });
 
 test('窄屏 H5 列表保留建筑与唯一图文路线入口', async ({ page }) => {
   await render(page, '', false);
   const rows = probe(page).locator('button.field-row[aria-pressed]');
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(2);
   for (const [title, id] of [['建筑与街巷', 'route-gz-architecture'], ['英歌上场前', 'route-yingge-before']]) {
     await rows.filter({ hasText: title }).click();
     await expect(probe(page).locator('.regions-folio .regions-entry')).toHaveAttribute('href', '#route/' + id);

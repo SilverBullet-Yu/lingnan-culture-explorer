@@ -14,7 +14,11 @@ async function shot(page, dir, name) {
   await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete), null, { timeout: 8000 }).catch(() => {});
   /* 等 View Transitions 柔转（0.18s）结束后再截，避免截到交叉渐变 */
   await page.waitForTimeout(300);
-  await page.screenshot({ path: join(dir, name), fullPage: true });
+  // 地图在独立滚动的弹窗中，截取当前视口，避免把下层图录拼入画面。
+  const map = page.locator('.guide-atlas[open] #replica-map');
+  const inAtlas = await map.isVisible();
+  if (inAtlas) await expect(map).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: join(dir, name), fullPage: !inAtlas });
 }
 
 test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索/三维地图）', async ({ page }) => {
@@ -28,11 +32,12 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await shot(page, dir, '01-首页.png');
 
   await page.getByRole('button', { name: '普宁 · 英歌', exact: true }).press('Enter');
-  await expect(page.locator('#home-location-note h2')).toHaveText('潮汕文化路线');
-  await shot(page, dir, '02-首页-选中普宁英歌.png');
+  await expect(page.locator('.gz-explore.cs .local .pin')).toHaveText('民俗文化');
+  await shot(page, dir, '02-潮汕实景-普宁英歌.png');
 
   await page.goto('/#topics');
-  await expect(page.locator('h1')).toContainText('主题索引');
+  await expect(page.locator('h1')).toHaveText('岭南图录');
+  await expect(page.locator('.guide-tabs [aria-current="page"]')).toHaveText('主题');
   await shot(page, dir, '03-主题索引.png');
 
   await page.goto('/#route/route-yingge-before');
@@ -41,19 +46,25 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
 
   await page.goto('/#scene/scene-cz-yingge-legacy');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('排练与传承');
-  const sound = page.locator('.jdesk .journal-sound');
+  await page.locator('[data-study-open="understanding"]').click();
+  const openPage = key => page.locator(`[data-study-page="${key}"]`).click();
+  await openPage('sound');
+  const sound = page.locator('#yg-sound .journal-sound');
   await expect(sound.locator('.phrase-meaning')).toContainText('普通话释义');
   await expect(sound.locator('audio[data-audio-kind="phrase"]')).toHaveCount(1);
   await shot(page, dir, '05-场景页-声音手记.png');
 
+  await openPage('qa');
   await page.locator('.qa-suggest-btn').first().click();
   await expect(page.locator('#qa-result')).toContainText('来源');
   await shot(page, dir, '06-场景页-答疑.png');
 
   /* 按当前门槛完成当前场景：提交理解动作即完成 */
+  await openPage('understanding');
   await page.locator('#scene-interaction [data-understanding]').first().click();
   await page.locator('[data-understanding-submit]').click();
   await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
+  await openPage('note');
   const favorite = page.locator('[data-fav="scene-cz-yingge-legacy"]');
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'true');
@@ -66,11 +77,12 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
   await shot(page, dir, '07-我的探索.png');
 
   /* 08 三维地图：完整地图页悬停广州（原生 Raycaster 拾取） */
+  await page.setViewportSize({ width: 1600, height: 1200 });
   await page.goto('/#atlas');
   await page.waitForFunction(() => window.__atlas3dInfo?.().frames > 0, null, { timeout: 30000 });
   await page.waitForTimeout(2500);
   await page.locator('#replica-map').waitFor({ state: 'attached' });
-  await page.evaluate(() => window.scrollTo(0, document.querySelector('#replica-map').getBoundingClientRect().top + window.scrollY - 120));
+  await page.locator('#replica-map').scrollIntoViewIfNeeded();
   const gz = await page.evaluate(() => window.__atlas3dProject('广州'));
   expect(gz, '应能投影广州的城市锚点').not.toBeNull();
   await page.mouse.move(gz[0], gz[1]);

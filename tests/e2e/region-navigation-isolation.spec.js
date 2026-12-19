@@ -9,73 +9,100 @@ const czStops = ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingg
 const open = (page, hash) => page.goto('/?map=svg' + hash);
 const endsAt = (page, hash) => expect.poll(() => new URL(page.url()).hash).toBe(hash);
 const app = page => page.locator('#app');
+const districtEntry = page => page.locator('#field-sheet .regions-entry');
 const resume = page => page.locator('#lh-progress .lh-continue[href]');
 
 for (const width of [1366, 390]) {
   test.describe('地区导航 ' + width + 'px', () => {
-    test.use({ viewport: { width, height: 850 } });
+    test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
 
-    test('地区索引和首页地点手记进入同一个地区首页', async ({ page }) => {
-      for (const [name, marker, hash] of [['广州', '广州 · 建筑', gz], ['潮汕', '普宁 · 英歌', cz]]) {
+    for (const [name, marker, district, place, activity, route] of [
+      ['广州', '广州', gz, '#explore/guangzhou', '建筑与街巷', architecture],
+      ['潮汕', '普宁 · 英歌', cz, '#explore/chaoshan', '民俗文化', folk],
+    ]) {
+      test(name + '图录和首页地点通向同一行程，按各自来源返回', async ({ page }) => {
         await open(page, '#regions');
-        await page.getByRole('button', { name: new RegExp('^' + name + ' 已开放') }).click();
-        const district = page.locator('#regions-journal').getByRole('link', { name: new RegExp('进入' + name) });
-        await expect(district).toHaveAttribute('href', hash);
-        await district.click();
-        await endsAt(page, hash);
-        await app(page).getByRole('link', { name: /返回地区资料/ }).click();
-        await endsAt(page, '#regions');
-        await open(page, '#home');
+        const tab = page.locator('.regions-tabs').getByRole('link', { name: new RegExp('^' + name) });
+        await expect(tab).toHaveAttribute('href', district);
+        await tab.click();
+        await endsAt(page, district);
+        await expect(tab).toHaveAttribute('aria-current', 'page');
+        await expect(districtEntry(page)).toHaveAttribute('href', route);
+        await districtEntry(page).click();
+        await endsAt(page, route);
+        await app(page).getByRole('link', { name: '返回' + name + '地区' }).click();
+        await endsAt(page, district);
+        await expect(districtEntry(page)).toBeFocused();
+        await page.getByRole('link', { name: '返回文化地图' }).click();
+        await endsAt(page, '#home');
         await page.getByRole('button', { name: marker, exact: true }).click();
-        await page.locator('#home-location-note').getByRole('link', { name: new RegExp('进入' + name) }).click();
-        await endsAt(page, hash);
-      }
-    });
+        await endsAt(page, place);
+        await app(page).getByRole('button', { name: activity, exact: true }).click();
+        await endsAt(page, route);
+        await app(page).getByRole('link', { name: '返回' + name, exact: true }).click();
+        await endsAt(page, place);
+        await expect(app(page).getByRole('button', { name: activity, exact: true })).toBeFocused();
+      });
+    }
 
     test('潮汕图文从地区进路线再进站点，且按父级返回', async ({ page }) => {
       await open(page, cz);
-      await app(page).getByRole('link', { name: /查看图文文化路线/ }).click();
+      await app(page).getByRole('link', { name: /英歌上场前/ }).click();
       await endsAt(page, folk);
-      await app(page).getByRole('link', { name: '开始第一站' }).click();
+      await app(page).getByRole('link', { name: '从首站开始' }).click();
       await endsAt(page, '#scene/scene-cz-yingge-role');
-      await app(page).locator('.crumb, .crumb2').getByRole('link', { name: /返回.*路线/ }).click();
+      await app(page).getByRole('link', { name: '返回路线' }).click();
       await endsAt(page, folk);
-      await app(page).locator('.regions-top').getByRole('link', { name: /返回潮汕/ }).click();
+      await expect(app(page).locator('.gz-stops a[aria-current="step"]')).toBeFocused();
+      await app(page).getByRole('link', { name: '返回潮汕地区' }).click();
       await endsAt(page, cz);
-      await expect(app(page).locator('.gz-paper h1')).toHaveText('潮汕文化路线');
+      await expect(app(page).locator('#field-sheet h2')).toHaveText('潮汕');
       await expect(app(page).locator('a[href^="#yingge"], a[href*="yingge/index.html"], .yingge-embed-frame')).toHaveCount(0);
-      await app(page).getByRole('link', { name: '← 返回地区资料', exact: true }).click();
+      await page.getByRole('navigation', { name: '图录分类' }).getByRole('link', { name: '地区' }).click();
       await endsAt(page, '#regions');
     });
 
-    test('地区续学只指向本区，走完本站点后引导完成本区收尾', async ({ page }) => {
-      await open(page, gz);
-      await expect(resume(page)).toHaveAttribute('href', architecture);
-      await open(page, cz);
-      await expect(resume(page)).toHaveAttribute('href', folk);
-      for (const [district, other, completed, next, finish] of [[gz, cz, gzStops, folk, architecture + '/compare'], [cz, gz, czStops, architecture, '#scene/scene-cz-yingge-role/task']]) {
-        await page.evaluate(ids => localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))), completed);
-        await page.reload();
-        for (const [hash, href] of [[district, finish], [other, next], ['#home', finish]]) {
+    for (const [name, district, route, completed, finish, other, otherRoute, first] of [
+      ['广州', gz, architecture, gzStops, architecture + '/compare', cz, folk, '#scene/scene-cz-yingge-role'],
+      ['潮汕', cz, folk, czStops, '#scene/scene-cz-yingge-role/task', gz, architecture, '#building/arcade-typical'],
+    ]) {
+      test(name + '站点完成后仅本区与首页引导收尾，另一区仍从首站开始', async ({ page }) => {
+        await page.addInitScript(ids => {
+          localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(ids.map(id => [id, true]))));
+        }, completed);
+        for (const [hash, target, next] of [[district, route, finish], [other, otherRoute, first]]) {
           await open(page, hash);
-          await expect(resume(page)).toHaveAttribute('href', href);
+          await expect(resume(page)).toHaveCount(0);
+          await expect(districtEntry(page)).toHaveAttribute('href', target);
+          await districtEntry(page).click();
+          await endsAt(page, target);
+          await expect(app(page).locator('[data-route-next]')).toHaveAttribute('href', next);
         }
-      }
-    });
+        await open(page, '#home');
+        await expect(resume(page)).toHaveAttribute('href', finish);
+        await resume(page).click();
+        await endsAt(page, finish);
+      });
+    }
 
     test('图文路线完成后只返回本区，不推荐跨区路线', async ({ page }) => {
-      await page.addInitScript(() => {
+      await page.addInitScript(ids => {
         const at = '2026-12-04T00:00:00.000Z';
-        localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(['cz-yingge-role','cz-yingge-team','cz-yingge-legacy'].map(id => ['scene-' + id, true]))));
+        localStorage.setItem('lingnan-progress', JSON.stringify(Object.fromEntries(ids.map(id => [id, true]))));
         localStorage.setItem('lingnan-task-results', JSON.stringify(Object.fromEntries(['cz-1','cz-2','cz-3'].map(id => ['task-' + id, { answer: 0, at }]))));
         localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-yingge-before': at }));
-      });
-      await open(page, folk);
-      const banner = app(page).locator('.gz-banner');
+      }, czStops);
+      await open(page, cz);
+      await districtEntry(page).click();
+      await endsAt(page, folk);
+      await app(page).getByRole('button', { name: '学习手记' }).click();
+      const banner = page.getByRole('dialog', { name: /英歌上场前/ }).locator('.gz-banner');
       await expect(banner).toBeVisible();
+      await expect(banner).toContainText('「英歌上场前」已完成');
       await expect(banner.locator('a[href="' + architecture + '"], a[href="' + gz + '"]')).toHaveCount(0);
       await banner.getByRole('link', { name: /返回潮汕地区/ }).click();
       await endsAt(page, cz);
+      await expect(districtEntry(page)).toBeFocused();
     });
   });
 }

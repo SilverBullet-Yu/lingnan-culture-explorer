@@ -1,31 +1,47 @@
 /* 首页专用地图图志。#atlas 仍由既有完整版页面承载。 */
 import { atlasMarkup } from '../atlas/render.js';
-import { esc, routeById } from '../store.js';
-import {guangzhouRegionHash} from '../route-links.js';
+import { readTravel } from '../travel.js';
+import { esc } from '../store.js';
+import { places } from '../route-links.js';
+import { rememberVisit, visit } from '../visit.js';
 
-const stations = [
-  { city:'广州', code:'440100', region:'广州', tag:'建筑', href:guangzhouRegionHash, entryLabel:'进入广州 →', meta:'两站 3D · 恩宁路选读', title:'广州文化路线', image:'assets/regions/region-gz.webp', alt:'恩宁路骑楼街景', caption:'恩宁路骑楼街景 · Tombus20032000 摄 · CC BY-SA 4.0 · 缩放裁切', question:'从骑楼廊道和正门厅比较两种通行空间。广州民俗路线仍在筹备。' },
-  { city:'揭阳', code:'445200', region:'普宁', tag:'英歌', href:'#region/region-cz', entryLabel:'进入潮汕 →', meta:'三站图文 · 观察与任务', title:'潮汕文化路线', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', caption:'普宁英歌表演者持双槌腾跃', question:'看照片：表演者左右手的短槌分别举到哪里？', credit:'来源：普宁市人民政府门户网站 · 内部演示版，素材待授权' },
-];
+const stations = Object.values(places);
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="'+path+'"/></svg>';
-const book = icon('M4 5.5h13.5a2 2 0 0 1 2 2V20H6.5A2.5 2.5 0 0 1 4 17.5zm0 12A2.5 2.5 0 0 1 6.5 15H20M8 9h8m-8 3h5');
-const compass = '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" stroke="#8a9b83"/><path d="M24 1v46M1 24h46" stroke="#8a9b83" stroke-width=".7"/><path d="m24 6 6 18-6-3-6 3z" fill="#315645"/><path d="m24 42 6-18-6 3-6-3z" stroke="#315645"/></svg>';
-const info = '进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。都不会上传。在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
+const trailIcon = icon('M6 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6m3-3h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8m3 3a3 3 0 1 1 0-6 3 3 0 0 1 0 6');
+const placesByKey = new Map(stations.map(station => [station.key, station.tag]));
+
+function travelLog(history) {
+  if (!history.length) return '<p>选一枚纸签，走进当地。</p><small>广东 21 市　·　香港　·　澳门</small>';
+  const recent = history.slice(-3).map(key => '<span>'+placesByKey.get(key)+'</span>').join(' → ');
+  return '<div class="n-travel"><b>'+trailIcon+(history.length > 3 ? '最近行程' : '我的足迹')+'</b>' +
+    '<div>'+recent+'</div><small>已到访 '+new Set(history).size+' / 3 地　·　按到访顺序连线</small></div>';
+}
+const compass = '<svg  viewBox="-29 -29 58 58"><circle r="21" stroke="#987342" stroke-width=".6" fill="none"/><circle r="19" stroke="#887142" stroke-width=".5" stroke-dasharray="1 3" fill="none"/><path d="M-28 0h56M0-28v56M-14-14l28 28M-14 14l28-28" stroke="#a2824f" stroke-width=".5"/><path d="M0-24L6 2L0-1L-6 2Z" fill="#184538"/><path d="M0 24L5 3L0 6L-5 3Z" fill="#957448"/><circle r="2" fill="#f2d997"/></svg>';
+const info = '到访顺序、进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。这些本机记录都不会上传。工坊作品单独保存在后端会话。在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
 
 export function home(){
-  const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪</h1><p>粤港澳文化地图 <span>／</span> 广东 21 市、香港、澳门</p></div>';
-  const menu = '';
-  const markers = '<div class="n-markers" role="group" aria-label="地点手记入口">'+stations.filter(s=>s.href||routeById(s.id)).map(s=>'<button type="button" class="n-marker" data-city="'+s.city+'" data-code="'+s.code+'" aria-label="'+s.region+' · '+s.tag+'" aria-controls="home-location-note" aria-pressed="false" hidden><span class="n-mark-label">'+s.tag+'</span><span class="n-pin-dot" aria-hidden="true"></span></button>').join('')+'</div>';
-  const note = '<aside class="n-note" id="home-location-note" aria-labelledby="home-note-title" hidden><div class="n-note-tag"></div><button type="button" class="n-note-close" aria-label="关闭地点手记">×</button><img alt=""><small class="n-photo-caption" hidden></small><h2 id="home-note-title"></h2><p></p><div class="n-note-meta"><span></span><a>进入路线 →</a></div></aside>';
-  const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail"><b>选择地图标记，查看地点手记</b><small><span class="n-gesture-svg">拖动平移 · <span class="n-gesture-wheel">滚轮缩放 · </span>用下方按钮缩放</span><span class="n-gesture-3d">拖动平移<span class="n-gesture-wheel"> · 滚轮缩放</span></span></small></div>';
+  const history = readTravel();
+  const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪<span aria-hidden="true">粤</span></h1>' +
+    '<h2>粤港澳文化地图</h2>'+travelLog(history)+'</div>';
+  const menu = '<div class="map-stamps" data-stamps role="status" aria-label="文化章">正在读取文化章…</div>';
+  const markers = '<div class="n-markers" role="group" aria-label="探索地点">'+stations.map(s=>{
+    const seen = history.includes(s.key);
+    const attrs = 'aria-label="'+s.label+'"'+(visit().city===s.code?' aria-current="location"':'')+
+      (seen?' aria-description="'+(history.at(-1)===s.key?'最近到访':'已到访')+'"':'');
+    const classes = 'n-marker'+(seen?' visited':'')+(history.at(-1)===s.key?' latest':'');
+    return '<button type="button" class="'+classes+'" data-city="'+s.city+'" data-code="'+s.code+'" '+attrs+' hidden>'+
+      '<span class="n-mark-label"><img draggable="false" src="assets/journey-map/'+s.key+'tag.webp" alt="">'+s.tag+icon('M9 5l7 7-7 7')+'</span>'+
+      '<span class="n-pin-dot" aria-hidden="true">'+(seen?icon('M5 12l5 5 9-11'):'')+'</span>'+
+      '<svg class="n-leader" aria-hidden="true"><path/></svg></button>';
+  }).join('')+'</div>';
+  const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail">拖动平移　·　滚轮缩放</div>';
   const privacy = '<aside class="n-data"><button type="button" aria-expanded="false" aria-controls="home-privacy">学习记录仅存本机</button><div id="home-privacy" hidden><p>'+esc(info)+'</p><p>内部演示版 · 素材待授权</p><button type="button" class="n-ack">知道了</button></div></aside>';
-  return atlasMarkup({ immersive:true, heading, markers, overlays:menu+note+tools+privacy });
+  return atlasMarkup({ immersive:true, heading, markers, overlays:menu+tools+privacy });
 }
 
 export function bindHome(section){
   if(!section)return;
   const q = selector => section.querySelector(selector);
-  const note = q('.n-note');
   const markers = [...section.querySelectorAll('.n-marker')];
   const pairs = ['.n-dir','.n-data>button'].map(selector=>{
     const button=q(selector);
@@ -34,37 +50,10 @@ export function bindHome(section){
     return panel?[button, panel]:null;
   }).filter(Boolean);
   const expand = (button,panel,on) => { panel.hidden=!on; button.setAttribute('aria-expanded',String(on)); };
-  let active=null;
-  function select(marker, moveFocus=false){
-    active=marker;
-    note.hidden=!marker;
-    section.classList.toggle('n-has-note',!!marker);
-    markers.forEach(button=>button.setAttribute('aria-pressed',String(button===marker)));
-    if(!marker)return;
-    const station=stations.find(s=>s.city===marker.dataset.city), route=station.id?routeById(station.id):null;
-    q('.n-note-tag').textContent=station.region+' · 地点手记';
-    q('.n-note h2').textContent=station.title||route.name;
-    q('.n-note p').textContent=station.question;
-    /* 图注与其余三处地市入口同口径（12px、6px 上距）；第三方素材的署名并入同一行。 */
-    const caption=q('.n-photo-caption');
-    caption.textContent=[station.caption,station.credit].filter(Boolean).join(' · ');
-    caption.hidden=!caption.textContent;
-    q('.n-note-meta span').textContent=station.meta||(route?route.scene_ids.length+' 个图文场景':'');
-    const entry=q('.n-note-meta a');
-    entry.textContent=station.entryLabel||'进入路线 →';
-    entry.setAttribute('href',station.href||'#route/'+route.id);
-    const image=q('.n-note img'); image.src=station.image; image.alt=station.alt;
-    /* 第三方待授权素材（station.credit 存在）不裁切，完整显示原图；
-       规格统一由 CSS 的 --region-entry-* 承接，contain 例外见 immersive-home.css。 */
-    image.classList.toggle('is-unlicensed', !!station.credit);
-    if(moveFocus)entry.focus({preventScroll:true});
-  }
-  function closeNote(){ const marker=active; select(null); marker?.focus({preventScroll:true}); }
   pairs.forEach(([button,panel])=>{
     button.onclick=()=>{
       const open=panel.hidden;
       pairs.forEach(([b,p])=>expand(b,p,b===button&&open));
-      if(open)select(null);
     };
     panel.addEventListener('click',event=>{
       if(event.target.closest('a')){
@@ -77,55 +66,78 @@ export function bindHome(section){
     if(event.key!=='Escape')return;
     const pair=pairs.find(([,panel])=>!panel.hidden);
     if(pair){expand(...pair,false);pair[0].focus();}
-    else if(active)closeNote();
     else return;
     event.preventDefault();
   });
   section.addEventListener('pointerdown',event=>{
     pairs.forEach(([button,panel])=>{if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target))expand(button,panel,false);});
   });
-  q('.n-note-close').onclick=closeNote;
   q('.n-ack').onclick=()=>{
     document.querySelector('#lingnan-storage-notice button')?.click();
     const dataPair=pairs.find(([b])=>b.getAttribute('aria-controls')==='home-privacy');
     if(dataPair){expand(...dataPair,false);dataPair[0].focus();}
   };
   markers.forEach(marker=>{
-    marker.onclick=event=>{pairs.forEach(([b,p])=>expand(b,p,false));select(marker,event.detail===0);};
+    const station=stations.find(s=>s.code===marker.dataset.code);
+    marker.onclick=()=>{
+      pairs.forEach(([b,p])=>expand(b,p,false));
+      rememberVisit({map:q('.atlas-stage').paperView, city:station.code});
+      location.hash=station.href;
+    };
   });
-  q('.atlas-stage').addEventListener('atlas:layout',event=>placeMarkers(section,markers,event.detail));
+  const stage=q('.atlas-stage');
+  stage.addEventListener('atlas:layout',event=>placeMarkers(section,markers,event.detail));
+  const returning=q('.n-marker[aria-current=location]');
+  if(returning){
+    // SVG 异步布局和降级列表都会先解除 hidden。
+    const ready=new MutationObserver(()=>{
+      if(returning.hidden)return;
+      ready.disconnect();
+      returning.focus({preventScroll:true});
+    });
+    ready.observe(returning,{attributes:true,attributeFilter:['hidden']});
+  }
 }
 
-/* 和地图同一绘制周期更新；SVG 重算和 3D 镜头移动后均跟随地理点位。 */
-function placeMarkers(section,markers,{points,labels,north}){
-  if(Number.isFinite(north))section.querySelector('.n-compass svg').style.transform='rotate('+north+'deg)';
-  const stage=section.querySelector('.atlas-stage'), rect=stage.getBoundingClientRect();
-  const blocked = labels.map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height);
-  const move = (box,x,y) => ({left:box.left+x,right:box.right+x,top:box.top+y,bottom:box.bottom+y});
-  const intersects = (a,b,gap) => a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
-  const inside = b => b.left>=16&&b.right<=window.innerWidth-16&&b.top>=0&&b.bottom<=window.innerHeight;
-  for(const marker of markers){
-    const point=points[marker.dataset.code];
-    marker.hidden=!point||point[0]<22||point[0]>rect.width-22||point[1]<40||point[1]>rect.height;
-    if(marker.hidden)continue;
-    marker.style.left=point[0]+'px';marker.style.top=(point[1]-8)+'px';
-    for(const prop of ['--label-x','--label-y','--dot-x','--dot-y'])marker.style.removeProperty(prop);
-    if(!matchMedia('(max-width:700px)').matches)continue;
-    const tag=marker.querySelector('.n-mark-label').getBoundingClientRect(), dot=marker.querySelector('.n-pin-dot').getBoundingClientRect();
-    const pins=[[0,0],[0,-4],[0,4],[-8,0],[8,0],[-5,-6],[5,-6],[0,-10],[-10,-4],[10,-4],[0,-15],[-10,-11],[10,-11],[-16,0],[16,0],[-13,7],[13,7],[0,-21]];
-    const tags=[[0,0],[-9,0],[9,0],[-17,0],[17,0],[0,-5],[-9,-5],[9,-5],[-17,-5],[17,-5],[-25,3],[25,3],[0,-12],[-12,-12],[12,-12],[-16,13],[16,13],[-20,8],[20,8],[-20,17],[20,17],[0,20],[-24,-5],[24,-5]];
-    for(const [dx,dy] of pins){
-      const d=move(dot,dx,dy);
-      if(!inside(d)||blocked.some(b=>intersects(b,d,3)))continue;
-      const fit=tags.find(([x,y])=>{
-        const t=move(tag,dx+x,dy+y);
-        return inside(t)&&!intersects(t,d,0)&&!blocked.some(b=>intersects(t,b,2));
-      });
-      if(!fit)continue;
-      const [x,y]=fit;
-      for(const [prop,value] of [['--label-x',x+dx],['--label-y',y+dy],['--dot-x',dx],['--dot-y',dy]])marker.style.setProperty(prop,value+'px');
-      blocked.push(move(tag,dx+x,dy+y),d);
-      break;
-    }
+/* 纸签与锚点是同一个按钮。只挪动纸签，锚点始终留在地理位置。 */
+function placeMarkers(section, markers, { points, width }) {
+  const rect = section.querySelector('.atlas-stage').getBoundingClientRect();
+  const margin = 10;
+  const blocked = [...section.querySelectorAll('.n-tools, .map-stamps, .n-compass')].map(el => el.getBoundingClientRect());
+  const visible = [];
+  for (const marker of markers) {
+    const [x, y] = points[marker.dataset.code];
+    marker.hidden = x < margin || x > rect.width - margin || y < margin || y > rect.height - margin;
+    if (marker.hidden) continue;
+    visible.push({marker, x, y});
+    blocked.push({left:rect.left+x-12, right:rect.left+x+12, top:rect.top+y-12, bottom:rect.top+y+12});
+  }
+  const clamp = (value, max) => Math.min(max-margin, Math.max(margin,value));
+  for (const {marker, x, y} of visible) {
+    const w = marker.offsetWidth, h = marker.offsetHeight;
+    const gap = Math.max(24, width * .055);
+    const left = [x - gap - w, y - Math.max(width * .085, 48) - h/2];
+    const above = [x - w * .28, y - gap - h];
+    const below = [x + gap - w * .14, y + gap * 1.35];
+    const right = [x + gap, y - h/2];
+    const choices = marker.dataset.code === '440100' ? [left, above, below, right]
+      : marker.dataset.code === '441600' ? [above, right, left, below] : [below, right, above, left];
+    const boxes = choices.map(([tx,ty]) => {
+      const l = rect.left + clamp(tx,rect.width-w), t = rect.top + clamp(ty,rect.height-h);
+      return {left:l, top:t, right:l+w, bottom:t+h};
+    });
+    const box = boxes.find(b => blocked.every(o => b.right+6<=o.left || b.left-6>=o.right ||
+      b.bottom+6<=o.top || b.top-6>=o.bottom)) || boxes[0];
+    blocked.push(box);
+    const tx = box.left-rect.left, ty = box.top-rect.top, dx = x-tx, dy = y-ty;
+    marker.style.left = tx+'px';
+    marker.style.top = ty+'px';
+    marker.style.setProperty('--dot-x', dx+'px');
+    marker.style.setProperty('--dot-y', dy+'px');
+    const side = dx < 0 || dx > w;
+    const endX = side ? w/2 : dx;
+    const endY = side ? h/2 : dy < 0 ? 0 : h;
+    const bend = dx < 0 ? 'H'+(dx*.58)+' V'+endY : 'V'+endY;
+    marker.querySelector('.n-leader path').setAttribute('d', 'M'+dx+' '+dy+' '+bend+' H'+endX);
   }
 }

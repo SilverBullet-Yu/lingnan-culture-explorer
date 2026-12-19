@@ -2,7 +2,20 @@
 import { architectureRouteId, architectureStops, observationId } from './route-links.js';
 /* 读出后按期望容器类型校验：键被改坏（旧版本残留、浏览器扩展或同源脚本写入）时
    回到空容器，而不是让渲染链路对非对象/非数组取值抛错、每次刷新都白屏 */
-function loadStore(key,fallback,kind){try{var v=JSON.parse(localStorage.getItem(key));if(kind==='array')return Array.isArray(v)?v:fallback;return v&&typeof v==='object'&&!Array.isArray(v)?v:fallback}catch(e){return fallback}}
+const failedReads=new Set();
+function loadStore(key,fallback,kind){
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw===null){failedReads.delete(key);return fallback;}
+    const value=JSON.parse(raw);
+    if(kind==='array'?Array.isArray(value):value&&typeof value==='object'&&!Array.isArray(value)){
+      failedReads.delete(key);
+      return value;
+    }
+  }catch(e){/* 同样按读取失败处理，不把空档与损坏记录混为一谈。 */}
+  failedReads.add(key);
+  return fallback;
+}
 
 // 每站单独写入，避免不同标签页的答对操作互相覆盖；既有聚合键保留作只读兼容。
 const observationStoragePrefix='lingnan-architecture-observation:';
@@ -18,6 +31,7 @@ export function saveObservation(id){
     const legacy=loadStore('lingnan-progress',{});
     const key=observationStoragePrefix+id;
     const saved=loadStore(key,null);
+    if(failedReads.has(key)||storeReadFailed('progress'))return false;
     const old=legacy[id];
     if(!saved?.done&&old!==true&&!old?.done){
       localStorage.setItem(key,JSON.stringify({done:true,at:new Date().toISOString()}));
@@ -32,10 +46,11 @@ export function saveArchitectureCompare(text, complete){
   const note={text,at:new Date().toISOString()};
   try{
     const notes={...loadStore('lingnan-notes',{}),[architectureRouteId]:note};
+    const done=complete?loadStore('lingnan-route-completed',{}):null;
+    if(storeReadFailed('notes')||(complete&&storeReadFailed('routeDone')))return false;
     localStorage.setItem('lingnan-notes',JSON.stringify(notes));
     state.notes=notes;
     if(complete){
-      const done=loadStore('lingnan-route-completed',{});
       if(!done[architectureRouteId]){
         done[architectureRouteId]=note.at;
         localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
@@ -60,7 +75,9 @@ function loadSettings(){
 }
 /* 收藏元素级净化：容器是数组但元素非字符串（改坏数据）时剔除，
    避免「我的探索」favGroup 对数字或对象取 indexOf 抛错 */
-function sanitizeFavorites(list){return list.filter(function(x){return typeof x==='string'})}
+function sanitizeFavorites(list){
+  return [...new Set(list.filter(x=>typeof x==='string').map(x=>x==='route'?'route-arcade-market':x))];
+}
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
@@ -89,29 +106,51 @@ export function setEditingNote(v){editingNote=v}
 export function setMotion(v){settings.motion=!!v;saveSettings()}
 export function motionPref(){return !!settings.motion}
 export function resetSession(){editingNote=''}
-/* 本机学习记录的持久化键；顺序写入，任一键失败时按写前快照恢复，避免只落盘一部分。 */
-var SAVE_KEYS=['lingnan-progress','lingnan-scene-steps','lingnan-favorites','lingnan-task-results','lingnan-notes','lingnan-route-completed','lingnan-phrase-assess','lingnan-trace'];
-export function save(){
-  var previous={};
+// 只写本次操作涉及的记录，避免旧快照覆盖其他标签页的更新。足迹由 recordTrace 单独写入。
+const SAVE_KEYS={
+  progress:'lingnan-progress', sceneSteps:'lingnan-scene-steps', favorites:'lingnan-favorites',
+  results:'lingnan-task-results', notes:'lingnan-notes', routeDone:'lingnan-route-completed',
+  phraseAssess:'lingnan-phrase-assess',
+};
+// 最近一次读取结果，按 save 的字段名查询；建筑分站独立于共用的 progress。
+export function storeReadFailed(...fields){
+  return fields.some(field=>field==='observations'
+    ? observationKeys.some(id=>failedReads.has(observationStoragePrefix+id))
+    : failedReads.has(SAVE_KEYS[field]));
+}
+export function save(...fields){
+  // 读取失败时的空容器只供展示，不能用它覆盖未能读取的原档。
+  if(storeReadFailed(...fields))return false;
+  const written=[];
   try{
-    SAVE_KEYS.forEach(function(k){previous[k]=localStorage.getItem(k)});
-    localStorage.setItem('lingnan-progress',JSON.stringify(state.progress));
-    localStorage.setItem('lingnan-scene-steps',JSON.stringify(state.sceneSteps));
-    localStorage.setItem('lingnan-favorites',JSON.stringify(state.favorites));
-    localStorage.setItem('lingnan-task-results',JSON.stringify(state.results));
-    localStorage.setItem('lingnan-notes',JSON.stringify(state.notes));
-    localStorage.setItem('lingnan-route-completed',JSON.stringify(state.routeDone));
-    localStorage.setItem('lingnan-phrase-assess',JSON.stringify(state.phraseAssess));
-    localStorage.setItem('lingnan-trace',JSON.stringify((state.trace||[]).slice(0,30)));
+    for(const field of fields){
+      const key=SAVE_KEYS[field];
+      const previous=localStorage.getItem(key);
+      const value=JSON.stringify(state[field]);
+      if(previous===value)continue;
+      localStorage.setItem(key,value);
+      written.push({key,previous});
+    }
     return true;
   }catch(e){
-    /* 恢复写前值；调用方必须处理 false，并把内存状态回滚到操作前。 */
-    SAVE_KEYS.forEach(function(k){
-      if(previous[k]===undefined)return;
-      try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k])}catch(restoreError){}
-    });
+    for(const {key,previous} of written.reverse()){
+      try{
+        if(previous===null)localStorage.removeItem(key);
+        else localStorage.setItem(key,previous);
+      }catch(restoreError){/* 调用方提示保存失败。 */}
+    }
     return false;
   }
+}
+
+export function saveNote(id,text){
+  const previous=state.notes;
+  state.notes=loadStore('lingnan-notes',{});
+  if(text)state.notes[id]={text,at:new Date().toISOString()};
+  else delete state.notes[id];
+  if(save('notes'))return true;
+  state.notes=previous;
+  return false;
 }
 export function recordTrace(type,text,hash){
   if(!text)return;
@@ -121,6 +160,17 @@ export function recordTrace(type,text,hash){
   state.trace.unshift({at:new Date().toISOString(),type:type||'visit',text:text,hash:hash||''});
   if(state.trace.length>30)state.trace.length=30;
   try{localStorage.setItem('lingnan-trace',JSON.stringify(state.trace));}catch(e){/* 足迹不影响学习进度保存。 */}
+}
+
+// 与路线完成判据一致：下标 0 和答错都算提交，只有记录对象不算。
+export function taskSubmitted(result){
+  return result!==null&&typeof result==='object'&&typeof result.answer==='number';
+}
+// 仅遮蔽与缺答记录冲突的成果，不改写原日期，也不撤销只有成果日期的历史档案。
+export function routeCompletedAt(id){
+  const at=state.routeDone[id];
+  if(at&&state.data?.tasks?.some(t=>t.route_id===id&&Object.hasOwn(state.results,t.id)&&!taskSubmitted(state.results[t.id])))return '';
+  return at;
 }
 
 /* 路线完成条件：支持混合站点 stops[]（scene / building-3d / embed）与传统 scene_ids[] */
@@ -136,12 +186,12 @@ export function routeSatisfied(r, results=state.results, done=isDone){
       return done(st.id);
     });
     var sceneStops=r.stops.filter(function(st){return !st.type||st.type==='scene'});
-    var tasksOk=tasks.length===sceneStops.length&&tasks.every(function(t){var v=results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+    var tasksOk=tasks.length===sceneStops.length&&tasks.every(t=>taskSubmitted(results[t.id]));
     return stopsOk&&tasksOk;
   }
   if(!Array.isArray(r.scene_ids)||!r.scene_ids.length)return false;
   var all=r.scene_ids.every(function(id){return done(id)});
-  var submitted=tasks.length===r.scene_ids.length&&tasks.every(function(t){var v=results[t.id];return v&&typeof v==='object'&&typeof v.answer==='number'});
+  var submitted=tasks.length===r.scene_ids.length&&tasks.every(t=>taskSubmitted(results[t.id]));
   return all&&submitted;
 }
 // 理解题选项独立保存。只有站点记录写入成功，才更新任务解锁所依据的进度。
@@ -152,6 +202,7 @@ export function saveSceneCompletion(id, mode){
     previous=localStorage.getItem(key);
     const progress=loadStore(key,{}), done=loadStore('lingnan-route-completed',{});
     const at=new Date().toISOString();
+    if(storeReadFailed('progress','routeDone'))return false;
     progress[id]={done:true,mode,at};
     const route=routeForScene(id);
     const completes=route&&!done[route.id]&&routeSatisfied(route,state.results,key=>Boolean(observations[key]?.done||progress[key]===true||progress[key]?.done));
@@ -171,6 +222,12 @@ export function saveSceneCompletion(id, mode){
     return false;
   }
 }
+// 无版号是旧题。只在回看时取出当时的题面，绝不把旧下标套到新题上。
+export function recordedTask(task, result){
+  if(!result)return null;
+  if((result.version??1)===(task.version??1))return task;
+  return (result.version??1)===1 ? task.previous : null;
+}
 // 先写答案，再写新增成果；成果拒写时恢复原答案，保留页面当前选项供重试。
 export function saveRouteTask(task, answer){
   const resultsKey='lingnan-task-results', doneKey='lingnan-route-completed';
@@ -179,7 +236,13 @@ export function saveRouteTask(task, answer){
     previous=localStorage.getItem(resultsKey);
     const results=loadStore(resultsKey,{}), done=loadStore(doneKey,{});
     const at=new Date().toISOString();
-    results[task.id]={answer,at,attempts:(results[task.id]?.attempts||0)+1};
+    if(storeReadFailed('results','routeDone'))return false;
+    const last=results[task.id];
+    const sameQuestion=taskSubmitted(last)&&recordedTask(task,last)===task&&task.options[last.answer]!==undefined;
+    const attempts=sameQuestion&&Number.isSafeInteger(last.attempts)&&last.attempts>0?last.attempts:0;
+    results[task.id]={answer,at,attempts:attempts+1,version:task.version??1};
+    // attempts 仍是累计提交数；答对后首次再错时，刷新也只回显线索。
+    if(attempts&&last.answer===task.answer&&answer!==task.answer)results[task.id].firstError=true;
     const completes=!done[task.route_id]&&routeSatisfied(routeById(task.route_id),results);
     localStorage.setItem(resultsKey,JSON.stringify(results));
     wroteAnswer=true;
@@ -203,14 +266,34 @@ export function pruneRouteDone(){
   routes().forEach(function(r){if(state.routeDone[r.id]&&!routeSatisfied(r)){delete state.routeDone[r.id];revoked.push(r.name||r.id)}});
   return revoked;
 }
+// 下标对应原选项而非显示顺序，读旧记录时不改写任何选择。
+const understandingClues={
+  'scene-cz-yingge-role':{
+    1:'看看脸上的色块和手里的东西，哪一处能告诉你演出的日期和地点？',
+    2:'照片里看得到全队和观众座位吗？把目光收回到一位舞者身上。',
+    explanation:'眉眼和色块表现不同的英雄扮相，舞者手里的一对短木棒是表演用的英歌槌。'
+  },
+  'scene-cz-yingge-team':{
+    1:'假如你听到了鼓点，却和身旁的人挨得太近，下一步该看哪里？',
+    2:'回看图文，吆喝声响起时，台上的队员在做什么？',
+    explanation:'锣鼓点和吆喝提示何时叩槌、迈步；看身旁队员的间距，才能在变阵时调整站位。'
+  },
+  'scene-cz-yingge-legacy':{
+    1:'把服饰和道具交给新队员，他怎么知道何时叩槌、往哪儿走？',
+    2:'从台下的观众换到队员的位置，想想上场前要做哪些准备。',
+    explanation:'新人从观察、学槌开始，反复和同伴练习，才能在上场时跟准节奏、站对位置。'
+  }
+};
 export function understandingFeedback(s,steps){
   if(!steps.interaction)return '待提交';
   var choice=steps.understandingChoice,options=s.understanding_options||[];
   if(!Number.isInteger(choice)||options[choice]===undefined)return '已提交（旧记录未记录选项，可重新选择）';
   if(choice===s.understanding_answer)return '正确：'+options[choice];
-  var attempts=steps.understandingAttempts||1;
-  if(attempts<2)return '再想想（第 1 次尝试）：请回看上方图文与现场细节线索后再试一次；再次答错将给出参考答案。';
-  return '再想想：对照图文，留意「'+options[s.understanding_answer]+'」。可以修改后再提交。';
+  const clues=understandingClues[s.id];
+  if(steps.understandingFirstError||!(steps.understandingAttempts>=2)){
+    return '再想想（第 1 次尝试）：'+(clues?.[choice]||'请回看本页图文中的细节。')+'再试一次。';
+  }
+  return '再想想：'+options[s.understanding_answer]+'。'+(clues?.explanation||'')+'可以修改后再提交。';
 }
 function progressFor(id){return observations[id]?.done?observations[id]:state.progress[id]}
 export function isDone(id){var v=progressFor(id);if(!v)return false;if(v===true)return true;return !!v.done}
@@ -225,7 +308,7 @@ export function region(id){if(!state.data)return null;for(var i=0;i<state.data.r
 export function phraseFor(id){if(!state.data)return null;for(var i=0;i<state.data.phrases.length;i++)if(state.data.phrases[i].id===id)return state.data.phrases[i];return null}
 /* 跨页续学：在路线顺序中优先找已解锁、未提交的本站任务。 */
 export function nextReadyTask(ids){
-  return ids.filter(isDone).map(taskFor).find(t=>t&&!state.results[t.id]);
+  return ids.filter(isDone).map(taskFor).find(t=>t&&!taskSubmitted(state.results[t.id]));
 }
 export function taskFor(id){if(!state.data)return null;for(var i=0;i<state.data.tasks.length;i++)if(state.data.tasks[i].scene_id===id)return state.data.tasks[i];return null}
 export function routes(){return state.data&&Array.isArray(state.data.routes)?state.data.routes:[]}

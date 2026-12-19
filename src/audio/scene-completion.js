@@ -27,21 +27,28 @@ function routeSceneCompletion(id){
   syncHud('scene',id);
   return true;
 }
-function step(id,key,value,extra){
-  state.sceneSteps[id]=state.sceneSteps[id]||{};
-  state.sceneSteps[id][key]=value;
-  if(extra)Object.assign(state.sceneSteps[id],extra);
-  if(!save()){
+function submitUnderstanding(id,choice){
+  const before=state.sceneSteps;
+  const steps=before[id]||{};
+  const answer=scene(id).understanding_answer;
+  const attempts=Number.isSafeInteger(steps.understandingAttempts)?steps.understandingAttempts:0;
+  state.sceneSteps={...before,[id]:{...steps,read:true,interaction:true,
+    understandingFirstError:steps.understandingChoice===answer&&choice!==answer,
+    understandingChoice:choice,understandingAttempts:attempts+1}};
+  if(!save('sceneSteps')){
+    state.sceneSteps=before;
     var storageNotice=document.querySelector('[data-scene-completion]');
     if(storageNotice)storageNotice.textContent='本机存储不可用：步骤已暂存在当前页面，请检查浏览器存储权限后重试。';
     return false;
   }
-  return routeSceneCompletion(id);
+  if(routeSceneCompletion(id))return true;
+  // 只保留可重试的选择，不把进度拒写计入已提交次数。
+  state.sceneSteps={...before,[id]:{...steps,understandingChoice:choice,understandingAttempts:attempts}};
+  save('sceneSteps');
+  return false;
 }
 
 document.addEventListener('click',function(event){
-  var read=event.target.closest('[data-scene-read]');
-  if(read){var id=read.dataset.sceneRead;if(!step(id,'read',true))return;read.disabled=true;read.textContent='图文已确认阅读';var status=document.querySelector('[data-step-state="read"]');if(status)status.textContent='已完成';return}
   var choice=event.target.closest('[data-understanding]');
   if(choice){choice.parentElement.querySelectorAll('[data-understanding]').forEach(function(x){x.classList.remove('selected');x.setAttribute('aria-checked','false');x.tabIndex=x===choice?0:-1});choice.classList.add('selected');choice.setAttribute('aria-checked','true');return}
   var submit=event.target.closest('[data-understanding-submit]');
@@ -49,20 +56,17 @@ document.addEventListener('click',function(event){
     var picked=document.querySelector('#scene-interaction .option.selected'),status1=document.querySelector('[data-step-state="interaction"]');
     if(!picked){if(status1){status1.setAttribute('aria-live','polite');status1.textContent='请先选择一项';}return}
     var sceneId=submit.dataset.understandingSubmit;
-    var prevAttempts=(state.sceneSteps[sceneId]&&state.sceneSteps[sceneId].understandingAttempts)||0;
-    if(!step(sceneId,'interaction',true,{read:true,understandingChoice:Number(picked.dataset.understanding),understandingAttempts:prevAttempts+1}))return;
+    if(!submitUnderstanding(sceneId,Number(picked.dataset.understanding)))return;
     submit.textContent='重新提交理解动作';
     if(status1){status1.setAttribute('aria-live','polite');status1.textContent=understandingFeedback(scene(sceneId),state.sceneSteps[sceneId]);}
     return;
   }
-  var fallback=event.target.closest('[data-scene-fallback]');
-  if(fallback){var fallbackId=fallback.dataset.sceneFallback;if(!state.sceneSteps[fallbackId]||!state.sceneSteps[fallbackId].read){var completion=document.querySelector('[data-scene-completion]');if(completion)completion.textContent='请先确认已阅读图文卡，再使用文字稿替代。';return}if(!step(fallbackId,'fallback',true))return;fallback.disabled=true;fallback.textContent='已使用文字稿替代';var audioState=document.querySelector('[data-step-state="audio"]');if(audioState)audioState.textContent='声音：已使用文字稿替代';return}
 });
 
 /* 选项组键盘操作：方向键/Home/End 移动并选中，符合 radiogroup 的预期；
-   选中后派发 click，复用理解动作与路线任务已有的选择处理。 */
+   选中后派发 click，复用理解动作、路线任务与建筑判断的选择处理。 */
 document.addEventListener('keydown',function(event){
-  var option=event.target.closest('.journal-options [role="radio"]');
+  var option=event.target.closest('#scene-interaction [role="radio"], #task-card [role="radio"], #gz-quiz [role="radio"]');
   if(!option)return;
   var group=option.closest('[role="radiogroup"]');
   if(!group)return;
@@ -78,19 +82,3 @@ document.addEventListener('keydown',function(event){
   options[next].focus();
   options[next].click();
 });
-
-document.addEventListener('ended',function(event){
-  var audio=event.target;
-  if(!audio.matches('audio[data-audio-kind="required"]'))return;
-  var player=audio.closest('[data-audio-player]');
-  var card=audio.closest('.scene-learning-card');
-  var readButton=card&&card.querySelector('[data-scene-read]');
-  var id=readButton&&readButton.dataset.sceneRead;
-  if(!id)return;
-  if(!step(id,'audio',true))return;
-  var status=document.querySelector('[data-step-state="audio"]');
-  if(status)status.textContent='声音：已播放完整';
-  var fallback=document.querySelector('[data-scene-fallback]');
-  if(fallback){fallback.disabled=true;fallback.textContent='声音已完成'}
-  if(player)player.setAttribute('data-audio-complete','true');
-},true);

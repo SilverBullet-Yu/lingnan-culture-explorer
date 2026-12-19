@@ -41,8 +41,7 @@ export function createPatternEditor(textile, commit) {
 
   function draw() {
     if (!cloth) return;
-    ctx.fillStyle = "#dfded2";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.shadowColor = "#15253b42";
     ctx.shadowBlur = 22;

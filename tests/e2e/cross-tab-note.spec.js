@@ -8,7 +8,9 @@ async function tabs(page, context, path) {
   await page.goto(path);
   const peer = await context.newPage();
   await peer.goto(scene);
-  await expect(peer.locator('#phrase-lang')).toBeVisible();
+  await peer.locator('[data-study-open="understanding"]').click();
+  await peer.locator('[data-study-page="note"]').click();
+  await expect(peer.locator('#note-text')).toBeVisible();
   return peer;
 }
 
@@ -24,26 +26,42 @@ async function expectDraft(input) {
 
 test('跨页释义和收藏同步，不打断场景草稿、焦点或跟读录音', async ({ page, context }) => {
   const peer = await tabs(page, context, scene);
-  const rec = page.locator('[data-rec-act="toggle"]');
-  await rec.click();
-  await expect(rec).toContainText('停止录音');
+  await page.locator('[data-study-open="understanding"]').click();
+  await page.locator('[data-study-page="note"]').click();
   const input = page.locator('#note-text');
   await draft(input);
-  // 同一轮连续写两个键：第一条事件重读状态后，第二条仍须同步可见按钮。
+  await peer.locator('[data-study-page="sound"]').click();
+  await expect(peer.locator('#phrase-lang')).toBeVisible();
+  // 同一轮连续写两个键，第二条事件仍须更新已显示的收藏按钮。
   await peer.evaluate(selector => {
     document.querySelector('#phrase-lang').click();
+    document.querySelector('[data-study-page="note"]').click();
     document.querySelector(selector).click();
   }, fav);
   await expect(page.locator('.phrase-meaning')).toContainText('Meaning (EN)');
   await expect(page.locator(fav)).toContainText('已收藏');
   await expectDraft(input);
+
+  // 切离跟读会主动停录。录音期间由另一页改动收藏与释义。
+  await page.locator('[data-study-page="sound"]').click();
+  const rec = page.locator('[data-rec-act="toggle"]');
+  await rec.click();
+  await expect(rec).toContainText('停止录音');
+  await peer.locator(fav).click();
+  await peer.locator('[data-study-page="sound"]').click();
+  await peer.locator('#phrase-lang').click();
+  await expect(page.locator(fav)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义');
   await expect(rec).toContainText('停止录音');
   await rec.click();
   await expect(page.locator('#rec-result')).toBeVisible();
+  await page.locator('[data-study-page="note"]').click();
+  await expect(input).toHaveValue('本页未保存');
 });
 
 test('路线草稿不被另一页保存场景笔记覆盖；全清后不能复活', async ({ page, context }) => {
   const peer = await tabs(page, context, route);
+  await page.locator('[data-trip-open="notes"]').click();
   const input = page.locator('#note-text');
   await draft(input);
   // 等浏览器送达真实 storage 事件，再断言未显示在本路线的远端笔记。
@@ -58,8 +76,11 @@ test('路线草稿不被另一页保存场景笔记覆盖；全清后不能复�
   await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('lingnan-notes'))).length)).toBe(2);
   await draft(input);
   await peer.goto('/?map=svg#me');
-  peer.once('dialog', dialog => dialog.accept());
   await peer.locator('#clear-all').click();
+  await peer.getByRole('dialog').getByRole('button', { name: '清除记录' }).click();
+  await expect(input).toHaveValue('');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.locator('[data-trip-open="notes"]').click();
   await expect(input).toHaveValue('');
   await page.locator('[data-note]').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-notes')))).toEqual({});
@@ -75,6 +96,7 @@ test('我的探索：收藏同步保留编辑草稿，同一笔记远端保存�
   await draft(input);
   await peer.locator(fav).click();
   await expect(page.locator('#fav-count')).toHaveText('1');
+  await expect(page.locator('.guide-stats [data-fav-count]')).toHaveText('1');
   await expectDraft(input);
   await peer.locator('#note-text').fill('远端定稿');
   await peer.locator('[data-note]').click();

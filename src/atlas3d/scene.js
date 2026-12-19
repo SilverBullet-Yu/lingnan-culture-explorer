@@ -384,10 +384,20 @@ export async function createAtlas3D(options = {}) {
     glow.material.color.set(done ? '#ffd977' : '#f7c96b');
     glow.material.opacity = done ? 0.5 : 0.32;
   }
+  // 多个网格可能共享同一材质或几何体，每个资源只释放一次。
+  function disposeMeshes(root){
+    const resources = new Set();
+    root.traverse(child => {
+      if (child.geometry) resources.add(child.geometry);
+      if (Array.isArray(child.material)) child.material.forEach(material => resources.add(material));
+      else if (child.material) resources.add(child.material);
+    });
+    for (const resource of resources) resource.dispose();
+  }
   function setRoutePath(points){
     if (routeGroup){
       scene.remove(routeGroup);
-      routeGroup.traverse(function (child) { if (child.geometry) child.geometry.dispose(); });
+      disposeMeshes(routeGroup);
       routeGroup = null;
     }
     if (points && points.length >= 2){
@@ -808,9 +818,12 @@ export async function createAtlas3D(options = {}) {
     routePathPoints(){ return routeGroup ? routeGroup.children.map(function (child) { return child.geometry.parameters.path.points.map(function (v) { return [+v.x.toFixed(2), +v.z.toFixed(2)]; }); }) : null; },
     tilted(){ return goal.elev > 60; },
     dispose(){
+      if (disposed) return;
       disposed = true;
       observer.disconnect();
       renderer.setAnimationLoop(null);
+      disposeMeshes(scene);
+      shadowTex.dispose();
       renderer.dispose();
       if (host.parentNode) host.parentNode.removeChild(host);
     }

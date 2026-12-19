@@ -79,6 +79,30 @@ test('非 JSON 请求体与超大请求体都被拒绝', async () => {
   assert.equal(tooLarge.status, 400);
 });
 
+test('工坊严格匹配 JSON 媒体类型，允许字符集参数', async () => {
+  const { cookie } = await readWorkshop();
+  const body = { revision: 0, action: 'weave', yarn: 'cotton' };
+  const wrong = await postWorkshop(cookie, body, { 'Content-Type': 'application/jsonlines' });
+  assert.equal(wrong.status, 400);
+  const valid = await postWorkshop(cookie, body, { 'Content-Type': 'application/json; charset=utf-8' });
+  assert.equal(valid.status, 200);
+});
+
+test('工坊读库失败返回统一错误，不中断种子服务', async (t) => {
+  const { WorkshopStore } = await import('../../backend/workshop/store.js');
+  t.mock.method(WorkshopStore.prototype, 'read', () => { throw new Error('模拟读库失败'); });
+  t.mock.method(console, 'error', () => {});
+  // 直接触发同步请求处理器，未捕获的数据库异常会让断言失败而不是挂起连接。
+  let status, payload;
+  server.emit('request', { method: 'GET', url: '/api/workshop', headers: {} }, {
+    writeHead(code) { status = code; },
+    end(body) { payload = JSON.parse(body); },
+  });
+  assert.equal(status, 500);
+  assert.deepEqual(payload, { error: '工坊暂不可用，请稍后重试。' });
+  assert.equal((await fetch(baseUrl + '/api/seed-data')).status, 200);
+});
+
 test('没有会话 cookie 时拒绝写入', async () => {
   const response = await postWorkshop(null, { revision: 0, action: 'weave', yarn: 'cotton' });
   assert.equal(response.status, 400);

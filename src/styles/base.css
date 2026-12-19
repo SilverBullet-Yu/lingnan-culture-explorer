@@ -2,7 +2,7 @@
    按原导入顺序合并（2026-12-11）。同一选择器同一属性只保留最终生效值，
    被后续层覆盖的声明已删除；@media 等条件规则原样保留。不要在此之上再叠加覆盖层。 */
 /* ===== 合并自 styles.css ===== */
-:root{--panel:#ffffff;--leaf:#245b4d;--indigo:#3b423c;--gold:#245b4d;--sand:#eceee9;--focus:#245b4d;--panel-tint:rgba(36,91,77,.05);--mint:#245b4d;--blue:#fbfcfa;--yellow:#245b4d;--shadow-float:none;--font-display:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--font-body:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--ease-out-soft:cubic-bezier(.2,.6,.2,1);--ease:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:.24s;--dur-page:.4s}
+:root{--panel:#fffaf0;--leaf:var(--ln-green);--indigo:#3b423c;--gold:var(--ln-gold);--sand:#eceee9;--focus:#245b4d;--panel-tint:rgba(36,91,77,.05);--mint:#245b4d;--blue:#fbfcfa;--yellow:#245b4d;--shadow-float:none;--font-display:var(--ln-title);--font-body:var(--ln-sans);--ease-out-soft:cubic-bezier(.2,.6,.2,1);--ease:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:var(--ln-control);--dur-page:var(--ln-scene)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.92 var(--font-body);font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
@@ -164,7 +164,7 @@ footer a{text-decoration:underline}
 
 /* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换由 JS 启用，
    同页重渲不产生过渡；减少动效时 JS 直接跳过，这里再兜底媒体查询与类选择器两条通道 */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;animation-timing-function:ease-out}
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--ln-scene);animation-timing-function:ease-out}
 
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 html.reduced-motion::view-transition-old(root),html.reduced-motion::view-transition-new(root){animation:none!important}
@@ -244,7 +244,7 @@ header button:hover{color:var(--ink);border-color:var(--accent)}
 .atlas-view-label{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .atlas-view-label>i{width:7px;height:7px;border-radius:50%;box-shadow:none}
 .atlas-view-label small{color:#5b615c;font-size:11px;margin-left:8px}
-.atlas-controls{display:flex;align-items:center;gap:5px}
+.atlas-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 .atlas-controls button{border-radius:2px;min-height:34px;padding:4px 9px;font-size:13px;line-height:1.6;box-shadow:none}
 .atlas-controls button:hover:not(:disabled){border-color:var(--accent)}
 .atlas-controls button:disabled{opacity:.35;cursor:default}
@@ -301,7 +301,7 @@ header button:hover{color:var(--ink);border-color:var(--accent)}
 #main-content:focus,#main-content:focus-visible{outline:none}
 header{z-index:10}
 nav a[aria-current=page]{font-weight:700}
-.culture-overview{--accent:#B4442F}
+.culture-overview{--accent:var(--ln-green)}
 .culture-overview h1{font-family:var(--font-display);font-size:2.625rem;margin:0}
 .culture-overview .tag{background:color-mix(in srgb,var(--accent) 12%,#fbfcfa);color:#3b423c}
 .culture-overview .culture-photo img{display:block;width:100%;height:270px;object-fit:cover;border-radius:2px}
@@ -413,8 +413,8 @@ html.atlas3d-on main,html.atlas3d-on footer{position:relative;z-index:1}
 
 /* ===== 合并自 editorial.css ===== */
 /* 纸墨地图志视觉层：只覆盖视觉，不改变页面结构、业务逻辑与状态模型。 */
-:root{--leaf:#245b4d;--indigo:#3b423c;--gold:#245b4d;--sand:#eceee9;--shadow-float:none;--font-display:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--font-body:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;/* 动效语义分组（去廉价感报告 P2-6）：跟手按压最快、悬停反馈居中、章节进入最缓，共用同一软缓动 */
-  --ease-out-soft:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:.24s;--dur-page:.4s}
+:root{--leaf:var(--ln-green);--indigo:#3b423c;--gold:var(--ln-gold);--sand:#eceee9;--shadow-float:none;--font-display:var(--ln-title);--font-body:var(--ln-sans);/* 动效语义分组（去廉价感报告 P2-6）：跟手按压最快、悬停反馈居中、章节进入最缓，共用同一软缓动 */
+  --ease-out-soft:cubic-bezier(.2,.6,.2,1);--dur-press:.1s;--dur-lift:var(--ln-control);--dur-page:var(--ln-scene)}
 html{scroll-padding-top:92px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body{background:var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);line-height:1.92}
 body::before{display:none}
@@ -662,7 +662,7 @@ html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:non
 
 /* ===== 合并自 refine.css ===== */
 /* 岭南主应用视觉收敛层：只覆盖共享组件，不触碰英歌子应用。 */
-:root{--bg:#f5f4ef;--paper:#fffdf8;--paper-deep:#f1f2ec;--card:#fffdf9;--plate-bg:#eff3ed;--ink:#1d2b25;--ink-soft:#405149;--muted:#66736b;--muted-strong:#405149;--line:#e2e0d7;--line-strong:#b9b9aa;--hairline:#deded5;--accent:#216653;--accent-deep:#174b3d;--on-accent:#fffdf8;--jade:#216653;--jade-soft:#edf3ed;--peach:#f2e4d8;--r-card:14px;--r-btn:8px;--r-tag:999px;--shadow-card:0 10px 28px rgba(42,55,45,.06);--shadow-lift:0 16px 32px rgba(42,55,45,.11)}
+:root{--bg:#f5efdf;--paper:var(--ln-paper);--paper-deep:#f5ebd4;--card:#fffaed;--plate-bg:#eff3ed;--ink:var(--ln-ink);--ink-soft:#405149;--muted:#66736b;--muted-strong:#405149;--line:#e2e0d7;--line-strong:#b9b9aa;--hairline:#deded5;--accent:var(--ln-green);--accent-deep:#174b3d;--on-accent:var(--ln-paper);--jade:var(--ln-green);--jade-soft:#edf3ed;--peach:#f2e4d8;--r-card:3px;--r-btn:3px;--r-tag:2px;--shadow-card:0 10px 28px rgba(42,55,45,.06);--shadow-lift:0 16px 32px rgba(42,55,45,.11)}
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font-weight:400;letter-spacing:.01em}
 body>header{height:78px;padding:0 clamp(20px,4vw,64px);gap:clamp(8px,1.1vw,16px);background:rgba(255,253,248,.9);border-bottom:1px solid var(--hairline);box-shadow:0 4px 18px rgba(42,55,45,.04);backdrop-filter:blur(18px) saturate(1.08)}
@@ -699,7 +699,16 @@ a.card:hover,.region-card:hover{transform:none;border-color:rgba(33,102,83,.42);
 .actions{gap:10px;margin-top:24px}
 .banner{border-radius:var(--r-card);background:var(--ink);box-shadow:0 12px 26px rgba(29,43,37,.12)}
 .banner::after{border-color:rgba(185,216,202,.22)}
-.empty{border-radius:var(--r-card);background:var(--card)}
+.empty{border-radius:var(--r-card);background:var(--ln-leaf)}
+#app>div>.empty,#app>.empty{position:relative;max-width:570px;margin:12dvh auto;padding:clamp(26px,5vw,60px) 24px;color:var(--ln-ink);box-shadow:var(--ln-shadow);border:1px solid var(--ln-gold);border-top:5px solid var(--ln-green);font:18px/1.8 var(--ln-serif)}
+#app>div>.empty h1,#app>.empty h1{font:normal clamp(26px,3vw,42px)/1.3 var(--ln-title);margin:12px auto}
+#app>.empty:before,#app>div>.empty:before{content:'粤';display:block;width:1.5em;margin:0 auto 14px;transform:rotate(-4deg);color:var(--ln-paper);background:var(--ln-red);font:28px/1.5 var(--ln-title)}
+body:is(.is-field-view,.is-food-quiz,.is-workshop,.is-loading)>footer,body:is(.is-field-view,.is-food-quiz,.is-workshop,.is-loading) #lingnan-storage-notice{display:none}
+body:is(.is-food-quiz,.is-workshop){margin:0;padding:0;overflow:hidden}
+body.is-atlas-view{background:var(--ln-leaf)}
+.atlas-dimensional .replica-header{position:relative}
+.atlas-dimensional .replica-header:after{content:'粤';position:absolute;right:5%;top:18%;background:var(--ln-red);color:var(--ln-paper);font:clamp(20px,2.2vw,38px)/1.4 var(--ln-title);width:1.4em;transform:rotate(-4deg);text-align:center}
+@media(max-width:600px){.atlas-dimensional .replica-header:after{display:none}}
 .route-card,.region-card{overflow:hidden}
 
 /* 2026-12-07：原「.route-card .region-cover-image,.region-card .region-cover-image{border-radius:10px}」已删除 ——
@@ -724,10 +733,10 @@ a.card:hover,.region-card:hover{transform:none;border-color:rgba(33,102,83,.42);
 
 /* 完整地图：SVG 与三维共用首页纸图口径（纸色 #fffaf0、纸边 #afbba5、墨 #283c32、次要 #46594c、朱 #8e4737）；
    只对齐外观，形态、交互与控件尺寸不变。 */
-.replica-atlas{--atlas-rule:#afbba5;--atlas-ink:#202e28;--atlas-paper:#fffaf0;border:1px solid var(--atlas-rule);border-radius:3px;background:var(--atlas-paper);box-shadow:0 3px 8px #1b362414}
-.replica-atlas .replica-header{background:var(--atlas-paper);padding:clamp(14px,2vw,26px) clamp(16px,3.2vw,44px) 16px;border-color:var(--atlas-rule)}
+.replica-atlas{--atlas-rule:#b3a17a;--atlas-ink:var(--ln-ink);--atlas-paper:var(--ln-paper);border:1px solid var(--atlas-rule);border-radius:3px;background:var(--atlas-paper);box-shadow:0 3px 8px #1b362414}
+.replica-atlas .replica-header{background:var(--ln-leaf);padding:clamp(14px,2vw,26px) clamp(16px,3.2vw,44px) 16px;border-color:var(--atlas-rule)}
 .replica-atlas .atlas-eyebrow{color:var(--accent-deep);font-weight:650;letter-spacing:.15em}
-.replica-atlas .replica-header h1{font:600 clamp(1.75rem,3.6vw,3.25rem)/1.17 SimSun,"Songti SC",serif;letter-spacing:.035em;margin-top:5px}
+.replica-atlas .replica-header h1{font:600 clamp(1.9rem,4vw,4rem)/1.17 var(--ln-title);letter-spacing:.035em;margin-top:5px}
 .replica-atlas .replica-dot{padding:0;font-size:.72em}
 .replica-atlas .replica-header h1::after{display:none}
 .replica-atlas .replica-sub{gap:5px 15px;margin-top:12px}
@@ -765,7 +774,7 @@ body>footer{background:var(--paper);border-top:1px solid var(--hairline);flex-wr
   body>main{padding:28px 15px 52px}
   .card{padding:18px}
   .grid,.columns{gap:16px}
-  .replica-atlas .atlas-controls button{min-height:40px}
+  .replica-atlas .atlas-controls button{min-height:40px;white-space:nowrap}
   .replica-atlas .replica-sub{gap:5px 12px}
   .replica-atlas #replica-map{height:420px}
 }

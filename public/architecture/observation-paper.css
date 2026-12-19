@@ -1,5 +1,5 @@
-/* Shared by the two in-site 3D pages, not the standalone digital museum. */
-:root{color-scheme:light;--paper:#fbf8eb;--ink:#25392f;--muted:#4e6254;--line:#a8b39c;--seal:#913f30;--action:#2e4d3d;--hover:#203e30;--stage:#edf0e2;--grid:#52694818;--paper-text:#fff9ed}
+/* 站内两个观察模型共用纸面和工具栏颜色。 */
+:root{color-scheme:light;--paper:var(--ln-paper);--ink:var(--ln-ink);--muted:#4e6254;--line:#a8b39c;--seal:var(--ln-red);--action:var(--ln-green);--hover:#203e30;--stage:#edf0e2;--grid:#52694818;--paper-text:#fff9ed}
 body.observation-paper{margin:0;background:var(--stage);color:var(--ink)}
 .observation-paper header{box-sizing:border-box;height:56px;min-height:0;gap:12px;padding:0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
 .observation-paper header strong,.observation-paper h1,.observation-paper h2{color:var(--ink)}
@@ -70,4 +70,123 @@ body.observation-paper{margin:0;background:var(--stage);color:var(--ink)}
   .chen-paper #viewport,.chen-paper #callouts{height:340px}
   .chen-paper .key,.chen-paper .status,.chen-paper .left,.chen-paper .right{grid-column:1}
   .chen-paper .key{grid-row:3}.chen-paper .right{grid-row:4}.chen-paper .left{grid-row:5}
+}
+
+
+/* 游历时将相机交给场景，独立观察页保留原有的图文和控制台。 */
+body.observation-paper:has(#viewport:target) {
+  --strip: 56px;
+  --night: var(--ln-green);
+  --sand: #ffdfa4;
+  --sheet: var(--ln-paper);
+  --line: #fcde9a57;
+  --seal: #8c3727;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--sheet);
+}
+.observation-paper:has(#viewport:target) :is(header, .stage > .side:first-child, .left,
+  .side > h2, .side > p, .key, .endpoints, .right > :not(.ctrl, .controls, .model-strip), .status) { display: none }
+.observation-paper:has(#viewport:target) main {
+  position: relative;
+  display: block;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 47% 38%, #fff8e4, #d3d5c7 83%);
+}
+.observation-paper.chen-paper:has(#viewport:target) .view::before { background: none }
+.observation-paper.arcade-paper:has(#viewport:target) .view,
+.observation-paper.chen-paper:has(#viewport:target) :is(#viewport, #callouts) {
+  position: absolute;
+  inset: 0 0 var(--strip);
+  height: calc(100dvh - var(--strip));
+  width: 100%;
+  min-height: 0;
+}
+.observation-paper:has(#viewport:target) :is(.side:last-child, .right, .model-strip) {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: var(--strip);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 12px;
+  background: var(--night);
+  color: var(--sheet);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+/* 右侧边界仍由原模型读取，工具条向左铺满画布。 */
+.chen-paper:has(#viewport:target) .right:has(.model-strip) {
+  width:0; padding:0; left:auto; overflow:visible;
+}
+.chen-paper:has(#viewport:target) .right .model-strip { width:100vw; left:auto }
+.chen-paper:has(#viewport:target) .model-strip summary {
+  cursor:pointer; padding:8px 10px; border:1px solid var(--line); border-radius:3px;
+}
+.chen-paper:has(#viewport:target) .model-fields {
+  position:absolute; right:10px; bottom:calc(100% + 8px); width:240px;
+  max-height:calc(100dvh - var(--strip) - 18px); overflow:auto;
+  padding:12px 16px; background:var(--paper); border:1px solid #988866;
+  box-shadow:0 4px 18px #1c280c20; color:var(--ink);
+  --line:#a8b39c; --sand:var(--seal); white-space:normal;
+}
+.chen-paper:has(#viewport:target) .model-fields h2 { font:700 20px KaiTi,serif }
+.observation-paper:has(#viewport:target) :is(.mode, .controls, .range, .line) {
+  color: inherit;
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 5px;
+}
+.observation-paper:has(#viewport:target) .ctrl { display: contents }
+.observation-paper:has(#viewport:target) :is(.range, .line) output {
+  display: inline-block;
+  text-align: end;
+  color: var(--sand);
+  min-width: 3.5em;
+}
+.observation-paper:has(#viewport:target) #slider {
+  flex: 1 1 auto;
+  max-width: 240px;
+  min-width: 40px;
+  width: 0;
+  height: 38px;
+  margin: 0;
+  accent-color: var(--sand);
+}
+.observation-paper:has(#viewport:target) :is(.mode button, .controls button, #reset) {
+  width: auto;
+  padding: 0 10px;
+  min-width: 38px;
+  min-height: 38px;
+  margin: 0;
+  font: inherit;
+  color: var(--sheet);
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.observation-paper:has(#viewport:target) :is(.mode,.controls,.side) button:is([aria-pressed=true], :hover:not(:disabled)) {
+  color: var(--night);
+  background: var(--sheet);
+}
+.observation-paper:has(#viewport:target) :focus-visible { outline-color: var(--sand); outline-offset: 1px }
+@media (max-width: 625px) {
+  body.arcade-paper:has(#viewport:target) { --strip: 90px }
+  .arcade-paper:has(#viewport:target) .side:last-child { flex-wrap: wrap; align-content: center }
+  .arcade-paper:has(#viewport:target) .side .mode { width: 100%; justify-content: center }
+  .observation-paper:has(#viewport:target) :is(.side:last-child, .right, .model-strip) { gap: 4px 6px; padding: 3px 7px; font-size: 12px }
+  .observation-paper:has(#viewport:target) :is(.mode button, .controls button, #reset) { padding: 0 6px }
+  .chen-paper:has(#viewport:target) .ctrl .line { flex-direction: column; gap: 0 }
+}
+@media (max-width: 500px) {
+  .chen-paper:has(#viewport:target) .controls button { min-width: 32px }
 }

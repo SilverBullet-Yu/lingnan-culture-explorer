@@ -1,87 +1,96 @@
 import { expect, test } from '@playwright/test';
 
-const routes = [
-  ['广州 · 建筑', '广州文化路线', '#region/region-gz', '广州文化路线'],
-  ['普宁 · 英歌', '潮汕文化路线', '#region/region-cz', '潮汕'],
+const places = [
+  ['广州', 'guangzhou', '广州 · 广府', '西关 · 恩宁路', '檐下的路'],
+  ['普宁 · 英歌', 'chaoshan', '潮汕 · 普宁', '普宁 · 英歌上场前', '一起举槌'],
+  ['河源', 'heyuan', '河源 · 客家', '和平县 · 墩头村', '出缸以后'],
 ];
 
-for (const [width, height] of [[1440,900],[1366,768],[390,844]]) {
-  test('地点手记可点选，广州与普宁统一先进入地区页 '+width, async ({ browser, baseURL }) => {
-    test.setTimeout(65000);
-    const mobile=width===390;
-    const page=await browser.newPage({baseURL,viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
-    const faults=[];page.on('pageerror', e=>faults.push(e.message));
-    try {
+for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
+  test.describe(width + 'px 地点探索', () => {
+    const mobile = width === 390;
+    test.use({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' });
+    const activate = locator => mobile ? locator.tap() : locator.press('Enter');
+
+    test('纸签进入三地探索页，手记完整可见，收起与返回时归还焦点', async ({ page }) => {
+      test.setTimeout(65000);
+      const faults = [];
+      page.on('pageerror', error => faults.push(error.message));
       await page.goto('/');
-      await expect(page.locator('.home-paper-map')).toBeVisible({timeout:30000});
-      const note=page.locator('#home-location-note');
-      await expect(note).toBeHidden();
-      for(const [label,title,id,h1Text] of routes){
-        const marker=page.getByRole('button',{name:label,exact:true});
+      await expect(page.locator('.home-paper-map')).toBeVisible();
+      const note = page.locator('#gz-book');
+      const handle = page.getByRole('button', { name: '地点手记' });
+      for (const [label, slug, title, place, question] of places) {
+        const marker = page.getByRole('button', { name: label, exact: true });
         await expect(marker).toBeVisible();
-        if(mobile)await marker.tap();
-        else await marker.press('Enter');
-        await expect(note.getByRole('heading')).toHaveText(title);
-        await expect(marker).toHaveAttribute('aria-pressed','true');
-        await expect(page.locator('.n-marker[aria-pressed=true]')).toHaveCount(1);
-        const link=note.getByRole('link',{name:/进入广州|进入潮汕/});
-        if(!mobile)await expect(link).toBeFocused();
-        const box=await note.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x+box.width).toBeLessThanOrEqual(width);
-        expect(box.y+box.height).toBeLessThanOrEqual(height);
-        await link.click();
-        await expect(page).toHaveURL(new RegExp(id+'$'));
-        await expect(page.locator('main h1')).toContainText(h1Text);
+        await activate(marker);
+        await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        await expect(page.locator('.gz-explore .place')).toHaveText(place);
+        await expect(note).toBeHidden();
+        await expect(handle).toHaveAttribute('aria-expanded', 'false');
+        await activate(handle);
+        await expect(note).toBeInViewport({ ratio: 1 });
+        await expect(note.getByRole('heading', { name: question })).toBeVisible();
+        const close = note.getByRole('button', { name: '收起' });
+        await expect(close).toBeFocused();
+        await activate(close);
+        await expect(note).toBeHidden();
+        await expect(handle).toBeFocused();
         await page.goBack();
         await expect(page.locator('.immersive-home')).toBeVisible();
-        await expect(note).toBeHidden();
+        await expect(marker).toBeFocused();
+        await expect(marker).toHaveAttribute('aria-current', 'location');
+        await expect(page.locator('.n-marker[aria-current="location"]')).toHaveCount(1);
       }
+      await expect(page.locator('.n-travel small')).toContainText('已到访 3 / 3 地');
+      await expect(page.locator('.n-trail .thread')).toHaveCount(2);
       expect(faults).toEqual([]);
-    } finally {await page.close();}
-  });
+    });
 
-  test('普宁地点手记经潮汕地区页往返三站英歌图文路线 '+width, async ({ browser, baseURL }) => {
-    test.setTimeout(60000);
-    const mobile=width===390;
-    const page=await browser.newPage({baseURL,viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
-    try {
+    test('普宁纸签经民俗文化进入三站英歌行程，逐级返回地图', async ({ page }) => {
+      test.setTimeout(60000);
       await page.goto('/');
-      const note=page.locator('#home-location-note');
-      const marker=page.getByRole('button',{name:'普宁 · 英歌',exact:true});
-      const open=async pin=>{await expect(pin).toBeVisible();if(mobile)await pin.tap();else await pin.press('Enter');};
-      await open(marker);
-      const entry=note.getByRole('link',{name:/进入潮汕/});
-      await expect(entry).toHaveAttribute('href','#region/region-cz');
-      if(mobile)await entry.tap();else await entry.press('Enter');
-      await expect(page).toHaveURL(/#region\/region-cz$/);
-      await expect(page.locator('#app a[href^="#yingge"]')).toHaveCount(0);
-      await page.locator('#app a[href="#route/route-yingge-before"]').click();
+      const marker = page.getByRole('button', { name: '普宁 · 英歌', exact: true });
+      await expect(marker).toBeVisible();
+      await activate(marker);
+      await expect(page).toHaveURL(/#explore\/chaoshan$/);
+      const local = page.getByRole('button', { name: '民俗文化' });
+      await expect(local).toHaveAttribute('data-destination', '#route/route-yingge-before');
+      await activate(local);
       await expect(page).toHaveURL(/#route\/route-yingge-before$/);
-      await page.getByRole('link',{name:'开始第一站',exact:true}).click();
+      await expect(page.locator('#app a[href^="#yingge"]')).toHaveCount(0);
+      await expect(page.locator('.gz-stops a')).toHaveCount(3);
+      await activate(page.getByRole('link', { name: '从首站开始', exact: true }));
       await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
-      await page.locator('.crumb, .crumb2').getByRole('link',{name:/返回.*路线/}).click();
-      await page.locator('.regions-top').getByRole('link',{name:/返回潮汕/}).click();
-      await expect(page).toHaveURL(/#region\/region-cz$/);
-      await page.getByRole('link',{name:'← 返回文化地图',exact:true}).click();
+      await activate(page.getByRole('link', { name: '返回路线', exact: true }));
+      await expect(page.locator('.gz-stops a[aria-current="step"]')).toBeFocused();
+      await activate(page.getByRole('link', { name: '返回潮汕', exact: true }));
+      await expect(page).toHaveURL(/#explore\/chaoshan$/);
+      await expect(local).toBeFocused();
+      await activate(page.getByRole('link', { name: '返回地图', exact: true }));
       await expect(page).toHaveURL(/#home$/);
-      await expect(note).toBeHidden();
-    } finally {await page.close();}
+      await expect(marker).toBeFocused();
+    });
   });
 }
 
-test('桌面地图标记只在主动点击时打开手记', async ({ page }) => {
+test('桌面地图悬停不导航，点击后可用 Escape 逐级收起手记并返回纸签', async ({ page }) => {
   await page.goto('/#home');
-  const note = page.locator('#home-location-note');
-  for (const name of ['普宁 · 英歌', '广州 · 建筑']) {
+  for (const [name, slug] of places) {
     const pin = page.getByRole('button', { name, exact: true });
     await pin.hover();
-    await expect(pin).toHaveAttribute('aria-pressed', 'false', { timeout: 1200 });
-    await expect(note).toBeHidden();
+    await expect(page).toHaveURL(/#home$/);
+    await expect(page.locator('.gz-explore')).toHaveCount(0);
     await pin.click();
-    await expect(note).toBeVisible();
-    await page.getByRole('button', { name: '关闭地点手记' }).click();
-    await expect(note).toBeHidden();
+    await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
+    const handle = page.getByRole('button', { name: '地点手记' });
+    await handle.click();
+    await expect(page.locator('#gz-book')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#gz-book')).toBeHidden();
+    await expect(handle).toBeFocused();
+    await page.keyboard.press('Escape');
     await expect(pin).toBeFocused();
   }
 });

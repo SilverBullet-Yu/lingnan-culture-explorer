@@ -38,6 +38,9 @@ test('三维手机地图沿用纸本底色，工具栏完整且缩放可用', as
   await expect(page.locator('#atlas3d-slot canvas')).toBeVisible({ timeout: 20000 });
   await expect(page.locator('#replica-map')).toHaveCSS('background-color', 'rgb(255, 250, 240)');
   await expect(page.getByRole('button', { name: '放大地图' })).toHaveCSS('min-height', '40px');
+  const buttons = page.locator('.atlas-controls button');
+  await expect(buttons).toHaveCount(6);
+  for (const button of await buttons.all()) await expect(button).toBeVisible();
   const metrics = await page.locator('.atlas-controls').evaluate(el => ({
     width: el.clientWidth, scrollWidth: el.scrollWidth, pageWidth: document.documentElement.scrollWidth,
   }));

@@ -1,18 +1,19 @@
 import { createScene, DIP_DISTANCE } from "./scene.js";
 import { createTextile, mixColor } from "./textile.js";
-import { createYard, drawLoom, drawPostcard } from "./workshop-art.js";
+import { createYard, createLoom, drawPostcard } from "./workshop-art.js";
 import { showWorkshopOpening } from "./opening.js";
 import { createPatternEditor } from "./pattern.js";
 import { createDyeGestures } from "./lift-gesture.js";
 import { createProcessGestures } from "./process-gestures.js";
 import { createStudio } from "./studio.js";
 import { setupKnowledgeBox } from "./knowledge.js";
+import { setupWorkshopExit } from "./exit.js";
 
 const $ = (selector) => document.querySelector(selector);
 const steps = {
   weave: {
     title: "织一块布", lead: "一道纬线，一行织纹。",
-    intro: "选一色纬线，每次织入一行。织满后，把自己的布带进染坊。",
+    intro: "任选一色纬线，逐行织入。中途可以换线，织满后把布带进染坊。",
     label: "织布机", image: "loom-reference.jpg?v=2", alt: "院落檐下的木织机和搭在机架上的靛蓝布",
     canvas: $("#loom"),
   },
@@ -39,7 +40,7 @@ const steps = {
     label: "明信片预览", canvas: $("#postcard"),
   },
   studio: {
-    title: "蓝布文创设计室", lead: "同一块蓝布，做成不同物件。",
+    title: "蓝布文创", lead: "同一块蓝布，做成不同物件。",
     intro: "选一款样机，看看你的织纹、布色和纹样用在日常物件上的样子。",
     label: "文创预览", canvas: $("#studio-preview"),
   },
@@ -70,6 +71,7 @@ const textile = createTextile(() => {
   paint();
   repaintOpening?.();
 });
+const drawLoom = createLoom(steps.weave.canvas, textile, paintLoom);
 const vat = createScene(steps.dye.canvas, textile);
 const yard = createYard(steps.yard.canvas, textile);
 const pattern = createPatternEditor(textile, change);
@@ -88,6 +90,7 @@ let step = "weave";
 let shownStep = "";
 let skew = 0;
 let busy = false;
+let syncState = "";
 let drag = null;
 let gestureOffset = null;
 let loomPose = null;
@@ -223,13 +226,13 @@ function paintGesturePosition(position, lifted = false) {
 
 function paintCard() {
   drawPostcard(steps.card.canvas, textile, cloth(), work.dips, work.motifs);
+  $("#cloth-log").textContent = `织入 ${work.rows.length} 行纬线，浸染 ${work.dips} 次，晾挂 ${work.batchCount ?? 1} 条蓝布，搭配 ${work.motifs.length} 个纹样。`;
   steps.card.canvas.setAttribute("aria-label", work.motifs.length
     ? `你的作品明信片，含 ${work.motifs.length} 个纹样` : "你的作品明信片");
 }
 
 function paintLoom() {
-  const gesture = loomPose && { ...loomPose, yarn: yarn.querySelector(":checked").value };
-  drawLoom(steps.weave.canvas, textile, cloth(work?.settings.undyedColor), gesture);
+  drawLoom(cloth(work?.settings.undyedColor), loomPose, yarn.querySelector(":checked").value);
 }
 
 function paintProcessPose(mode, pose) {
@@ -253,7 +256,7 @@ function paint() {
     return;
   }
   const remaining = elapsedUntil(work.oxidationUntil);
-  const progress = reduceMotion.matches && remaining ? 0 : 1 - remaining / work.settings.oxidationMs;
+  const progress = (reduceMotion.matches || document.documentElement.classList.contains('reduced-motion')) && remaining ? 0 : 1 - remaining / work.settings.oxidationMs;
   const color = remaining ? mixColor(work.settings.outOfVatColor, work.color, progress) : work.color;
   drawVat({ offset: work.liftAfter ? DIP_DISTANCE : 0, color, wet: work.dips > 0, ripple: 0 });
 }
@@ -264,7 +267,7 @@ function controls() {
   if (step === "weave") {
     return rows.length === settings.rowCount
       ? { phase: "woven", title: "坯布织好了", hint: "布纹已保存，可以带去浸染。", label: "前往染坊", next: "dye" }
-      : { phase: "weaving", title: rows.length ? `已织 ${rows.length} 行` : "选一色纬线", hint: "点击按钮织入一行，也可用键盘操作。", label: "织入一行", event: "weave" };
+      : { phase: "weaving", title: rows.length ? `已织 ${rows.length} 行` : "选一色纬线", hint: "每按一次，梭子带着纬线穿过经线。", label: "织入一行", event: "weave" };
   }
   if (step === "yard") {
     return hung
@@ -287,7 +290,7 @@ function controls() {
   if (moving === "lift") return { phase: "lifting", title: "正在提布", hint: "留意布面刚出缸时的颜色。", label: "正在提起" };
   if (liftAfter) {
     return elapsedUntil(liftAfter)
-      ? { phase: "soaking", title: "布在染液中", hint: "可以先看左侧色样的变化。", label: "等待浸染" }
+      ? { phase: "soaking", title: "布在染液中", hint: "留意色样的变化。", label: "等待浸染" }
       : { phase: "soaked", title: "布在染液中", hint: work.gestureDip
         ? "满意时上抬手掌，也可以点击提布。" : "蓝色满意时，就向上拖动或点击提布。", label: "提起布匹", event: "lift" };
   }
@@ -305,11 +308,21 @@ function controls() {
 
 function setControls(error) {
   const ui = controls();
+  const retry = syncState === "failed";
+  if (retry || syncState === "syncing") {
+    ui.title = "保存结果待确认";
+    ui.label = retry ? "重新同步" : "正在同步…";
+    ui.hint = retry ? "同步失败，修改已锁定。请重新同步。" : "正在读取服务器上的最新作品，暂不能修改。";
+  } else if (syncState === "synced") {
+    ui.hint = "已同步服务器上的最新作品，请核对上次操作是否生效。";
+  }
   const started = dyeStarted();
   const invalidCount = step === "dye" && !started && !validBatchCount();
   const status = $("#phase-label");
   status.textContent = ui.title;
   status.dataset.phase = ui.phase;
+  $(".workshop-status").toggleAttribute("data-warning", Boolean(error || retry || syncState === "syncing"));
+  $("#pole-guide").hidden = step !== "yard" || Boolean(work.hung);
   $("#action-hint").textContent = error || ui.hint;
   $("#cloth-swatch").style.backgroundColor = step === "dye" ? visual.color : cloth().color;
   const progress = $("#stage-count");
@@ -320,7 +333,7 @@ function setControls(error) {
   else if (step === "studio") progress.textContent = studio.name;
   else progress.textContent = work.hung ? `${work.dips} 次浸染 · 已晾挂` : `${work.dips} 次浸染`;
   action.textContent = ui.label;
-  action.setAttribute("aria-disabled", busy || !(ui.event || ui.next));
+  action.setAttribute("aria-disabled", !retry && (busy || !(ui.event || ui.next)));
   batchInput.disabled = busy || started;
   if (invalidCount) batchInput.setAttribute("aria-invalid", "true");
   else batchInput.removeAttribute("aria-invalid");
@@ -366,7 +379,7 @@ function schedule() {
   const delay = elapsedUntil(work.liftAfter) || elapsedUntil(work.oxidationUntil);
   if (!delay) return;
   clockTimer = setTimeout(() => render(), delay + 20);
-  if (elapsedUntil(work.oxidationUntil) && !reduceMotion.matches) {
+  if (elapsedUntil(work.oxidationUntil) && !(reduceMotion.matches || document.documentElement.classList.contains('reduced-motion'))) {
     const frame = () => {
       paint();
       if (elapsedUntil(work.oxidationUntil)) animationFrame = requestAnimationFrame(frame);
@@ -379,6 +392,8 @@ function render(error) {
   if (step !== shownStep) {
     gestureOffset = null;
     shownStep = step;
+    $(".intro").scrollTop = 0;
+    $(".guide").open = step === "yard" || !matchMedia("(max-width: 860px)").matches;
     const info = steps[step];
     $("#workshop-title").textContent = info.title;
     $("#stage-lead").textContent = info.lead;
@@ -390,6 +405,11 @@ function render(error) {
     motifLibrary.hidden = step !== "pattern";
     studioOptions.hidden = step !== "studio";
     stageView.dataset.step = step;
+    document.body.dataset.step = step;
+    document.body.classList.toggle("design", ["pattern", "card", "studio"].includes(step));
+    $("#chapter").textContent = "壹贰叁肆伍陆"[Object.keys(steps).indexOf(step)];
+    $("#cloth-log").hidden = step !== "card";
+    reference.parentElement.open = false;
     reference.parentElement.hidden = !info.image;
     if (info.image && !reference.src.endsWith(`/${info.image}`)) {
       reference.src = `./assets/${info.image}`;
@@ -405,13 +425,13 @@ function render(error) {
 }
 
 async function readState() {
-  const response = await fetch("/api/workshop", { signal: AbortSignal.timeout(4500) });
+  const response = await fetch("/api/workshop", { cache: "no-store", signal: AbortSignal.timeout(4500) });
   if (!response.ok) throw new Error("无法连接工作坊。");
   setWork(await response.json());
 }
 
 function tween(duration, update) {
-  if (reduceMotion.matches) {
+  if ((reduceMotion.matches || document.documentElement.classList.contains('reduced-motion'))) {
     update(1);
     return Promise.resolve();
   }
@@ -441,6 +461,24 @@ async function moveCloth(event, from, oldColor) {
   moving = "";
 }
 
+async function syncAfterSave() {
+  // 保存可能已经生效，保持修改锁，只重新读取作品，不重放动作。
+  syncState = "syncing";
+  setControls();
+  try {
+    await readState();
+  } catch {
+    syncState = "failed";
+    render();
+    return;
+  }
+  syncState = "synced";
+  loomPose = null;
+  busy = false;
+  if (!available(step)) navigate(step, true);
+  else render();
+}
+
 async function change(event, fields = {}, fromGesture = false) {
   if (busy || !work) return false;
   if (event === "dip" && !dyeStarted()) {
@@ -450,24 +488,42 @@ async function change(event, fields = {}, fromGesture = false) {
   if (event === "lift" && work.gestureDip && fields.gestureSoakMs === undefined) {
     fields = { ...fields, gestureSoakMs: gesture.soakMs };
   }
+  const currentYarn = $("input[name=yarn]:checked").value;
+  const body = JSON.stringify({ action: event, revision: work.revision, yarn: currentYarn, ...fields });
   busy = true;
   const { offset, color } = visual;
   if (!fromGesture) gestureOffset = null;
-  const currentYarn = $("input[name=yarn]:checked").value;
+  syncState = "saving";
   setControls();
-  let message;
-  let reset = false;
+  let response, result;
   try {
-    const response = await fetch("/api/workshop", {
+    response = await fetch("/api/workshop", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: event, revision: work.revision, yarn: currentYarn, ...fields }),
+      body,
       signal: AbortSignal.timeout(4500),
       keepalive: fromGesture,
     });
-    const result = await response.json();
+    result = await response.json();
+    syncState = "";
+  } catch {
+    gestureOffset = null;
+    await syncAfterSave();
+    return false;
+  }
+  let message;
+  let reset = false;
+  try {
     if (!response.ok) {
       if (result.state) setWork(result.state);
       throw new Error(result.error || "操作暂未保存。");
+    }
+    if (event === "weave" && !loomPose && step === "weave") {
+      // 仅在服务端接受本行后播放梭子动作，手势模式直接沿用用户的拨梭位置。
+      await tween(265, (progress) => {
+        if (step === "weave") {
+          drawLoom(cloth(work.settings.undyedColor), { shuttle: Math.min(progress * 1.3, 1), press: Math.max(0, progress * 4 - 3) }, currentYarn);
+        }
+      });
     }
     setWork(result);
     if (event === "weave") loomPose = null;
@@ -530,6 +586,10 @@ async function downloadWork() {
 
 action.disabled = false;
 action.addEventListener("click", () => {
+  if (syncState === "failed") {
+    syncAfterSave();
+    return;
+  }
   if (busy || drag) return;
   if (!work) {
     start();
@@ -544,7 +604,7 @@ restart.addEventListener("click", () => {
   if (!drag) change("reweave");
 });
 yarn.addEventListener("change", () => {
-  if (loomPose) paintLoom();
+  paintLoom();
 });
 batchInput.addEventListener("input", () => {
   if (step !== "dye" || dyeStarted() || busy || drag) return;
@@ -568,6 +628,7 @@ for (const button of nav) {
 window.addEventListener("hashchange", () => {
   if (work) navigate(currentHash(), true);
 });
+setupWorkshopExit($(".back-to-site"), () => syncState);
 setupKnowledgeBox($("#knowledge-launch"), $("#knowledge-box"));
 
 const dyeCanvas = steps.dye.canvas;

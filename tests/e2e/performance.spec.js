@@ -14,6 +14,8 @@ test('三维地图首屏性能基线', async ({ page }, testInfo) => {
   /* 3D 地图按需渲染：空闲时不重绘，直接数帧会把停帧误判成低帧率。
      这里在画布中心连续滚轮缩放，让镜头动画持续期间采样渲染帧率。 */
   const canvas = page.locator('.atlas3d-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(canvas).toBeInViewport();
   const box = await canvas.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const startFrames = await page.evaluate(() => window.__atlas3dInfo().frames);

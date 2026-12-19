@@ -1,9 +1,5 @@
-/* 岭南漫游 · 三维地图回归断言（Three.js r187 WebGPURenderer 真挤出 + 「镜头即路由」）。
-   覆盖：完整地图页默认三维、?map=svg 强制降级、镜头随路由切换、地市悬停拾取、
-   画布常驻不重建、减少动效下镜头立即到位。
-   与 tests/e2e.spec.js（固定跑 ?map=svg 的 SVG 链路）互不干扰：这里走默认三维链路。
-   约定：三维层按需异步加载，等 html.atlas3d-on 且渲染过首帧才算就绪；
-   backend 随本机图形栈而变（headless Edge + SwiftShader 为 WebGL 2），只断言非空，不断言具体值。 */
+/* 独立地图弹窗按需挂载三维画布，纸页与学习场景不使用三维底图。
+   在完成功能操作后检查实际渲染状态，兼容本机不同图形后端。 */
 import { test, expect } from '@playwright/test';
 
 const APP = '/';
@@ -19,15 +15,6 @@ async function wait3D(page) {
   await page.waitForFunction(
     () => !!window.__atlas3dInfo && window.__atlas3dInfo().frames > 0,
     null,
-    { timeout: 30000 },
-  );
-}
-
-/* 等镜头位姿到达目标（pose 键由「路由 → 位姿」映射决定） */
-async function waitPose(page, pose) {
-  await page.waitForFunction(
-    (want) => !!window.__atlas3dInfo && window.__atlas3dInfo().pose === want,
-    pose,
     { timeout: 30000 },
   );
 }
@@ -79,23 +66,23 @@ test('?map=svg 强制降级：不建三维层、不请求额外脚本，SVG 地�
   await expect(page.locator('#replica-map path.atlas-surface').first()).toBeVisible();
 });
 
-test('镜头即路由：四个路由对应四个位姿，页眉指示牌同步', async ({ page }) => {
+test('完整地图之外的地区、路线、场景和个人页均显示对应标题，不挂三维底图', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(ATLAS);
   await wait3D(page);
-  const cases = [
-    ['#region/region-cz', 'region:region-cz', '地区 · 潮汕'],
-    ['#route/route-yingge-before', 'route:route-yingge-before', '路线 · 英歌上场前'],
-    ['#scene/scene-cz-yingge-role', 'scene:scene-cz-yingge-role', '场景 · 潮汕'],
-    ['#me', 'overview', '广东总览'],
-  ];
-  for (const [hash, pose, where] of cases) {
+  for (const [hash, selector, title] of [
+    ['#region/region-cz', '#field-sheet h2', '潮汕'],
+    ['#route/route-yingge-before', '.trip-main h1', '英歌上场前'],
+    ['#scene/scene-cz-yingge-role', '.yg-prompt h1', '角色与装备'],
+    ['#me', '#regions-heading', '我的探索'],
+  ]) {
     await page.goto(APP + hash);
-    await waitPose(page, pose);
-    await expect(page.locator('#atlas3d-where'), hash + ' 的页眉指示牌').toContainText(where);
+    await expect(page.locator(selector)).toHaveText(title);
+    await expect(page.locator(selector)).toBeVisible();
+    await expect(page).toHaveTitle(new RegExp(title));
+    await expect(page.locator('.atlas3d-host, canvas.atlas3d-canvas')).toHaveCount(0);
   }
 });
-
 test('悬停拾取：按城市锚点移动指针，命中地市并更新提示条', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(ATLAS);
@@ -143,89 +130,56 @@ test('三维地图左键拖动不应触发地市导航', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => location.hash)).toBe('#region/region-gz');
 });
 
-test('画布常驻不重建：跨路由仍是同一个 canvas，宿主改挂整屏底图', async ({ page }) => {
+test('收起完整地图后卸下画布，从原地区再次展开时复用并继续渲染', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(ATLAS);
+  await page.goto('/#region/region-cz');
+  const trigger = page.getByRole('link', { name: /展开完整地图/ });
+  const canvas = page.locator('#atlas3d-slot .atlas3d-host.is-stage canvas.atlas3d-canvas');
+  await trigger.click();
   await wait3D(page);
-  /* 完整地图页：画布嵌在地图舞台的插槽里 */
-  const home = await page.evaluate(() => {
-    const el = document.querySelector('.atlas3d-host');
-    return { slot: el.parentElement.id, stage: el.classList.contains('is-stage') };
-  });
-  expect(home.slot).toBe('atlas3d-slot');
-  expect(home.stage).toBe(true);
-  const before = await page.locator('canvas.atlas3d-canvas').elementHandle();
-  for (const [hash, pose] of [
-    ['#region/region-cz', 'region:region-cz'],
-    ['#route/route-yingge-before', 'route:route-yingge-before'],
-    ['#scene/scene-cz-yingge-role', 'scene:scene-cz-yingge-role'],
-  ]) {
-    await page.goto(APP + hash);
-    await waitPose(page, pose);
-    expect(await page.locator('canvas.atlas3d-canvas').count()).toBe(1);
-  }
-  /* 仍是同一个 DOM 节点（只是换了宿主位置，没有重建） */
-  const after = await page.locator('canvas.atlas3d-canvas').elementHandle();
-  expect(await page.evaluate((pair) => pair[0] === pair[1], [before, after])).toBe(true);
-  /* 场景页：宿主是 body 的直接子元素并带 is-ambient（整屏底图、低透明度） */
-  const away = await page.evaluate(() => {
-    const el = document.querySelector('.atlas3d-host');
-    return { parent: el.parentElement.tagName, ambient: el.classList.contains('is-ambient') };
-  });
-  expect(away.parent).toBe('BODY');
-  expect(away.ambient).toBe(true);
+  await expect(canvas).toBeVisible();
+  const before = await canvas.elementHandle();
+  await page.getByRole('button', { name: /收起地图/ }).click();
+  await expect(page).toHaveURL(/#region\/region-cz$/);
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('.atlas3d-host')).toHaveCount(0);
+  const frames = (await info(page)).frames;
+  await trigger.click();
+  await expect(canvas).toBeVisible();
+  await expect(page.locator('canvas.atlas3d-canvas')).toHaveCount(1);
+  expect(await canvas.evaluate((node, previous) => node === previous, before)).toBe(true);
+  await expect.poll(async () => (await info(page)).frames).toBeGreaterThan(frames);
+  expect((await info(page)).pose).toBe('home');
 });
-
-test('减少动效：切换路由时镜头立即到位，不做飞行动画', async ({ page }) => {
+test('减少动效时三维视角重置立即到位，无过渡帧', async ({ page }) => {
   test.setTimeout(90000);
-  await page.goto(ATLAS);
-  await wait3D(page);
+  await page.goto('/#regions');
   await page.locator('#motion').click();
   await expect(page.locator('#motion')).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => page.evaluate(() => document.body.classList.contains('reduced-motion'))).toBe(true);
-  /* 先落到潮汕地区，再切到同一地理锚点的场景近景，便于比较视距 */
-  await page.goto(APP + '#region/region-cz');
-  await waitPose(page, 'region:region-cz');
-  /* 逐帧记录镜头状态：用来判断「新位姿的第一帧是否已经到位」 */
-  await page.evaluate(() => {
-    window.__rec = [];
-    const tick = () => {
-      const i = window.__atlas3dInfo();
-      window.__rec.push({ pose: i.pose, target: i.target, radius: i.radius, elev: i.elev });
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+  await page.getByRole('link', { name: /展开完整地图/ }).click();
+  await wait3D(page);
+  await expect(page.locator('body')).toHaveClass(/reduced-motion/);
+  const initial = await info(page);
+  await page.getByRole('button', { name: '放大地图' }).click();
+  await page.locator('[data-map-action="tilt"]').click();
+  await expect.poll(async () => (await info(page)).elev, { timeout: 15000 }).toBeLessThan(50);
+  expect((await info(page)).radius).toBeLessThan(initial.radius);
+  // 在重置按钮的处理程序结束时同步取样，捕获第一帧之前的实际位姿。
+  const reset = page.getByRole('button', { name: '重置地图视角' });
+  await reset.evaluate(button => {
+    button.addEventListener('click', () => { window.__resetPose = window.__atlas3dInfo(); }, { once: true });
   });
-  /* 等记录器真的跑起来再切路由，保证「新位姿的第一帧」落在记录区间内 */
-  await page.waitForFunction(() => window.__rec && window.__rec.length >= 3, null, { timeout: 15000 });
-  await page.evaluate(() => { window.location.hash = '#scene/scene-cz-yingge-role'; });
-  await waitPose(page, 'scene:scene-cz-yingge-role');
-  /* 等镜头稳定：新位姿已入帧，且连续三帧数值一致 */
-  await page.waitForFunction(
-    (want) => {
-      const r = window.__rec;
-      if (!r || r.length < 4) return false;
-      const same = (a, b) =>
-        Math.abs(a.radius - b.radius) < 1e-6 &&
-        Math.abs(a.elev - b.elev) < 1e-6 &&
-        Math.abs(a.target.x - b.target.x) < 1e-6 &&
-        Math.abs(a.target.z - b.target.z) < 1e-6;
-      const n = r.length;
-      return r[n - 1].pose === want && same(r[n - 1], r[n - 2]) && same(r[n - 2], r[n - 3]);
-    },
-    'scene:scene-cz-yingge-role',
-    { timeout: 15000 },
-  );
-  const rec = await page.evaluate(() => window.__rec);
-  const first = rec.findIndex((s) => s.pose === 'scene:scene-cz-yingge-role');
-  expect(first, '应记录到新位姿的帧').toBeGreaterThanOrEqual(3);
-  const settled = rec[rec.length - 1];
-  /* 第一帧就是最终位姿（没有过渡帧）→ 镜头立即到位 */
-  expect(Math.abs(rec[first].radius - settled.radius)).toBeLessThan(0.5);
-  expect(Math.abs(rec[first].elev - settled.elev)).toBeLessThan(0.5);
+  await reset.click();
+  const first = await page.evaluate(() => window.__resetPose);
+  expect(first.elev).toBe(initial.elev);
+  expect(first.radius).toBe(initial.radius);
+  expect(first.target).toEqual(initial.target);
+  await expect.poll(async () => (await info(page)).frames).toBeGreaterThan(first.frames);
+  expect((await info(page)).radius).toBe(first.radius);
+  await expect(page.locator('#atlas-zoom')).toHaveText('100%');
 });
 
-test('进度 → 地形：完成场景的城市地块抬高，路线完成后光带整条亮起', async ({ page }) => {
+test('进度同步：完成三站后城市地块抬高，行程中可查三站任务成果', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(ATLAS);
   await wait3D(page);
@@ -238,6 +192,9 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
       'scene-cz-yingge-role': { done: true, at: '2026-11-04T10:05:00.000Z' },
       'scene-cz-yingge-team': { done: true, at: '2026-11-04T10:10:00.000Z' },
       'scene-cz-yingge-legacy': { done: true, at: '2026-11-04T10:15:00.000Z' },
+    }));
+    localStorage.setItem('lingnan-task-results', JSON.stringify({
+      'task-cz-1': { answer: 0 }, 'task-cz-2': { answer: 0 }, 'task-cz-3': { answer: 0 },
     }));
     localStorage.setItem('lingnan-route-completed', JSON.stringify({ 'route-yingge-before': '2026-11-04T10:25:00.000Z' }));
   });
@@ -257,11 +214,9 @@ test('进度 → 地形：完成场景的城市地块抬高，路线完成后光
   /* 没去过的城市不受影响 */
   expect(await page.evaluate(() => window.__atlas3dCityHeight('深圳'))).toBeCloseTo(1, 2);
 
-  /* 路线页：该路线已完成 → 光带整条亮起 */
-  await page.evaluate(() => { location.hash = '#route/route-yingge-before'; });
-  await page.waitForFunction(
-    () => window.__atlas3dRouteGlow && window.__atlas3dRouteGlow() === true,
-    null,
-    { timeout: 15000 },
-  );
+  await page.goto('/#route/route-yingge-before');
+  await expect(page.locator('[data-trip-count]')).toHaveText('3 / 3');
+  await expect(page.locator('[data-route-next]')).toHaveText('查看探索成果');
+  await page.getByRole('button', { name: '学习手记' }).click();
+  await expect(page.getByRole('dialog').locator('[data-route-task] .step.done')).toHaveCount(3);
 });

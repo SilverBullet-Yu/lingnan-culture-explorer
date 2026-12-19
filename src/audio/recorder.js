@@ -20,7 +20,7 @@ var rec=null,stream=null,startAt=0,timer=0,aborted=false;   /* 正在进行的�
 var starting=false,saving=false,gen=0;   /* 权限请求中 / 保存中 / 录音轮次（丢弃迟到的异步回调） */
 var pending=null;      /* 最近一次未保存的录音 {blob,duration_ms,url,saved} */
 var listUrls=[];       /* 「我的探索」列表正在使用的 blob URL，重渲前统一 revoke */
-var compareAudio=null; /* compareTake 动态创建的原声实例：不在 DOM 里，pauseOthers 管不到，需自持引用防连点叠音 */
+let comparison=null; // 同时只保留一组原声与跟读的串播。
 var takesById={};      /* 「我的探索」当前列表，供原声对比取 phrase_id */
 var MAX_MS=120000;     /* 单条最长 2 分钟，到时自动停止 */
 function recording(){return !!(rec&&rec.state==='recording')}
@@ -47,7 +47,8 @@ function cleanup(){
   stopTracks();
   if(pending&&pending.url)URL.revokeObjectURL(pending.url);
   pending=null;
-  if(compareAudio){try{compareAudio.pause()}catch(e){}compareAudio=null}
+  cancelComparison();
+  takesById={};
   listUrls.forEach(function(u){URL.revokeObjectURL(u)});listUrls=[];
 }
 function onAppSwap(){
@@ -66,7 +67,8 @@ function tick(){
   if(ms>=MAX_MS)stopRec();
 }
 function startRec(){
-  if(recording()||starting)return;
+  if(recording()||starting||saving)return;
+  cancelComparison();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){setStatus('此浏览器不支持录音（需在 localhost 或 https 环境下用较新的浏览器打开）。','rec-err');return}
   if(pending){if(pending.url)URL.revokeObjectURL(pending.url);pending=null}
   var box=document.getElementById('rec-result');if(box)box.hidden=true;
@@ -147,6 +149,7 @@ function refreshTakes(){
   }).catch(function(){var box3=document.getElementById('takes-list');if(box3)box3.innerHTML='<p class="muted">录音记录读取失败：此浏览器可能不支持或已禁用 IndexedDB。</p>'});
 }
 function playTake(id){
+  cancelComparison();
   var a=document.querySelector('audio[data-take-id="'+id+'"]');if(!a)return;
   document.querySelectorAll('audio.rec-take-audio').forEach(function(o){if(o!==a&&!o.paused)o.pause()});
   if(a.paused)play(a);else a.pause();
@@ -161,16 +164,8 @@ function comparePractice(){
   if(!original||!original.getAttribute('src')){setStatus('这条表达还没有示范音频，暂不能与原声对比。','rec-err');return}
   if(!pending){setStatus('先录一段跟读，再与原声对比。','rec-err');return}
   if(take&&pending.url)take.src=pending.url;
-  pauseOthers(original);
-  var minePlayed=false;
-  function playMine(){if(minePlayed)return;minePlayed=true;if(take){try{take.currentTime=0}catch(e){}play(take)}setStatus('原声结束，正在播放你的跟读…')}
-  original.addEventListener('ended',playMine,{once:true});
-  original.addEventListener('error',playMine,{once:true});
-  try{original.currentTime=0}catch(e){}
   setStatus('正在播放原声…');
-  var r=original.play();
-  if(r&&r.catch)r.catch(playMine);
-  setTimeout(function(){if(minePlayed)return;if(original.paused)playMine()},12000);
+  startComparison(original,take,true);
 }
 /* 我的探索：原声 → 已保存的跟读 */
 function compareTake(id){
@@ -179,16 +174,32 @@ function compareTake(id){
   var takeAudio=document.querySelector('audio[data-take-id="'+id+'"]');
   if(!takeAudio)return;
   if(!p||!p.audio_url){announce('这条表达还没有示范音频，暂不能与原声对比。');return}
-  pauseOthers(takeAudio);
-  if(compareAudio){try{compareAudio.pause()}catch(e){}}   /* 连点两次会叠出多路原声 */
-  var original=new Audio(p.audio_url);
-  compareAudio=original;
-  var minePlayed=false;
-  function playMine(){if(minePlayed)return;minePlayed=true;try{takeAudio.currentTime=0}catch(e){}play(takeAudio)}
-  original.addEventListener('ended',playMine,{once:true});
-  original.addEventListener('error',playMine,{once:true});
+  startComparison(new Audio(p.audio_url),takeAudio,false);
+}
+function cancelComparison(){
+  if(!comparison)return;
+  comparison.controller.abort();
+  comparison.original.pause();
+  comparison=null;
+}
+function startComparison(original,take,practice){
+  cancelComparison();
+  pauseOthers(original);
+  const controller=new AbortController();
+  const {signal}=controller;
+  comparison={original,controller};
+  function playMine(){
+    if(signal.aborted)return;
+    cancelComparison();
+    if(!take.isConnected)return;
+    take.currentTime=0;
+    play(take);
+    if(practice)setStatus('正在播放你的跟读…');
+  }
+  original.addEventListener('ended',playMine,{signal});
+  original.addEventListener('error',playMine,{signal});
+  original.currentTime=0;
   original.play().catch(playMine);
-  setTimeout(function(){if(!original.paused)return;playMine()},12000);
 }
 
 /* ---------- document 级事件委托（注册一次，重渲后依然有效） ---------- */

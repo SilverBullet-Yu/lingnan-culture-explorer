@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1760" height="160" viewBox="0 0 1760 160" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <radialGradient id="shade">
+    <stop stop-color="#613412" stop-opacity=".38"/><stop offset=".67" stop-color="#714520" stop-opacity=".18"/><stop offset="1" stop-color="#946332" stop-opacity="0"/>
+  </radialGradient>
+  <!-- 面粉与麦穗 -->
+  <linearGradient id="meal" x2=".28" y2="1"><stop offset="0.00" stop-color="#fffffd"/><stop offset="0.25" stop-color="#fffdf6"/><stop offset="0.50" stop-color="#f2ebd7"/><stop offset="0.75" stop-color="#e2ceb1"/><stop offset="1.00" stop-color="#b39876"/></linearGradient>
+  <linearGradient id="wheat" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff198"/><stop offset="0.50" stop-color="#f2bb45"/><stop offset="1.00" stop-color="#c17920"/></linearGradient>
+  <g id="wheatPair" stroke="#ae6f20" stroke-width=".85" fill="url(#wheat)">
+    <path d="M0 0Q-10-2-8-14Q0-11 0 0M0 4Q0-7 9-10Q9 1 0 4"/>
+    <path fill="none" d="M-7-12L-11-23M8-9L13-21"/>
+    <path stroke="#fff8a5" d="M-6-10L-4-6M3-1L6-6"/>
+  </g>
+  <!-- 海鱼的背鳍、银鳞和鳃盖 -->
+  <linearGradient id="silver" x1=".46" y1="0" x2=".53" y2="1"><stop offset="0.00" stop-color="#16436a"/><stop offset="0.25" stop-color="#258898"/><stop offset="0.50" stop-color="#9dd2d0"/><stop offset="0.75" stop-color="#fffdeb"/><stop offset="1.00" stop-color="#c0cbc1"/></linearGradient>
+  <linearGradient id="fin" x2=".28" y2="1"><stop offset="0.00" stop-color="#25587a"/><stop offset="0.50" stop-color="#509b9e"/><stop offset="1.00" stop-color="#214f66"/></linearGradient>
+  <path id="scales" d="M0 0q8 3 0 8m10-8q8 3 0 8m10-8q8 3 0 8m10-8q8 3 0 8m10-8q8 3 0 8m10-8q8 3 0 8" fill="none" stroke="#f2fff3" stroke-width="1.35" opacity=".7"/>
+  <!-- 酸菜的叶褶和剖开的菜梗 -->
+  <linearGradient id="pickleGreen" x2=".28" y2="1"><stop offset="0.00" stop-color="#d7db62"/><stop offset="0.33" stop-color="#a5b332"/><stop offset="0.67" stop-color="#71851c"/><stop offset="1.00" stop-color="#465d14"/></linearGradient>
+  <linearGradient id="pickleRib" x2=".28" y2="1"><stop offset="0.00" stop-color="#ffef9a"/><stop offset="0.33" stop-color="#dedd56"/><stop offset="0.67" stop-color="#b0b736"/><stop offset="1.00" stop-color="#808124"/></linearGradient>
+  <g id="mustard">
+    <path fill="url(#pickleGreen)" stroke="#5c6518" d="M0 35Q-12 18-19 18Q-30 18-30 7L-38-3Q-42-12-35-16Q-38-26-29-25Q-23-38-13-31Q-7-36 2-28L20-20 17-4Q7 4 14 24Z"/>
+    <path fill="#4e6516" d="M-32-18L-20-24-20-18-10-12-18-10-16-3-29-11ZM-22 0L-9-5-2 4 6-4 3 11-11 13ZM-7-28L4-24 11-18-4-15Z"/>
+    <path fill="url(#pickleRib)" stroke="#7e8529" d="M-28-25Q-9-19 3-4Q15 10 29 21L12 37Q-2 28-6 11Q-8-9-28-25Z"/>
+    <path fill="none" stroke="#fff1a5" stroke-width="1.8" d="M-19-18Q-7-9-1 6T15 31M-31-17L-25-21M-27-4L-17 5M-11-26L-5-21"/>
+    <path fill="none" stroke="#c5c64c" d="M-29-9L-12-6M-11-13L-10-22M-7 3L-24 0M-2 17L-13 13M2 0L6-11M4 5L12-3"/>
+    <path fill="#f6e286" stroke="#888627" d="M11 36Q10 24 27 20Q36 23 27 33Q18 43 11 36Z"/>
+    <path fill="#adb237" d="M15 34Q16 26 26 24L23 31Z"/>
+  </g>
+  <!-- 茄皮的高光、绿萼和浅色切面 -->
+  <linearGradient id="aubergine" x1=".15" y1="0" x2=".78" y2=".88"><stop offset="0.00" stop-color="#392465"/><stop offset="0.25" stop-color="#8252a4"/><stop offset="0.50" stop-color="#664096"/><stop offset="0.75" stop-color="#402064"/><stop offset="1.00" stop-color="#28103e"/></linearGradient>
+  <linearGradient id="calyx" x2=".28" y2="1"><stop offset="0.00" stop-color="#b0cc4c"/><stop offset="0.33" stop-color="#77a731"/><stop offset="0.67" stop-color="#43721b"/><stop offset="1.00" stop-color="#2b4e1d"/></linearGradient>
+  <linearGradient id="flesh" x2=".28" y2="1"><stop offset="0.00" stop-color="#fffef2"/><stop offset="0.50" stop-color="#f3efc4"/><stop offset="1.00" stop-color="#d4cf8c"/></linearGradient>
+  <!-- 晒干的笋尖、节环与纵向纤维 -->
+  <linearGradient id="shoot" x1="0" y1=".5" x2="1" y2=".5"><stop offset="0.00" stop-color="#8e4520"/><stop offset="0.25" stop-color="#fdd06e"/><stop offset="0.50" stop-color="#e99b3b"/><stop offset="0.75" stop-color="#b45820"/><stop offset="1.00" stop-color="#8d421c"/></linearGradient>
+  <linearGradient id="growth" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff1ac"/><stop offset="0.50" stop-color="#f8b953"/><stop offset="1.00" stop-color="#b96025"/></linearGradient>
+  <g id="dryShoot">
+    <path fill="url(#shoot)" stroke="#915424" stroke-width="1.2" d="M-21 48Q-25 40-20 26L-20 13-16-2-15-13-10-22-9-34-5-40 2-54 6-35 10-23 10-13 15-5 17 8 20 21 19 29 24 46Q10 56-21 48Z"/>
+    <path fill="#88441a" opacity=".7" d="M-17 20L-13-4-8-6-10 9-13 15-14 37-16 44ZM4 44L4 20 9 11 7-6 13 4 12 11 10 31 16 46ZM0-46L-7-19-5-7 1-13-2-24Z"/>
+    <path fill="#ffda7c" d="M-8 42L-6 19-2 9-4 31-3 44ZM-14 10L-12-8-7-19-8-4ZM0-24L2-40 4-21 2 0Z"/>
+    <path fill="none" stroke="#9b5228" stroke-width=".85" d="M-19 39L-12 5M-9 40L-6 15-5 0M1 43L-1 27 4 4 3-13M17 40L12 18M9-2L7-14 4-20"/>
+    <path fill="url(#growth)" stroke="#9d5727" stroke-width=".8" d="M-21 25Q-9 32 18 23L20 28Q3 37-21 30ZM-17 4Q-10 10 16 3L17 8Q-4 16-18 9ZM-13-14Q-7-10 11-16L13-11Q-1-6-14-10ZM-9-30L7-32 8-29Q-1-26-9-27Z"/>
+    <path fill="#f8c569" stroke="#8a451d" d="M-21 47Q-5 41 24 45Q23 56-15 52Z"/>
+    <path fill="none" stroke="#bc732c" stroke-width="1.8" d="M-14 48L-4 48M2 48L16 47"/>
+  </g>
+  <!-- 深红牛肉块的截面与大理石纹 -->
+  <linearGradient id="chuck" x2=".28" y2="1"><stop offset="0.00" stop-color="#f9755d"/><stop offset="0.33" stop-color="#db3d35"/><stop offset="0.67" stop-color="#b41f27"/><stop offset="1.00" stop-color="#871822"/></linearGradient>
+  <linearGradient id="cut" x2=".28" y2="1"><stop offset="0.00" stop-color="#cc3232"/><stop offset="0.50" stop-color="#a42024"/><stop offset="1.00" stop-color="#74151d"/></linearGradient>
+  <linearGradient id="darkCut" x2=".28" y2="1"><stop offset="0.00" stop-color="#9c1e24"/><stop offset="0.50" stop-color="#721420"/><stop offset="1.00" stop-color="#4c101a"/></linearGradient>
+  <g id="beefChunk">
+    <path fill="url(#cut)" stroke="#721522" stroke-width="1.2" d="M0 15L2 7 31 1 55 14 53 46 23 55 3 44Z"/>
+    <path fill="url(#darkCut)" d="M22 26L54 14 53 45 23 55Z"/>
+    <path fill="url(#chuck)" d="M1 13L2 7 31 1 55 14 52 18 23 28Z"/>
+    <path fill="#ffcdc0" d="M1 9Q9 10 13 16L23 22 34 21 39 16 50 13 55 14 45 18 37 23 25 27 22 35 20 26 13 22 8 16 1 14ZM13 5L20 7 24 13 30 15 38 12 45 12 31 17 23 16 18 10ZM26 1L35 5 37 10 31 7Z"/>
+    <path fill="#f88976" d="M4 22L8 28 11 31 16 43 10 37 6 35ZM34 23L32 31 37 36 40 48 36 49 34 40 29 33 30 24ZM47 19L46 28 51 35 44 30Z"/>
+    <path fill="none" stroke="#fead96" stroke-width="1.1" d="M7 8L10 12 18 16M19 17L28 20 37 18M30 9L26 11M39 7L46 11M16 23L18 34 21 42M5 29L7 38 12 44M40 24L40 32 44 38M48 37L49 43"/>
+    <path fill="none" stroke="#771522" stroke-width="1" d="M4 18L12 25 14 32M13 38L19 46M23 32L25 49M24 4L29 7M8 6L13 8"/>
+  </g>
+  <!-- 完整的蛋壳和半枚鸡蛋 -->
+  <radialGradient id="brownEgg" cx=".34" cy=".27" r=".78"><stop stop-color="#fff3ce"/><stop offset=".52" stop-color="#efb674"/><stop offset=".84" stop-color="#cf8542"/><stop offset="1" stop-color="#a86231"/></radialGradient>
+  <radialGradient id="yolk" cx=".33" cy=".25" r=".8"><stop stop-color="#ffeb65"/><stop offset=".6" stop-color="#ffbe0d"/><stop offset="1" stop-color="#e4770d"/></radialGradient>
+  <linearGradient id="albume" x2=".28" y2="1"><stop offset="0.00" stop-color="#fffeef"/><stop offset="0.33" stop-color="#ffefce"/><stop offset="0.67" stop-color="#e4c49a"/><stop offset="1.00" stop-color="#c19970"/></linearGradient>
+  <!-- 生腌酱汁、辣椒和蒜粒 -->
+  <linearGradient id="soy" x2=".28" y2="1"><stop offset="0.00" stop-color="#c0611e"/><stop offset="0.25" stop-color="#86310e"/><stop offset="0.50" stop-color="#5d1b0b"/><stop offset="0.75" stop-color="#350d06"/><stop offset="1.00" stop-color="#641908"/></linearGradient>
+  <linearGradient id="pepper" x2=".28" y2="1"><stop offset="0.00" stop-color="#ffac42"/><stop offset="0.50" stop-color="#ff4b1a"/><stop offset="1.00" stop-color="#b1210f"/></linearGradient>
+  <g id="chilli">
+    <path fill="url(#pepper)" stroke="#861f0b" fill-rule="evenodd" d="M-13 0C-13-13 12-14 13-1C13 13-13 13-13 0ZM-6 0C-6 6 6 5 7 0C7-6-6-6-6 0Z"/>
+    <path fill="none" stroke="#ffe09c" stroke-width="1.8" d="M-10-3Q-6-9 1-7M-8 4L-5 6"/>
+    <path fill="#ffdf8d" d="M3 1L6-2 9 1 5 4ZM-7-2L-5-4-2-3-4 0Z"/>
+  </g>
+  <g id="mince">
+    <path fill="#f3bf57" stroke="#773410" d="M-6-1L1-4 6-1 2 5-5 3Z"/>
+    <path fill="#fff9b0" d="M-5-1L1-4 4-1-3 1Z"/>
+  </g>
+  <!-- 蜜汁流线和木质蜜棒 -->
+  <linearGradient id="nectar" x2=".28" y2="1"><stop offset="0.00" stop-color="#fff395"/><stop offset="0.25" stop-color="#ffd21b"/><stop offset="0.50" stop-color="#ff9506"/><stop offset="0.75" stop-color="#e16a00"/><stop offset="1.00" stop-color="#aa4204"/></linearGradient>
+  <linearGradient id="syrup" x2="1" y2=".04"><stop offset="0.00" stop-color="#ed7100"/><stop offset="0.25" stop-color="#ffeb57"/><stop offset="0.50" stop-color="#ffc412"/><stop offset="0.75" stop-color="#ff9e00"/><stop offset="1.00" stop-color="#ce4d00"/></linearGradient>
+  <linearGradient id="dipper" x2="0" y2="1"><stop offset="0.00" stop-color="#8a4714"/><stop offset="0.25" stop-color="#c78235"/><stop offset="0.50" stop-color="#f6c474"/><stop offset="0.75" stop-color="#c18640"/><stop offset="1.00" stop-color="#794116"/></linearGradient>
+  <g id="flute">
+    <ellipse fill="url(#dipper)" stroke="#8f470b" cx="0" cy="0" rx="10" ry="22"/>
+    <path fill="url(#nectar)" d="M-9-1C-7-16 0-23 5-18C4-13-4-1-1 18Q-8 16-9-1"/>
+    <path stroke="#fffb9f" stroke-width="2.2" fill="none" d="M-6-6Q-6-12-2-14"/>
+  </g>
+  <!-- 艾叶的羽状深裂和灰白叶背 -->
+  <linearGradient id="artemisia" x2=".28" y2="1"><stop offset="0.00" stop-color="#90bc78"/><stop offset="0.33" stop-color="#539452"/><stop offset="0.67" stop-color="#317651"/><stop offset="1.00" stop-color="#14513a"/></linearGradient>
+  <linearGradient id="silverLeaf" x2=".28" y2="1"><stop offset="0.00" stop-color="#e1eac8"/><stop offset="0.33" stop-color="#9fc5a0"/><stop offset="0.67" stop-color="#608e74"/><stop offset="1.00" stop-color="#49785c"/></linearGradient>
+  <path id="lobe" d="M0 2Q-13 4-20-5L-12-5Q-18-10-28-9L-24-14Q-35-14-38-23L-26-22-29-27Q-17-26-10-17L-5-15Q-9-27-20-30L-16-33Q-29-37-27-49L-18-44-18-51Q-9-49-6-37Q-3-41-7-51L-4-50Q-5-57 0-66Q7-60 6-50L10-54Q11-42 6-33Q10-31 14-44L18-41 27-49Q30-37 20-31L25-31Q22-26 14-25L7-15Q15-24 23-24L21-20Q33-25 36-20Q31-12 24-12L26-9Q13-10 9-6L18-5Q11 4 0 2Z"/>
+  <g id="herb">
+    <use xlink:href="#lobe" stroke="#366747" stroke-width="1"/>
+    <path fill="#14563a" opacity=".45" d="M1-1L1-54 5-40 3-28 17-39 8-27 4-19 5-12 17-18 8-9Z"/>
+    <path fill="#b6cd78" opacity=".65" d="M-3-50L0-61 1-45-1-32ZM-24-45L-9-34-6-24ZM-30-21L-18-19-8-11Z"/>
+    <path fill="none" stroke="#c0dca0" stroke-width="1.25" d="M0 8Q-2-14 1-52M0-17L-13-36-20-41M0-16L14-31 20-38M0-5Q-11-17-30-20M0-4Q11-15 27-18"/>
+    <path fill="none" stroke="#abc49d" stroke-width=".7" d="M-9-29L-17-32M-18-16L-25-15M-11-12L-18-11M12-14L21-15M12-29L16-35"/>
+  </g>
+  <!-- 萝卜干的浅色断面、皱皮和盐渍纹 -->
+  <linearGradient id="turnip" x2=".28" y2="1"><stop offset="0.00" stop-color="#ffdf96"/><stop offset="0.33" stop-color="#e7ad55"/><stop offset="0.67" stop-color="#c3762c"/><stop offset="1.00" stop-color="#99521b"/></linearGradient>
+  <linearGradient id="skin" x2=".28" y2="1"><stop offset="0.00" stop-color="#cd7a2b"/><stop offset="0.50" stop-color="#a95316"/><stop offset="1.00" stop-color="#783608"/></linearGradient>
+  <g id="strip">
+    <path fill="url(#skin)" stroke="#87451b" d="M-44-3L-40-9-30-8-16-13 3-11 19-8 28-11 43-6 45 4 38 10 26 8 17 12 3 10-8 7-23 6-34 11-44 8Z"/>
+    <path fill="url(#turnip)" d="M-43-4L-39-9-31-8-16-13 3-11 19-8 28-11 43-6 35 1 25 0 14 3-8-1-21-1-36 4Z"/>
+    <path fill="#f8c777" stroke="#ae5f21" d="M-44-4L-35 2-34 11-44 8Z"/>
+    <path fill="#eeb764" d="M-29 2L-18-1-10 0-22 1-30 5ZM-10-12L-4-9 12-8 20-5 5-5-7-8Z"/>
+    <path fill="#874416" opacity=".6" d="M-22-4L-11-9-7-5 11-3-14-4ZM22-4L28-8 39-6 28-6ZM-17 2L-13 1 4 5-5 5Z"/>
+    <path fill="none" stroke="#ffefb2" stroke-width="1.4" d="M-36-6L-31-5-16-10M-4-8L6-6M21-4L26-6M-41 0L-39 6"/>
+    <path fill="none" stroke="#d08432" stroke-width="1.2" d="M-29 7L-21 3-10 4M2 8L11 6 18 8M26 4L34 6 41 2"/>
+  </g>
+</defs>
+<g id="flour" transform="translate(0)">
+  <ellipse cx="81" cy="112" rx="73" ry="23" fill="url(#shade)"/>
+  <path fill="url(#meal)" stroke="#af9775" d="M15 101Q17 94 25 93Q25 85 32 82L41 69Q45 66 48 60Q50 54 57 53Q62 41 72 39Q77 34 89 42Q98 42 103 53L113 65Q121 66 124 77Q133 82 133 89Q144 95 141 101Q152 111 135 115L119 118Q110 126 92 123Q79 129 65 124L51 125Q42 121 35 122Q33 118 25 117Q8 115 15 101Z"/>
+  <path fill="#e5d5b8" d="M89 43L103 64 110 64 118 74 122 84 134 95 123 91 112 79 102 75 97 62ZM78 57L89 72 87 79 100 94 86 89 82 78 71 83 79 71ZM51 71L47 82 38 88 33 104 30 94 36 85Z"/>
+  <path fill="#fffefa" d="M16 106L31 90 28 101 35 99 32 108 40 114 28 110ZM42 96L55 77 54 68 64 61 68 51 79 44 72 60 63 71 61 81 54 84 55 89ZM61 112L72 101 69 94 79 98 81 109 71 106Z"/>
+  <path fill="none" stroke="#a88b65" opacity=".7" d="M45 100l4-2m6-22 4-3m7-17 4-2m9 13 3 2m25 24 5 3m-3-14 4 4m-83 17h3m39 11 5 1m21-8 3 2m-59 12h4m45 3h5m16-12 5-2"/>
+  <g fill="#fff9e8" stroke="#bea384" stroke-width=".85">
+    <circle cx="20" cy="119" r="3"/><circle cx="29" cy="125" r="2.3"/><circle cx="51" cy="130" r="2.7"/><circle cx="59" cy="128" r="1.7"/><circle cx="82" cy="131" r="2"/>
+    <circle cx="44" cy="105" r="2.4"/><circle cx="68" cy="85" r="1.5"/><circle cx="73" cy="88" r="1"/><circle cx="31" cy="112" r="1.7"/>
+  </g>
+  <g transform="translate(111 90) rotate(24)">
+    <path fill="none" stroke="#c88822" stroke-width="3" d="M-9 47Q2 21 0-49"/>
+    <use xlink:href="#wheatPair" y="-43"/><use xlink:href="#wheatPair" y="-33"/><use xlink:href="#wheatPair" y="-23"/><use xlink:href="#wheatPair" y="-13"/><use xlink:href="#wheatPair" y="-3"/><use xlink:href="#wheatPair" y="7"/>
+  </g>
+</g>
+<g id="fish" transform="translate(160)">
+  <ellipse cx="82" cy="95" rx="72" ry="36" fill="url(#shade)" transform="rotate(-25 82 95)"/>
+  <g transform="translate(0 6) scale(.94 1) rotate(-26 80 80)">
+    <path fill="url(#fin)" stroke="#245169" d="M44 60L56 32 59 39 65 30 67 37 75 30 76 37 85 33 87 38 97 36 104 50 118 57 124 71ZM73 110L98 122 110 113 123 93 113 88ZM118 77Q140 51 158 50L147 78 155 107Q141 103 117 89Z"/>
+    <path stroke="#a2d6cc" fill="none" d="M53 53L58 39M63 50L66 36M72 47L76 37M82 46L85 38M91 48L96 39M129 75L152 56M130 80L147 70M130 85L150 101M129 84L147 90M92 111L98 118M102 105L108 111"/>
+    <path fill="url(#silver)" stroke="#23495c" stroke-width="1.25" d="M7 80Q24 54 49 49Q78 37 108 59L132 77 129 87Q117 96 105 103Q75 125 37 110Q20 105 11 93L16 89Q8 86 7 80Z"/>
+    <path fill="#154a62" opacity=".5" d="M16 73Q45 41 81 49L96 57 83 54 74 57 64 52 52 59 42 56Z"/>
+    <use xlink:href="#scales" x="52" y="56"/><use xlink:href="#scales" x="57" y="64"/><use xlink:href="#scales" x="52" y="72"/><use xlink:href="#scales" x="57" y="80"/><use xlink:href="#scales" x="52" y="88"/><use xlink:href="#scales" x="50" y="96"/>
+    <path stroke="#2b7680" fill="none" stroke-width="1.5" d="M47 59Q65 87 42 108M54 77Q87 68 126 81M16 89L27 91"/>
+    <path fill="none" stroke="#f7fcd8" stroke-width="2" d="M44 64Q58 91 39 104M29 68L39 63M52 55L65 52M72 52L78 53M64 106Q76 109 92 101"/>
+    <path fill="url(#fin)" stroke="#316477" d="M54 85Q64 80 91 96Q63 100 54 85M53 107L69 124 70 112Z"/>
+    <path stroke="#bddcd1" d="M59 87L80 94M64 86L85 94"/>
+    <circle fill="#fce095" stroke="#173d54" stroke-width="1.6" cx="31" cy="78" r="8.2"/><circle fill="#092e43" cx="31" cy="78" r="5.7"/><circle fill="#fff" cx="29" cy="76" r="2.2"/>
+  </g>
+</g>
+<g id="pickles" transform="translate(320)">
+  <ellipse fill="url(#shade)" cx="81" cy="109" rx="71" ry="27"/>
+  <use xlink:href="#mustard" transform="translate(85 56) rotate(37) scale(1.16 1.03)"/>
+  <use xlink:href="#mustard" transform="translate(53 79) rotate(12)"/>
+  <use xlink:href="#mustard" transform="translate(111 77) rotate(85) scale(1.03)"/>
+  <use xlink:href="#mustard" transform="translate(81 97) rotate(-38) scale(1.1 .94)"/>
+  <path fill="url(#pickleRib)" stroke="#85802b" d="M90 114Q109 122 126 93L140 101Q128 129 100 134Z"/>
+  <path fill="#fff1a9" d="M95 116Q110 126 132 100Q124 119 99 125Z"/>
+  <path fill="#d74219" stroke="#9a311a" d="M48 40Q37 53 65 66L58 73Q31 62 33 48ZM74 95Q92 84 107 90L106 98Q85 94 77 103Z"/>
+  <path fill="none" stroke="#ffb355" stroke-width="2" d="M39 47Q36 56 52 65M80 95Q90 90 96 91"/>
+</g>
+<g id="eggplant" transform="translate(480)">
+  <ellipse fill="url(#shade)" cx="76" cy="106" rx="72" ry="30" transform="rotate(-20 76 106)"/>
+  <path fill="url(#aubergine)" stroke="#321748" stroke-width="1.4" d="M108 28C89 27 82 40 71 51C55 66 12 63 14 102C16 136 64 147 94 105Q106 87 113 72Q134 38 108 28Z"/>
+  <path fill="#9765c0" d="M20 93Q25 76 44 73Q65 68 77 56L92 40Q83 60 57 72Q34 81 20 93Z"/>
+  <path fill="#dcc4e6" d="M21 103Q20 83 51 78Q34 84 25 105Z"/>
+  <path fill="none" stroke="#c7a9e8" stroke-width="2.5" d="M58 74Q70 69 77 63M31 113L35 118"/>
+  <path fill="url(#calyx)" stroke="#3b5821" d="M83 39Q90 22 110 26Q128 27 133 11L142 15Q136 30 119 35Q127 56 111 67L108 52 97 59 98 44 75 50Z"/>
+  <path fill="#b8d759" d="M86 43Q95 26 113 31L101 34ZM112 36Q119 42 114 57ZM121 27Q130 25 136 14L138 16Q132 28 121 27"/>
+  <g transform="rotate(-20 111 105)">
+    <path fill="url(#aubergine)" stroke="#311339" d="M79 101Q75 72 106 71Q139 71 142 97L141 116Q138 137 107 137Q79 133 79 101Z"/>
+    <ellipse fill="url(#flesh)" stroke="#663580" stroke-width="3.5" cx="110" cy="96" rx="30" ry="24"/>
+    <path fill="#ffffe7" d="M85 98Q85 78 110 76Q127 77 133 88Q122 83 107 84Q92 84 85 98Z"/>
+    <path fill="none" stroke="#ba9c5b" stroke-dasharray="1 5" stroke-width="3" d="M92 98Q93 87 105 90Q110 99 100 105Q92 108 95 97M117 87Q133 91 124 101Q114 104 115 94M103 112Q114 103 122 110"/>
+  </g>
+</g>
+<g id="bamboo" transform="translate(640)">
+  <ellipse fill="url(#shade)" cx="81" cy="108" rx="72" ry="28"/>
+  <use xlink:href="#dryShoot" transform="translate(49 76) rotate(-14) scale(1.02 .97)"/>
+  <use xlink:href="#dryShoot" transform="translate(89 72) rotate(18) scale(1.05 1.13)"/>
+  <use xlink:href="#dryShoot" transform="translate(98 98) rotate(53)"/>
+  <use xlink:href="#dryShoot" transform="translate(64 103) rotate(-65) scale(.84 .98)"/>
+</g>
+<g id="beef" transform="translate(800)">
+  <ellipse fill="url(#shade)" cx="81" cy="109" rx="73" ry="30"/>
+  <use xlink:href="#beefChunk" transform="translate(26 34) rotate(-15 27 27)"/>
+  <use xlink:href="#beefChunk" transform="translate(73 25) rotate(15 27 27) scale(1.05)"/>
+  <use xlink:href="#beefChunk" transform="translate(89 63) rotate(7 27 27)"/>
+  <use xlink:href="#beefChunk" transform="translate(73 72) scale(-1.04 1.02) rotate(-8 27 27)"/>
+  <use xlink:href="#beefChunk" transform="translate(50 35) rotate(6 27 27)"/>
+  <use xlink:href="#beefChunk" transform="translate(56 88) scale(.92 .9) rotate(-13 27 27)"/>
+</g>
+<g id="egg" transform="translate(960)">
+  <ellipse fill="url(#shade)" cx="78" cy="116" rx="71" ry="24"/>
+  <g transform="rotate(-19 54 77)">
+    <path fill="url(#brownEgg)" stroke="#985627" stroke-width="1.3" d="M54 22C77 23 94 61 94 87C94 141 14 142 14 87C14 60 30 22 54 22Z"/>
+    <path fill="#fff8dd" d="M25 78Q26 45 46 34Q31 50 31 77Z"/>
+    <path fill="none" stroke="#a7582f" stroke-width="2.2" stroke-dasharray=".45 11 1 8 1 15" opacity=".52" d="M40 35Q69 23 83 69Q89 99 67 111M33 88L48 105 64 101 80 82 64 43 50 42M22 87Q29 111 50 117"/>
+  </g>
+  <g transform="rotate(31 106 87)">
+    <path fill="url(#albume)" stroke="#a78058" d="M105 29C138 30 152 101 137 121C111 152 59 129 67 88Q70 36 105 29Z"/>
+    <path fill="#fffef3" stroke="#dfbf95" stroke-width="1.2" d="M105 29C131 30 146 80 140 97C136 131 73 131 69 95C65 74 84 29 105 29Z"/>
+    <ellipse fill="url(#yolk)" stroke="#e49316" cx="105" cy="81" rx="24" ry="26"/>
+    <path fill="#fff891" d="M86 78Q87 61 104 60L101 64 95 65 92 70Z"/>
+    <path fill="none" stroke="#ffdb3a" stroke-width="2.6" stroke-dasharray="1.2 5.1" d="M95 96Q113 105 121 87M106 68L114 72"/>
+  </g>
+</g>
+<g id="marinade" transform="translate(1120)">
+  <ellipse fill="url(#shade)" cx="80" cy="99" rx="73" ry="40"/>
+  <path fill="url(#soy)" stroke="#581a07" stroke-width="1.3" d="M16 86Q14 65 37 58Q66 42 97 50Q125 50 135 70C151 79 146 105 134 109Q132 119 109 122Q92 137 62 128Q33 128 23 112Q10 107 16 86Z"/>
+  <path fill="#39100b" d="M21 93Q28 65 59 62Q84 56 109 61Q125 65 133 86Q118 69 96 75Q47 71 21 93Z"/>
+  <path fill="none" stroke="#dc762b" stroke-width="2.7" d="M21 100Q19 88 27 79M35 71Q52 59 70 60M32 111Q41 118 56 118M78 125Q96 127 105 117M121 113Q141 103 138 87"/>
+  <path fill="none" stroke="#ffe0a1" stroke-width="2.2" d="M22 94L27 85M34 108L44 113M84 122L92 121M119 69L123 74"/>
+  <path fill="url(#pepper)" stroke="#972913" d="M22 38Q39 51 66 42Q96 29 111 37Q121 49 106 56Q91 52 69 57Q37 65 22 38Z"/>
+  <path fill="#528125" stroke="#45601c" d="M98 38Q106 37 115 30Q120 23 133 24L134 29Q121 29 116 40L114 52 105 48 99 49 102 42Z"/>
+  <path fill="none" stroke="#ffe197" stroke-width="2.6" d="M39 49Q54 53 70 46M80 43L91 41"/>
+  <use xlink:href="#chilli" transform="translate(53 79) rotate(-12)"/>
+  <use xlink:href="#chilli" transform="translate(105 96) rotate(18) scale(1.14)"/>
+  <use xlink:href="#chilli" transform="translate(118 64) scale(.76)"/>
+  <use xlink:href="#mince" x="76" y="66"/><use xlink:href="#mince" x="70" y="102"/><use xlink:href="#mince" x="85" y="110"/>
+  <use xlink:href="#mince" x="40" y="99"/><use xlink:href="#mince" x="126" y="86"/><use xlink:href="#mince" x="88" y="81"/>
+  <path stroke="#90b844" stroke-width="5" d="M33 77L37 71M68 89L76 86M52 104L58 101M100 65L98 71M111 113L116 110M72 115L68 114"/>
+  <path fill="none" stroke="#fdc96c" stroke-width="3.2" stroke-dasharray="1 12 2 18" d="M31 90L49 92 85 73 119 82M52 110L76 105 80 91 103 85"/>
+  <ellipse fill="#7f300b" cx="29" cy="123" rx="6" ry="4"/><ellipse fill="#a54210" cx="136" cy="119" rx="4" ry="3"/>
+</g>
+<g id="honey" transform="translate(1280)">
+  <ellipse fill="url(#shade)" cx="78" cy="114" rx="69" ry="28"/>
+  <path fill="url(#nectar)" stroke="#bc5b02" stroke-width="1.2" d="M15 109C18 94 40 91 61 88Q79 78 111 90C143 95 148 117 128 123Q123 131 104 132Q83 140 54 134Q36 134 25 125Q15 122 15 109Z"/>
+  <path fill="#ffad00" d="M20 110Q48 85 103 95Q128 97 131 113Q79 132 25 116Z"/>
+  <path fill="#ffe639" d="M22 108Q44 89 83 96Q53 98 48 106Q45 118 77 119Q57 122 42 116Q28 111 22 108Z"/>
+  <path fill="none" stroke="#ffce06" stroke-width="4" d="M28 117Q47 130 84 129Q117 126 128 117"/>
+  <g transform="translate(58 57) rotate(-24)">
+    <path fill="url(#dipper)" stroke="#87491d" d="M9-6L86-7Q95 0 86 7L8 6Z"/>
+    <path fill="none" stroke="#ffdfa5" stroke-width="2.3" d="M34-3L80-4"/>
+    <path stroke="#8d521e" fill="none" d="M32 2L76 3M60-1L87 0"/>
+    <rect x="-30" y="-15" width="58" height="30" rx="11" fill="#994505"/>
+    <use xlink:href="#flute" transform="translate(23) scale(.88 .81)"/>
+    <use xlink:href="#flute" x="12"/><use xlink:href="#flute"/><use xlink:href="#flute" x="-12"/>
+    <use xlink:href="#flute" transform="translate(-23) scale(.98 .85)"/>
+    <path fill="#ff9b00" opacity=".88" d="M-31 4Q-8 20 29 6Q28 25-4 24Q-32 23-31 4"/>
+  </g>
+  <path fill="url(#syrup)" stroke="#d76700" stroke-width=".95" d="M39 76Q53 77 68 69Q50 89 64 101Q76 106 90 102Q105 108 94 113Q61 119 45 106Q54 92 39 76Z"/>
+  <path fill="#ffa800" stroke="#e07400" d="M77 68Q76 79 81 85C88 96 71 96 74 84L73 70Z"/>
+  <path fill="none" stroke="#fff8b5" stroke-width="2.8" d="M23 108Q30 102 38 102M49 82L52 92M54 105Q63 111 79 110M95 96L108 99M107 125L116 122M78 86L79 88"/>
+  <ellipse fill="url(#nectar)" cx="139" cy="128" rx="7" ry="5"/>
+</g>
+<g id="mugwort" transform="translate(1440)">
+  <ellipse fill="url(#shade)" cx="81" cy="106" rx="67" ry="30"/>
+  <path fill="none" stroke="#496c38" stroke-width="4.3" d="M48 139Q80 108 89 45M52 136L118 70M53 131L42 60"/>
+  <g fill="url(#silverLeaf)">
+    <use xlink:href="#herb" transform="translate(59 86) rotate(-35) scale(.9 1.04)"/>
+    <use xlink:href="#herb" transform="translate(82 104) rotate(63) scale(.89 1.05)"/>
+  </g>
+  <g fill="url(#artemisia)">
+    <use xlink:href="#herb" transform="translate(80 80) rotate(8) scale(1.05 1.04)"/>
+    <use xlink:href="#herb" transform="translate(75 97) rotate(42) scale(.93 1.14)"/>
+    <use xlink:href="#herb" transform="translate(55 119) rotate(-33) scale(.91 .91)"/>
+    <use xlink:href="#herb" transform="translate(60 125) rotate(66) scale(.84 1.06)"/>
+  </g>
+  <path fill="none" stroke="#77974b" stroke-width="3.8" d="M42 141L65 111M48 143L79 110M53 143L76 124"/>
+  <path fill="none" stroke="#d5e5a0" stroke-width="1.4" d="M46 137L59 119M50 141L69 120M57 140L75 125"/>
+</g>
+<g id="radish" transform="translate(1600)">
+  <ellipse fill="url(#shade)" cx="81" cy="111" rx="72" ry="26"/>
+  <use xlink:href="#strip" transform="translate(65 56) rotate(-32) scale(1.13 1.05)"/>
+  <use xlink:href="#strip" transform="translate(80 54) rotate(24) scale(1.15 1.03)"/>
+  <use xlink:href="#strip" transform="translate(98 73) rotate(-40) scale(1.12)"/>
+  <use xlink:href="#strip" transform="translate(57 89) rotate(-38) scale(1.05 1.09)"/>
+  <use xlink:href="#strip" transform="translate(68 78) rotate(8) scale(1.21)"/>
+  <use xlink:href="#strip" transform="translate(105 100) rotate(-31) scale(.98 1.15)"/>
+  <use xlink:href="#strip" transform="translate(56 105) rotate(34) scale(.97)"/>
+  <use xlink:href="#strip" transform="translate(81 115) rotate(6) scale(1.17 1.02)"/>
+</g>
+</svg>

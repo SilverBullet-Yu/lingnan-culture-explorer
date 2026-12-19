@@ -202,11 +202,13 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
       message(cues.saving);
       try {
         const saved = await onCommit(current.mode);
-        if (saved && weaving) playShuttle();
+        if (session === current && saved && weaving) playShuttle();
       } finally {
-        pending = false;
-        gesture = newGesture();
-        clearPose();
+        if (session === current) {
+          pending = false;
+          gesture = newGesture();
+          clearPose();
+        }
       }
     }
 

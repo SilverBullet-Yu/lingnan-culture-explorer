@@ -1,42 +1,63 @@
 import { expect, test } from '@playwright/test';
 
-const groups = [
-  ['建筑', '建筑与街巷', 'route-gz-architecture'],
-  ['民俗', '英歌上场前', 'route-yingge-before'],
+const routes = [
+  ['建筑与街巷', 'route-gz-architecture', ['#building/arcade-typical', '#building/chen-clan-entrance-hall']],
+  ['英歌上场前', 'route-yingge-before', ['#scene/scene-cz-yingge-role', '#scene/scene-cz-yingge-team', '#scene/scene-cz-yingge-legacy']],
 ];
-/* 互动学习模块：饮食组与「其他文化类型」组各有一个可进入的内嵌页 */
+
 const modules = [
-  ['饮食', '美食合成猜菜', '#food-quiz'],
-  ['其他文化类型', '墩头蓝织染工坊', '#workshop'],
+  ['饮食', 'food', '岭南食桌', '进入岭南食桌', '#food-quiz', '岭南美食合成猜菜'],
+  ['技艺', 'craft', '墩头蓝织染工坊', '进入工坊', '#workshop', '墩头蓝织染工坊'],
 ];
 
 for (const width of [1366, 390]) {
-  test('文化路线按类型分组，互动模块可进入，筹备类型不导航 · ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 850 });
-    await page.goto('/?map=svg#route');
-    const index = page.locator('[data-h5-page="route"]');
-    const folio = index.locator('#field-sheet');
-    for (const [type, title, id] of groups) {
-      const group = index.getByRole('group', { name: type, exact: true });
-      await expect(group.getByRole('heading', { name: type, exact: true })).toBeVisible();
-      const entry = group.getByRole('button', { name: new RegExp(title) });
-      await entry.press('Enter');
-      await expect(entry).toHaveAttribute('aria-pressed', 'true');
-      await expect(folio.getByRole('heading', { name: title, exact: true })).toBeVisible();
-      await expect(folio.getByRole('link', { name: /查看路线/ })).toHaveAttribute('href', '#route/' + id);
+  test.describe('图录分类 ' + width + 'px', () => {
+    test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+
+    test('两地行程分别展示站序和路线入口，筹备主题不导航', async ({ page }) => {
+      await page.goto('/?map=svg#route');
+      const index = page.locator('[data-h5-page="route"]');
+      const folio = index.locator('#field-sheet');
+      await expect(index.getByRole('button')).toHaveCount(routes.length);
+      for (const [title, id, stops] of routes) {
+        const entry = index.getByRole('button', { name: new RegExp(title) });
+        await entry.press('Enter');
+        await expect(entry).toHaveAttribute('aria-pressed', 'true');
+        await expect(index.locator('[aria-pressed="true"]')).toHaveCount(1);
+        await expect(folio.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        const links = folio.locator('.field-journey a');
+        await expect(links).toHaveCount(stops.length);
+        for (const [position, href] of stops.entries()) {
+          await expect(links.nth(position)).toHaveAttribute('href', href);
+        }
+        await expect(folio.getByRole('link', { name: /打开实景行程/ })).toHaveAttribute('href', '#route/' + id);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+      await index.getByRole('link', { name: '主题', exact: true }).click();
+      const topics = page.locator('[data-h5-page="topics"] .guide-picks');
+      await expect(topics.getByRole('link')).toHaveText(['建筑', '民俗', '饮食', '技艺']);
+      await expect(page.locator('#app a[href="#topics/nature"], #app a[href="#topics/dialect"], #app a[href="#topics/history"]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+
+    for (const [type, slug, title, action, href, frame] of modules) {
+      test(type + '主题进入' + title + '并保留来源', async ({ page }) => {
+        await page.goto('/?map=svg#route');
+        await page.getByRole('navigation', { name: '图录分类' }).getByRole('link', { name: '主题' }).click();
+        const entry = page.getByRole('link', { name: type, exact: true });
+        await entry.press('Enter');
+        await expect(entry).toHaveAttribute('aria-current', 'page');
+        const folio = page.locator('#field-sheet');
+        await expect(folio.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        const link = folio.getByRole('link', { name: new RegExp(action) });
+        await expect(link).toHaveAttribute('href', href);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        await link.click();
+        await expect(page).toHaveURL('/?map=svg' + href);
+        const embed = page.locator('iframe[title="' + frame + '"]');
+        await expect(embed).toBeVisible();
+        await expect(embed).toHaveAttribute('data-return', '#topics/' + slug);
+      });
     }
-    for (const [type, title, href] of modules) {
-      const group = index.getByRole('group', { name: type, exact: true });
-      const entry = group.getByRole('button', { name: new RegExp(title) });
-      await entry.press('Enter');
-      await expect(entry).toHaveAttribute('aria-pressed', 'true');
-      await expect(folio.getByRole('heading', { name: title, exact: true })).toBeVisible();
-      await expect(folio.getByRole('link', { name: new RegExp('进入' + title) })).toHaveAttribute('href', href);
-    }
-    const planned = index.getByRole('group', { name: '其他文化类型', exact: true });
-    await expect(planned).toContainText('筹备中');
-    for (const label of ['自然景观', '方言与地方词语', '地方历史人物与故事']) await expect(planned.getByText(label, { exact: true })).toBeVisible();
-    await expect(planned.getByRole('link')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
