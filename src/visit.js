@@ -25,6 +25,21 @@ export function rememberVisit(fields) {
   history.replaceState({ ...history.state, visit:active }, '');
 }
 
+// 到访会在最近活动里插入同址链接，回焦序号只在原分组内计算。
+function recordGroup(link) {
+  if (!link.closest('.field-records')) return '';
+  if (link.closest('.guide-activity')) return 'activity';
+  if (link.closest('[data-recent]')) return 'answers';
+  if (link.closest('[data-learning]')) return 'learning';
+  if (link.closest('.grid.cols2')) return 'favorites';
+  return 'records';
+}
+
+function matchingEntries(root, target, group) {
+  const links = root.querySelectorAll(group ? '.field-records a' : 'a');
+  return [...links].filter(a => a.hash === target && recordGroup(a) === group);
+}
+
 // 保存真实点击的入口，而不是根据 referrer 或上一站猜测。新标签和复制链接不继承。
 export function captureEntry(event) {
   const link = event.target.closest('a[href^="#"]');
@@ -50,8 +65,8 @@ export function captureEntry(event) {
     // 原书签在完成一站后会改指下一站或小结，不能只靠旧 href 回焦。
     const bookmark = current() === '#me' && !!link.closest('[data-resume]');
     const progress = link.matches('#lh-progress .lh-continue');
-    const records = !!link.closest('.field-records');
-    const recordIndex = records ? [...link.closest('.field-records').querySelectorAll('a')].filter(a=>a.hash===target).indexOf(link) : 0;
+    const records = recordGroup(link);
+    const recordIndex = records ? matchingEntries(document, target, records).indexOf(link) : 0;
     rememberVisit({entry:{target, choice, topic, bookmark, progress, records, recordIndex, y:window.scrollY}});
   }
 }
@@ -133,8 +148,7 @@ export function restoreEntry(root) {
   if (entry.progress) link = document.querySelector('#lh-progress .lh-continue');
   else if (entry.bookmark) link = root.querySelector('[data-resume] a') || root.querySelector('.regions-note-foot a');
   else {
-    const links = root.querySelectorAll(entry.records ? '.field-records a' : 'a');
-    const matches = [...links].filter(a => a.hash === entry.target);
+    const matches = matchingEntries(root, entry.target, entry.records);
     link = matches[entry.recordIndex] || matches[0];
   }
   if (!link) return false;

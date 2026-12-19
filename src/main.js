@@ -106,8 +106,10 @@ function syncFavorite(id,on){
     var text=on?btn.dataset.favOn:btn.dataset.favOff;
     if(text)btn.textContent=text;
   });
-  var count=document.getElementById('fav-count');
-  if(count)count.textContent=String(state.favorites.length);
+  syncFavoriteCounts();
+}
+function syncFavoriteCounts(){
+  document.querySelectorAll('#fav-count, [data-fav-count]').forEach(function(el){el.textContent=String(state.favorites.length)});
   document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});
 }
 /* 「我的探索」的收藏明细：移除单条记录与所在的记录行 */
@@ -653,8 +655,12 @@ window.addEventListener('storage',function(e){
     // 编辑中的个人页已有记录，仅替换收藏明细，不碰正在输入的记录行。
     var fresh=document.createElement('template');fresh.innerHTML=me('h5');
     var groups=document.querySelector('.field-records .grid.cols2');
-    if(groups){groups.replaceWith(fresh.content.querySelector('.grid.cols2'));document.getElementById('fav-count').textContent=String(state.favorites.length);
-      document.querySelectorAll('[data-route-fav]').forEach(function(el){el.textContent=String(routeFavCount(el.dataset.routeFav))});bind();return}
+    if(groups){
+      groups.replaceWith(fresh.content.querySelector('.grid.cols2'));
+      syncFavoriteCounts();
+      bind();
+      return;
+    }
   }
   if(location.hash.startsWith('#building/')){
     syncBuildingProgress(app);

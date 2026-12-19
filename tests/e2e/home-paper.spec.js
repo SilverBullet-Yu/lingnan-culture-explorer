@@ -16,14 +16,26 @@ for (const [width, height] of [[1366, 768], [1163, 878], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/#home');
     const heading = page.getByRole('heading', { name: '岭南游纪' });
-    const subtitle = page.getByText('粤港澳文化地图 ／ 广东 21 市、香港、澳门', { exact: true });
+    const subtitle = page.getByRole('heading', { name: '粤港澳文化地图', exact: true });
     await expect(heading).toBeInViewport({ ratio: 1 });
     await expect(subtitle).toBeInViewport({ ratio: 1 });
     await expect(paper(page).locator('#hpm-province-rim')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const stage = await page.locator('.immersive-home .atlas-stage').boundingBox();
-    const intro = await subtitle.boundingBox();
-    expect(stage.y - (intro.y + intro.height)).toBeGreaterThanOrEqual(12);
+    // 标题叠在整屏舞台的留白处，用实际省界轮廓核验间距。
+    const collisions = await page.locator('.n-ink').evaluate(intro => {
+      const { left, right, top, bottom } = intro.getBoundingClientRect();
+      const matrix = document.querySelector('.home-paper-terrain').getScreenCTM();
+      const paths = [...document.querySelectorAll('.home-paper-map defs path[id^="hpm-c"]')];
+      return paths.filter(path => {
+        const length = path.getTotalLength();
+        for (let d = 0; d <= length; d += 1) {
+          const p = path.getPointAtLength(d).matrixTransform(matrix);
+          if (p.x >= left - 12 && p.x <= right + 12 && p.y >= top - 12 && p.y <= bottom + 12) return true;
+        }
+        return false;
+      }).map(path => path.id);
+    });
+    expect(collisions).toEqual([]);
     const subtitleEnd = await subtitle.evaluate(el => {
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -34,7 +46,7 @@ for (const [width, height] of [[1366, 768], [1163, 878], [390, 844]]) {
 }
 
 for (const [width, height] of [[1163, 878], [390, 844]]) {
-  test(width + 'px：纸本地图保留全部地名，标签避开分区和两站', async ({ page }) => {
+  test(width + 'px：纸本地图保留全部地名，标签避开分区和三站', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/#home');
     await expect(paper(page)).toBeVisible();
@@ -43,6 +55,7 @@ for (const [width, height] of [[1163, 878], [390, 844]]) {
     expect((await labels.allTextContents()).sort()).toEqual(cities.sort());
     await expect(marker(page, '440100')).toBeVisible();
     await expect(marker(page, '445200')).toBeVisible();
+    await expect(marker(page, '441600')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const collisions = await page.evaluate(() => {
       const selectors = '.home-paper-map text[data-city], .home-paper-map #hpm-labels text, .n-mark-label, .n-pin-dot';
@@ -66,18 +79,20 @@ for (const [width, height] of [[1163, 878], [390, 844]]) {
   });
 }
 
-test('首页和探索地区共用同一省图的几何、分区、描边、比例尺', async ({ page }) => {
-  await page.goto('/#regions');
-  const source = await page.locator('.regions-map img').getAttribute('src');
-  expect(source).toBe('assets/home-provincial-map.svg');
-  const sharedAsset = page.waitForResponse(response => new URL(response.url()).pathname.endsWith('/' + source));
+test('首页使用原省图的几何、分区、描边和比例尺', async ({ page }) => {
+  const sharedAsset = page.waitForResponse(response => new URL(response.url()).pathname === '/assets/home-provincial-map.svg');
   await page.goto('/#home');
   await expect(paper(page)).toBeVisible();
   const svgText = await (await sharedAsset).text();
   const differences = await paper(page).evaluate((svg, sourceText) => {
     const original = new DOMParser().parseFromString(sourceText, 'image/svg+xml');
     return ['defs', '#hpm-zones', '#hpm-province-rim', '#hpm-prefecture-borders', '#hpm-scalebar']
-      .filter(selector => !svg.querySelector(selector)?.isEqualNode(original.querySelector(selector)));
+      .filter(selector => {
+        const layer = svg.querySelector(selector).cloneNode(true);
+        // 比例尺沿用原图，仅在运行时平移以避让工具栏。
+        if (selector === '#hpm-scalebar') layer.removeAttribute('style');
+        return !layer.isEqualNode(original.querySelector(selector));
+      });
   }, svgText);
   expect(differences).toEqual([]);
 });
@@ -104,10 +119,11 @@ test('缩放、平移与复位实际更新首页纸本地图，选站跟随并�
   const start = { x: stage.x + stage.width * 0.72, y: stage.y + stage.height * 0.42 };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.mouse.move(start.x + 90, start.y + 50, { steps: 8 });
+  await page.mouse.move(start.x - 90, start.y + 50, { steps: 8 });
   await page.mouse.up();
   const panned = await box();
-  expect(Math.abs(panned.x - zoomed.x)).toBeGreaterThan(10);
+  expect(zoomed.x - panned.x).toBeGreaterThan(10);
+  expect(panned.y - zoomed.y).toBeGreaterThan(10);
   await expect(page.locator('#atlas-zoom')).toHaveText('125%');
 
   await page.getByRole('button', { name: '重置地图视角' }).click();
@@ -124,29 +140,34 @@ test('缩放、平移与复位实际更新首页纸本地图，选站跟随并�
   await page.getByRole('button', { name: '重置地图视角' }).click();
   await expect(page.locator('#atlas-zoom')).toHaveText('100%');
   await pin.press('Enter');
-  await expect(page.locator('.n-note')).toBeVisible();
-  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/#explore\/guangzhou$/);
+  await page.getByRole('button', { name: '地点手记' }).press('Enter');
+  await expect(page.locator('#gz-book')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.n-note')).toBeHidden();
-  const puning = marker(page, '445200');
-  await puning.press('Enter');
-  await expect(puning).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.n-note').getByRole('link', { name: '进入潮汕 →', exact: true })).toHaveAttribute('href', '#region/region-cz');
+  await expect(page.locator('#gz-book')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(pin).toBeFocused();
+  await expect(page.locator('#atlas-zoom')).toHaveText('100%');
+  await marker(page, '445200').press('Enter');
+  await expect(page).toHaveURL(/#explore\/chaoshan$/);
+  await expect(page.getByRole('button', { name: '民俗文化' })).toHaveAttribute('data-destination', '#route/route-yingge-before');
 });
 
-test('共享 SVG 加载失败仍可使用原来的选站手记', async ({ page }) => {
+test('共享 SVG 加载失败仍可选站、打开手记并返回列表', async ({ page }) => {
   await page.route('**/assets/home-provincial-map.svg', route => route.abort());
   await page.goto('/#home');
   await expect(page.locator('.atlas-fallback')).toBeVisible();
-  await expect(page.getByRole('button', { name: '放大地图' })).toBeDisabled();
-  for (const code of ['440100', '445200']) {
+  await expect(page.getByRole('button', { name: '放大地图', includeHidden: true })).toBeDisabled();
+  for (const code of ['440100', '445200', '441600']) {
     const station = marker(page, code);
     await expect(station).toBeVisible();
     await station.click();
-    await expect(station).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.n-note')).toBeVisible();
-    await page.getByRole('button', { name: '关闭地点手记' }).click();
+    await page.getByRole('button', { name: '地点手记' }).click();
+    await expect(page.locator('#gz-book')).toBeVisible();
+    await page.getByRole('button', { name: '收起', exact: true }).click();
+    await page.getByRole('link', { name: '返回地图' }).click();
     await expect(station).toBeFocused();
+    await expect(station).toHaveAttribute('aria-current', 'location');
   }
 });
 
@@ -159,11 +180,9 @@ test('独立地图复用三维画布，首页和佛山纸面详情不显示三�
   await expect(paper(page)).toBeVisible();
   await expect(page.locator('canvas.atlas3d-canvas')).not.toBeVisible();
   await page.goto('/#region/region-fs');
-  await expect(page.locator('.gz-paper h1')).toHaveText('佛山文化路线');
-  const ambientCanvas = page.locator('.atlas3d-host.is-ambient canvas');
-  await expect(ambientCanvas).toBeAttached();
-  await expect(ambientCanvas).toBeHidden();
-  await page.goto('/#atlas');
+  await expect(page.locator('#field-sheet h2')).toHaveText('佛山');
+  await expect(page.locator('.atlas3d-host')).toHaveCount(0);
+  await page.getByRole('link', { name: /展开完整地图/ }).click();
   await expect(canvas).toBeVisible();
   expect(await canvas.evaluate(element => element === window.__paperCanvas)).toBe(true);
 });

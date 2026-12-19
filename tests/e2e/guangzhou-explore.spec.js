@@ -30,10 +30,11 @@ for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
     await expect(field(page).locator('.pin:not([aria-pressed=true])')).toHaveCount(2);
     await expect(button(page,'地点手记')).toHaveAttribute('aria-expanded','false');
     await expect(field(page).locator('.action:visible, .book:visible')).toHaveCount(0);
-    const boxes = () => field(page).locator('.pin,.beacon,.back,.id,.action:visible').evaluateAll(els => els.map(el => {
+    const boxes = (visibleOnly = false) => field(page).locator('.pin,.beacon,.back,.id,.action:visible').evaluateAll((els,visibleOnly) =>
+      els.filter(el => !visibleOnly || getComputedStyle(el).visibility === 'visible').map(el => {
       const {x,y,width,height}=el.getBoundingClientRect();
       return [x,y,width,height];
-    }));
+    }),visibleOnly);
     await field(page).locator('.local .beacon').click();
     await expect(page.locator('.trip-page')).toBeVisible();
     await page.locator('.trip-bar a').click();
@@ -47,7 +48,12 @@ for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
     await expect(book.locator('h3').first()).toHaveCSS('font-family', /KaiTi/);
     expect(await boxes()).toEqual(closed);
     const panel = await book.boundingBox();
-    for (const [x,y,w,h] of closed) {
+    // 竖屏手记取代下方地名，热点和返回入口仍须完整露出。
+    const id = field(page).locator('.id');
+    await expect(id).toHaveCSS('visibility', width===390 ? 'hidden' : 'visible');
+    const visibleBoxes = await boxes(true);
+    expect(visibleBoxes).toHaveLength(closed.length - (width===390 ? 1 : 0));
+    for (const [x,y,w,h] of visibleBoxes) {
       expect(Math.min(x, y, width-x-w, height-y-h)).toBeGreaterThanOrEqual(-1);
       expect(width===390 ? y+h<=panel.y : x+w<=panel.x).toBe(true);
     }
@@ -58,6 +64,7 @@ for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
     await field(page).locator('.world').click({ position:{ x:12, y:120 } });
     await page.keyboard.press('Escape');
     await expect(button(page,'地点手记')).toBeFocused();
+    await expect(id).toBeVisible();
     await expect(button(page,'地方饮食')).toHaveAttribute('aria-pressed','true');
     await page.keyboard.press('Escape');
     await expect(field(page).locator('.action:visible')).toHaveCount(0);

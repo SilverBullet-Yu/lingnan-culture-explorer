@@ -2,48 +2,54 @@ import { test, expect } from '@playwright/test';
 
 const route='/?map=svg#route/route-gz-architecture';
 const stations=[
-  {id:'arcade-typical',panel:'.side',bottom:['.side:first-child .small:last-child','#state']},
-  {id:'chen-clan-entrance-hall',panel:'.card',bottom:['.note','#status','.key','.usage']},
+  {id:'arcade-typical',panel:'.side:last-child',bottom:['.mode','.range','#slider','#reset']},
+  {id:'chen-clan-entrance-hall',panel:'.model-strip',bottom:['.line','#slider','.controls','.model-strip summary']},
 ];
 
-test('路线卡给两站同一种主按钮和可见键盘焦点',async({page})=>{
+test('行程两站采用相同的圆形缩略图、编号和可见键盘焦点',async({page})=>{
   await page.goto(route);
   const buttons=page.locator('.gz-stops .gz-action');
   await expect(buttons).toHaveCount(2);
+  await page.locator('.trip-bar [data-fullscreen]').focus();
   for (const link of await buttons.all()) {
-    await expect(link).toHaveCSS('background-color','rgb(46, 77, 61)');
-    await expect(link).toHaveCSS('min-height','44px');
-    await expect(link).toHaveCSS('border-radius','2px');
-    await link.press('Tab');
-    await link.focus();
-    await expect(link).toHaveCSS('outline-color','rgb(145, 63, 48)');
-    await expect(link).toHaveCSS('outline-width','2px');
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('color','rgb(255, 251, 234)');
+    await expect(link.locator('.trip-thumb')).toHaveCSS('border-radius','50%');
+    await expect(link.locator('.trip-thumb i')).toHaveCSS('background-color','rgb(21, 76, 63)');
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(link).toHaveCSS('outline-color','rgb(255, 220, 139)');
+    await expect(link).toHaveCSS('outline-width','3px');
   }
 });
 
 for(const {id,panel,bottom} of stations){
-  test(id+' 嵌入区使用纸本主题',async({page})=>{
+  test(id+' 嵌入区使用深绿工具条与纸色文字',async({page})=>{
     await page.setViewportSize({width:1600,height:900});
     await page.goto('/?map=svg#building/'+id);
+    await page.getByRole('button',{name:'观察模型'}).click();
     const frame=page.frameLocator('[data-gz-stage] iframe');
     await expect(frame.locator('#slider')).toBeEnabled({timeout:15000});
-    await expect(frame.locator('header')).toHaveCSS('background-color','rgb(251, 248, 235)');
-    await expect(frame.locator(panel).first()).toHaveCSS('background-color','rgb(251, 248, 235)');
-    await expect(frame.locator(panel).first()).toHaveCSS('color','rgb(37, 57, 47)');
-    await expect(frame.locator('#slider')).toHaveCSS('accent-color','rgb(46, 77, 61)');
+    await expect(frame.locator('header')).toBeHidden();
+    await expect(frame.locator(panel)).toBeVisible();
+    await expect(frame.locator(panel)).toHaveCSS('background-color','rgb(21, 76, 63)');
+    await expect(frame.locator(panel)).toHaveCSS('color','rgb(255, 248, 232)');
+    await expect(frame.locator('#slider')).toHaveCSS('accent-color','rgb(255, 223, 164)');
   });
 
   for(const [width,height] of [[1600,900],[1143,878],[901,760]]){
     test(id+' '+width+'px：底部信息在嵌入区内完整可见',async({page})=>{
       await page.setViewportSize({width,height});
       await page.goto('/?map=svg#building/'+id);
+      await page.getByRole('button',{name:'观察模型'}).click();
       const iframe=page.locator('[data-gz-stage] iframe');
       await expect(iframe.contentFrame().locator('#slider')).toBeEnabled({timeout:15000});
+      await expect(iframe.contentFrame().locator(panel)).toBeVisible();
       const geometry=await iframe.evaluate((frame,selectors)=>{
         const doc=frame.contentDocument, vh=frame.contentWindow.innerHeight;
         return {scroll:doc.documentElement.scrollHeight-vh,overflowX:doc.documentElement.scrollWidth-frame.contentWindow.innerWidth,items:selectors.map(s=>{
           const el=doc.querySelector(s), b=el.getBoundingClientRect();
-          return [s,b.height>0&&b.top>=0&&b.bottom<=vh];
+          return [s,b.height>0&&b.width>0&&b.top>=0&&b.bottom<=vh&&b.left>=0&&b.right<=frame.contentWindow.innerWidth];
         })};
       },bottom);
       expect(geometry).toEqual({scroll:0,overflowX:0,items:bottom.map(s=>[s,true])});

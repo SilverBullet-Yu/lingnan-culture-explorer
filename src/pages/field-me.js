@@ -90,7 +90,7 @@ export function fieldMe(){
   const review=routeCompletedAt(architectureRouteId)?'<div class="field-blank"><span>广州 · 已达成</span><a class="regions-entry" href="'+architectureRouteHash+'">回看建筑与街巷</a></div>':'';
   const visits=footprints();
   const completed=[architectureRouteId,...routes().map(r=>r.id)].filter(routeCompletedAt).length;
-  const summary='<div class="guide-stats"><span>已完成路线 <b>'+completed+' / '+(routes().length+1)+'</b></span><span>收藏 <b>'+state.favorites.length+'</b></span></div>';
+  const summary='<div class="guide-stats"><span>已完成路线 <b>'+completed+' / '+(routes().length+1)+'</b></span><span>收藏 <b data-fav-count>'+state.favorites.length+'</b></span></div>';
   const left='<div class="regions-left">'+heading+summary+visits+resume()+'<div class="journey-stamps" data-stamps role="status">正在读取文化章…</div><div data-trail></div>'+review+(hasRecords||visits?'':blank)+'</div>';
   const food=quiz.readError?'食桌记录读取失败，请重试。':quiz.hasAny?'最佳成绩 '+quiz.high+' 分 · 已解锁 '+quiz.unlocked+' / '+quiz.total+' 道':'还没有猜菜记录。';
   const folio='<article class="regions-folio"><div class="regions-note-head"><b>个人游记</b><span>作品与笔记</span></div>'
