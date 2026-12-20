@@ -3,7 +3,19 @@
    文案逐字取自《内部演示版标识与素材角标方案_20261119.md》§1.3 表；
    授权状态以 资料区/docs/素材与授权/素材来源.md 为准，本表只负责「界面如何标注」，不判授权。
    注意：类别名与页面文案均不得出现方案 §二 禁用词，本表已按此措辞。 */
-import { esc } from './store.js';
+import { esc, safeUrl } from './store.js';
+
+/* 六地封面的作者、裁切操作和许可名称随种子图注提供。 */
+export function regionPhotoCredit(region) {
+  const caption = region.cover_caption || '';
+  const source = region.source_url
+    ? ' · <a href="' + esc(safeUrl(region.source_url)) + '" target="_blank" rel="noopener noreferrer">查看背景资料 ↗</a>'
+    : '';
+  const license = caption.includes('CC BY-SA 4.0')
+    ? ' · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">裁切图沿用同一许可 ↗</a>'
+    : '';
+  return assetBadge(region.cover_image) + esc(caption) + source + license;
+}
 
 /* 角标样式已由 src/styles/base.css 的 .asset-badge 规则承接（底色 #FBEFD0 / 文字 #6B4E12 /
    1px #A8801A 边框 / 圆角 2px），本文件不再内联 style，避免内联优先级盖住样式表。 */

@@ -2,7 +2,7 @@ import './guangzhou-architecture.css';
 import { visitBack } from '../visit.js';
 import { routePaper, syncRoutePaper } from './route-paper.js';
 import { esc, state, isDone, fav, saveObservation, safeUrl, recordTrace } from '../store.js';
-import { assetBadge } from '../asset-badges.js';
+import { regionPhotoCredit } from '../asset-badges.js';
 import { syncHud } from './hud.js';
 import { architectureStops, architectureTitle, architectureRouteHash, architectureCompareHash, architectureRouteId, guangzhouRegionId, buildingHash, observationId } from '../route-links.js';
 
@@ -29,7 +29,7 @@ export function guangzhouRegionDescriptor() {
     photo: gz && gz.cover_image ? {
       image: gz.cover_image,
       alt: gz.cover_caption || gz.name,
-      credit: assetBadge(gz.cover_image) + esc(gz.cover_caption || '') + (gz.source_url ? ' · <a href="' + esc(safeUrl(gz.source_url)) + '" target="_blank" rel="noopener noreferrer">查看背景资料 ↗</a>' : '')
+      credit: regionPhotoCredit(gz)
     } : null,
     routes: [
       { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true },

@@ -1,7 +1,7 @@
 /* 地区详情页：与广州地区页共用统一纸页框架（route-paper.js），
    按路线分类卡呈现；未开放地区给实义空态，不伪造入口。 */
-import { state, esc, safeUrl, routes, scene } from '../store.js';
-import { assetBadge } from '../asset-badges.js';
+import { state, esc, routes, scene } from '../store.js';
+import { assetBadge, regionPhotoCredit } from '../asset-badges.js';
 
 
 
@@ -21,7 +21,7 @@ export function regionDescriptor(id) {
     photo: r.cover_image ? {
       image: r.cover_image,
       alt: r.cover_caption || r.name,
-      credit: assetBadge(r.cover_image) + esc(r.cover_caption || '') + (r.source_url ? ' · <a href="' + esc(safeUrl(r.source_url)) + '" target="_blank" rel="noopener noreferrer">查看背景资料 ↗</a>' : '')
+      credit: regionPhotoCredit(r)
     } : null,
     routes: locked ? [] : regionRoutes.map(function (rt) {
       const count = (rt.scene_ids || []).filter(function (sid) { var s = scene(sid); return s && s.region_id === id; }).length;
