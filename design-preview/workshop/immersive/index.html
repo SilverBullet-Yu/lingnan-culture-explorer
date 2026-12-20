@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墩头蓝 · 第一人称织染</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="paint.js"></script>
+<script defer src="loom.js"></script>
+<script defer src="scene.js"></script>
+</head><body>
+<div id="back"></div>
+<main>
+  <canvas tabindex="0" role="group" width="900" height="900" aria-label="直接在织机、染缸和竹竿上操作"></canvas>
+  <header>
+    <div class="name"><b>蓝</b><div>河源 · 和平<small>墩头蓝织染</small></div></div>
+    <nav aria-label="切换场景"><button data-stage="0">01　织布</button><button data-stage="1">02　浸染</button><button data-stage="2">03　晾晒</button></nav>
+    <div class="switch"><button id="photo">摄影版</button><button id="render">三维版</button></div>
+  </header>
+  <footer>
+    <div id="yarn"><button id="white">原棉白</button><button id="blue">靛蓝线</button></div>
+    <div class="guide"><span id="status"></span><strong id="hint" role="status"></strong></div>
+    <div class="actions"><button id="again" hidden>再染一次</button><button id="action"></button></div>
+  </footer>
+</main></body></html>

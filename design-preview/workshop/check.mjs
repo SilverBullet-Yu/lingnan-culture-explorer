@@ -1,165 +1,108 @@
 import assert from "node:assert/strict";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
-const entry = new URL("./index.html", import.meta.url);
-const output = name => fileURLToPath(new URL(`./${name}`, import.meta.url));
-const browser = await chromium.launch({ channel: "msedge" });
+const browser = await chromium.launch({channel: "msedge"});
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, reducedMotion: "no-preference" });
+page.setDefaultTimeout(4500);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 page.on("requestfailed", request => errors.push(request.url()));
+const find = selector => page.locator(selector);
+const scene = find(".workshop-scene");
+const action = find("#action");
+const phase = value => expect(scene).toHaveAttribute("data-phase", value);
 
-const screenshots = [];
-async function capture(name, time) {
-  if (!process.argv.includes("--screenshots")) return;
-  await page.waitForTimeout(500);
-  await page.locator(".motion-overlay").evaluate((svg, ms) => {
-    for (const animation of svg.getAnimations({ subtree: true })) {
-      animation.pause();
-      animation.currentTime = ms;
-    }
-  }, time);
-  await page.screenshot({ path: output(name) });
-  screenshots.push(name);
+async function drag(selector, dy, cancel = false) {
+  await find(selector).evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  const box = await find(selector).boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const scale = (await scene.boundingBox()).height / 1200;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + dy * scale, { steps: 8 });
+  const moved = await find(selector).boundingBox();
+  assert.ok(Math.abs(moved.y - box.y - dy * scale) < 3, "布面应随指针移动");
+  if (cancel) await page.keyboard.press("Escape");
+  await page.mouse.up();
 }
 
-// 暂停真实动画，在同一时刻读取各层屏幕位置，避免仅凭动画名称判断。
-async function checkMotion(stage) {
-  const failures = await page.locator(`.motion-${stage}`).evaluate((group, stage) => {
-    const failures = new Set();
-    const check = (ok, message) => { if (!ok) failures.add(message); };
-    const animations = group.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation);
-    for (const animation of animations) animation.pause();
-    const at = time => {
-      for (const animation of animations) animation.currentTime = time;
-    };
-    const point = (element, x, y) => new DOMPoint(x, y).matrixTransform(element.getScreenCTM());
-    const unit = group.getScreenCTM().a;
-    const samples = (element, read) => {
-      const { duration, delay } = element.getAnimations()[0].effect.getTiming();
-      return Array.from({ length: 21 }, (_, i) => {
-        at(delay + duration * i / 20);
-        return read();
-      });
-    };
-    const cloth = group.querySelector(`.${stage}-cloth`);
-    const fabric = cloth.querySelector("path");
-    const box = fabric.getBBox();
-    const line = group.querySelector(stage === "dye" ? ".dye-glint" : ".yard-hem");
-    const ends = [line.getPointAtLength(0), line.getPointAtLength(line.getTotalLength())];
-    const frames = samples(cloth, () => {
-      const inverse = fabric.getScreenCTM().inverse();
-      for (const end of ends) {
-        const local = end.matrixTransform(line.getScreenCTM()).matrixTransform(inverse);
-        check(Math.hypot(local.x - end.x, local.y - end.y) < .1, stage === "dye" ? "高光偏移" : "布边偏移");
-        if (stage === "yard") check(fabric.isPointInStroke(local), "布边错位");
-        else check(fabric.isPointInFill(local), "高光越界");
-      }
-      const { x, y } = point(fabric, box.x + box.width / 2, box.y + box.height);
-      return { x, y, fill: getComputedStyle(fabric).fill };
-    });
-
-    if (stage === "dye") {
-      const high = frames[0].y;
-      const low = frames[6].y;
-      check(low - high > 30 * unit && frames[9].y === low && frames[13].y === high, "提布位置");
-      check(frames.slice(6, 15).every(frame => frame.fill === "rgb(105, 142, 138)"), "青绿保持");
-      check(frames.slice(13, 20).every(frame => frame.y === high)
-        && frames[16].fill !== frames[14].fill && frames[16].fill !== frames[18].fill
-        && frames[18].fill === "rgb(49, 81, 107)", "显蓝时机");
-      for (const bubble of group.querySelectorAll(".dye-bubble")) {
-        const path = samples(bubble, () => {
-          const { x, y } = point(bubble, bubble.cx.baseVal.value, bubble.cy.baseVal.value);
-          return { x, y, opacity: Number(getComputedStyle(bubble).opacity) };
-        });
-        const visible = path.filter(p => p.opacity > .05);
-        check(visible.length > 5 && visible.every((p, i) =>
-          Math.abs(p.x - path[0].x) < .1 && p.y < (visible[i - 1] ?? path[0]).y)
-          && path[0].y - visible.at(-1).y > 35 * unit, "气泡上升");
-      }
-    } else {
-      check(Math.abs(frames[10].x - frames[0].x) > 10 * unit, "晾晒摆动");
-      const hem = samples(line, () => line.getPointAtLength(line.getTotalLength() / 2).y);
-      check(Math.abs(hem[10] - hem[0]) > 3, "布边未起伏");
-    }
-    return [...failures];
-  }, stage);
-  assert.deepEqual(failures, [], `${stage} 动效检查失败`);
+async function capture(name) {
+  if (!process.argv.includes("--screenshots") || page.viewportSize().width !== 1600) return;
+  await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished)));
+  await page.screenshot({ path: fileURLToPath(new URL("./" + name + ".png", import.meta.url)) });
 }
 
+async function weave() {
+  await expect(find("#tab-dye")).toBeDisabled();
+  await expect(find("#tab-yard")).toBeDisabled();
+  await find("input[value=indigo]").check();
+  await find(".hotspot").click();
+  await expect(find("#count")).toHaveText("1 / 12 行");
+  await find("input[value=cotton]").check();
+  await action.focus();
+  await page.keyboard.press("Space");
+  for (let i = 2; i < 12; i++) {
+    if (i % 3 === 0) await find("input[value=indigo]").check();
+    if (i % 3 === 1) await find("input[value=cotton]").check();
+    await action.click();
+  }
+  await expect(find("#count")).toHaveText("12 / 12 行");
+  await expect(find("#stripes rect")).toHaveCount(4);
+  await expect(action).toHaveText("前往染坊");
+  await capture("hand-01");
+  await action.click();
+  await expect(scene).toHaveAttribute("data-view", "dye");
+}
 try {
-  await page.goto(entry.href);
-  assert.equal(await page.locator(".viewport-notice").isVisible(), false);
+  await page.goto(new URL("./index.html", import.meta.url).href);
   await page.evaluate(() => document.fonts.ready);
-  const image = await page.locator(".yard-image").evaluate(async el => {
-    await el.decode();
-    const rect = el.getBoundingClientRect();
-    return { width: el.naturalWidth, height: el.naturalHeight, fit: getComputedStyle(el).objectFit, filter: getComputedStyle(el).filter, rect: { width: rect.width, height: rect.height } };
-  });
-  assert.equal(image.width, 1920);
-  assert.equal(image.height, 1200);
-  assert.equal(image.fit, "cover");
-  assert.equal(image.filter, "none");
-  assert.equal(image.rect.width / image.rect.height, 1.6);
-  assert.equal(await page.getByRole("tab").count(), 3);
-  const animationName = selector => page.locator(selector).evaluate(el => getComputedStyle(el).animationName);
-  assert.equal(await page.locator(".weave-shuttle").count(), 1);
-  assert.equal(await page.locator(".weave-reed").count(), 1);
-  assert.equal(await page.locator(".weave-weft").count(), 1);
-  assert.equal(await page.locator(".dye-cloth").count(), 1);
-  assert.equal(await page.locator(".dye-bubble").count(), 3);
-  assert.equal(await page.locator(".dye-glint").count(), 1);
-  assert.equal(await page.locator(".yard-cloth").count(), 1);
-  assert.equal(await page.locator(".yard-hem").count(), 1);
-
-  const weave = page.locator("#tab-weave");
-  assert.equal(await weave.getAttribute("aria-selected"), "true");
-  assert.equal(await animationName(".weave-shuttle"), "shuttle-pass");
-  assert.equal(await animationName(".weave-reed"), "reed-tap");
-  assert.equal(await animationName(".weave-weft"), "weft-draw");
-  assert.match(await page.locator("[data-pane=weave]").innerText(), /0\s*\/\s*12 行/);
-  await capture("motion-v2-01-织布-1600x900.png", 500);
-
-  await page.locator("#tab-dye").click();
-  assert.equal(await animationName(".weave-shuttle"), "none");
-  assert.equal(await page.locator("#tab-dye").getAttribute("aria-selected"), "true");
-  assert.equal(await animationName(".dye-cloth"), "dye-cycle");
-  assert.equal(await animationName(".dye-bubble:first-of-type"), "bubble-rise");
-  assert.equal(await animationName(".dye-glint"), "dye-glint");
-  assert.match(await page.locator("[data-pane=dye]").innerText(), /浸入染缸.*提布观察.*接触空气/s);
-  await capture("motion-v2-02-浸染提布-1600x900.png", 3000);
-
-  await page.locator("#tab-dye").focus();
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await animationName(".dye-cloth"), "none");
-  assert.equal(await page.locator("#tab-yard").getAttribute("aria-selected"), "true");
-  assert.equal(await animationName(".yard-cloth"), "yard-sway");
-  assert.equal(await animationName(".yard-hem"), "hem-flutter");
-  assert.equal(await page.locator("#hotspot-label").innerText(), "走到晾布架");
-  assert.match(await page.locator("[data-pane=yard]").innerText(), /挂上竹竿/);
-  await capture("motion-v2-03-庭院晾晒-1600x900.png", 1100);
-
-  const sizes = [[1600, 900], [1366, 768], [1024, 768]];
-  for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height });
-    for (const stage of ["dye", "yard"]) {
-      await page.locator(`#tab-${stage}`).click();
-      await checkMotion(stage);
-    }
-  }
-
+  await expect(find("#count")).toHaveText("0 / 12 行");
+  await weave();
+  await drag(".dye-cloth", 30);
+  await phase("ready");
+  await drag(".dye-cloth", 130, true);
+  await phase("ready");
+  await drag(".dye-cloth", 145);
+  await phase("soaking");
+  await expect(action).toBeDisabled();
+  await phase("soaked");
+  await capture("hand-02");
+  await drag(".dye-cloth", -145);
+  await phase("lifting");
+  await expect(find("#tab-yard")).toBeDisabled();
+  await phase("oxidizing");
+  await expect(action).toBeDisabled();
+  await phase("dyed");
+  await expect(find("#samples span")).toHaveCount(1);
+  await action.click();
+  await expect(scene).toHaveAttribute("data-view", "yard");
+  await drag(".yard-lift", -240);
+  await phase("hung");
+  await expect(find("#stripes rect")).toHaveCount(4);
+  await capture("hand-03");
+  await action.click();
+  await expect(find("#count")).toHaveText("0 / 12 行");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const stage of ["weave", "dye", "yard"]) {
-    await page.locator(`#tab-${stage}`).click();
-    const active = await page.locator(".motion-overlay").evaluate(svg =>
-      svg.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation).length);
-    assert.equal(active, 0, `${stage} 减少动态效果时仍有动画`);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await weave();
+  for (let i = 1; i <= 3; i++) {
+    await (i === 1 ? action : find("#again")).click();
+    await phase("soaked");
+    await action.click();
+    await phase("dyed");
+    await expect(find("#samples span")).toHaveCount(i);
   }
+  await expect(find("#again")).toBeHidden();
+  await action.click();
+  await action.click();
+  await phase("hung");
+  assert.equal(await find(".motion-overlay").evaluate(el => el.getAnimations({subtree:true}).length), 0);
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.getByText("旋转设备横向体验", { exact: true }).isVisible(), true);
+  await expect(find(".viewport-notice")).toBeVisible();
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ viewports: [...sizes.map(size => size.join("×")), "390×844"], image, checks: ["三幕鼠标切换", "织布进度和工序顺序", "三幕动画", "气泡上升、高光与布边跟随、提起后显蓝", "键盘方向键切换", "减少动态效果", "窄屏横向提示", "无页面错误/资源失败"], screenshots }, null, 2));
+  console.log("三幕手动交互检查通过");
 } finally {
   await browser.close();
 }
