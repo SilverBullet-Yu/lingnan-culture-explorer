@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>岭南游纪 · 走进现场</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./routes.js"></script>
+</head>
+<body>
+  <div id="backdrop"></div>
+  <header>
+    <div class="brand"><b>岭</b><div id="place"></div></div>
+    <nav aria-label="切换路线"><button id="gz">广州 · 建筑</button><button id="cs">潮汕 · 英歌</button></nav>
+    <button id="menu" aria-expanded="false" aria-controls="trip">☰　完整行程</button>
+  </header>
+  <main>
+    <div id="view">
+      <div id="photo"><img id="source" draggable="false" alt=""><div id="spots"></div></div>
+      <div id="models" hidden></div>
+      <div id="detail" hidden><button id="restore">←　看全图</button><span id="note"></span></div>
+    </div>
+    <div id="credit"></div>
+  </main>
+  <footer>
+    <div class="tools"><button id="model">三维模型</button><button id="audio">听潮汕话</button><button id="markers" aria-pressed="true">隐藏标记</button></div>
+    <div class="guide"><small id="step"></small><h1 id="title"></h1><p id="prompt"></p></div>
+    <div class="actions"><button id="quiz">观察手记</button><button id="next">下一站 →</button></div>
+  </footer>
+  <dialog id="trip"><div class="head"><h2>完整行程</h2><button data-close>关闭 ×</button></div><div id="list"></div></dialog>
+  <dialog id="paper">
+    <div class="head"><b id="label"></b><button data-close>关闭 ×</button></div>
+    <h2 id="question"></h2><div id="options"></div><p id="response" role="status"></p><button id="continue" hidden></button>
+  </dialog>
+  <audio id="voice" src="../../public/assets/audio/phrase-cz-01.mp3" preload="none"></audio>
+</body>
+</html>

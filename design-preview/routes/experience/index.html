@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>岭南游纪 · 亲历手记</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <button id="journal" aria-haspopup="dialog" title="打开随行手记与图片出处">
+        <b class="seal" aria-hidden="true"></b>
+        <span><span id="place"></span><small>岭南游纪　<span id="tally"></span> 〉</small></span>
+      </button>
+      <nav id="stops" class="bar" aria-label="选择场景"></nav>
+      <nav id="topics" class="bar" aria-label="切换主题">
+        <a href="#street">建筑</a>
+        <a href="#role">英歌</a>
+        <a href="#shrimp">食桌</a>
+        <a href="../../workshop/immersive/index.html" target="_blank" rel="noopener" aria-label="在新窗口打开墩头蓝织染工坊">蓝染 ↗</a>
+      </nav>
+    </header>
+
+    <section id="scene" aria-labelledby="title"></section>
+
+    <footer>
+      <div id="controls" class="bar"></div>
+      <div id="guide" aria-live="polite" aria-atomic="true">
+        <h1 id="title"></h1>
+        <p id="feedback"></p>
+      </div>
+      <div class="actions bar">
+        <button id="reset">重试</button>
+        <button id="challenge" hidden></button>
+        <a id="next"></a>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="trial" aria-labelledby="question" aria-describedby="hint">
+    <div class="heading"><b class="seal"></b><span id="topic"></span></div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <p id="hint" role="status"></p>
+    <form method="dialog"><button>返回现场</button></form>
+  </dialog>
+
+  <dialog id="notes" aria-labelledby="notes-title">
+    <div class="heading"><b class="seal">岭</b><span id="notes-place"></span></div>
+    <h2 id="notes-title"></h2>
+    <p id="goal"></p>
+    <div id="imprints" aria-label="本次游历印记"></div>
+    <p id="summary"></p>
+    <p id="credit"></p>
+    <form method="dialog">
+      <a href="../index.html" target="_blank" rel="noopener">五站观察手记 ↗</a>
+      <button autofocus>返回现场</button>
+    </form>
+  </dialog>
+</body>
+</html>
