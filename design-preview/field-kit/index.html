@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岭南营造手记 · 广州</title>
+<link rel="stylesheet" href="study.css">
+<script defer src="models.js"></script>
+<script defer src="projection.bundle.js"></script>
+<script defer src="study.js"></script>
+</head>
+<body>
+<header><div class="brand"><b>粤</b>岭南营造手记</div>
+<nav aria-label="选择建筑"><button>恩宁路骑楼</button><button>陈家祠正门厅</button></nav></header>
+<main>
+<section>
+<div class="top"><div><small id="place"></small><h1></h1></div>
+<div class="switch"><button id="plan">二维图纸</button><button id="space">三维模型</button></div></div>
+<div class="board">
+<div class="model"><small id="live"></small><iframe title="建筑模型，可拖动旋转和滚轮缩放"></iframe></div>
+<div id="drawing" hidden>
+<div class="sheetTitle"><b id="code"></b><span>建筑投影图　／　构件索引</span><em>教学模型 · 非实测</em></div>
+<div id="plots"></div>
+<div id="technical"></div>
+</div>
+</div>
+<div class="controls">
+<button id="whole">完整</button>
+<input id="split" type="range" min="0" max="100" value="0" aria-label="拆解程度">
+<button id="parts">拆解</button>
+<output for="split">0%</output>
+<button id="reset">复位</button>
+</div>
+<div id="choices" aria-label="构件索引"></div>
+<div id="caption"></div>
+</section>
+<aside>
+<article>
+<div class="line"><small>构件纸条</small><small id="num"></small></div>
+<h2 aria-live="polite"></h2><p id="function"></p><p id="story"></p><div id="metrics"></div>
+<div class="line"><a target="_blank" rel="noopener">查阅出处 ↗</a><button id="flip">下一件 →</button></div>
+</article>
+<label for="thought">我的感想</label>
+<textarea id="thought" maxlength="2000" spellcheck="false"></textarea>
+<div class="line"><small id="saved" role="status"></small><button id="export">导出手记 ↓</button></div>
+</aside>
+</main>
+</body></html>

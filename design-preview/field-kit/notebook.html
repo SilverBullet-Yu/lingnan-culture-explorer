@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一段廊，一扇门 · 广州建筑双站手记</title>
+<link rel="stylesheet" href="paper.css">
+<header>岭南游纪　/　广州 · 建筑与街巷　　观察手记　01
+<h1>一段廊，一扇门</h1>仅供看样 · 切图保留文字，刷新即清空</header>
+<main>
+<section><h2>壹　恩宁路骑楼</h2>
+<p>从 142 号走到 140 号，不进店也不走车道，怎么避雨？</p>
+<img src="plate-predict.jpg" alt="骑楼首层预测">
+<nav aria-label="试雨示例">
+<button data-img="plate-predict.jpg" aria-pressed="true">先预测</button>
+<button data-img="plate-whole.jpg" aria-pressed="false">连续遮蔽</button>
+<button data-img="plate-gap.jpg" aria-pressed="false">中间缺口</button>
+</nav>
+<small>同一路线，垂直落雨。缺口为假想条件，忽略侧风和反溅。</small>
+<label>试雨前，我打算沿着哪里走？<textarea></textarea></label>
+<label>柱子都还在，为什么同一个位置需要撑伞了？<textarea></textarea></label>
+</section>
+<section><h2>贰　陈家祠正门厅</h2>
+<p>同伴只看到一排石柱。你会让他从哪里走进去？</p><img src="front.png" alt="正门厅正面">
+<nav><button data-img="front.png" aria-pressed="true">正面</button><button data-img="side.png" aria-pressed="false">侧面</button></nav>
+<small>教学模型，未经实测复核。侧墙仅供理解空间关系。</small>
+<label>挑两处柱间空隙，分别看看后面是什么。<textarea></textarea></label>
+<label>用台阶、石柱和门洞给同伴写一句指路提示。<textarea></textarea></label>
+</section>
+</main>
+<footer><a href="../恩宁路骑楼·一场雨的考验.html">试雨原稿</a>
+<a href="../../public/architecture/chen-clan-entrance-hall/index.html">旋转正门厅</a>
+<a href="../岭南游纪·四章十一幕.html">四章分镜</a>
+<a href="../workshop/immersive/index.html">织染试操作</a></footer>
+<script>
+for(const group of document.querySelectorAll('nav')){
+ const image=group.previousElementSibling;
+ for(const choice of group.children)choice.onclick=()=>{
+   image.src=choice.dataset.img;
+   image.alt=group.parentElement.querySelector('h2').textContent+' · '+choice.textContent;
+   for(const item of group.children)item.setAttribute('aria-pressed',String(item===choice));
+ };
+}
+</script>
+</html>

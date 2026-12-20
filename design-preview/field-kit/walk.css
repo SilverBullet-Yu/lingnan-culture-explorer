@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+body{background:#172727;color:#fff5df;margin:0;overflow:hidden;font:15px "Microsoft YaHei",sans-serif;user-select:none;touch-action:none}
+canvas{width:100vw;height:100dvh;display:block;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;pointer-events:none;text-align:center;text-shadow:0 2px 5px #081513}
+header{top:0;padding:3vh 3vw 10vh;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#081d24cc,transparent)}
+button,a{pointer-events:auto;text-decoration:none;cursor:pointer;border:1px solid #f9eac060;background:#102625db;color:inherit;border-radius:5px;padding:12px 16px;font:inherit}
+button:hover,a:hover{background:#39524d}
+.name{font:24px KaiTi,serif;letter-spacing:.18em;position:absolute;left:50%;transform:translateX(-50%)}
+b{background:#9f482d;border:1px solid #ffc595;padding:5px;letter-spacing:0;margin-right:14px}
+footer{bottom:0;padding:16vh 0 4vh;background:linear-gradient(transparent,#07191bf7)}
+#readout{font-size:14px;letter-spacing:.18em;color:#ffd693}
+strong{display:block;margin:9px 0;font:600 clamp(18px,1.6vw,26px) KaiTi,serif}
+small{opacity:.84}
+aside{position:fixed;bottom:5vh;right:3vw;display:flex;gap:8px}
+#roof{background:#ffedc8;color:#283c39}
+#pad{position:fixed;bottom:5vh;left:5vw;width:118px;height:118px;background:radial-gradient(#102b3077,#17252340);border:1px solid #ffffff99;box-shadow:inset 0 0 0 8px #fffae016;border-radius:50%;z-index:2;display:grid;place-items:center;cursor:move}
+#pad:before{position:absolute;content:"";top:9%;border:6px solid transparent;border-bottom-color:#fff4d9;transform:translateY(-50%)}
+i{display:block;border:2px solid #fff7dc;border-radius:50%;width:40%;height:40%;background:#f4e9c65c}
+#aim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#fffbe6;border-radius:50%;box-shadow:0 0 4px #112;pointer-events:none}
+@media(max-width:1000px),(pointer:coarse){
+ small{display:none}aside{flex-direction:column}footer{padding-bottom:4vh}
+ strong{max-width:48vw;margin:8px auto}button,a{font-size:13px;padding:11px}
+ #pad{width:96px;height:96px;left:4vw}
+}
+@media(max-width:620px){.name{font-size:16px;letter-spacing:.03em}.name b{display:none}footer{padding-bottom:155px}strong{max-width:90vw}aside,#pad{bottom:4vh}}
+@media(max-height:460px){header{padding-top:10px}footer{padding-bottom:10px}strong{max-width:42vw;font-size:15px}#pad{width:80px;height:80px}}
