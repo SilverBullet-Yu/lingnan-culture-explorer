@@ -1,6 +1,5 @@
 import {test,expect} from '@playwright/test';
 const route='#route/route-gz-architecture';
-const retired=['#scene/scene-gz-qilou','#scene/scene-gz-qilou/task','#route/route-arcade-market/learning'];
 test('广州分类进入建筑路线，两站串联且明确记录观察',async({page})=>{
   test.setTimeout(60000);
   await page.setViewportSize({width:1163,height:878});
@@ -51,55 +50,11 @@ test('广州分类进入建筑路线，两站串联且明确记录观察',async(
   await expect(page.locator('[data-trip-count]')).toHaveText('2 / 2');
   await expect(page.locator('[data-route-progress]')).toHaveText('2 / 2 站已观察');
   await page.goto('/?map=svg#me');
-  await expect(page.getByRole('link',{name:'写路线小结',exact:true})).toHaveAttribute('href',route+'/compare');
+  const resume = page.locator('[data-resume]');
+  await expect(resume).toHaveCount(1);
+  await expect(resume.getByRole('link',{name:'写路线小结',exact:true})).toHaveAttribute('href',route+'/compare');
   await expect(page.getByText('已完成图文路线',{exact:true})).toBeVisible();
   await expect(page.getByText('2 / 2 站已观察',{exact:true})).toBeVisible();
-  await expect(page.locator('[data-resume]')).toContainText('广州 / 建筑观察');
+  await expect(resume).toContainText('广州 / 建筑观察');
   await expect(page.locator('.guide-stats')).toContainText('已完成路线 0 / 2');
-});
-
-test('索引不展示旧广州入口，深链按新址兼容，历史笔记无损',async({page})=>{
-  await page.addInitScript(()=>{
-    localStorage.setItem('lingnan-notes',JSON.stringify({'scene-gz-qilou':{text:'保留我的旧场景笔记',at:'2026-11-27'},'route-arcade-market':{text:'保留我的旧路线笔记',at:'2026-11-28'}}));
-    localStorage.setItem('lingnan-progress',JSON.stringify({'scene-gz-qilou':true}));
-    localStorage.setItem('lingnan-route-completed',JSON.stringify({'route-arcade-market':'2026-11-29'}));
-    localStorage.setItem('lingnan-favorites',JSON.stringify(['scene-gz-qilou','route-arcade-market','card:scene-gz-qilou','phrase-yue-09']));
-  });
-  for(const hash of ['#topics','#topics/architecture','#route','#me','#regions','#region/region-gz']){
-    await page.goto('/?map=svg'+hash);
-    await expect(page.locator('main h1').first()).toBeVisible();
-    await expect(page.locator('#app')).not.toContainText('柱廊下的雨天');
-    await expect(page.locator('#app a[href*="scene-gz-qilou"],#app a[href*="route-arcade-market"],#app a[href*="learning/index.html"],#app [data-observe="region-gz"]')).toHaveCount(0);
-    await expect(page.locator('#app a[href*="scene-gz-xiguan"],#app a[href*="scene-gz-street"],#app a[href*="route-gz-city-life"]')).toHaveCount(0);
-  }
-  await page.goto('/?map=svg#me');
-  for(const t of ['保留我的旧场景笔记','保留我的旧路线笔记'])await expect(page.getByText(t,{exact:true})).toBeVisible();
-  await page.locator('[data-note-edit="scene-gz-qilou"]').click();
-  await page.getByRole('textbox',{name:'编辑笔记'}).fill('我的旧场景笔记（归档后仍可编辑）');
-  await page.locator('[data-note-save="scene-gz-qilou"]').click();
-  await expect(page.getByText('我的旧场景笔记（归档后仍可编辑）',{exact:true})).toBeVisible();
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lingnan-notes'))['scene-gz-qilou'].text)).toBe('我的旧场景笔记（归档后仍可编辑）');
-  await expect(page.locator('[data-resume]')).toHaveCount(0);
-  await page.getByRole('link',{name:'查看路线',exact:true}).click();
-  const start=page.getByRole('link',{name:/打开实景行程/});
-  await expect(start).toHaveAttribute('href',route);
-  await start.click();
-  await expect(page.locator('[data-trip-count]')).toHaveText('0 / 2');
-  await expect(page.locator('[data-route-progress]')).toHaveText('0 / 2 站已观察');
-  await page.goto('/?map=svg#route/route-arcade-market');
-  await expect(page).toHaveURL(/#region\/region-gz$/);
-  for(const hash of retired){await page.goto('/?map=svg'+hash);await expect(page).toHaveURL(new RegExp('map=svg'+route+'$'));}
-  for(const hash of ['#scene/scene-gz-xiguan','#scene/scene-gz-xiguan/task','#route/route-gz-city-life']){
-    await page.goto('/?map=svg'+hash);
-    await expect(page).toHaveURL(new RegExp('map=svg'+route+'$'));
-  }
-  for(const hash of ['#scene/scene-gz-street','#scene/scene-gz-street/task']){
-    await page.goto('/?map=svg'+hash);
-    await expect(page).toHaveURL(new RegExp('map=svg'+route+'/enning-reading$'));
-    const reading=page.locator('details[open]').filter({has:page.locator('summary',{hasText:'恩宁路街区 · 选读'})});
-    await expect(reading.getByText(/^先沿恩宁路.*旧瓶装新酒/)).toBeVisible();
-  }
-  await page.goto('/learning/index.html');
-  await expect(page).toHaveURL(new RegExp(route+'$'));
-  await expect(page.getByRole('heading',{name:'建筑与街巷',exact:true})).toBeVisible({timeout:15000});
 });

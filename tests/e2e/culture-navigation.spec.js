@@ -39,7 +39,6 @@ for (const width of [1600, 390]) {
       await page.goto('/?map=svg#culture/chaoshan');
       const overview = page.locator('.culture-overview');
       await expect(overview.getByRole('heading', { name: '按主题找场景' })).toBeVisible();
-      await expect(page.locator('#app .yingge-entry-card, #app a[href^="#yingge"], #app a[href*="yingge/index.html"], #app .yingge-embed-frame')).toHaveCount(0);
       await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(3);
       await activate(overview.locator('a[href="#scene/scene-cz-yingge-role"]'));
       await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);

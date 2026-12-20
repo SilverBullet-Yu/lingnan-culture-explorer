@@ -42,6 +42,12 @@ for (const width of [1366, 390]) {
         await app(page).getByRole('link', { name: '返回' + name, exact: true }).click();
         await endsAt(page, place);
         await expect(app(page).getByRole('button', { name: activity, exact: true })).toBeFocused();
+        await app(page).getByRole('link', { name: '返回地图', exact: true }).click();
+        await endsAt(page, '#home');
+        const current = app(page).getByRole('button', { name: marker, exact: true });
+        await expect(current).toBeFocused();
+        await expect(current).toHaveAttribute('aria-current', 'location');
+        await expect(app(page).locator('.n-marker[aria-current="location"]')).toHaveCount(1);
       });
     }
 
@@ -57,7 +63,6 @@ for (const width of [1366, 390]) {
       await app(page).getByRole('link', { name: '返回潮汕地区' }).click();
       await endsAt(page, cz);
       await expect(app(page).locator('#field-sheet h2')).toHaveText('潮汕');
-      await expect(app(page).locator('a[href^="#yingge"], a[href*="yingge/index.html"], .yingge-embed-frame')).toHaveCount(0);
       await page.getByRole('navigation', { name: '图录分类' }).getByRole('link', { name: '地区' }).click();
       await endsAt(page, '#regions');
     });

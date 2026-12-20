@@ -74,32 +74,53 @@ test('首页本机数据说明可展开，确认后回到其他页面不重复�
 });
 
 
+const stations = [
+  ['440100', '广州', 'guangzhou', '建筑与街巷'],
+  ['445200', '普宁 · 英歌', 'chaoshan', '民俗文化'],
+  ['441600', '河源', 'heyuan', '非遗技艺'],
+];
+
+async function visitStationAndReturn(page, map, [code, label, slug, entry]) {
+  const pin = map.getByRole('button', { name: label, exact: true });
+  await expect(pin).toBeVisible();
+  await expect(pin).toHaveAttribute('data-code', code);
+  await expect(pin).toHaveAttribute('aria-label', label);
+  await expect(pin).not.toHaveAttribute('aria-pressed');
+  await pin.press('Enter');
+  await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
+  await expect(page.getByRole('button', { name: entry })).toBeVisible();
+  await expect(page.locator('#home-location-note')).toHaveCount(0);
+  const back = page.getByRole('link', { name: '返回地图', exact: true });
+  await expect(back).toBeFocused();
+  await expect(back).toHaveAttribute('href', '#home');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#home$/);
+  await expect(pin).toBeFocused();
+  await expect(pin).toHaveAttribute('aria-current', 'location');
+  await expect(pin).not.toHaveAttribute('aria-pressed');
+  await expect(map.locator('.n-marker[aria-current="location"]')).toHaveCount(1);
+  await expect(atlas(page).locator('#home-location-note')).toHaveCount(0);
+}
+
 test('强制 SVG 时三枚纸签各自进入对应的实景探索页', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [label, slug, entry] of [
-    ['广州', 'guangzhou', '建筑与街巷'],
-    ['普宁 · 英歌', 'chaoshan', '民俗文化'],
-    ['河源', 'heyuan', '非遗技艺'],
-  ]) {
+  for (const station of stations) {
     await page.goto('/?map=svg');
     await expect(atlas(page).locator('.home-paper-map')).toBeVisible();
-    const pin = page.getByRole('button', { name: label, exact: true });
-    await expect(pin).toBeVisible();
-    await pin.press('Enter');
-    await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
-    await expect(page.getByRole('button', { name: entry })).toBeVisible();
-    await expect(page.getByRole('link', { name: '返回地图' })).toBeFocused();
+    await visitStationAndReturn(page, atlas(page), station);
   }
 });
 
-test('SVG 初始化失败时仍能从备选列表进入广州建筑路线', async ({ page }) => {
+test('SVG 初始化失败时可用键盘从备选列表往返三地，并进入广州建筑路线', async ({ page }) => {
   await page.route('**/assets/home-provincial-map.svg', route => route.abort());
   await page.goto('/?map=svg');
   const fallback = atlas(page).locator('.atlas-fallback');
   await expect(fallback).toBeVisible();
-  for (const name of ['广州', '普宁 · 英歌', '河源']) {
+  await expect(fallback.locator('.n-marker')).toHaveCount(3);
+  for (const [, name] of stations) {
     await expect(fallback.getByRole('button', { name, exact: true })).toBeVisible();
   }
+  for (const station of stations) await visitStationAndReturn(page, fallback, station);
   await fallback.getByRole('button', { name: '广州', exact: true }).press('Enter');
   await expect(page).toHaveURL(/#explore\/guangzhou$/);
   await page.getByRole('button', { name: '建筑与街巷' }).press('Enter');

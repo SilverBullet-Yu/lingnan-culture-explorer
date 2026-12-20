@@ -45,12 +45,13 @@ test('观察选题与四个开放主题指向正式内容，筹备主题深链�
   await expect(reading).toBeFocused();
 });
 
-test('续学手记显示本人实际所在站及下一步', async ({ page }) => {
+test('只读旧档保留本人所在站与下一步，不生成主动续学书签', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lingnan-scene-steps', JSON.stringify({ 'scene-cz-yingge-team': { read: true } })));
   await page.goto('/?map=svg#me');
   const resume = section(page, 'me').locator('[data-learning="scene-cz-yingge-team"]');
   await expect(resume).toContainText('声音与协作');
   await expect(resume).toContainText('还差理解动作');
+  await expect(page.locator('[data-resume], .bookmark')).toHaveCount(0);
   const link = resume.getByRole('link', { name: /继续学习/ });
   await expect(link).toHaveAttribute('href', '#scene/scene-cz-yingge-team');
   await expect(page.locator('#clear-all')).toBeVisible();

@@ -53,6 +53,9 @@ for (const [width, height] of [[1163, 878], [390, 844]]) {
     const labels = paper(page).locator('text[data-city]');
     await expect(labels).toHaveCount(23);
     expect((await labels.allTextContents()).sort()).toEqual(cities.sort());
+    await expect(paper(page)).toHaveAccessibleDescription(/(?=.*广州)(?=.*(?:普宁|潮汕))(?=.*河源)/);
+    await expect(paper(page)).not.toHaveAccessibleDescription(/两站|两处/);
+    await expect(page.locator('.n-marker')).toHaveCount(3);
     await expect(marker(page, '440100')).toBeVisible();
     await expect(marker(page, '445200')).toBeVisible();
     await expect(marker(page, '441600')).toBeVisible();
@@ -102,17 +105,27 @@ test('缩放、平移与复位实际更新首页纸本地图，选站跟随并�
   const rim = paper(page).locator('#hpm-province-rim');
   const box = async () => await rim.boundingBox();
   await expect(rim).toBeVisible();
+  // 页面入场时有位移，等动画结束再按屏幕坐标比较复位精度。
+  await page.locator('#app > *').first().evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   const original = await box();
   await expect(page.getByRole('button', { name: '视角', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '地图向左旋转' })).toHaveCount(0);
   const pin = marker(page, '440100');
   const dot = pin.locator('.n-pin-dot');
   const x = (await dot.boundingBox()).x;
+  // 河源是底图之外另行定位的站点，单独核对它与省界的相对位移。
+  const heyuan = marker(page, '441600').locator('.n-pin-dot');
+  await expect(heyuan).toBeVisible();
+  const initialHeyuan = await heyuan.boundingBox();
+  const status = page.locator('#atlas-status[aria-live="polite"]');
   await page.getByRole('button', { name: '放大地图' }).click();
   await expect(page.locator('#atlas-zoom')).toHaveText('125%');
+  await expect(status).toContainText('125%');
   const zoomed = await box();
   expect(zoomed.width).toBeGreaterThan(original.width);
   expect((await dot.boundingBox()).x).not.toBeCloseTo(x);
+  const zoomedHeyuan = await heyuan.boundingBox();
+  expect(zoomedHeyuan.x).not.toBeCloseTo(initialHeyuan.x);
 
   /* 拖动起点选在地图右侧海域，避免按住站点标记；拖动后地图左移、缩放不变。 */
   const stage = await page.locator('.immersive-home .atlas-stage').boundingBox();
@@ -124,13 +137,21 @@ test('缩放、平移与复位实际更新首页纸本地图，选站跟随并�
   const panned = await box();
   expect(zoomed.x - panned.x).toBeGreaterThan(10);
   expect(panned.y - zoomed.y).toBeGreaterThan(10);
+  const pannedHeyuan = await heyuan.boundingBox();
+  expect(pannedHeyuan.x - zoomedHeyuan.x).toBeCloseTo(panned.x - zoomed.x, 0);
+  expect(pannedHeyuan.y - zoomedHeyuan.y).toBeCloseTo(panned.y - zoomed.y, 0);
   await expect(page.locator('#atlas-zoom')).toHaveText('125%');
 
   await page.getByRole('button', { name: '重置地图视角' }).click();
   await expect(page.locator('#atlas-zoom')).toHaveText('100%');
   const reset = await box();
   expect(reset.x).toBeCloseTo(original.x, 0);
+  expect(reset.y).toBeCloseTo(original.y, 0);
   expect(reset.width).toBeCloseTo(original.width, 0);
+  const resetHeyuan = await heyuan.boundingBox();
+  expect(resetHeyuan.x).toBeCloseTo(initialHeyuan.x, 0);
+  expect(resetHeyuan.y).toBeCloseTo(initialHeyuan.y, 0);
+  await expect(status).toContainText('100%');
 
   /* 滚轮缩放：在地图左侧滚动，缩放值偏离 100% 且图面放大，复位后恢复。 */
   await page.mouse.move(stage.x + stage.width * 0.35, stage.y + stage.height * 0.65);
@@ -156,16 +177,21 @@ test('缩放、平移与复位实际更新首页纸本地图，选站跟随并�
 test('共享 SVG 加载失败仍可选站、打开手记并返回列表', async ({ page }) => {
   await page.route('**/assets/home-provincial-map.svg', route => route.abort());
   await page.goto('/#home');
-  await expect(page.locator('.atlas-fallback')).toBeVisible();
+  const fallback = page.locator('.atlas-fallback');
+  await expect(fallback).toBeVisible();
   await expect(page.getByRole('button', { name: '放大地图', includeHidden: true })).toBeDisabled();
-  for (const code of ['440100', '445200', '441600']) {
-    const station = marker(page, code);
+  for (const [code, slug] of [['440100', 'guangzhou'], ['445200', 'chaoshan'], ['441600', 'heyuan']]) {
+    const station = fallback.locator('.n-marker[data-code="' + code + '"]');
     await expect(station).toBeVisible();
     await station.click();
-    await page.getByRole('button', { name: '地点手记' }).click();
+    await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
+    const handle = page.getByRole('button', { name: '地点手记' });
+    await handle.click();
     await expect(page.locator('#gz-book')).toBeVisible();
     await page.getByRole('button', { name: '收起', exact: true }).click();
+    await expect(handle).toBeFocused();
     await page.getByRole('link', { name: '返回地图' }).click();
+    await expect(fallback).toBeVisible();
     await expect(station).toBeFocused();
     await expect(station).toHaveAttribute('aria-current', 'location');
   }

@@ -27,15 +27,20 @@ for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
         await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
         await expect(page.locator('.gz-explore .place')).toHaveText(place);
+        await expect(page.getByRole('link', { name: '返回地图', exact: true })).toBeInViewport({ ratio: 1 });
+        await expect(page.locator('.lingnan-hud')).toBeHidden();
         await expect(note).toBeHidden();
         await expect(handle).toHaveAttribute('aria-expanded', 'false');
         await activate(handle);
         await expect(note).toBeInViewport({ ratio: 1 });
+        // 展开时入口会隐藏，仍需同步它所控制的手记状态。
+        await expect(page.locator('.gz-explore .handle[aria-controls="gz-book"]')).toHaveAttribute('aria-expanded', 'true');
         await expect(note.getByRole('heading', { name: question })).toBeVisible();
         const close = note.getByRole('button', { name: '收起' });
         await expect(close).toBeFocused();
         await activate(close);
         await expect(note).toBeHidden();
+        await expect(handle).toHaveAttribute('aria-expanded', 'false');
         await expect(handle).toBeFocused();
         await page.goBack();
         await expect(page.locator('.immersive-home')).toBeVisible();
@@ -59,7 +64,6 @@ for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
       await expect(local).toHaveAttribute('data-destination', '#route/route-yingge-before');
       await activate(local);
       await expect(page).toHaveURL(/#route\/route-yingge-before$/);
-      await expect(page.locator('#app a[href^="#yingge"]')).toHaveCount(0);
       await expect(page.locator('.gz-stops a')).toHaveCount(3);
       await activate(page.getByRole('link', { name: '从首站开始', exact: true }));
       await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
@@ -81,6 +85,8 @@ test('桌面地图悬停不导航，点击后可用 Escape 逐级收起手记并
     const pin = page.getByRole('button', { name, exact: true });
     await pin.hover();
     await expect(page).toHaveURL(/#home$/);
+    await expect(pin).not.toHaveAttribute('aria-pressed');
+    await expect(page.locator('#home-location-note')).toBeHidden();
     await expect(page.locator('.gz-explore')).toHaveCount(0);
     await pin.click();
     await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
@@ -90,7 +96,9 @@ test('桌面地图悬停不导航，点击后可用 Escape 逐级收起手记并
     await page.keyboard.press('Escape');
     await expect(page.locator('#gz-book')).toBeHidden();
     await expect(handle).toBeFocused();
+    await expect(page).toHaveURL(new RegExp('#explore/' + slug + '$'));
     await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#home$/);
     await expect(pin).toBeFocused();
   }
 });

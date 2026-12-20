@@ -42,7 +42,7 @@ test('六地索引保留，另四地只有简介、没有观察入口', async ({
   }
 });
 
-test('广州没有旧骑楼读图弹窗，入口直达建筑行程', async ({ page }) => {
+test('广州入口直达建筑行程', async ({ page }) => {
   await page.goto('/?map=svg#regions');
   const card = page.locator('#field-sheet');
   await expect(card.getByRole('heading')).toHaveText('广州');

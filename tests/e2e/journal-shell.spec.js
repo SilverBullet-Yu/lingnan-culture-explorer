@@ -63,6 +63,45 @@ test('桌面正式页保留已有笔记收藏，并可在场景录音后到我�
   await page.locator('#takes-list [data-take-act="del"]').click();
   await expect(page.locator('#takes-list [data-take-act="play"]')).toHaveCount(0);
 });
+for (const width of [1280, 390]) {
+  test(`连续点击跟读对比只串播一次，离开页面后不再启动旧录音（${width}）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
+    await page.getByRole('button', { name: '学习手记' }).click();
+    await page.locator('[data-study-page="sound"]').click();
+    const toggle = page.locator('[data-rec-act="toggle"]');
+    await toggle.click();
+    await expect(page.locator('#rec-status')).toContainText('00:01');
+    await toggle.click();
+    const compare = page.locator('[data-rec-act="compare"]');
+    await expect(compare).toBeVisible();
+
+    // 保留原声节点，在切页后模拟迟到的结束事件，避免依赖音频时长。
+    await page.evaluate(() => {
+      const original = document.querySelector('audio[data-audio-kind="phrase"]');
+      const calls = [];
+      original.play = async () => { calls.push('原声'); };
+      document.querySelector('.rec-playback').play = async () => { calls.push('跟读'); };
+      window.comparisonProbe = { original, calls };
+    });
+    const finish = () => page.evaluate(() => {
+      const { original, calls } = window.comparisonProbe;
+      original.dispatchEvent(new Event('ended'));
+      return calls;
+    });
+    await compare.click();
+    await compare.click();
+    expect(await page.evaluate(() => window.comparisonProbe.calls)).toEqual(['原声', '原声']);
+    expect(await finish()).toEqual(['原声', '原声', '跟读']);
+
+    await compare.click();
+    await expect(page.locator('#rec-status')).toContainText('正在播放原声');
+    await page.goto('/?map=svg#me');
+    await expect(page.locator('#takes-list')).toBeAttached();
+    expect(await finish()).toEqual(['原声', '原声', '跟读', '原声']);
+  });
+}
+
 test('手机路线索引显示常驻 HUD 而非详情页框', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?map=svg#route');
