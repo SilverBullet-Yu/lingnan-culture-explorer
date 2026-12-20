@@ -1,3 +1,4 @@
+import { folioArt } from '../folio-art.js';
 import {hallPlate, topicsPage} from './topics.js';
 import { assetBadge } from '../asset-badges.js';
 import { paperFooter, guideSpread } from './directory.js';
@@ -30,10 +31,10 @@ function routeEntries(){
 }
 function sheetArt(id){
   const artwork={
-    [architectureRouteId]:'assets/guangzhou-explore/arcade-sketch.webp',
-    'food-quiz':'assets/guangzhou-explore/shrimp-dumpling.webp',
-    workshop:'assets/explore/hySketch.webp',
-    'route-yingge-before':'assets/explore/csSketch.webp',
+    [architectureRouteId]:folioArt.gz.scene,
+    'food-quiz':folioArt.gz.dish,
+    workshop:folioArt.hy.scene,
+    'route-yingge-before':folioArt.cs.scene,
   };
   return artwork[id]?'<img class="field-sketch" src="'+artwork[id]+'" alt="">':'';
 }
@@ -72,7 +73,7 @@ function topicIndex(id){
 }
 
 export function h5Section(key,id){
-  if(key==='me')return '<section class="regions-spread field-section" data-h5-page="me"><div class="regions-layout">'+fieldMe()+'</div>'+paperFooter()+'</section>';
+  if(key==='me')return '<section class="regions-spread field-section" data-h5-page="me"><div class="regions-layout">'+fieldMe()+paperFooter()+'</div></section>';
   if(key==='topics'){
     if(id && !TOPIC_ORDER.includes(id))return missingPage('主题');
     const topic = id==='food' ? sheet('route','food-quiz') : id==='craft' ? sheet('route','workshop') : id ? topicsPage(id) : sheet(key,prompts[0].id);

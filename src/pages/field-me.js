@@ -1,4 +1,5 @@
 import {state,isDone,routes,esc,taskSubmitted,taskFor,nextReadyTask,routeCompletedAt,storeReadFailed,reloadState} from '../store.js';
+import { folioArt } from '../folio-art.js';
 import {readTravel} from '../travel.js';
 
 import {me,journalNotes} from './me.js';
@@ -85,19 +86,21 @@ export function fieldMe(){
   const hasRecords=architectureStops.some(s=>isDone(observationId(s.id)))||state.favorites.length||Object.values(state.notes).some(n=>n&&typeof n==='object')
     ||state.data.tasks.some(t=>state.results[t.id]&&typeof state.results[t.id]==='object')||quiz.hasAny||Object.keys(state.phraseAssess).length
     ||routes().some(r=>Object.hasOwn(state.routeDone,r.id)||r.scene_ids.some(id=>isDone(id)||Object.values(state.sceneSteps[id]||{}).some(Boolean)))||state.routeDone[architectureRouteId]||state.trace.length;
-  const heading='<p class="regions-kicker">岭南游纪 ／ 个人篇</p><h1 id="regions-heading">我的探索</h1><p class="regions-intro">沿途写下的笔记、染过的布和尝过的风味。</p>';
-  const blank='<div class="field-blank" data-start><h3>今天，从哪里开始？</h3><p>选一个地方，记下你看到的第一条线索。</p><a class="regions-entry" href="#home">去地图看看 →</a></div>';
+  const heading='<p class="regions-kicker">岭南游纪 ／ 个人篇</p><h1 id="regions-heading">我的探索</h1>';
+  const blank='<div class="field-blank" data-start><h3>今天，从哪里开始？</h3><a class="regions-entry" href="#home">去地图看看　→</a></div>';
   const review=routeCompletedAt(architectureRouteId)?'<div class="field-blank"><span>广州 · 已达成</span><a class="regions-entry" href="'+architectureRouteHash+'">回看建筑与街巷</a></div>':'';
   const visits=footprints();
   const completed=[architectureRouteId,...routes().map(r=>r.id)].filter(routeCompletedAt).length;
   const summary='<div class="guide-stats"><span>已完成路线 <b>'+completed+' / '+(routes().length+1)+'</b></span><span>收藏 <b data-fav-count>'+state.favorites.length+'</b></span></div>';
-  const left='<div class="regions-left">'+heading+summary+visits+resume()+'<div class="journey-stamps" data-stamps role="status">正在读取文化章…</div><div data-trail></div>'+review+(hasRecords||visits?'':blank)+'</div>';
+  const fresh=!hasRecords&&!visits;
+  const left='<div class="regions-left">'+heading+(fresh?'':summary)+'<img class="journal-river" src="assets/folio/riverside.webp" width="1240" height="404" alt="">'+visits+resume()+'<div class="journey-stamps" data-stamps role="status">正在读取文化章…</div><div data-trail></div>'+review+(fresh?blank:'')+'</div>';
+  const storage='<div class="regions-note-foot"><span>笔记与成绩保存在本机</span><a class="regions-entry" href="#home">返回文化地图　→</a></div>';
   const food=quiz.readError?'食桌记录读取失败，请重试。':quiz.hasAny?'最佳成绩 '+quiz.high+' 分 · 已解锁 '+quiz.unlocked+' / '+quiz.total+' 道':'还没有猜菜记录。';
   const folio='<article class="regions-folio"><div class="regions-note-head"><b>个人游记</b><span>作品与笔记</span></div>'
     +(storeReadFailed('notes')?'<p>笔记读取失败，请重试。</p>':journalNotes())
-    +'<div class="field-blank" id="workshop-record"><div data-cloth><img src="assets/explore/hySketch.webp" alt=""></div><span>河源 · 和平 / 当前工坊会话</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊 →</a></div>'
-    +'<div class="field-blank"><img src="assets/guangzhou-explore/shrimp-dumpling.webp" alt=""><span>广府 / 潮汕 / 客家</span><h3>美食合成猜菜</h3><p>'+food+'</p><a class="regions-entry" href="#food-quiz">'+(quiz.hasAny?'再玩一局':'开始猜菜')+' →</a></div>'
-    +'<div class="regions-note-foot"><span>笔记与成绩保存在本机</span><a class="regions-entry" href="#home">返回文化地图　→</a></div></article>';
+    +'<div class="field-blank" id="workshop-record"><div data-cloth><img src="'+folioArt.hy.scene+'" alt=""></div><span>河源 · 和平 / 当前工坊会话</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊 →</a></div>'
+    +'<div class="field-blank"><img src="'+folioArt.gz.dish+'" alt=""><h3>美食合成猜菜</h3><p>'+food+'</p><a class="regions-entry" href="#food-quiz">'+(quiz.hasAny?'再玩一局':'开始猜菜')+' →</a></div>'
+    +(fresh?'':storage)+'</article>';
   const trace=state.trace.filter(t=>typeof t?.text==='string').slice(0,8);
   const activity=trace.length?'<details class="guide-activity"><summary>最近的学习活动</summary>'+trace.map(t=>{
     const title=esc(t.text);
@@ -106,5 +109,5 @@ export function fieldMe(){
     return '<p><small>'+esc(stamp)+'</small> '+link+'</p>';
   }).join('')+'</details>':'';
   const records='<div class="field-records">'+activity+recent()+me('h5')+'</div>';
-  return left+folio+(hasRecords?records:'<details class="field-record-management"><summary>查看录音与本机数据管理</summary>'+records+'</details>');
+  return left+folio+(hasRecords?records:'<details class="field-record-management"><summary>查看录音与本机数据管理</summary>'+(fresh?summary+storage:'')+records+'</details>');
 }

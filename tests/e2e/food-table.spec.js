@@ -230,6 +230,7 @@ test('另一页清空学习记录后，离开旧图鉴且下局不会恢复旧�
   const frame = page.frameLocator('.food-quiz-frame');
   await frame.locator('#btn-gallery-start').click();
   await expect(frame.locator('.detail h2')).toHaveText(oldDish.name);
+  await peer.getByText('查看录音与本机数据管理', { exact: true }).click();
   await peer.locator('#clear-all').click();
   await peer.locator('.journey-confirm [value=accept]').click();
   await expect(frame.locator('#btn-start')).toBeVisible();

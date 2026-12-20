@@ -1,10 +1,14 @@
 /* 同册切换地区、主题与路线，左页负责索引，右页只出现一次正文。 */
 .guide-tabs,.guide-picks,.guide-heading,.guide-stats{display:flex;align-items:center;flex-wrap:wrap;font:15px/1.6 var(--book-ui)}
-.guide-tabs{gap:8px;border-bottom:1px solid var(--regions-line);margin-top:20px}
+.guide-book .regions-left>h1::before{
+  content:'';float:right;width:43%;height:1.65em;margin-top:-.36em;
+  background:url('/assets/folio/ferry.webp') right center / contain no-repeat;mix-blend-mode:multiply;
+}
+.guide-tabs{clear:both;gap:8px;border-bottom:1px solid var(--regions-line);margin-top:15px}
 .guide-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;flex:1;color:var(--book-green);font-size:17px;letter-spacing:.1em}
 .guide-tabs a[aria-current]{background:var(--book-green);color:var(--ln-paper);box-shadow:inset 0 -3px var(--book-gold)}
 .guide-tabs a:not([aria-current]):hover,.guide-picks a:hover{background:#d3ae6436}
-.guide-heading{justify-content:space-between;margin:clamp(19px,3vh,38px) 0 12px;color:var(--regions-red)}
+.guide-heading{justify-content:space-between;margin:clamp(15px,2.65vh,32px) 0 10px;color:var(--regions-red)}
 .guide-heading b{font:700 22px KaiTi,serif;letter-spacing:.08em}
 .guide-map{color:var(--book-green);font-size:14px}
 .guide-picks{gap:10px}
@@ -12,10 +16,31 @@
 .guide-picks a[aria-current]{border-color:var(--regions-red);color:var(--regions-red);background:#a3351b0d}
 .guide-book .regions-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .guide-book .regions-tab{padding:8px;gap:14px;font-family:var(--book-ui)}
+.guide-book .regions-tab[aria-current]{
+  background:linear-gradient(100deg,#d6e4d0,#edf2e3 80%,#d1e0cc);
+  box-shadow:inset 0 0 0 1px #3b7462,inset 4px 0 0 var(--book-green);
+  color:var(--book-green);
+}
+.guide-book .regions-tab[aria-current] b::after{
+  content:'';display:inline-block;vertical-align:.15em;margin-left:.55em;width:.35em;height:.35em;
+  background:var(--regions-red);rotate:45deg;
+}
+.guide-book .regions-folio>h2{display:flex;align-items:center;gap:16px}
+.guide-book .regions-folio>h2::after{
+  content:'';flex:1;height:1.25em;max-width:34%;margin-left:auto;
+  background:url('/assets/folio/kapok.webp') right center/contain no-repeat;opacity:.78;mix-blend-mode:multiply;
+}
+.guide-book .regions-photo::before{
+  content:'';position:absolute;z-index:1;top:-8px;left:-10px;rotate:-21deg;
+  width:clamp(42px,5.2vw,76px);height:17px;
+  background:repeating-linear-gradient(85deg,#ead196bb 0 3px,#ecd8a7b0 3px 4px);
+  pointer-events:none;
+}
 .guide-book .regions-tab img{width:42%;height:clamp(48px,6.75vh,82px);max-width:112px}
 .guide-book .regions-tab small{font-size:13px;margin-top:5px}
 .guide-book .regions-folio{padding-top:10px}
-.guide-book .field-sketch{height:clamp(100px,16vh,166px)}
+.guide-book .field-sketch{height:clamp(112px,19vh,202px);mix-blend-mode:multiply}
+.guide-book .field-sketch:has(+.regions-hint){height:clamp(152px,27vh,274px)}
 .guide-book .field-journey>a{padding-block:8px}
 .guide-book .regions-note-foot>span{font-size:12px}
 .guide-book .regions-left{position:sticky;top:calc(var(--lh-reserve,68px) + 18px);align-self:start}
@@ -33,6 +58,46 @@
 .guide-book .regions-hint strong{font:600 14px var(--book-ui);color:var(--regions-red)}
 .guide-book .regions-note-foot{flex-wrap:wrap;gap:10px}
 .guide-book .regions-entry{margin-left:auto}
+
+/* 地区页的两侧插画向书脊与外沿延伸，给索引和照片留出整行。 */
+@media(min-width:1100px){
+  .guide-book[data-h5-page="regions"]{--type:clamp(14px,1.05vw,20px)}
+  [data-h5-page="regions"] .regions-left>h1{position:relative;width:100%;white-space:nowrap}
+  [data-h5-page="regions"] .regions-left>h1::before{
+    position:absolute;right:-8%;top:-.45em;z-index:-1;width:52%;height:1.98em;margin:0;background-size:100% 100%;opacity:.8;
+  }
+  [data-h5-page="regions"] .guide-tabs{gap:1.2vw;margin-top:3vh}
+  [data-h5-page="regions"] .guide-tabs a{font-size:1.26vw;padding-block:.95vh}
+  [data-h5-page="regions"] .guide-heading b{font:1.7vw var(--book-title)}
+  [data-h5-page="regions"] .guide-map{font-size:var(--type)}
+  [data-h5-page="regions"] .guide-picks a{font-size:1.18vw;padding:5px 8px}
+  [data-h5-page="regions"] .regions-tab{padding:.95vh .55vw;gap:.9vw}
+  [data-h5-page="regions"] .regions-tab img{height:7.45vh;max-width:none}
+  [data-h5-page="regions"] .regions-tab b{font:1.55vw var(--book-title)}
+  [data-h5-page="regions"] .regions-tab small{font-size:.96vw}
+  [data-h5-page="regions"] .regions-tab[aria-current]{
+    background:linear-gradient(105deg,#79a487a8,#f9f6dea8 78%,#deebd3a8),url('/assets/folio/ferry.webp') bottom right/65% auto no-repeat;
+  }
+  [data-h5-page="regions"] .regions-tab[href="#region/region-gz"][aria-current] b::after{
+    content:'粤' / '';font:normal .85em/1.13 var(--book-title);width:1.12em;height:1.12em;text-align:center;
+    color:#fff8e7;rotate:-3deg;vertical-align:baseline;outline:1px solid #fff8e7;outline-offset:-2px;
+  }
+  [data-h5-page="regions"] .regions-note-head{padding-right:5.4vw;padding-bottom:.8vh}
+  [data-h5-page="regions"] .regions-note-head span{font-size:.97vw}
+  [data-h5-page="regions"] .regions-folio:has(.regions-keywords)>h2{font-size:min(4.25vw,7.65vh);margin:.55vh 0}
+  [data-h5-page="regions"] .regions-folio:has(.regions-keywords)>h2::after{
+    height:1.98em;max-width:40%;margin-block:-.5em;margin-right:-8%;opacity:1;
+  }
+  [data-h5-page="regions"] .regions-keywords{font-size:var(--type);width:75%;border-bottom:1px solid #d9bf85;margin-bottom:2.6vh}
+  [data-h5-page="regions"] .regions-photo::before{width:7vw;height:2.6vh;left:-1.5vw}
+  [data-h5-page="regions"] .regions-folio .regions-photo img{max-height:32.5vh;object-fit:cover}
+  [data-h5-page="regions"] .regions-photo figcaption{font-size:clamp(12px,.75vw,16px);margin-top:1.25vh}
+  [data-h5-page="regions"] .regions-hint{font-size:var(--type);margin:1.1vh 0;padding-block:1.1vh}
+  [data-h5-page="regions"] .regions-hint strong{font-size:var(--type)}
+  [data-h5-page="regions"] .regions-note-foot{margin:0;padding-top:1.5vh}
+  [data-h5-page="regions"] .regions-note-foot .regions-entry{min-height:5.6vh}
+  [data-h5-page="regions"].regions-spread .regions-end{margin-top:2.3vh}
+}
 .guide-book .culture-overview{display:block;padding:0;margin:0;background:none;border:none;box-shadow:none}
 .guide-book .culture-overview .columns,.guide-book .topic-plates{display:block}
 .guide-book .culture-overview .columns .tag{display:none}
@@ -56,3 +121,43 @@
 .guide-atlas>button{position:sticky;top:0;z-index:8;background:var(--ln-paper);color:var(--ln-ink);border:1px solid var(--ln-gold);padding:9px 18px;cursor:pointer}
 body:has(.guide-atlas[open]){overflow:hidden}
 .guide-atlas #replica-map{height:clamp(450px,55vh,700px)}
+@media (min-width:851px) and (max-height:820px){
+  .guide-book{--leaf-top:18px;padding-bottom:10px}
+  .guide-book .regions-folio{padding-top:4px}
+  .guide-book .regions-folio>h2{margin:9px 0 14px;font-size:clamp(32px,3vw,42px)}
+  .guide-book .regions-folio .regions-photo img{max-height:clamp(158px,28vh,229px)}
+  .guide-book .regions-hint{padding-block:8px;margin-block:8px}
+  .guide-book .regions-note-foot{padding-top:0;margin-top:9px}
+  .guide-book .regions-end{margin-top:12px;padding-top:7px}
+  .guide-book .regions-tab{padding-block:5px}
+  .guide-book .guide-heading{margin-block:16px 9px}
+  .guide-book .field-journey>a{padding-block:5px}
+  .guide-book .field-sketch:has(+.field-journey){height:15vh}
+}
+@media (max-width:1120px){
+  .guide-book .regions-left>h1::before{width:38%}
+  .guide-book .regions-tab{padding:6px;gap:8px}
+  .guide-book .regions-tab small{font-size:12px;white-space:normal}
+  .guide-picks{gap:6px}
+  .guide-picks a{padding-inline:7px}
+}
+@media (max-width:850px){
+  .guide-book .regions-left{position:static}
+  .guide-book .regions-folio{scroll-margin-top:calc(var(--lh-reserve,60px) + 10px)}
+  .guide-book .regions-tab img{height:46px}
+  .guide-book .regions-left>h1::before{width:42%}
+  .guide-tabs{gap:2px}
+  .guide-tabs a{padding:9px 5px;font-size:16px;gap:5px}
+  .guide-picks a{font-size:15px;min-height:44px;display:grid;place-items:center}
+  .guide-book .regions-tabs{gap:5px 8px}
+  .guide-book .regions-note-head{padding-right:0}
+  .guide-book .regions-note-foot{padding-top:4px}
+}
+@media (max-width:420px){
+  .guide-book .regions-tab{padding:5px;gap:6px}
+  .guide-book .regions-tab small{font-size:11px}
+  .guide-book .regions-tab img{height:42px}
+  .guide-book .regions-left>h1::before{width:37%}
+  .guide-map{font-size:13px}
+  .guide-picks a{padding-inline:3px;font-size:14px}
+}

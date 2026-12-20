@@ -1,5 +1,6 @@
 /* 展示层只消费当前局与题库数据，不参与抽题、判定或存档。 */
 import { RECIPES, RECIPE_MAP, REGIONS, displayNameOf } from '../data/recipes.js';
+import { folioArt } from '../../folio-art.js';
 
 export const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const art = new Map();
@@ -16,19 +17,19 @@ for (const [sheet, names] of [
 const introductions = {
   'yuefu-xiajiao': {
     place: '广州 · 西关', seal: '早茶', caption: '一盅两件', origin: '西关茶楼',
-    art: './assets/guangzhou-explore/shrimp-dumpling.webp', title: '一笼虾饺',
+    art: folioArt.gz.dish, title: '一笼虾饺',
     question: '隔着薄薄的饺皮，<br>你能看见哪种颜色的馅？',
     clue: '蒸笼里的粉红色', note: '透过半透明的饺皮，可以看见粉红的虾仁。',
   },
   'chaoshan-guotiao': {
     place: '潮汕 · 普宁', seal: '街市', caption: '街边米香', origin: '普宁街市',
-    art: './assets/explore/csDish.webp', title: '一碗粿条',
+    art: folioArt.cs.dish, title: '一碗粿条',
     question: '看看碗里白色的粿条，<br>它是圆的，还是宽扁的？',
     clue: '米浆也能切成条', note: '把米浆蒸成薄片，再切成宽扁的粿条。',
   },
   'hakka-niangdoufu': {
     place: '河源 · 和平', seal: '家宴', caption: '客家风味', origin: '和平家宴',
-    art: './assets/explore/hyDish.webp', title: '一盘酿豆腐',
+    art: folioArt.hy.dish, title: '一盘酿豆腐',
     question: '看金黄的豆腐块，<br>肉馅藏在哪儿？',
     clue: '豆腐也能包住馅', note: '豆腐中间挖个小窝，把肉馅填进去，这一步叫“酿”。',
   },

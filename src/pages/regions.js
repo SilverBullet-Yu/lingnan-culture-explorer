@@ -30,7 +30,8 @@ function journal(region,index,total) {
   const learn = route ? '<a class="regions-entry" href="'+esc(route.href)+'">'+esc(route.title)+'　→</a>' : '';
   const number = value=>String(value).padStart(2,'0');
   return '<div class="regions-note-head"><b>'+number(index+1)+' / '+number(total)+'　·　'+esc(region.culture_name)+'</b><span>'+esc((region.keywords||[]).join(' / '))+'</span></div>'
-    +'<h2>'+esc(region.name)+'</h2>'+cover
+    +'<h2 data-region="'+esc(region.id)+'">'+esc(region.name)+'</h2>'
+    +(region.keywords?.length?'<p class="regions-keywords"><b>关键词</b>'+esc(region.keywords.join(' ｜ '))+'</p>':'')+cover
     +(route ? '<p class="regions-hint">'+detail.proposition+'</p>' : '<p class="guide-copy">'+esc(region.description)+'</p>')
     +'<div class="regions-note-foot">'+observation+learn+'</div>';
 }

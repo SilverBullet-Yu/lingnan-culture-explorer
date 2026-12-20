@@ -124,7 +124,7 @@ test('无来源猜菜深链没有美食地图死链，返回链接让顶层窗�
   await expect(page.locator('.immersive-home')).toBeVisible();
 });
 
-test('图鉴排除已下线菜品，异常分数不作为历史成绩', async ({ page }) => {
+test('图鉴按有效菜品去重，异常分数不作为历史成绩', async ({ page }) => {
   await page.addInitScript(id => {
     localStorage.setItem('lingnan-food-quiz-highscore', '-15');
     localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([id, id, 'old', null]));

@@ -1,4 +1,5 @@
 import './guangzhou-explore.css';
+import { folioArt } from '../folio-art.js';
 import { architectureRouteHash, yinggeRouteHash } from '../route-links.js';
 import { rememberVisit, visit } from '../visit.js';
 
@@ -16,7 +17,7 @@ const paths = {
 const icon = key => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25"><path d="'+paths[key]+'"/></svg>';
 
 const scenes = {
-  gz:{ photo:art+'street.webp',title:art+'guangzhou.webp',sketch:art+'arcade-sketch.webp',dish:art+'shrimp-dumpling.webp',
+  gz:{ photo:art+'street.webp',title:art+'guangzhou.webp',
     point:[[398,457,398,594],[1092,617,1092,753]], place:'西关 · 恩宁路', ask:'沿着骑楼走走，还是先去叹早茶？',
     sub:'广府',loc:'恩宁路',seal:'西关',tail:'广府 · 广州',alt:'骑楼廊柱与楼板',head:'檐下的路',
     question:'雨要来了。从这间铺子走到下一间，<br>你会走在柱子的哪一侧？<br>抬头看看，是什么替你挡住了雨？',
@@ -56,9 +57,9 @@ export function placeExplore(place) {
     + '<aside class="book" id="gz-book" aria-label="地点手记" hidden><div class="sheet">'
     + '<div class="book-top"><i class="ribbon">'+icon('note')+'</i>地点手记<button type="button" aria-label="收起" aria-expanded="true" aria-controls="gz-book">收起 〉</button></div>'
     + '<h2>'+c.name+'<small>· '+c.loc+'</small><span class="seal">'+c.seal+'</span></h2>'
-    + '<img class="observ" src="'+(c.sketch||file+'Sketch.webp')+'" alt="'+c.alt+'">'
+    + '<img class="observ" src="'+(c.key==='gz'?'assets/folio/riverside.webp':folioArt[c.key].scene)+'" alt="'+c.alt+'">'
     + '<section class="field"><h3>'+c.head+'</h3><p>'+c.question+'</p></section>'
-    + '<section class="foodnote"><img src="'+(c.dish||file+'Dish.webp')+'" alt="'+c.food+'"><h3>'+c.taste+'</h3><p>'+c.bite+'</p></section>'
+    + '<section class="foodnote"><img src="'+folioArt[c.key].dish+'" alt="'+c.food+'"><h3>'+c.taste+'</h3><p>'+c.bite+'</p></section>'
     + '<div class="book-end"><span>岭南游纪</span><span>'+c.tail+'</span></div></div></aside></section>';
 }
 

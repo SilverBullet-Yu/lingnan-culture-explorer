@@ -46,26 +46,27 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore .handle img{display:block;width:100%}
 .gz-explore .handle:hover{filter:brightness(1.15)}
 .gz-explore .handle:focus-visible{outline-offset:-.6cqw}
-.gz-explore .book{position:absolute;right:2.34%;top:5.25%;width:29.58%;height:89.43%;background:#153d34;border:1px solid #d0ac70;border-radius:.85cqw;box-shadow:0 .6cqw 1.35cqw #0b1a16b3,inset 0 0 0 .43cqw #153d34,inset 0 0 0 .5cqw #bd9961;font:normal 2cqh var(--kai);animation:gz-unfold .26s ease-out;z-index:3}
-.gz-explore .sheet{position:absolute;inset:1.88% 5.15% 2.42% 4.56%;padding:0 8.06% 0 9.56%;border-radius:.3cqw;background:linear-gradient(94deg,#b99c67,#efdbb1 4%,#fff4d8 15%,#fff7e3 64%,#f5e6c5);box-shadow:.16cqw .15cqw #d3ba8d,.34cqw .33cqw #fff2cb,.5cqw .49cqw #b89052}
+.gz-explore .book{position:absolute;overflow:auto;right:2.34%;top:5.25%;width:29.58%;height:89.43%;background:#153d34;border:1px solid #d0ac70;border-radius:.85cqw;box-shadow:0 .6cqw 1.35cqw #0b1a16b3,inset 0 0 0 .43cqw #153d34,inset 0 0 0 .5cqw #bd9961;font:normal 2cqh var(--kai);animation:gz-unfold .26s ease-out;z-index:3}
+.gz-explore .sheet{position:relative;display:flex;flex-direction:column;top:1.88%;margin:0 5.15% 0 4.56%;min-height:95.7%;padding:0 8.06% 0 9.56%;border-radius:.3cqw;background:linear-gradient(94deg,#ab8b5594,#efdbb160 4%,transparent 14%),var(--ln-leaf);box-shadow:.16cqw .15cqw #d3ba8d,.34cqw .33cqw #fff2cb,.5cqw .49cqw #b89052}
 .gz-explore .sheet:before{pointer-events:none;content:'';position:absolute;inset:2% auto 1% -4%;width:9%;background:radial-gradient(circle at 93% 50%,#786241 0 7%,transparent 8%),linear-gradient(transparent 44%,#4a331c 45%,#ebd4a3 49%,#583c24 53%,transparent 56%);background-size:100% 5.47%;border-radius:.15em}
 .gz-explore .sheet .book-top,.gz-explore .sheet .book-end{display:flex;align-items:center;justify-content:space-between}
-.gz-explore .sheet .book-top{height:10%;border-bottom:1px solid #baa77b;color:var(--red);font-weight:bold;letter-spacing:.1em}
+.gz-explore .sheet .book-top{min-height:4.1em;border-bottom:1px solid #baa77b;color:var(--red);font-weight:bold;letter-spacing:.1em}
 .gz-explore .ribbon{background:#9f3b28;color:var(--cream);height:4.12em;width:1.6em;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);display:grid;place-items:center;align-self:flex-start;margin-top:-.68em;margin-right:.72em}
 .gz-explore .ribbon svg{width:1.1em}
 .gz-explore .sheet .book-top button{margin-left:auto;font:600 .92em 'Microsoft YaHei',sans-serif;color:var(--ink);padding:.72em 0 .72em .7em}
 .gz-explore .sheet .book-top button:hover{color:var(--red)}
-.gz-explore .sheet h2{height:11.1%;display:flex;align-items:center;gap:.22em;white-space:nowrap;font:normal 2.62em var(--brush)}
+.gz-explore .sheet h2{min-height:1.72em;display:flex;align-items:center;gap:.22em;white-space:nowrap;font:normal 2.62em var(--brush)}
 .gz-explore .sheet h2 small{font:bold .52em var(--kai)}
 .gz-explore .seal{margin-left:auto;writing-mode:vertical-rl;background:#ac3e2b;color:var(--cream);font:bold .39em/1.24 var(--kai);padding:.18em .05em;outline:1px solid #e9c193;outline-offset:-3px;rotate:-3deg;letter-spacing:.08em;border-radius:2px}
-.gz-explore .observ{width:100%;height:19.85%;object-fit:contain;display:block;margin-bottom:3%}
+.gz-explore .observ{width:100%;height:clamp(96px,17cqh,200px);object-fit:contain;display:block;margin-bottom:.4em;mix-blend-mode:multiply}
 .gz-explore .sheet h3{font-family:var(--kai);font-size:1.36em;letter-spacing:.07em;margin:0 0 .72em;line-height:1.25}
 .gz-explore .sheet h3:after{content:'';display:block;width:1.93em;margin-top:.22em;height:.09em;background:var(--red)}
 .gz-explore .sheet p{line-height:1.76;color:#2d433b;text-wrap:pretty}
-.gz-explore .field{height:24.8%;padding-top:1.1%}
-.gz-explore .foodnote{position:relative;border-top:1px dashed #b9a374;padding-top:6.7%}
-.gz-explore .foodnote img{width:33%;height:4em;object-fit:contain;position:absolute;top:.6em;right:0;rotate:-5deg}
-.gz-explore .sheet .book-end{position:absolute;bottom:0;left:10.5%;right:9%;border-top:1px solid #bda778;height:7.3%;font-size:.76em;color:#675836;letter-spacing:.2em}
+.gz-explore .field{flex:1 0 auto;padding-block:.4em .8em}
+.gz-explore .foodnote{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) 34%;grid-template-rows:auto 1fr;column-gap:.32em;border-top:1px dashed #b9a374;padding-block:1em .85em}
+.gz-explore .foodnote img{grid-area:1/2/3/3;align-self:center;width:100%;height:6.2em;object-fit:contain;mix-blend-mode:multiply}
+.gz-explore .foodnote h3,.gz-explore .foodnote p{grid-column:1}
+.gz-explore .sheet .book-end{border-top:1px solid #bda778;min-height:3.7em;font-size:.76em;color:#675836;letter-spacing:.2em}
 @keyframes gz-unfold{from{translate:18% 0;opacity:.3}}
 @keyframes gz-pop{from{opacity:.25}}
 @media(orientation:landscape) and (min-width:700px){
@@ -80,7 +81,9 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore .photo{pointer-events:auto}
 @media(orientation:landscape) and (max-aspect-ratio:159/100){
   .gz-explore .world,.gz-explore.hy .world{width:160cqh;height:100%;left:59%;translate:-59% 0;top:0;container-type:inline-size}
-  .gz-explore .book,.gz-explore:not(.gz) .book{font-size:min(1.63cqw,2cqh);width:29%;right:1.5%}
+  .gz-explore .book,.gz-explore:not(.gz) .book{font-size:min(1.44cqw,1.96cqh);width:29%;right:1.5%}
+  .gz-explore .sheet p{line-height:1.55}
+  .gz-explore .sheet .observ{height:clamp(85px,15.5cqh,180px)}
   .gz-explore .local .action{left:4.4cqw}
   .gz-explore .food .action,.gz-explore.hy .food .action{left:0;bottom:max(2.7cqw,24px)}
   .gz-explore .food .action:after{left:50%}
@@ -107,6 +110,28 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore:has(.book:not([hidden])) :is(.gz-credit,[data-fullscreen]){right:33%}
 .gz-explore:has(.book:not([hidden])) .gz-credit{font-size:clamp(11px,.85cqw,16px)}
 .gz-explore .book{overscroll-behavior:contain}
+/* 广州手记取沿江长卷的骑楼段，左缘淡入纸面。保留实景原有的热点坐标。 */
+.gz-explore.gz .observ{
+  object-fit:cover;object-position:right center;width:110%;margin-inline:-5%;
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 98%,transparent);
+}
+.gz-explore.gz .sheet{
+  background:linear-gradient(94deg,#b8803980,#ffebbd45 5%,transparent 15%),linear-gradient(#fff7e58c,#fff8e590),var(--ln-leaf);
+}
+@media(orientation:landscape) and (min-height:641px) and (min-aspect-ratio:8/5){
+  .gz-explore.gz .book{width:32%;right:2%;top:5%;height:86.8%;font-size:min(1.16cqw,2.08cqh)}
+  .gz-explore.gz .sheet{margin-inline:3.6% 4%;padding-inline:9.7% 6.6%;min-height:96.1%}
+  .gz-explore.gz .sheet .book-top{font-size:1.1em;min-height:3.5em}
+  .gz-explore.gz .sheet h2{min-height:1.55em;font-size:2.78em}
+  .gz-explore.gz .sheet h2 small{font-size:.58em}
+  .gz-explore.gz .observ{height:23cqh;margin-block:-.9em -1.5em}
+  .gz-explore.gz .sheet h3{font-size:1.49em;margin-bottom:.36em}
+  .gz-explore.gz .sheet p{line-height:1.55;color:#302f25;font-weight:500}
+  .gz-explore.gz .foodnote{grid-template-columns:minmax(0,1fr) 46%;padding-block:1em .4em}
+  .gz-explore.gz .foodnote img{width:130%;max-width:none;height:10.5em;margin:-1em -19% -.5em -11%}
+  .gz-explore.gz .sheet .book-end{min-height:3.35em}
+  .gz-explore.gz:has(.book:not([hidden])) :is(.gz-credit,[data-fullscreen]){right:35%}
+}
 @media(prefers-reduced-motion:no-preference){
   .gz-explore .photo{transition:object-position .38s ease}
 }
@@ -154,14 +179,15 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
   .gz-explore .book{top:auto;bottom:1.5%;right:3%;width:min(94%,480px);height:47%;font-size:15px;border-radius:10px;overflow:auto}
 }
 @media(orientation:portrait),(max-height:640px){
-  .gz-explore .sheet{padding-inline:9% 7%;min-height:550px}
+  .gz-explore .sheet{padding-inline:9% 7%;min-height:max(95.7%,550px)}
+  .gz-explore .sheet .observ{height:108px}
   .gz-explore .sheet h2{font-size:30px}
   .gz-explore .sheet h3{font-size:18px;margin-bottom:.5em}
   .gz-explore .sheet p{line-height:1.5}
   .gz-explore .sheet .book-top{position:sticky;top:0;z-index:1;background:#fff4d8}
   .gz-explore .sheet .book-end{font-size:11px}
   .gz-explore .sheet .foodnote{padding-top:13px}
-  .gz-explore .foodnote img{height:2.8em}
+  .gz-explore .foodnote img{height:4.75em}
 }
 @media(orientation:landscape) and (max-height:640px){
   .gz-explore .book,.gz-explore:not(.gz) .book{right:1%;font-size:clamp(12px,1.55cqw,16px);overflow:auto}
