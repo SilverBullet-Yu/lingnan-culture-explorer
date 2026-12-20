@@ -366,7 +366,6 @@
       "core_proposition": "一场民俗表演，如何通过角色、节奏与规矩凝聚社群？",
       "stops": [
         { "id": "scene-cz-yingge-role", "type": "scene" },
-        { "id": "yingge", "type": "embed", "progress_key": "embed:yingge", "optional": true },
         { "id": "scene-cz-yingge-team", "type": "scene" },
         { "id": "scene-cz-yingge-legacy", "type": "scene" }
       ],

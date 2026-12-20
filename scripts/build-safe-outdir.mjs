@@ -11,13 +11,13 @@
      - 路径上存在符号链接 / junction，或真实位置与声明路径不一致（防链接重定向）。
    本模块只做校验与创建，不删除任何文件。 */
 import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, parse, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 
 /* 判断 child 是否位于 parent 之内（含相等）。跨盘符时 relative 返回绝对路径，判为「不在内」。 */
 export function isInside(parent, child) {
   if (!parent || !child) return false;
   var rel = relative(resolve(parent), resolve(child));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel);
 }
 
 /* 逐级检查路径上是否存在符号链接 / junction（Windows 的 junction 在 lstat 下同样 isSymbolicLink）。 */

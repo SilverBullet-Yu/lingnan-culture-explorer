@@ -1,6 +1,5 @@
 /* 岭南漫游正式图文回归：英歌上场前三站三题。
-   覆盖理解动作完成门槛、无旁白时的文字内容、状态持久、路线完成与撤销、潮汕主应用入口。
-   英歌 iframe 子应用的独立回归见 tests-yingge/。 */
+   覆盖理解动作完成门槛、无旁白时的文字内容、状态持久、路线完成与撤销、潮汕主应用入口。 */
 import { test, expect } from '@playwright/test';
 
 const APP = '/?map=svg';
@@ -263,11 +262,49 @@ test('清空：步骤、任务和路线成果可清除，设置保留', async ({
   expect(Object.keys((await jsonKey(page, RESULTS)) || {})).toHaveLength(0);
 });
 
+test('我的探索按当前课程展示、导出和清除，共用存储中其他数据保持原样', async ({ page }) => {
+  const other = 'unrelated-item';
+  const note = { text: '独立数据样本', at: '2026-12-01' };
+  const trace = { text: note.text, hash: '#scene/' + other };
+  const shared = {
+    [NOTES]: { [other]: note }, [PROGRESS]: { [other]: true },
+    [STEPS]: { [other]: { read: true } }, [RESULTS]: { [other]: { answer: 1 } },
+    [ROUTE_DONE]: { [other]: note.at }, [FAVORITES]: [other],
+    'lingnan-phrase-assess': { [other]: { level: note.text } }, 'lingnan-trace': [trace],
+  };
+  await page.goto(APP + '#home');
+  await page.evaluate(({ shared, id }) => {
+    for (const [key, value] of Object.entries(shared)) localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem('lingnan-notes', JSON.stringify({
+      ...shared['lingnan-notes'], [id]: { text: '我的观察', at: '2026-12-02' },
+    }));
+  }, { shared, id: SCENES[0] });
+  await page.goto(APP + '#me');
+  await page.reload();
+  await expect(page.locator('#app')).not.toContainText(note.text);
+  await expect(page.locator('[data-fav-count]').first()).toHaveText('0');
+  const download = page.waitForEvent('download');
+  await page.locator('#export-journal').click();
+  const file = await (await download).createReadStream();
+  file.setEncoding('utf8');
+  let report = '';
+  for await (const chunk of file) report += chunk;
+  expect(report).toContain('我的观察');
+  expect(report).not.toContain(other);
+  expect(report).not.toContain(note.text);
+  await page.locator('#clear-all').click();
+  await confirmAction(page, '清除记录');
+  await expect(page.locator('details.field-record-management')).toBeVisible();
+  for (const [key, value] of Object.entries(shared)) expect(await jsonKey(page, key)).toEqual(value);
+});
+
 test('场景答疑与异常地址：审核回答、范围兜底和空提交提示', async ({ page }) => {
   await page.goto(APP + '#scene/scene-cz-yingge-role');
   await openStudy(page, 'qa');
   await page.locator('.qa-suggest-btn').first().click();
   await expect(page.locator('#qa-result')).toContainText('来源');
+  const example = await page.locator('.qa-suggest-btn').first().innerText();
+  await expect(page.locator('#qa-input')).toHaveAttribute('placeholder', '例如：' + example);
   await page.locator('#qa-input').fill('今天股市行情如何？');
   await page.locator('#qa-form button[type="submit"]').click();
   await expect(page.locator('#qa-result')).toContainText('当前内容暂未覆盖');

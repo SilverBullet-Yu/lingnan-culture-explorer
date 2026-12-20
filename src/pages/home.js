@@ -17,7 +17,7 @@ function travelLog(history) {
     '<div>'+recent+'</div><small>已到访 '+new Set(history).size+' / 3 地　·　按到访顺序连线</small></div>';
 }
 const compass = '<svg  viewBox="-29 -29 58 58"><circle r="21" stroke="#987342" stroke-width=".6" fill="none"/><circle r="19" stroke="#887142" stroke-width=".5" stroke-dasharray="1 3" fill="none"/><path d="M-28 0h56M0-28v56M-14-14l28 28M-14 14l28-28" stroke="#a2824f" stroke-width=".5"/><path d="M0-24L6 2L0-1L-6 2Z" fill="#184538"/><path d="M0 24L5 3L0 6L-5 3Z" fill="#957448"/><circle r="2" fill="#f2d997"/></svg>';
-const info = '到访顺序、进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。这些本机记录都不会上传。工坊作品单独保存在后端会话。在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
+const info = '到访顺序、进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。这些本机记录都不会上传。工坊作品单独保存在后端会话。在「我的探索」选择「清除本机学习记录」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
 
 export function home(){
   const history = readTravel();

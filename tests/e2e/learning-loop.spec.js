@@ -180,6 +180,39 @@ for (const width of [1366, 390]) {
       await expect(next).toHaveAttribute('href', '#scene/' + scenes[1]);
     });
 
+    test('首次写入理解动作失败时保留选择，重试成功才计一次', async ({ page }) => {
+      const id = scenes[0];
+      await go(page, '#scene/' + id);
+      await openStudy(page);
+      const choice = page.locator('[data-understanding="0"]');
+      const submit = page.locator('[data-understanding-submit]');
+      const saved = () => page.evaluate(id => JSON.parse(localStorage.getItem('lingnan-scene-steps') || '{}')[id], id);
+      await choice.click();
+      const before = await saved();
+      // 只拒绝本站第一次提交，保留阅读记录，允许用户原地重试。
+      await page.evaluate(id => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === localStorage && key === 'lingnan-scene-steps' && JSON.parse(value)[id]?.interaction) {
+            Storage.prototype.setItem = write;
+            throw new Error('模拟理解动作写入失败');
+          }
+          return write.call(this, key, value);
+        };
+      }, id);
+      await submit.click();
+      await expect(page.locator('[data-scene-completion]')).toContainText('本机存储不可用');
+      await expect(choice).toHaveAttribute('aria-checked', 'true');
+      await expect(page.locator('#task-submit')).toBeDisabled();
+      expect(await saved()).toEqual(before);
+      await submit.click();
+      await expect(page.locator('#task-submit')).toBeEnabled();
+      await page.reload();
+      await openStudy(page);
+      await expect(choice).toHaveAttribute('aria-checked', 'true');
+      expect(await saved()).toMatchObject({ interaction: true, understandingChoice: 0, understandingAttempts: 1 });
+    });
+
     test('理解题选项已保存但进度拒写时，任务保持锁定并可重试', async ({ page }) => {
       const id = scenes[0];
       await go(page, '#scene/' + id);
@@ -217,6 +250,7 @@ for (const width of [1366, 390]) {
       await page.reload();
       await openStudy(page, 'task');
       await expect(task).toBeEnabled();
+      expect(await page.evaluate(id => JSON.parse(localStorage.getItem('lingnan-scene-steps'))[id].understandingAttempts, id)).toBe(1);
     });
 
     test('路线汇总可直接补做已经解锁的本站任务', async ({ page }) => {
@@ -358,6 +392,13 @@ test('理解题与路线任务选项支持方向键和 Home/End', async ({ page 
   await expect(mobileUnderstanding.nth(1)).toHaveAttribute('aria-checked', 'true');
   await expect(mobileUnderstanding.nth(1)).toBeFocused();
   await expect(mobileUnderstanding.nth(1)).toHaveAttribute('tabindex', '0');
+  await page.locator('[data-study-page="task"]').click();
+  await task.first().press('End');
+  await expect(task.last()).toHaveAttribute('aria-checked', 'true');
+  await expect(task.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(task.first()).toHaveAttribute('aria-checked', 'true');
+  await expect(task.first()).toBeFocused();
 });
 
 test('收藏写入失败时回滚并提示，刷新后仍不是已收藏', async ({ page }) => {

@@ -14,7 +14,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
    —— 退役件扩排流程（等所有新图就绪后逐件做，不要批量提前排）——
      1) 先确认替换图已就位且该旧图已无加载路径引用：在根入口、food-quiz 入口、
-        public 兼容页与工坊/建筑嵌入页、种子 JSON 和 src/** 里查「assets/<文件名>」形式的引用。
+        工坊与建筑嵌入页、种子 JSON 和 src/** 里查「assets/<文件名>」形式的引用。
         （src/asset-badges.js 里按文件名登记的角标映射属标签映射、不是加载路径，可暂留待 Chief 清理。）
      2) 把该旧图的相对路径追加到 PUBLIC_BUILD_EXCLUDE_RETIRED（A 组不要动）。
      3) 跑 node --test tests/unit/build-public-filter.test.mjs：A 组 6 件回归必须仍然全绿。

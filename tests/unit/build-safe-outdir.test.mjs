@@ -61,6 +61,8 @@ test('public / dist 本身及其下嵌套目录一律拒绝，且哨兵保持不
     assert.throws(guard(join(p.root, 'public'), p), /public/);
     assert.throws(guard(join(p.root, 'public', 'assets'), p), /public/);
     assert.throws(guard(join(p.root, 'public', 'assets', 'new'), p), /public/);
+    assert.throws(guard(join(p.root, 'public', '..preview'), p), /public/);
+    assert.throws(guard(join(p.root, 'dist', '..backup', 'new'), p), /dist/);
     assert.throws(guard(join(p.root, 'dist'), p), /dist/);
     assert.throws(guard(join(p.root, 'dist', 'nested'), p), /dist/);
     assert.equal(readFileSync(join(p.root, 'public', 'assets', 'sentinel.txt'), 'utf8'), 'public-sentinel');

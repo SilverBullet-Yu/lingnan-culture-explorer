@@ -6,7 +6,7 @@ const get=p=>readFileSync(new URL('../../'+p,import.meta.url));
 const main=JSON.parse(get('public/assets/seed-data.json'));
 const hero='pn-yingge-performance.png', role='pn-yingge-costume.jpg', team='pn-yingge-team.jpg', train='yg-train.png';
 test('main route and scenes point at the four retained local images',()=>{
-  // SHA-256 基线来自 2026-12-06 旧英歌互动分页归档，独立检出无需库外原图。
+  // 照片校验基线取自 2026-12-06 的原图，独立检出无需库外原图。
   const cases=[
     [main.routes.find(x=>x.id==='route-yingge-before'),hero,/来源|供图/,'bea81249aad75821133fdb7389b5daa858e249077593f3d01f31cc022a937c07'],
     [main.scenes.find(x=>x.id==='scene-cz-yingge-role'),role,/来源|供图/,'660d04ba6787ef5560ce1dd220db6106e5b19e551d5e102cc8a0869775bdfcb4'],

@@ -1,5 +1,6 @@
 /* 全局状态与本地存储：学习记录与界面设置。 */
-import { architectureRouteId, architectureStops, observationId } from './route-links.js';
+import { CULTURES } from './atlas/config.js';
+import { architectureRouteId, architectureStops, observationId, architectureReadingSlug, places } from './route-links.js';
 /* 读出后按期望容器类型校验：键被改坏（旧版本残留、浏览器扩展或同源脚本写入）时
    回到空容器，而不是让渲染链路对非对象/非数组取值抛错、每次刷新都白屏 */
 const failedReads=new Set();
@@ -36,7 +37,7 @@ export function saveObservation(id){
     if(!saved?.done&&old!==true&&!old?.done){
       localStorage.setItem(key,JSON.stringify({done:true,at:new Date().toISOString()}));
     }
-    state.progress=legacy;
+    state.progress=selectRecords('progress',legacy);
     reloadObservations();
     return true;
   }catch(e){return false;}
@@ -49,13 +50,13 @@ export function saveArchitectureCompare(text, complete){
     const done=complete?loadStore('lingnan-route-completed',{}):null;
     if(storeReadFailed('notes')||(complete&&storeReadFailed('routeDone')))return false;
     localStorage.setItem('lingnan-notes',JSON.stringify(notes));
-    state.notes=notes;
+    state.notes=selectRecords('notes',notes);
     if(complete){
       if(!done[architectureRouteId]){
         done[architectureRouteId]=note.at;
         localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
       }
-      state.routeDone=done;
+      state.routeDone=selectRecords('routeDone',done);
     }
     return true;
   }catch(e){return false;}
@@ -73,30 +74,77 @@ function loadSettings(){
   Object.keys(defaultSettings).forEach(function(k){if(s[k]===undefined)s[k]=defaultSettings[k]});
   return s;
 }
-/* 收藏元素级净化：容器是数组但元素非字符串（改坏数据）时剔除，
-   避免「我的探索」favGroup 对数字或对象取 indexOf 抛错 */
-function sanitizeFavorites(list){
-  return [...new Set(list.filter(x=>typeof x==='string').map(x=>x==='route'?'route-arcade-market':x))];
+// 以当次加载的课程和站点确定记录归属。共用存储中不属于当前课程的部分只在写回时原样保留。
+function currentRoute(id){return id===architectureRouteId||!!routeById(id);}
+function currentFavorite(id){
+  return typeof id==='string'&&(currentRoute(id)||!!scene(id)||!!phraseFor(id)
+    ||(id.startsWith('card:')&&!!scene(id.slice(5)))
+    ||(id.startsWith('photo:')&&Object.hasOwn(CULTURES,id.slice(6))));
+}
+function currentTrace(item){
+  if(typeof item?.text!=='string')return false;
+  const hash=item.hash;
+  if(typeof hash!=='string'||!hash.startsWith('#'))return true;
+  const [page,id,step,...extra]=hash.slice(1).split('/');
+  if(extra.length)return false;
+  if(page==='scene')return !!scene(id)&&(!step||step==='task');
+  if(page==='building')return !step&&architectureStops.some(stop=>stop.id===id);
+  if(page==='route')return currentRoute(id)&&(!step||id===architectureRouteId&&['compare',architectureReadingSlug].includes(step));
+  return Object.hasOwn(places,hash)||['#home','#regions','#topics','#me','#workshop','#food-quiz'].includes(hash);
+}
+const belongs={
+  progress:id=>!!scene(id)||observationKeys.includes(id),
+  sceneSteps:id=>!!scene(id),
+  notes:id=>!!scene(id)||currentRoute(id),
+  results:id=>state.data?.tasks.some(task=>task.id===id),
+  routeDone:currentRoute,
+  phraseAssess:id=>!!phraseFor(id),
+  favorites:currentFavorite,
+  trace:currentTrace,
+};
+function selectRecords(field,records,current=true){
+  const matches=value=>Boolean(belongs[field](value))===current;
+  if(Array.isArray(records))return records.filter(matches);
+  return Object.fromEntries(Object.entries(records).filter(([id])=>matches(id)));
+}
+function readRecords(field){
+  const array=field==='favorites'||field==='trace';
+  const records=loadStore(SAVE_KEYS[field],array?[]:{},array?'array':'object');
+  const selected=selectRecords(field,records);
+  return field==='favorites'?[...new Set(selected)]:selected;
+}
+function preservedRecords(field,raw){
+  const array=field==='favorites'||field==='trace';
+  if(raw===null)return array?[]:{};
+  const records=JSON.parse(raw);
+  if(!records||typeof records!=='object'||Array.isArray(records)!==array)throw new Error('学习记录格式异常');
+  return selectRecords(field,records,false);
+}
+function mergedRecords(field,previous){
+  const preserved=preservedRecords(field,previous);
+  return Array.isArray(preserved)?state[field].concat(preserved):{...preserved,...state[field]};
+}
+export function clearCurrentRecords(){
+  for(const [field,key] of Object.entries(SAVE_KEYS)){
+    const raw=localStorage.getItem(key);
+    if(raw===null)continue;
+    const keep=preservedRecords(field,raw);
+    if(!Object.keys(keep).length)localStorage.removeItem(key);
+    else if(JSON.stringify(keep)!==raw)localStorage.setItem(key,JSON.stringify(keep));
+  }
 }
 var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
-export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:loadStore('lingnan-progress',{}),sceneSteps:loadStore('lingnan-scene-steps',{}),favorites:sanitizeFavorites(loadStore('lingnan-favorites',[],'array')),results:loadStore('lingnan-task-results',{}),notes:loadStore('lingnan-notes',{}),routeDone:loadStore('lingnan-route-completed',{}),phraseAssess:loadStore('lingnan-phrase-assess',{}),trace:loadStore('lingnan-trace',[],'array')};
+export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:{},sceneSteps:{},favorites:[],results:{},notes:{},routeDone:{},phraseAssess:{},trace:[]};
 /* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
 export var phraseLang=settings.phraseLang==='en'?'en':'zh';
 export var editingNote='';
 /* 跨标签页一致性：另一页清除或改写本机数据后（storage 事件只在非改动页触发），
    本页重读全部键并同步设置——否则旧内存状态会在下次 save() 时“复活”已被清除的记录 */
 export function reloadState(){
-  state.progress=loadStore('lingnan-progress',{});
+  for(const field of Object.keys(SAVE_KEYS))state[field]=readRecords(field);
   reloadObservations();
-  state.sceneSteps=loadStore('lingnan-scene-steps',{});
-  state.favorites=sanitizeFavorites(loadStore('lingnan-favorites',[],'array'));
-  state.results=loadStore('lingnan-task-results',{});
-  state.notes=loadStore('lingnan-notes',{});
-  state.routeDone=loadStore('lingnan-route-completed',{});
-  state.phraseAssess=loadStore('lingnan-phrase-assess',{});
-  state.trace=loadStore('lingnan-trace',[],'array');
   settings=loadSettings();
   phraseLang=settings.phraseLang==='en'?'en':'zh';
 }
@@ -110,7 +158,7 @@ export function resetSession(){editingNote=''}
 const SAVE_KEYS={
   progress:'lingnan-progress', sceneSteps:'lingnan-scene-steps', favorites:'lingnan-favorites',
   results:'lingnan-task-results', notes:'lingnan-notes', routeDone:'lingnan-route-completed',
-  phraseAssess:'lingnan-phrase-assess',
+  phraseAssess:'lingnan-phrase-assess', trace:'lingnan-trace',
 };
 // 最近一次读取结果，按 save 的字段名查询；建筑分站独立于共用的 progress。
 export function storeReadFailed(...fields){
@@ -126,7 +174,7 @@ export function save(...fields){
     for(const field of fields){
       const key=SAVE_KEYS[field];
       const previous=localStorage.getItem(key);
-      const value=JSON.stringify(state[field]);
+      const value=JSON.stringify(mergedRecords(field,previous));
       if(previous===value)continue;
       localStorage.setItem(key,value);
       written.push({key,previous});
@@ -145,7 +193,7 @@ export function save(...fields){
 
 export function saveNote(id,text){
   const previous=state.notes;
-  state.notes=loadStore('lingnan-notes',{});
+  state.notes=readRecords('notes');
   if(text)state.notes[id]={text,at:new Date().toISOString()};
   else delete state.notes[id];
   if(save('notes'))return true;
@@ -154,12 +202,12 @@ export function saveNote(id,text){
 }
 export function recordTrace(type,text,hash){
   if(!text)return;
-  state.trace=loadStore('lingnan-trace',[],'array');
+  state.trace=readRecords('trace');
   var top=state.trace[0];
   if(top&&top.type===type&&top.text===text&&top.hash===(hash||''))return;
   state.trace.unshift({at:new Date().toISOString(),type:type||'visit',text:text,hash:hash||''});
   if(state.trace.length>30)state.trace.length=30;
-  try{localStorage.setItem('lingnan-trace',JSON.stringify(state.trace));}catch(e){/* 足迹不影响学习进度保存。 */}
+  save('trace');
 }
 
 // 与路线完成判据一致：下标 0 和答错都算提交，只有记录对象不算。
@@ -173,7 +221,7 @@ export function routeCompletedAt(id){
   return at;
 }
 
-/* 路线完成条件：支持混合站点 stops[]（scene / building-3d / embed）与传统 scene_ids[] */
+/* 路线完成条件：支持混合站点 stops[]（scene / building-3d）与传统 scene_ids[] */
 export function routeSatisfied(r, results=state.results, done=isDone){
   if(!r||!state.data)return false;
   var tasks=(state.data.tasks||[]).filter(function(t){return t.route_id===r.id});
@@ -182,7 +230,6 @@ export function routeSatisfied(r, results=state.results, done=isDone){
       if(!st||!st.id)return false;
       if(st.optional)return true;
       if(st.type==='building-3d')return done(st.progress_key||('route-gz-architecture:'+st.id));
-      if(st.type==='embed')return done(st.progress_key||('embed:'+st.id));
       return done(st.id);
     });
     var sceneStops=r.stops.filter(function(st){return !st.type||st.type==='scene'});
@@ -212,8 +259,8 @@ export function saveSceneCompletion(id, mode){
       done[route.id]=at;
       localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
     }
-    state.progress=progress;
-    state.routeDone=done;
+    state.progress=selectRecords('progress',progress);
+    state.routeDone=selectRecords('routeDone',done);
     return true;
   }catch(e){
     if(wroteProgress){
@@ -250,8 +297,8 @@ export function saveRouteTask(task, answer){
       done[task.route_id]=at;
       localStorage.setItem(doneKey,JSON.stringify(done));
     }
-    state.results=results;
-    state.routeDone=done;
+    state.results=selectRecords('results',results);
+    state.routeDone=selectRecords('routeDone',done);
     return true;
   }catch(e){
     if(wroteAnswer){

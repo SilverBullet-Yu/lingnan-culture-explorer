@@ -8,7 +8,8 @@ let server, browser, baseURL;
 before(async () => {
   server = await createServer({
     root: fileURLToPath(new URL('../..', import.meta.url)),
-    server: { host: '127.0.0.1', port: 0, strictPort: true },
+    // 组件用例不需要热更新。配置合并会忽略空值，显式排除所有监听路径。
+    server: { host: '127.0.0.1', port: 0, strictPort: true, watch: { ignored: () => true } },
   });
   await server.listen();
   baseURL = 'http://127.0.0.1:' + server.httpServer.address().port;

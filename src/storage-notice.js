@@ -1,7 +1,7 @@
 /* 岭南漫游 · 首次使用提示条（需求 R-01）
    首次访问时在页面顶部说明：学习记录仅保存在本机浏览器（localStorage）中，
    包含进度、收藏、任务结果与笔记；清除浏览器数据或使用“我的探索”中的
-   “清除全部本机数据”会删除这些记录且不可恢复。点击“知道了”后写入
+   “清除本机学习记录”会删除这些记录且不可恢复。点击“知道了”后写入
    lingnan-notice-dismissed 标记，之后不再显示。
    无依赖；重复引入不会叠加；样式由本文件注入，不改动 base.css。 */
 (function () {
@@ -20,7 +20,7 @@
   }
 
   var CSS = [
-    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ln-leaf);border:1px solid var(--ln-gold);border-left:5px solid var(--ln-green);border-radius:3px;box-shadow:0 10px 28px #4c3f2b10;color:var(--ln-ink);font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
+    '#' + BAR_ID + '{width:calc(100% - 10vw);max-width:1112px;margin:12px auto 0;padding:13px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--ln-gold);border-left:5px solid var(--ln-green);border-radius:3px;box-shadow:0 10px 28px #4c3f2b10;color:var(--ln-ink);font:13px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}',
     '#' + BAR_ID + ' p{margin:0;flex:1;min-width:220px;font:inherit;color:var(--ln-ink)}',
     '#' + BAR_ID + ' p strong{font-weight:bold}',
     '#' + BAR_ID + ' button{flex:none;border:0;border-radius:3px;padding:7px 16px;background:var(--ln-ink);color:#fff;font:inherit;font-weight:bold;font-size:12.5px;cursor:pointer}',
@@ -46,7 +46,7 @@
     var fill = function () {
       bar.innerHTML = '<p><strong>学习记录保存在本机浏览器，织染作品单独保存在工坊会话。</strong>'
         + '进度、收藏、任务结果和笔记使用 localStorage，跟读录音使用 IndexedDB。'
-        + '在「我的探索」选择「清除全部本机数据」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。</p>'
+        + '在「我的探索」选择「清除本机学习记录」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。</p>'
         + '<button type="button">知道了</button>';
       bar.querySelector('button').addEventListener('click', function () {
         markDismissed();

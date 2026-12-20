@@ -1,4 +1,5 @@
 /* 同一套纸张、题字与状态色也供内嵌文档使用。 */
+#lingnan-storage-notice { background:var(--ln-leaf); }
 :root {
   --ln-green:#154c3f;
   --ln-ink:#193e36;

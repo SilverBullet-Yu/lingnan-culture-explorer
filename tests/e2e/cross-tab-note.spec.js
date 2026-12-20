@@ -4,13 +4,79 @@ const scene = '/?map=svg#scene/scene-cz-yingge-legacy';
 const route = '/?map=svg#route/route-yingge-before';
 const fav = '[data-fav="scene-cz-yingge-legacy"]';
 
+async function openSceneNote(page) {
+  await page.locator('[data-study-open="understanding"]').click();
+  await page.locator('[data-study-page="note"]').click();
+  await expect(page.locator('#note-text')).toBeVisible();
+}
+
+test('笔记拒写后保留草稿，收藏不代为提交失败笔记', async ({ page }) => {
+  await page.goto(scene);
+  await openSceneNote(page);
+  const input = page.locator('#note-text');
+  const save = page.locator('[data-note]');
+  await input.fill('原稿');
+  await save.click();
+  await expect(save).toHaveText('更新笔记');
+
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'lingnan-notes') {
+        Storage.prototype.setItem = write;
+        throw new Error('模拟笔记拒写');
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await input.fill('未提交的修改');
+  await save.click();
+  await expect(page.locator('.journal-note')).toContainText('本机存储不可用');
+  await expect(input).toHaveValue('未提交的修改');
+
+  const favorite = page.locator(fav);
+  await favorite.click();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await expect(input).toHaveValue('未提交的修改');
+  await page.goto('/?map=svg#me');
+  await expect(page.getByText('原稿', { exact: true })).toBeVisible();
+  await expect(page.getByText('未提交的修改', { exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('原稿', { exact: true })).toBeVisible();
+  await expect(page.getByText('未提交的修改', { exact: true })).toHaveCount(0);
+});
+
+test('收藏只更新收藏和足迹，不覆盖其他页面刚保存的笔记', async ({ page }) => {
+  await page.goto(scene);
+  await openSceneNote(page);
+  const favorite = page.locator(fav);
+  await expect(favorite).toBeVisible();
+  const result = await favorite.evaluate(button => {
+    // 模拟另一页已写入存储，而本页尚未处理存储事件的时序。
+    const note = JSON.stringify({ other: { text: '其他页面的新笔记' } });
+    localStorage.setItem('lingnan-notes', note);
+    const write = Storage.prototype.setItem;
+    const keys = [];
+    Storage.prototype.setItem = function (key, value) {
+      keys.push(key);
+      return write.call(this, key, value);
+    };
+    try {
+      button.click();
+      return { keys, kept: localStorage.getItem('lingnan-notes') === note };
+    } finally {
+      Storage.prototype.setItem = write;
+    }
+  });
+  expect(result).toEqual({ keys: ['lingnan-favorites', 'lingnan-trace'], kept: true });
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+});
+
 async function tabs(page, context, path) {
   await page.goto(path);
   const peer = await context.newPage();
   await peer.goto(scene);
-  await peer.locator('[data-study-open="understanding"]').click();
-  await peer.locator('[data-study-page="note"]').click();
-  await expect(peer.locator('#note-text')).toBeVisible();
+  await openSceneNote(peer);
   return peer;
 }
 

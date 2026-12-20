@@ -9,7 +9,7 @@
      3) B 组退役件已无加载路径引用（否则构建前即失败，避免上线后裂图）；
      4) public/ 源目录构建前后逐字节不变（原件保留，不移动不删除）；
      5) 原有 dist/ 构建前后不被写入；
-     6) 主站 bundle 正常生成；旧英歌仅分发 public 静态跳转页，不分发旧专用种子、图标或 bundle。 */
+     6) 主站 bundle 正常生成。 */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -61,9 +61,7 @@ function diff(a, b) {
 function collectLiveCodeFiles() {
   var files = [];
   [join(root, 'index.html'), join(root, 'food-quiz.html'),
-    join(publicDir, 'assets', 'seed-data.json'),
-    join(publicDir, 'learning', 'index.html'),
-    join(publicDir, 'yingge', 'index.html')].forEach(function (f) {
+    join(publicDir, 'assets', 'seed-data.json')].forEach(function (f) {
     if (existsSync(f)) files.push(f);
   });
   function walk(d) {
@@ -193,7 +191,7 @@ var required = [
   'assets/home-provincial-map.svg', 'assets/favicon.svg', 'assets/seed-data.json',
   'assets/sticker-0.jpg', 'assets/sticker-8.jpg',
   'yingge/assets/pn-yingge-performance.png',
-  'index.html', 'learning/index.html', 'yingge/index.html',
+  'index.html',
 ];
 required.forEach(function (rel) { check(outFiles.has(rel), '产物中含 ' + rel); });
 
@@ -211,7 +209,7 @@ console.log('[verify] 核查项 5：原 dist/ 未被写入');
 var distDiff = diff(distBefore, distAfter);
 check(distDiff.length === 0, 'dist/ 构建前后无任何增删改', distDiff.join('、'));
 
-console.log('[verify] 核查项 6：主站 bundle 正常，旧英歌仅保留静态跳转页');
+console.log('[verify] 核查项 6：主站 bundle 正常');
 var hasJs = false, hasCss = false;
 outFiles.forEach(function (v, k) {
   if (/\.js$/.test(k)) hasJs = true;
@@ -219,20 +217,6 @@ outFiles.forEach(function (v, k) {
 });
 check(hasJs, '产物含打包后的 js');
 check(hasCss, '产物含打包后的 css');
-
-var compatPage = 'yingge/index.html';
-var fromPublic = publicBefore.has(compatPage) && publicBefore.get(compatPage) === outFiles.get(compatPage);
-check(fromPublic, '产物中的旧英歌入口与 public 静态页逐字节一致');
-if (outFiles.has(compatPage)) {
-  var compatHtml = readFileSync(join(outDir, compatPage), 'utf8');
-  check(/<meta\b[^>]*\bhttp-equiv=["']refresh["'][^>]*\bcontent=["']0;url=\.\.\/#route\/route-yingge-before["'][^>]*>/i.test(compatHtml),
-    '旧英歌入口仅跳转到主站「英歌上场前」路线');
-  check(!/<script\b/i.test(compatHtml), '旧英歌入口不加载脚本');
-}
-var legacyYinggeFiles = Array.from(outFiles.keys()).filter(function (rel) {
-  return /^yingge\/assets\/(seed-data\.json|favicon\.svg)$/i.test(rel) || /^yingge-.*\.(js|css)$/i.test(rel.split('/').pop());
-});
-check(legacyYinggeFiles.length === 0, '产物不含旧英歌专用种子、favicon 或 yingge-*.js/css', legacyYinggeFiles.join('、'));
 
 console.log('[verify] 产物文件总数：' + outFiles.size + '（public ' + publicBefore.size + ' − 实际排除 ' + excludedCount + ' + bundle）');
 if (failures.length) {

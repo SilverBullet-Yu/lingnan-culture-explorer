@@ -219,10 +219,10 @@ var PHRASE_EXEMPT = {};
 (d.routes || []).forEach(function (r) {
   var sids = Array.isArray(r.scene_ids) ? r.scene_ids : [];
   if (Array.isArray(r.stops)) {
-    var allowedTypes = { scene: true, 'building-3d': true, embed: true };
+    var allowedTypes = new Set(['scene','building-3d']);
     r.stops.forEach(function (st, idx) {
-      if (!st || !nonEmpty(st.id) || !allowedTypes[st.type]) {
-        errors.push('路线 ' + r.id + '.stops[' + idx + '] 缺少合法 id 或 type（须为 scene/building-3d/embed）');
+      if (!st || !nonEmpty(st.id) || !allowedTypes.has(st.type)) {
+        errors.push('路线 ' + r.id + '.stops[' + idx + '] 缺少合法 id 或 type（须为 scene/building-3d）');
       }
     });
   }
@@ -316,7 +316,7 @@ function listSrcFiles(dir, out) {
 }
 var referenced = new Set();
 collectBasename(JSON.stringify(d), referenced);
-var entryFiles = ['index.html', 'public/learning/index.html', 'public/yingge/index.html'].map(function (f) { return join(root, f); });
+var entryFiles = [join(root, 'index.html')];
 listSrcFiles(join(root, 'src'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });

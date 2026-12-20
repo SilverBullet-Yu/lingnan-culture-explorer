@@ -23,9 +23,9 @@ import { visit, rememberVisit, captureEntry, enterVisit, restoreEntry } from './
 import { regions, bindRegions } from './pages/regions.js';
 import { route } from './pages/route.js';
 import { bindSceneStudy, scenePage, syncSceneNext, taskResultHtml } from './pages/scene.js';
-import { me, clearAll, routeFavCount, noteRecordHtml, readYinggeSummary } from './pages/me.js';
+import { me, clearAll, routeFavCount, noteRecordHtml } from './pages/me.js';
 import { buildingPage, bindBuildingPage, syncArchitectureRoute, syncBuildingProgress } from './pages/guangzhou-architecture.js';
-import { yinggeRouteId, architectureStops, architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, places, replacementHash, observationId, noAtlas3DRoutes } from './route-links.js';
+import { yinggeRouteId, architectureStops, architectureRouteHash, architectureCompareHash, architectureRouteId, architectureReadingSlug, places, observationId, noAtlas3DRoutes } from './route-links.js';
 import { isGuide } from './pages/directory.js';
 import { missingPage } from './pages/missing.js';
 import { h5Section, bindField } from './pages/h5-sections.js';
@@ -54,7 +54,7 @@ function loadAtlas3D(){
     atlas3d=mod;
     mod.initAtlas3D();
     /* 三维层是异步加载的：加载期间发生的路由变化要先存着，层就绪后补一次，
-       否则带深链首开（例如 #route/route-arcade-market）会退回总览位姿 */
+       否则带深链首开（例如 #route/route-yingge-before）会退回总览位姿 */
     mod.syncAtlas3D(atlas3dRoute,atlas3dParam);
     return atlas3d;
   }).catch(function(error){console.warn('[atlas3d] 模块加载失败，继续使用 SVG 地图：',error);return null});
@@ -221,9 +221,6 @@ const releasePage=[];
 // 草稿仅在本次浏览中保留，关闭手记不提交。
 let compareDraft;
 function render(navigating=false){
-  /* 旧详情与英歌深链沿用当前查询参数，不额外占用一个后退记录。 */
-  const upgradedHash=replacementHash(location.hash);
-  if(upgradedHash!==location.hash)history.replaceState(history.state,'',upgradedHash);
   var h=location.hash.slice(1)||'home';var p=h.split('/');
   /* 命中 #main-content / #app 这类页面内锚点时回到上一个有效路由：
      直接走 dispatch 会被当成无效地址渲染成引导页，把整页内容（含焦点目标）替换掉 */
@@ -484,9 +481,6 @@ function bind(){
     var aks=Object.keys(state.phraseAssess||{}).filter(function(k){return state.phraseAssess[k]&&state.phraseAssess[k].level});
     if(aks.length)aks.forEach(function(pid){var p=phraseFor(pid);lines.push('- '+(p?p.text:pid)+'：'+state.phraseAssess[pid].level+'（'+fmtDate(state.phraseAssess[pid].at)+'）');});
     else lines.push('- 暂无方言自评');
-    var legacyYingge=readYinggeSummary();
-    if(legacyYingge.hasAny)lines.push('','## 旧版英歌拓展记录',
-      '- 已读章节：'+legacyYingge.chapters+'/4 · 探索知识点：'+legacyYingge.explored+' · 回顾题：'+legacyYingge.reviewCount+'/3 · 创作作品：'+legacyYingge.workCount);
     var quiz=readQuizRecord();
     lines.push('','## 美食合成猜菜','- 最佳成绩：'+quiz.high+' 分','- 已解锁图鉴：'+quiz.unlocked+' / '+quiz.total+' 道');
     lines.push('','## 墩头蓝织染工坊');
@@ -599,6 +593,7 @@ function fetchSeedData(){
 function loadSeed(){
   fetchSeedData().then(function(d){
     state.data=d;
+    reloadState();
     render(true);
     if(!restoreEntry(app))focusLearningAction();
   }).catch(function(error){console.error('[seed] 加载或首屏渲染失败：',error);loadSeedFailed()});

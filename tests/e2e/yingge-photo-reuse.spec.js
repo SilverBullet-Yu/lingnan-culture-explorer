@@ -21,12 +21,54 @@ test('普宁英歌地点手记、地区观察与三站图文实际加载配图',
   const hero = dialog.getByRole('img');
   await expect(hero).toHaveAttribute('src', 'yingge/assets/pn-yingge-performance.png');
   await loaded(hero);
+  await expect(hero).toHaveAccessibleName('普宁英歌表演者持双槌腾跃');
   await expect(hero).toHaveCSS('object-fit', 'contain');
   await expect(dialog).toContainText('两手各拿着什么');
-  await expect(dialog.locator('figcaption')).toContainText('素材待授权');
+  const caption = dialog.locator('.regions-photo figcaption');
+  await expect(caption).toBeVisible();
+  await expect(caption).toHaveText(/普宁市人民政府门户网站.*内部演示.*素材待授权/);
   await page.keyboard.press('Escape');
   for (const [id, name] of [['role', 'pn-yingge-costume.jpg'], ['team', 'pn-yingge-team.jpg'], ['legacy', 'yg-train.png']]) {
     await page.goto('/?map=svg#scene/scene-cz-yingge-' + id);
     await loaded(page.locator('img.yg-photo[src="yingge/assets/' + name + '"]'));
+    if (id !== 'legacy') {
+      await page.getByRole('button', { name: '读资料' }).click();
+      const badge = page.locator(`#yg-story .yg-caption [data-asset="${name}"]`);
+      await expect(badge).toBeVisible();
+      await expect(badge).toHaveText('内部演示版 · 素材待授权');
+      await page.locator('[data-study-close]').click();
+    }
   }
 });
+
+for (const width of [1280, 390]) {
+  test(`潮汕三站在读音旁标明复核状态，只展示实际音源并保留跟读（${width}）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [id, text] of [['role', '英歌槌'], ['team', '双龙出海'], ['legacy', '食茶']]) {
+      await page.goto('/?map=svg#scene/scene-cz-yingge-' + id);
+      await page.getByRole('button', { name: '学习手记' }).click();
+      await page.locator('[data-study-page="sound"]').click();
+      const card = page.locator('#yg-sound .journal-sound');
+      await expect(card.getByText(text, { exact: true })).toBeVisible();
+      await expect(card.locator('.reading')).toBeVisible();
+      await expect(card.locator('.reading')).toContainText('潮汕话 · 待母语者复核');
+      const record = card.locator('[data-rec-act="toggle"]');
+      await expect(record).toBeVisible();
+      await expect(record).toBeEnabled();
+
+      const hasSample = id === 'legacy';
+      await expect(card.locator('[data-rec-act="compare"]')).toHaveCount(hasSample ? 1 : 0);
+      await expect(page.locator('.player')).toHaveCount(hasSample ? 2 : 1);
+      await expect(page.locator('audio.rec-src')).toHaveCount(hasSample ? 2 : 1);
+      await expect(page.locator('audio[src="assets/audio/ambient-street.wav"]')).toHaveCount(1);
+      const sample = card.locator('audio[data-audio-kind="phrase"]');
+      await expect(sample).toHaveCount(hasSample ? 1 : 0);
+      if (hasSample) {
+        await expect(sample).toHaveAttribute('src', 'assets/audio/phrase-cz-01.mp3');
+        await card.locator('[data-audio-act="toggle"]').click();
+        await expect.poll(() => sample.evaluate(audio => audio.currentTime)).toBeGreaterThan(0);
+      }
+      await page.locator('[data-study-close]').click();
+    }
+  });
+}

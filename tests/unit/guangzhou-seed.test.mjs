@@ -39,10 +39,10 @@ function shorterRoute() {
   return data;
 }
 
-test('广州旧图文路线不在正式种子，恩宁路保留为选读', () => {
-  assert.doesNotMatch(seedText, /scene-gz-(?:qilou|xiguan|street)|route-(?:arcade-market|gz-city-life)|phrase-yue-(?:09|10|11)|task-gz-[123]/);
+test('正式种子包含英歌路线与恩宁路选读', () => {
   assert.equal(seed.routes.some(route => route.region_ids.includes('region-gz')), false);
   assert.deepEqual(seed.routes.map(route => route.id), ['route-yingge-before']);
+  assert.deepEqual(seed.routes[0].stops, seed.routes[0].scene_ids.map(id => ({ id, type: 'scene' })));
   assert.equal(seed.architecture_reading.cover_image, 'assets/gz-arcade.png');
   assert.match(seed.architecture_reading.story, /恩宁路.*骑楼/);
   assert.match(seed.architecture_reading.source_note, /人民网/);

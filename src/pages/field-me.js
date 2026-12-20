@@ -1,7 +1,7 @@
 import {state,isDone,routes,esc,taskSubmitted,taskFor,nextReadyTask,routeCompletedAt,storeReadFailed,reloadState} from '../store.js';
 import {readTravel} from '../travel.js';
 
-import {me,journalNotes,readYinggeSummary,hasArchivedRecords} from './me.js';
+import {me,journalNotes} from './me.js';
 import {places,architectureCompareHash,architectureRouteHash,architectureRouteId,architectureStops,observationId,buildingHash} from '../route-links.js';
 import {architectureProgress} from './guangzhou-architecture.js';
 import {readQuizRecord} from '../food/quiz/record.js';
@@ -82,7 +82,7 @@ function resume(){
 
 export function fieldMe(){
   const quiz=readQuizRecord();
-  const hasRecords=hasArchivedRecords()||readYinggeSummary().hasAny||architectureStops.some(s=>isDone(observationId(s.id)))||state.favorites.length||Object.values(state.notes).some(n=>n&&typeof n==='object')
+  const hasRecords=architectureStops.some(s=>isDone(observationId(s.id)))||state.favorites.length||Object.values(state.notes).some(n=>n&&typeof n==='object')
     ||state.data.tasks.some(t=>state.results[t.id]&&typeof state.results[t.id]==='object')||quiz.hasAny||Object.keys(state.phraseAssess).length
     ||routes().some(r=>Object.hasOwn(state.routeDone,r.id)||r.scene_ids.some(id=>isDone(id)||Object.values(state.sceneSteps[id]||{}).some(Boolean)))||state.routeDone[architectureRouteId]||state.trace.length;
   const heading='<p class="regions-kicker">岭南游纪 ／ 个人篇</p><h1 id="regions-heading">我的探索</h1><p class="regions-intro">沿途写下的笔记、染过的布和尝过的风味。</p>';

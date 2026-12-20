@@ -11,9 +11,24 @@ function openDB(){return new Promise(function(res,rej){var rq=indexedDB.open(DB,
 function tx(mode,fn){return openDB().then(function(db){return new Promise(function(res,rej){var t=db.transaction(STORE,mode);var rq=fn(t.objectStore(STORE));t.oncomplete=function(){db.close();res(rq&&rq.result)};t.onerror=function(){db.close();rej(t.error)};t.onabort=function(){db.close();rej(t.error||new Error('事务中止'))}})})}
 function addTake(rec){return tx('readwrite',function(st){return st.add(rec)})}
 function delTake(id){var k=/^\d+$/.test(String(id))?Number(id):id;return tx('readwrite',function(st){return st.delete(k)})}
-function clearTakes(){return tx('readwrite',function(st){return st.clear()})}
+// 只操作当前站点的录音，保留同一对象仓中的其他数据。
+function currentTake(take){
+  const station=scene(take?.scene_id);
+  return station&&station.phrase_id===take.phrase_id;
+}
+function clearTakes(){
+  return tx('readwrite',function(st){
+    const request=st.openCursor();
+    request.onsuccess=function(){
+      const cursor=request.result;
+      if(!cursor)return;
+      if(currentTake(cursor.value))cursor.delete();
+      cursor.continue();
+    };
+  });
+}
 export function clearAllTakes(){return clearTakes()}
-function allTakes(){return openDB().then(function(db){return new Promise(function(res,rej){var out=[],t=db.transaction(STORE,'readonly'),rq=t.objectStore(STORE).openCursor();rq.onsuccess=function(){var c=rq.result;if(c){var v=c.value;v.id=c.key;out.push(v);c.continue()}else res(out)};rq.onerror=function(){rej(rq.error)};t.oncomplete=function(){db.close()}})})}
+function allTakes(){return openDB().then(function(db){return new Promise(function(res,rej){var out=[],t=db.transaction(STORE,'readonly'),rq=t.objectStore(STORE).openCursor();rq.onsuccess=function(){var c=rq.result;if(c){var v=c.value;if(currentTake(v)){v.id=c.key;out.push(v)}c.continue()}else res(out)};rq.onerror=function(){rej(rq.error)};t.oncomplete=function(){db.close()}})})}
 
 /* ---------- 模块内状态 ---------- */
 var rec=null,stream=null,startAt=0,timer=0,aborted=false;   /* 正在进行的录音（音频分片挂在 rec.buf 上，避免多轮录音互相污染） */
@@ -212,7 +227,7 @@ document.addEventListener('click',function(e){
     else if(act==='del'&&confirm('删除这条跟读录音？删除后不可恢复。'))delTake(tid).then(refreshTakes).catch(function(){announce('删除失败，请重试。')});
     return}
   if(el.closest('#takes-clear')){                             /* 我的探索：全部清空 */
-    if(confirm('确定清空全部跟读录音吗？录音仅保存在本机浏览器，清空后不可恢复。'))clearTakes().then(refreshTakes).catch(function(){announce('清空失败，请重试。')});
+    if(confirm('确定清空当前课程的跟读录音吗？录音仅保存在本机浏览器，清空后不可恢复。'))clearTakes().then(refreshTakes).catch(function(){announce('清空失败，请重试。')});
     return}
   var pb=el.closest('[data-audio-act]');                      /* 叙事/示范音频播放器 */
   if(pb){var a=pb.closest('[data-audio-player]');a=a&&a.querySelector('audio.rec-src');if(!a)return;

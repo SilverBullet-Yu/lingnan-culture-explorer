@@ -2,6 +2,25 @@ import { test, expect } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
 
+test('损坏的活动条目不影响站内回看，站外地址只显示文字', async ({ page }) => {
+  const target = '#scene/scene-cz-yingge-team';
+  await page.addInitScript(hash => localStorage.setItem('lingnan-trace', JSON.stringify([
+    null, { text: 42 }, { text: '异常回看', hash: 'https://example.com/' },
+    { text: '有效回看', hash },
+  ])), target);
+  await page.goto('/?map=svg#home');
+  await page.locator('#lh-profile-btn').click();
+  const activity = page.locator('.guide-activity');
+  await activity.locator('summary').click();
+  await expect(activity.locator('p')).toHaveCount(2);
+  await expect(activity).toContainText('异常回看');
+  await expect(activity.locator('a')).toHaveCount(1);
+  const link = activity.getByRole('link', { name: /有效回看/ });
+  await expect(link).toHaveAttribute('href', target);
+  await link.click();
+  await expect(page.locator('.yg-stations summary')).toContainText('第 2 站');
+});
+
 for (const width of [1422, 390]) {
   test('首页、图录与我的探索共用进度栏，实景行程和站点使用页内导航 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

@@ -13,16 +13,6 @@ const apiProxy = {
   },
 };
 
-// public/ 下的兼容页不走 Vite 的源码 HTML 目录回退。
-function legacyYinggeEntry(server) {
-  server.middlewares.use((req, _res, next) => {
-    if (/^\/yingge\/?(?:\?|$)/.test(req.url || '')) {
-      req.url = req.url.replace(/^\/yingge\/?(?=\?|$)/, '/yingge/index.html');
-    }
-    next();
-  });
-}
-
 export default defineConfig({
   base: './',
   server: {
@@ -35,7 +25,6 @@ export default defineConfig({
   // 排除清单在 scripts/build-public-filter.mjs 里按需追加；详见该文件头注释。
   plugins: [
     createPublicCopyFilterPlugin({ exclude: PUBLIC_BUILD_EXCLUDE }),
-    { name: 'lingnan:legacy-yingge-entry', configureServer: legacyYinggeEntry, configurePreviewServer: legacyYinggeEntry },
   ],
   build: {
     outDir: buildOutDir,
