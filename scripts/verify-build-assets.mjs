@@ -6,7 +6,7 @@
    核查项：
      1) 已排除件不进入产物（A 组 6 件 + B 组退役件，按精确路径与文件名两种口径查）；
      2) 正向对照：public/ 中除排除项外的每一件都在产物中且字节一致；必需图片 / 主站 seed / 四张英歌复用图齐备；
-     3) B 组退役件已无加载路径引用（否则构建前即失败，避免上线后裂图）；
+     3) 两组排除图片均无引用（否则构建前即失败，避免上线后裂图）；
      4) public/ 源目录构建前后逐字节不变（原件保留，不移动不删除）；
      5) 原有 dist/ 构建前后不被写入；
      6) 主站 bundle 正常生成。 */
@@ -80,20 +80,17 @@ function collectLiveCodeFiles() {
 var LIVE_CODE_FILES = collectLiveCodeFiles();
 console.log('[verify] 活代码扫描 ' + LIVE_CODE_FILES.length + ' 件（根入口、种子、src、工坊与建筑嵌入页）');
 
-/* 查某素材的活引用：strong = 「assets/<文件名>」加载路径（硬失败）；weak = 仅出现文件名（标签映射等，仅报告） */
-function scanLiveReferences(relFile) {
-  var base = relFile.split('/').pop();
-  var strong = 'assets/' + base;
-  var strongHits = [];
-  var weakHits = [];
-  LIVE_CODE_FILES.forEach(function (f) {
-    var text;
-    try { text = readFileSync(f, 'utf8'); } catch (e) { return; }
-    var rel = relative(root, f).split(sep).join('/');
-    if (text.indexOf(strong) >= 0 || (rel !== 'src/asset-badges.js' && text.indexOf(base) >= 0)) strongHits.push(rel);
-    else if (text.indexOf(base) >= 0) weakHits.push(rel);
-  });
-  return { strong: strongHits, weak: weakHits };
+/* 按文件名检查路径、拼接片段和角标映射。 */
+function findExcludedReferences() {
+  const names = PUBLIC_BUILD_EXCLUDE.map(path => path.split('/').pop().toLowerCase());
+  const hits = [];
+  for (const file of LIVE_CODE_FILES) {
+    const text = readFileSync(file, 'utf8').toLowerCase();
+    for (const name of names) {
+      if (text.includes(name)) hits.push(name + ' → ' + relative(root, file));
+    }
+  }
+  return hits;
 }
 
 var outArg = argValue('--out');
@@ -105,21 +102,11 @@ if (!outArg) {
 console.log('[verify] A 组（用户确认未展示，固定 ' + PUBLIC_BUILD_EXCLUDE_CONFIRMED.length + ' 件）：' + PUBLIC_BUILD_EXCLUDE_CONFIRMED.join('、'));
 console.log('[verify] B 组（已退役、无加载路径引用，' + PUBLIC_BUILD_EXCLUDE_RETIRED.length + ' 件）：' + PUBLIC_BUILD_EXCLUDE_RETIRED.join('、'));
 
-/* 核查项 3（构建前）：B 组退役件必须已无加载路径引用，否则直接失败、不建目录、不写任何东西 */
-var retiredStrongHits = [];
-PUBLIC_BUILD_EXCLUDE_RETIRED.forEach(function (rel) {
-  var hits = scanLiveReferences(rel);
-  if (hits.strong.length) retiredStrongHits.push(rel + ' → ' + hits.strong.join('、'));
-});
-if (retiredStrongHits.length) {
-  console.error('[verify] 已拒绝构建：以下退役件仍存在加载路径引用（请先完成替换再扩排）：');
-  retiredStrongHits.forEach(function (m) { console.error('  - ' + m); });
+const excludedHits = findExcludedReferences();
+if (excludedHits.length) {
+  console.error('[verify] 已拒绝构建，正式源码仍引用排除图片', excludedHits);
   process.exit(2);
 }
-PUBLIC_BUILD_EXCLUDE_RETIRED.forEach(function (rel) {
-  var weak = scanLiveReferences(rel).weak;
-  if (weak.length) console.log('[verify] 提示：退役件 ' + rel + ' 仍有仅按文件名出现的位置（非加载路径，仅标签映射）：' + weak.join('、'));
-});
 
 /* 安全守卫 + 原子创建全新输出目录；被拒绝时不做任何写入 */
 var outDir;
@@ -195,11 +182,7 @@ var required = [
 ];
 required.forEach(function (rel) { check(outFiles.has(rel), '产物中含 ' + rel); });
 
-console.log('[verify] 核查项 3：B 组退役件已无加载路径引用');
-PUBLIC_BUILD_EXCLUDE_RETIRED.forEach(function (rel) {
-  var hits = scanLiveReferences(rel);
-  check(hits.strong.length === 0, '退役件 ' + rel + ' 无加载路径引用', hits.strong.join('、'));
-});
+check(excludedHits.length === 0, '正式源码无未展示或退役图片引用');
 
 console.log('[verify] 核查项 4：public 源目录未被改动（原件保留）');
 var pubDiff = diff(publicBefore, publicAfter);

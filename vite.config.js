@@ -21,7 +21,7 @@ export default defineConfig({
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.verify-temp/**', '**/backups/**'] },
   },
   preview: { port: 4173, proxy: apiProxy },
-  // 构建期 public 受限复制：排除用户确认未展示的 6 件素材（原件仍保留在 public/ 内，不移动不删除）。
+  // 构建期 public 受限复制：排除未展示和已退役的素材。
   // 排除清单在 scripts/build-public-filter.mjs 里按需追加；详见该文件头注释。
   plugins: [
     createPublicCopyFilterPlugin({ exclude: PUBLIC_BUILD_EXCLUDE }),

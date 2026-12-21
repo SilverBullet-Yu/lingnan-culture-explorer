@@ -6,9 +6,9 @@ body.is-immersive-home>main:has(.immersive-home){
 .immersive-home .n-ink h1::after{content:"\7ca4 ";display:inline-block;vertical-align:middle;font:normal 19px/1 KaiTi,serif;letter-spacing:0;background:#a43926;color:#fff6dc;padding:4px;border:1px solid;outline:1px solid #a43926;transform:rotate(-5deg);margin-left:12px}
 .immersive-home .n-ink p{border-top:1px solid #b69a61;padding-top:8px}
 .immersive-home .home-paper-labels text{fill:#4b473c;font-weight:500}
-.immersive-home .n-marker[data-code="440100"]{--art:url("/assets/guangzhou-explore/arcade-sketch.webp")}
-.immersive-home .n-marker[data-code="445200"]{--art:url("/assets/explore/csSketch.webp")}
-.immersive-home .n-marker[data-code="441600"]{--art:url("/assets/explore/hySketch.webp")}
+.immersive-home .n-marker[data-code="440100"]{--art:url("/assets/folio/arcade.webp")}
+.immersive-home .n-marker[data-code="445200"]{--art:url("/assets/folio/drum.webp")}
+.immersive-home .n-marker[data-code="441600"]{--art:url("/assets/folio/indigo.webp")}
 .immersive-home .n-marker .n-mark-label{
   display:flex;align-items:center;gap:6px;background:#fff9e7;color:#143f36;border:1px solid #906d39;
   box-shadow:0 0 0 3px #fff8e5,0 5px 13px #54361555;border-radius:3px;font:700 21px/1 KaiTi,serif;padding:3px 11px 3px 4px;

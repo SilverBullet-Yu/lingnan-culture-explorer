@@ -33,18 +33,25 @@ test('地区资料保留表演照片，潮汕场景改用队阵与对应的观�
   assert.doesNotMatch(JSON.parse(get('package.json')).scripts.generate,/generate-hero/);
 });
 
-test('两地场景使用定稿原件，不能误删同名菜图或将旧版潮汕放回生产目录',()=>{
+test('两地场景和标题使用定稿原件',()=>{
   const approved={
     'cs.webp':'731ca69c46ea6b659a39113840522204f287829290eb3d5c68eb76f05bcd1067',
     'hy.webp':'5ebd653996da960403093e67bfe3bd6517901ec6905ab17c1dc575199ba03589',
     'csTitle.webp':'ad0de4aefc1d0b00a628e182860496a171867e2d1b1e205b7ce14bb65074cca9',
     'hyTitle.webp':'58e922f51ebaf8e927b34d7f7e7daf065085ef2022e356b93448c6f62dc8a564',
-    'csDish.webp':'54febc76ad3a0e9cc6af8ea70af2a195a3b13df5dbd3f43360eceb7c9d21c59e',
-    'hyDish.webp':'74a7c4e307cd80b55dd0a7e9a8b88db76d154a476e6a558a062c4de871c65dd9',
-    'csSketch.webp':'33eb9ef4eb06f24c5915d5639a1f9f3f24c9031854cee4866d8d65c0cd8357c6',
-    'hySketch.webp':'4098bdadb06f8b049acf97f70e22db595ffb851bb146a78003a15d02713ee740',
   };
   for(const [file,digest] of Object.entries(approved)){
     assert.equal(createHash('sha256').update(get('public/assets/explore/'+file)).digest('hex'),digest,file);
+  }
+});
+
+test('三地手记使用新版插画，五站主图与标题齐全',async()=>{
+  const {folioArt}=await import('../../src/folio-art.js');
+  for(const [key,scene,dish] of [['gz','arcade','dumplings'],['cs','drum','noodles'],['hy','indigo','tofu']]){
+    assert.deepEqual(folioArt[key],{scene:'assets/folio/'+scene+'.webp',dish:'assets/folio/'+dish+'.webp'});
+    for(const path of Object.values(folioArt[key])) assert.ok(get('public/'+path).length,path);
+  }
+  for(const key of ['arcade','hall','role','team','legacy']){
+    for(const suffix of ['','-heading']) assert.ok(get('public/assets/stations/'+key+suffix+'.webp').length,key);
   }
 });

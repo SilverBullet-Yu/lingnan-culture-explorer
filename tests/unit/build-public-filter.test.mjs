@@ -21,7 +21,7 @@ import {
   resolveOutDir,
 } from '../../scripts/build-public-filter.mjs';
 
-/* A 组：用户确认未展示、必须排除的固定 6 件（原件仍保留在 public/ 内） */
+/* A 组：用户确认未展示、必须排除的固定 6 件（本地留档不随仓库分发） */
 var EXPECTED_CONFIRMED = [
   'assets/guangzhou-dimsum.jpg',
   'assets/guangzhou-service.jpg',
@@ -31,7 +31,7 @@ var EXPECTED_CONFIRMED = [
   'assets/macao-museum.jpg',
 ];
 
-/* B 组：已完成替换且确认无引用的退役照片（可逐件新增） */
+/* B 组：已完成替换且确认无引用的退役图片（可逐件新增） */
 var EXPECTED_RETIRED = [
   'assets/guangzhou-qilou.jpg',
   'assets/guangzhou-teahouse.jpg',
@@ -39,6 +39,14 @@ var EXPECTED_RETIRED = [
   'assets/yueju-stage.jpg',
   'assets/hakka-unicorn.jpeg',
   'assets/teochew-festival.jpeg',
+  'assets/explore/csDish.webp',
+  'assets/explore/hyDish.webp',
+  'assets/explore/csSketch.webp',
+  'assets/explore/hySketch.webp',
+  'assets/guangzhou-explore/arcade-sketch.webp',
+  'assets/guangzhou-explore/shrimp-dumpling.webp',
+  'workshop/assets/undyed-cloth.jpg',
+  'workshop/assets/yard-illustration.jpg',
 ];
 
 test('A 组固定 6 件：内容与顺序稳定，任何扩排都不得影响这一组', function () {
@@ -53,7 +61,7 @@ test('B 组退役件：独立成组、精确路径、可逐件新增', function 
   assert.deepEqual([...PUBLIC_BUILD_EXCLUDE_RETIRED], EXPECTED_RETIRED);
   PUBLIC_BUILD_EXCLUDE_RETIRED.forEach(function (p) {
     assert.equal(normalizeRelPath(p), p, '退役项须已是归一化相对路径：' + p);
-    assert.ok(p.startsWith('assets/'), '退役项须限定在 assets/ 内：' + p);
+    assert.ok(/^(assets|workshop\/assets)\//.test(p), '退役项须限定在图片目录内：' + p);
   });
 });
 

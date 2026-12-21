@@ -1,5 +1,5 @@
 /* 构建期 public 复制过滤：把 public/ 复制进构建产物，但精确排除若干不随新版静态分发的素材。
-   背景：用户确认未展示的 6 张图片不进入新版分发，原件仍保留在 public/ 内（不移动、不改名、不删除）。
+   背景：用户确认未展示的 6 张图片不进入新版分发，本地留档不随仓库分发。
    做法：vite.config.js 里置 build.copyPublicDir = false，改由本插件做一次受限复制，
         时机与 Vite 默认行为一致（renderStart，位于 outDir 清理之后、bundle 产物写出之前）。
    扩展：需再排除旧件时，只在 PUBLIC_BUILD_EXCLUDE 里追加一行「相对 public/ 根的 POSIX 路径」即可。 */
@@ -9,21 +9,20 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 /* —— 两组排除清单（互不影响；A 组是回归基线，B 组可逐件扩充）——
    A 组 PUBLIC_BUILD_EXCLUDE_CONFIRMED：用户确认未展示的 6 件，固定不变。
      任何扩排都不得改动这一组，单元测试对本组做逐项断言。
-   B 组 PUBLIC_BUILD_EXCLUDE_RETIRED：已完成替换、且确认已无加载路径引用的退役照片，精确路径、逐件新增。
+   B 组 PUBLIC_BUILD_EXCLUDE_RETIRED：已完成替换、且确认已无加载路径引用的退役图片，精确路径、逐件新增。
    匹配语义：相对 public/ 根的精确路径（POSIX 分隔符）；大小写不敏感（Windows 文件系统本身不区分大小写）。
 
    —— 退役件扩排流程（等所有新图就绪后逐件做，不要批量提前排）——
      1) 先确认替换图已就位且该旧图已无加载路径引用：在根入口、food-quiz 入口、
         工坊与建筑嵌入页、种子 JSON 和 src/** 里查「assets/<文件名>」形式的引用。
-        （src/asset-badges.js 里按文件名登记的角标映射属标签映射、不是加载路径，可暂留待 Chief 清理。）
+        同步检查素材角标映射，移除已停用的条目。
      2) 把该旧图的相对路径追加到 PUBLIC_BUILD_EXCLUDE_RETIRED（A 组不要动）。
      3) 跑 node --test tests/unit/build-public-filter.test.mjs：A 组 6 件回归必须仍然全绿。
      4) 跑 node scripts/verify-build-assets.mjs --out <全新目录>：脚本会核对退役件无加载路径引用、
         排除件确实不在产物、正控件齐备、public/ 与 dist/ 零改动。
      5) 输出目录必须是全新目录：复用旧目录会被安全守卫拒绝（不清空、不删除）。
    —— 退役件追加时的前置检查——
-     只加「已完成替换且确认无引用」的件；仍在用的旧图（chaozhou-paifang.jpg、guangzhou-teahouse.jpg 等）
-     一律留在 public/ 里照常分发。 */
+     新增前核对正式页和独立看样，保留仍在使用的原图。 */
 
 /* A 组：用户确认未展示、从新版静态分发排除的 6 件（原件保留在 public/ 内，构建期只是不复制、不删除）。 */
 export var PUBLIC_BUILD_EXCLUDE_CONFIRMED = [
@@ -35,7 +34,7 @@ export var PUBLIC_BUILD_EXCLUDE_CONFIRMED = [
   'assets/macao-museum.jpg',
 ];
 
-/* B 组：已完成替换且确认无引用的退役照片（精确路径，可逐件新增）。 */
+/* B 组：已完成替换且确认无引用的退役图片（精确路径，可逐件新增）。 */
 export var PUBLIC_BUILD_EXCLUDE_RETIRED = [
   'assets/guangzhou-qilou.jpg',
   'assets/guangzhou-teahouse.jpg',
@@ -43,6 +42,14 @@ export var PUBLIC_BUILD_EXCLUDE_RETIRED = [
   'assets/yueju-stage.jpg',
   'assets/hakka-unicorn.jpeg',
   'assets/teochew-festival.jpeg',
+  'assets/explore/csDish.webp',
+  'assets/explore/hyDish.webp',
+  'assets/explore/csSketch.webp',
+  'assets/explore/hySketch.webp',
+  'assets/guangzhou-explore/arcade-sketch.webp',
+  'assets/guangzhou-explore/shrimp-dumpling.webp',
+  'workshop/assets/undyed-cloth.jpg',
+  'workshop/assets/yard-illustration.jpg',
 ];
 
 /* 合并两组：A 组在前、B 组在后；任一组为空不影响另一组。 */

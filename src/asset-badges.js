@@ -26,21 +26,6 @@ export const ASSET_BADGES = {
   'pn-yingge-performance.png': { category: '普宁市人民政府门户网站配图', text: '内部演示版 · 素材待授权' },
   'pn-yingge-team.jpg': { category: '普宁市人民政府门户网站配图', text: '内部演示版 · 素材待授权' },
   'pn-yingge-costume.jpg': { category: '深圳民俗摄影学会配图', text: '内部演示版 · 素材待授权' },
-  'yueju-stage.jpg':            { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'guangzhou-qilou.jpg':        { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'chaozhou-paifang.jpg':       { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'macao-museum.jpg':           { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'foshan-market.jpg':          { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'foshan-fish-market.jpg':     { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  'chaozhou-tea.jpg':           { category: '第三方来源照片（无公开许可）', text: '内部演示版 · 素材待授权' },
-  /* 香港非遗办（ICHO）来源图 */
-  'hakka-unicorn.jpeg':         { category: '香港非遗办（ICHO）来源图', text: '内部演示版 · 素材待授权' },
-  'teochew-festival.jpeg':      { category: '香港非遗办（ICHO）来源图', text: '内部演示版 · 素材待授权' },
-  'hongkong-fire-dragon.jpeg':  { category: '香港非遗办（ICHO）来源图', text: '内部演示版 · 素材待授权' },
-  /* 中新社／中新网资料图 */
-  'guangzhou-teahouse.jpg':     { category: '中新社／中新网资料图', text: '中新网／中新社资料图 · 内部演示版 · 素材待授权' },
-  'guangzhou-dimsum.jpg':       { category: '中新社／中新网资料图', text: '中新网／中新社资料图 · 内部演示版 · 素材待授权' },
-  'guangzhou-service.jpg':      { category: '中新社／中新网资料图', text: '中新网／中新社资料图 · 内部演示版 · 素材待授权' }
 };
 
 /* —— 自制素材：按 2026-11-19 Chief 裁决不加角标，仅登记用于核对与自证 —— */
