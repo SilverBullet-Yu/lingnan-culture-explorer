@@ -3,7 +3,7 @@ body.is-gz-explore{background:#112d27!important;overflow:hidden;padding:0!import
 body.is-gz-explore>main{padding:0;margin:0;width:100%;max-width:none}
 body.is-gz-explore #app>div{display:grid;place-items:center;height:100dvh;animation:none}
 body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explore #lingnan-storage-notice,.gz-explore [hidden]{display:none!important}
-.gz-explore{width:100vw;height:100dvh;position:relative;isolation:isolate;overflow:hidden;container-type:size;--ink:var(--ln-green);--cream:var(--ln-paper);--red:var(--ln-red);--kai:KaiTi,STKaiti,'Kaiti SC',serif;--brush:STXingkai,STKaiti,KaiTi,serif;background:#f8f1df;font:normal 16px/normal 'Microsoft YaHei',sans-serif;color:#173f36;letter-spacing:normal}
+.gz-explore{width:100vw;height:100dvh;position:relative;isolation:isolate;overflow:hidden;container-type:size;--ink:var(--ln-green);--cream:var(--ln-paper);--red:var(--ln-red);--kai:var(--ln-kai);--brush:var(--ln-title);background:#f8f1df;font:normal 16px/normal 'Microsoft YaHei',sans-serif;color:#173f36;letter-spacing:normal}
 .gz-explore :where(h1,h2,h3,p){margin:0;color:inherit;font-weight:bold;letter-spacing:normal}
 .gz-explore p{font-weight:normal}
 .gz-explore :where(button,a){color:inherit;cursor:pointer;font:inherit;border:0;padding:0;background:none;text-decoration:none}
@@ -12,10 +12,8 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore svg{display:block;width:1.25em;height:1.25em}
 .gz-explore .world{position:absolute;inset:0 0 auto;top:calc((100% - 62.5cqw)*.55);height:62.5cqw}
 .gz-explore .photo{width:100%;height:100%;display:block;object-fit:cover}
-.gz-explore .back,.gz-explore .pin{background:#fff6df;border:1px solid #725939;border-radius:.3em;box-shadow:inset 0 0 0 .14em #fff8e2,inset 0 0 0 .19em #baa172,0 .2em .6em #20150863;display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;font-weight:bold}
+.gz-explore .back,.gz-explore .pin{display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap}
 .gz-explore .back{position:absolute;left:2.5%;top:3.58%;width:10.35cqw;height:3.24cqw;font-size:1.2cqw;letter-spacing:.08em;z-index:3}
-.gz-explore .back:hover,.gz-explore .pin:hover,.gz-explore .pin[aria-pressed=true]{background:#fff1c9;box-shadow:inset 0 0 0 .14em #fff5cf,inset 0 0 0 .22em #bd9052,0 .15em .7em #1c100781}
-.gz-explore .pin:focus-visible,.gz-explore .back:focus-visible{outline-color:#fff4af;box-shadow:0 0 0 .23em #155241}
 .gz-explore .spot{position:absolute;left:var(--x);top:var(--y);width:0;height:0;font:bold 1.58cqw var(--kai);--accent:var(--ink);z-index:2}
 .gz-explore .spot.food{--accent:#8e3824}
 .gz-explore .pin{position:absolute;top:0;left:0;transform:translate(-50%,-50%);height:3.75cqw;width:12.92cqw;gap:.5cqw;letter-spacing:.05cqw;z-index:2}
@@ -46,9 +44,9 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore .handle img{display:block;width:100%}
 .gz-explore .handle:hover{filter:brightness(1.15)}
 .gz-explore .handle:focus-visible{outline-offset:-.6cqw}
-.gz-explore .book{position:absolute;overflow:auto;right:2.34%;top:5.25%;width:29.58%;height:89.43%;background:#153d34;border:1px solid #d0ac70;border-radius:.85cqw;box-shadow:0 .6cqw 1.35cqw #0b1a16b3,inset 0 0 0 .43cqw #153d34,inset 0 0 0 .5cqw #bd9961;font:normal 2cqh var(--kai);animation:gz-unfold .26s ease-out;z-index:3}
-.gz-explore .sheet{position:relative;display:flex;flex-direction:column;top:1.88%;margin:0 5.15% 0 4.56%;min-height:95.7%;padding:0 8.06% 0 9.56%;border-radius:.3cqw;background:linear-gradient(94deg,#ab8b5594,#efdbb160 4%,transparent 14%),var(--ln-leaf);box-shadow:.16cqw .15cqw #d3ba8d,.34cqw .33cqw #fff2cb,.5cqw .49cqw #b89052}
-.gz-explore .sheet:before{pointer-events:none;content:'';position:absolute;inset:2% auto 1% -4%;width:9%;background:radial-gradient(circle at 93% 50%,#786241 0 7%,transparent 8%),linear-gradient(transparent 44%,#4a331c 45%,#ebd4a3 49%,#583c24 53%,transparent 56%);background-size:100% 5.47%;border-radius:.15em}
+.gz-explore .book{position:absolute;overflow:auto;right:0;top:0;width:29.58%;height:100%;background:#153d34;border:1px solid #d0ac70;box-shadow:0 .6cqw 1.35cqw #0b1a16b3,inset 0 0 0 .43cqw #153d34,inset 0 0 0 .5cqw #bd9961;font:normal 2cqh var(--kai);animation:gz-unfold .26s ease-out;z-index:3}
+.gz-explore .sheet{position:relative;display:flex;flex-direction:column;top:1.88%;margin:0 5.15% 0 4.56%;min-height:95.7%;padding:0 8.06% 0 9.56%;border-radius:.3cqw;background:var(--ln-bound-leaf);box-shadow:.16cqw .15cqw #d3ba8d,.34cqw .33cqw #fff2cb,.5cqw .49cqw #b89052}
+.gz-explore .sheet:before{pointer-events:none;content:'';position:absolute;inset:2% auto 1% -4%;width:9%;background:var(--ln-binding);background-size:100% 5.47%;border-radius:.15em}
 .gz-explore .sheet .book-top,.gz-explore .sheet .book-end{display:flex;align-items:center;justify-content:space-between}
 .gz-explore .sheet .book-top{min-height:4.1em;border-bottom:1px solid #baa77b;color:var(--red);font-weight:bold;letter-spacing:.1em}
 .gz-explore .ribbon{background:#9f3b28;color:var(--cream);height:4.12em;width:1.6em;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);display:grid;place-items:center;align-self:flex-start;margin-top:-.68em;margin-right:.72em}
@@ -71,7 +69,7 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 @keyframes gz-pop{from{opacity:.25}}
 @media(orientation:landscape) and (min-width:700px){
   .gz-explore:not(.gz) .local .pin{width:12.92cqw}
-  .gz-explore:not(.gz) .book{right:1.56%;width:26.25%}
+  .gz-explore:not(.gz) .book{width:26.25%}
   .gz-explore.hy .world{top:calc(100% - 62.5cqw)}
   .gz-explore.hy .id{left:32.2%}
   .gz-explore.hy .food .action{left:3.48cqw;bottom:2.7cqw}
@@ -81,7 +79,7 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
 .gz-explore .photo{pointer-events:auto}
 @media(orientation:landscape) and (max-aspect-ratio:159/100){
   .gz-explore .world,.gz-explore.hy .world{width:160cqh;height:100%;left:59%;translate:-59% 0;top:0;container-type:inline-size}
-  .gz-explore .book,.gz-explore:not(.gz) .book{font-size:min(1.44cqw,1.96cqh);width:29%;right:1.5%}
+  .gz-explore .book,.gz-explore:not(.gz) .book{font-size:min(1.44cqw,1.96cqh);width:29%}
   .gz-explore .sheet p{line-height:1.55}
   .gz-explore .sheet .observ{height:clamp(85px,15.5cqh,180px)}
   .gz-explore .local .action{left:4.4cqw}
@@ -119,7 +117,7 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
   background:linear-gradient(94deg,#b8803980,#ffebbd45 5%,transparent 15%),linear-gradient(#fff7e58c,#fff8e590),var(--ln-leaf);
 }
 @media(orientation:landscape) and (min-height:641px) and (min-aspect-ratio:8/5){
-  .gz-explore.gz .book{width:32%;right:2%;top:5%;height:86.8%;font-size:min(1.16cqw,2.08cqh)}
+  .gz-explore.gz .book{width:32%;font-size:min(1.16cqw,2.08cqh)}
   .gz-explore.gz .sheet{margin-inline:3.6% 4%;padding-inline:9.7% 6.6%;min-height:96.1%}
   .gz-explore.gz .sheet .book-top{font-size:1.1em;min-height:3.5em}
   .gz-explore.gz .sheet h2{min-height:1.55em;font-size:2.78em}
@@ -176,7 +174,7 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
   .gz-explore .food .action{left:0}
   .gz-explore .action:after{display:none}
   .gz-explore:has(.book:not([hidden])) :is(.id,.gz-credit){visibility:hidden}
-  .gz-explore .book{top:auto;bottom:1.5%;right:3%;width:min(94%,480px);height:47%;font-size:15px;border-radius:10px;overflow:auto}
+  .gz-explore .book{top:auto;bottom:0;width:100%;height:47%;font-size:15px}
 }
 @media(orientation:portrait),(max-height:640px){
   .gz-explore .sheet{padding-inline:9% 7%;min-height:max(95.7%,550px)}
@@ -190,7 +188,7 @@ body.is-gz-explore #lingnan-hud-root,body.is-gz-explore>footer,body.is-gz-explor
   .gz-explore .foodnote img{height:4.75em}
 }
 @media(orientation:landscape) and (max-height:640px){
-  .gz-explore .book,.gz-explore:not(.gz) .book{right:1%;font-size:clamp(12px,1.55cqw,16px);overflow:auto}
+  .gz-explore .book,.gz-explore:not(.gz) .book{font-size:clamp(12px,1.55cqw,16px);overflow:auto}
   .gz-explore .sheet{padding-inline:7% 4%}
   .gz-explore .sheet h2{font-size:2em}
   .gz-explore .sheet h3{font-size:1.2em}

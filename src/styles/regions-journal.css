@@ -2,28 +2,28 @@ body:has(.regions-spread){
   background:radial-gradient(ellipse at 50% 8%,#fffcf2,transparent 85%),repeating-linear-gradient(40deg,#fff2 0 1px,transparent 1px 4px),#dedeca;
 }
 body:has(.regions-spread)>footer,body:has(.regions-spread) .atlas3d-host.is-ambient{display:none}
-body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:clamp(12px,2.2vh,26px) clamp(14px,3.7vw,68px) 34px}
+body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:0}
 .regions-spread{
-  --regions-ink:#153f35;--regions-muted:#505c4b;--regions-line:#c7b995;--regions-paper:var(--ln-paper);--regions-red:var(--ln-red);
+  --regions-ink:#153f35;--regions-muted:var(--ln-muted);--regions-line:var(--ln-rule);--regions-paper:var(--ln-paper);--regions-red:var(--ln-red);
   --book-green:var(--ln-green);--book-gold:var(--ln-gold);--book-inset:clamp(24px,3.4vw,56px);
   --book-title:var(--ln-title);--book-copy:var(--ln-serif);--book-ui:var(--ln-sans);
   --ink:var(--regions-ink);--muted:var(--regions-muted);--accent:var(--book-green);--line:var(--regions-line);
-  --cloth:repeating-linear-gradient(90deg,#0e2b302e 0 1px,transparent 1px 3px),repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px),var(--book-green);
-  position:relative;isolation:isolate;max-width:1460px;margin:auto;border:7px solid transparent;border-left-width:23px;border-radius:9px;
+  --cloth:var(--ln-cloth);
+  position:relative;isolation:isolate;width:100%;height:calc(100dvh - var(--lh-reserve,0px));border:7px solid transparent;border-left-width:23px;
   --leaf-top:clamp(18px,3.1vh,32px);
-  padding:var(--leaf-top) var(--book-inset) 14px;color:var(--regions-ink);font:16px/1.72 var(--book-copy);
+  color:var(--regions-ink);font:16px/1.72 var(--book-copy);
   background:linear-gradient(90deg,#89632e24,transparent 2%,transparent 98%,#8c59221f) padding-box,
     radial-gradient(ellipse at 45% 30%,#fffffa80,#fff9ef23 68%,#e5d4a932) padding-box,
     url('/assets/journey-map/grain.webp') center/480px padding-box,linear-gradient(#fffaed,#fcf5e5) padding-box,var(--cloth) border-box;
-  box-shadow:inset 0 0 0 1px #a88450,0 3px 0 #e1c996,0 5px 0 #9e8a5b,0 7px 0 #fff5db,0 11px 0 #153e34,0 19px 32px #2f311d40;
+  box-shadow:inset 0 0 0 1px #a88450;
 }
 .regions-spread::before{content:"";position:absolute;inset:0 auto 0 -15px;width:4px;border-inline:1px dashed #dfc88f99;pointer-events:none}
-.regions-spread::after{content:"";position:absolute;top:-8px;right:var(--book-inset);width:28px;height:48px;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);background:linear-gradient(90deg,#90372a 10%,#d6aa63 11% 14%,#a5412d 15% 85%,#d6aa63 86% 89%,#90372a 90%);pointer-events:none}
+.regions-spread::after{content:"";position:absolute;top:-8px;right:var(--book-inset);width:28px;height:48px;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);background:var(--ln-ribbon);pointer-events:none}
 .regions-spread :is(a,button,summary,figcaption,small,.tag,.head p,.muted,.meta,.regions-note-head,.regions-note-foot,.regions-kicker,.regions-end){font-family:var(--book-ui)}
 .regions-spread h1,.regions-spread h2,.regions-spread h3{font-family:var(--book-title);font-weight:400;letter-spacing:.05em;line-height:1.18;color:var(--regions-ink)}
 .regions-spread h1{font-size:clamp(40px,4.3vw,66px);margin:8px 0}
 .regions-left>h1::after,.regions-folio>h2[data-region="region-gz"]::before{
-  content:'游' / '';display:inline-grid;place-items:center;vertical-align:.09em;
+  content:'粤' / '';display:inline-grid;place-items:center;vertical-align:.09em;
   width:1.23em;height:1.27em;margin-left:.35em;rotate:-3deg;
   border-radius:2px;background:var(--regions-red);box-shadow:inset 0 0 0 2px var(--regions-red),inset 0 0 0 3px #ffedc7bd;
   color:#fff5d8;font:normal .43em/1 var(--book-title);letter-spacing:0;
@@ -31,17 +31,21 @@ body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:clamp(
 .regions-spread h2{font-size:clamp(28px,2.4vw,40px);margin:12px 0}
 .regions-spread .head h2::after{display:none}
 .regions-spread .head{margin:24px 0 14px}
-.regions-spread :focus-visible{outline:2px solid var(--regions-red);outline-offset:3px}
+.regions-spread :focus-visible{outline:2px solid var(--regions-red);outline-offset:2px;box-shadow:none}
 .regions-spread h1[tabindex="-1"]:focus-visible{outline:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--book-gold);text-underline-offset:6px}
-.regions-spread :where(a,button,summary,textarea,.regions-folio){scroll-margin-top:calc(var(--lh-reserve,64px) + 18px)}
+.regions-spread :where(a,button,summary,textarea,.regions-folio){scroll-margin-top:14px}
 .regions-top,.regions-note-head,.regions-note-foot,.regions-index-head,.regions-end{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--regions-muted);font-size:13px}
 .regions-paper-button,.regions-entry{display:inline-flex;justify-content:center;align-items:center;padding:7px 16px;min-height:44px;font-weight:bold;border:1px solid var(--regions-line);border-radius:2px;background:#fff9e9;color:var(--book-green);font-size:14px}
-.regions-entry{background:var(--book-green);border-color:var(--book-green);color:#fffaed;box-shadow:inset 0 0 0 3px var(--book-green),inset 0 0 0 4px #e7ca886b}
-.regions-paper-button:hover,.regions-entry:hover{background:#12392f;color:white}
+.regions-entry{background:var(--book-green);border-color:var(--book-green);color:#fffaed;box-shadow:var(--ln-action-line)}
+.regions-paper-button:hover,.regions-entry:hover{background:var(--ln-deep);color:white}
+.regions-spread .regions-entry:focus-visible,.guide-tabs [aria-current]:focus-visible{outline-color:var(--ln-deep)}
 .regions-kicker{display:flex;align-items:center;gap:12px;margin:0;color:var(--regions-red);font-size:13px;font-weight:700;letter-spacing:.17em}
 .regions-kicker::after{content:"";width:64px;border-top:1px solid var(--book-gold)}
-.regions-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(2 * var(--book-inset));position:relative;min-height:510px}
-.regions-layout::before{content:"";position:absolute;z-index:-1;inset:calc(-1 * var(--leaf-top)) auto 0 50%;translate:-50% 0;width:calc(var(--book-inset)*1.7);background:linear-gradient(90deg,transparent,#ae8a4212 24%,#87591730 46%,#64442355 49%,#f7e8bf 50%,#96733c28 54%,transparent 98%)}
+.regions-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(2 * var(--book-inset));position:relative}
+/* 折痕跟随书框，滚动长篇图文时保持贯通。 */
+@media(min-width:851px){
+  .regions-layout{background:linear-gradient(90deg,transparent,#ae8a4212 24%,#87591730 46%,#64442355 49%,#f7e8bf 50%,#96733c28 54%,transparent 98%) center/ calc(var(--book-inset)*1.7) 100% no-repeat}
+}
 .regions-layout>*{min-width:0}
 .regions-intro{margin:0;color:var(--regions-muted);font-size:16px}
 .regions-folio{align-self:start;padding-top:18px}
@@ -50,29 +54,33 @@ body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:clamp(
 .regions-folio>h2{font-size:clamp(34px,3.3vw,52px);margin:16px 0 8px}
 .regions-keywords{margin:0 0 14px;color:var(--regions-muted);letter-spacing:.12em}
 .regions-keywords b{display:inline-block;padding:3px 12px;margin-right:12px;color:#51442d;background:#f4e3b7;font-family:var(--book-ui)}
-:is([data-h5-page="me"],[data-h5-page="regions"]) .regions-left>h1::after,
-.regions-folio>h2[data-region="region-gz"]::before{content:'粤' / ''}
 .regions-folio>h2[data-region="region-gz"]::before{order:1;margin-left:0;font-size:.5em}
 .regions-folio:has(.regions-keywords)>h2::after{order:2}
 
-/* 图录与个人手记按整册的尺寸排版，长笔记仍由页面自然向下展开。 */
+/* 书框占满顶栏下方的视口，长内容只在内页滚动。 */
+.regions-spread > .book-pages{
+  height:100%;min-height:0;align-content:start;
+  overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#a28a58 transparent;
+  padding:var(--leaf-top) var(--book-inset) 9px;
+}
+.regions-spread > .book-pages:focus-visible{outline-offset:-3px}
+.regions-layout>.regions-end{grid-column:1/-1;width:100%}
 @media(min-width:1100px){
-  body:has([data-h5-page="regions"])>main{padding:6px 2.4vw 22px}
-  body:has([data-h5-page="me"])>main{padding:2vh 3.65vw 22px}
-  .regions-spread:is([data-h5-page="me"],[data-h5-page="regions"]){
-    --book-inset:3.65vw;--leaf-top:3.45vh;--regions-line:#cdb78c;--regions-ink:#09483c;
-    max-width:1820px;border-width:9px 1.55vw 7px;border-radius:16px;
+  .regions-spread{
+    --book-inset:3.65vw;--leaf-top:3.45vh;--regions-ink:#09483c;
+    border-width:9px 1.55vw 7px;
     background:linear-gradient(90deg,#9a733647,transparent 1.6%,transparent 98.5%,#98642b42) padding-box,
       radial-gradient(ellipse at 40% 35%,#fffcf5b0,#fff7e888) padding-box,
       url('/assets/journey-map/grain.webp') center/440px padding-box,var(--cloth) border-box;
   }
-  .regions-spread:is([data-h5-page="me"],[data-h5-page="regions"])::after{width:2vw;height:6vh;top:-10px}
-  .regions-spread:is([data-h5-page="me"],[data-h5-page="regions"]) .regions-end{padding-top:.85vh;margin-top:1.25vh}
-  :is([data-h5-page="me"],[data-h5-page="regions"]) .regions-left>h1{font-size:min(4.75vw,8.7vh,94px);margin:6px 0 8px;text-decoration:none}
-  :is([data-h5-page="me"],[data-h5-page="regions"]) :is(.regions-kicker,.regions-note-head){font-size:clamp(14px,1.08vw,21px)}
-  :is([data-h5-page="me"],[data-h5-page="regions"]) .regions-end{font-size:clamp(12px,.93vw,18px);line-height:1.4}
-  :is([data-h5-page="me"],[data-h5-page="regions"]) :is(.regions-left,.regions-note-foot) .regions-entry{font-size:clamp(15px,1.2vw,23px);padding:5px 1.8vw}
-  body:has(:is([data-h5-page="me"],[data-h5-page="regions"])) #lingnan-hud-root{font-size:clamp(16px,1.23vw,24px)}
+  .regions-spread::after{width:2vw;height:6vh;top:-10px}
+  .regions-spread .regions-end{padding-top:.85vh;margin-top:1.25vh}
+  .regions-spread .regions-left>h1{font-size:min(4.75vw,8.7vh,94px);margin:6px 0 8px;text-decoration:none}
+  .regions-spread :is(.regions-kicker,.regions-note-head){font-size:clamp(14px,1.08vw,21px)}
+  .regions-spread .regions-end{font-size:clamp(12px,.93vw,18px);line-height:1.4}
+  .regions-spread :is(.regions-left,.regions-note-foot) .regions-entry{font-size:clamp(15px,1.2vw,23px);padding:5px 1.8vw}
+  body:has(.regions-spread) #lingnan-hud-root{font-size:clamp(16px,1.23vw,24px)}
 }
 .regions-photo{margin:0;position:relative}
 .regions-photo img,.regions-placeholder{display:block;width:100%;aspect-ratio:var(--region-entry-ratio);object-fit:cover;border:1px solid var(--region-entry-line);border-radius:0;box-shadow:0 0 0 5px #fffdf5,0 5px 13px #58481947}
@@ -103,30 +111,26 @@ body:has(.regions-spread)>main{max-width:none;width:100%;margin:0;padding:clamp(
 .regions-tab small{font-size:11px}
 .regions-tab:hover{background:#d9bd7a33}
 .regions-tab[aria-current=page]{background:var(--book-green);color:var(--ln-paper);box-shadow:inset -3px 0 var(--book-gold)}
-.regions-observation{box-sizing:border-box;width:min(760px,calc(100% - 32px));max-height:90vh;margin:auto;padding:clamp(16px,3vw,32px);overflow:auto;background:var(--regions-paper);color:var(--regions-ink);border:1px solid var(--regions-line);border-radius:3px}
-.regions-observation::backdrop{background:#182b24ad}
+.regions-observation{box-sizing:border-box;width:min(760px,calc(100% - 32px));max-height:90vh;margin:auto;padding:clamp(16px,3vw,32px);overflow:auto;overscroll-behavior:contain}
 .regions-observation form{text-align:right}
-.regions-observation h2{margin:0 0 12px;font-size:clamp(32px,4vw,50px)}
+.regions-observation h2{margin:0 0 12px;font-size:clamp(32px,4vw,50px);color:var(--ln-green)}
 .regions-observation .regions-photo img{width:100%;height:auto;max-height:46vh;aspect-ratio:auto;object-fit:contain;background:#edeadb}
 .regions-observation details{margin-top:14px;border-top:1px solid var(--regions-line);padding-top:8px}
 .regions-observation summary{width:fit-content;padding:8px 0;color:var(--regions-red);font-weight:700;cursor:pointer}
 
 @media(max-width:1050px){
-  body:has(.regions-spread)>main{padding-inline:14px}
   .regions-spread{--book-inset:22px}
   .regions-tab{gap:6px}
 }
 @media(max-width:850px){
   .regions-layout{grid-template-columns:minmax(0,1fr);min-height:0}
-  .regions-layout::before{display:none}
   .regions-layout>.regions-folio{margin-top:18px;border-top:3px double var(--regions-line)}
   .regions-map{max-width:260px}
   .regions-end{gap:0 10px;margin-top:20px}
   .regions-intro{font-size:15px}
 }
 @media(max-width:530px){
-  body:has(.regions-spread)>main{padding-inline:6px}
-  .regions-spread{--book-inset:14px;border-width:4px 4px 4px 12px;padding-block:18px 12px}
+  .regions-spread{--book-inset:14px;border-width:4px 4px 4px 12px;--leaf-top:18px}
   .regions-spread::before{left:-9px;width:3px}
   .regions-spread::after{width:21px;height:38px;top:-5px}
   .regions-kicker{font-size:12px}

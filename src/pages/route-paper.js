@@ -10,12 +10,13 @@ import { esc, fmtDate } from '../store.js';
 /* 顶栏 + 报头 + 正文 + 页脚：路线页与地区页唯一的外壳入口 */
 function paperShell({ backHash, backLabel, kicker, title, proposition, body, region = false }) {
   return '<section class="regions-spread gz-paper'+(region?' region-edition':'')+'">'
+    + '<div class="book-pages" role="region" aria-label="' + esc(title) + '" tabindex="0">'
     + paperTop(backHash, backLabel)
     + '<div class="gz-mast"><div><p class="regions-kicker">' + esc(kicker) + '</p><h1>' + esc(title) + '</h1></div>'
     + '<p>' + proposition + '</p></div>'
     + body
     + paperFooter()
-    + '</section>';
+    + '</div></section>';
 }
 
 /* 站点卡 / 路线分类卡：同一张 gz-tile，kicker 统一为「序号 ／ 类型 ／ 状态」 */

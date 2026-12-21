@@ -4,8 +4,8 @@ body:has(.trip-page)>main { max-width:none;width:100%;margin:0;padding:0 }
 body:has(.trip-page) #app>div { animation:none }
 body:has(.trip-page) :is(#lingnan-hud-root,#lingnan-storage-notice,.atlas3d-where),body:has(.trip-page)>header { display:none }
 .trip-page.gz-paper {
-  --regions-ink:var(--ln-ink); --regions-muted:#505c4b; --regions-red:var(--ln-red); --regions-paper:var(--ln-paper); --regions-line:var(--ln-gold);
-  --trip-ui:"Microsoft YaHei","PingFang SC",sans-serif; --trip-serif:STZhongsong,SimSun,serif;
+  --regions-ink:var(--ln-ink); --regions-muted:var(--ln-muted); --regions-red:var(--ln-red); --regions-paper:var(--ln-paper); --regions-line:var(--ln-rule);
+  --trip-ui:var(--ln-sans); --trip-serif:var(--ln-song);
   width:100%; max-width:none; min-height:100dvh; padding:0; position:relative; isolation:isolate;
   display:flex; flex-direction:column; justify-content:space-between; gap:28px;
   font:clamp(15px,1.12vw,23px)/1.6 var(--trip-ui); color:var(--ln-paper); letter-spacing:normal;
@@ -22,18 +22,22 @@ body:has(.trip-page) :is(#lingnan-hud-root,#lingnan-storage-notice,.atlas3d-wher
 .trip-page :is(.trip-bar,.trip-foot,.trip-place,.gz-stops,.trip-title,.trip-binding) { display:flex; align-items:center }
 .trip-page :is(.trip-bar,.trip-foot,.trip-binding) :is(a,button) {
   display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:.5em;
-  background:none; border:none; padding:0; color:inherit; font:600 1em/1.4 var(--trip-ui);
+  font:600 1em/1.4 var(--trip-ui);
+}
+.trip-page :is(.trip-bar,.trip-foot,.trip-binding) :is(a,button):where(:not(.journey-slip)) {
+  background:none; border:none; padding:0; color:inherit;
 }
 .trip-page .trip-bar {
   justify-content:space-between; margin:max(2vh,env(safe-area-inset-top)) clamp(21px,3vw,64px) 0;
   min-height:clamp(58px,7.6vh,88px); position:relative;
 }
-.trip-page .trip-bar :is(a,button,span) {
+.trip-page .trip-bar :is(a,button,span) { padding:0 1.05em; min-height:clamp(44px,5.1dvh,60px) }
+.trip-page .trip-bar :is(button,span) {
   color:#fff9e8; background:#0d2b22bd; border:1px solid #fff5db8a; border-radius:4px;
-  padding:0 1.05em; min-height:clamp(44px,5vh,66px); backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
 }
-.trip-page .trip-bar button { padding:0; width:44px; min-height:44px }
-.trip-page .trip-bar :is(a,button):hover { background:var(--ln-green); border-color:var(--ln-gold) }
+.trip-page .trip-bar button { padding:0; width:clamp(44px,5.1dvh,60px) }
+.trip-page .trip-bar button:hover { background:var(--ln-green); border-color:var(--ln-gold) }
 .trip-page .trip-bar span {
   display:flex; align-items:center; white-space:nowrap; position:absolute; left:50%; transform:translateX(-50%);
   font-weight:600; font-size:.94em; letter-spacing:.045em; background:#102b2278; border-color:#fff4d02e;
@@ -44,10 +48,10 @@ body:has(.trip-page) :is(#lingnan-hud-root,#lingnan-storage-notice,.atlas3d-wher
 .trip-bar .trip-exit,:fullscreen .trip-bar .trip-full { display:none }
 :fullscreen .trip-bar .trip-exit { display:block }
 .trip-main { margin:0 4.3vw max(5.2dvh,env(safe-area-inset-bottom)) }
-.trip-page .trip-place { font:600 clamp(17px,1.5vw,28px) KaiTi,STKaiti,serif; letter-spacing:.12em; gap:1vw; color:#ffdfa2 }
+.trip-page .trip-place { font:600 clamp(17px,1.5vw,28px) var(--ln-kai); letter-spacing:.12em; gap:1vw; color:#ffdfa2 }
 .trip-place::before { content:""; width:2.2em; height:2px; background:currentColor }
 .trip-page .trip-main h1 {
-  font:400 clamp(54px,min(6vw,10.2dvh),121px)/1.14 STXingkai,KaiTi,"Kaiti SC",serif;
+  font:400 clamp(54px,min(6vw,10.2dvh),121px)/1.14 var(--ln-title);
   color:inherit; letter-spacing:.035em; margin:.18em 0 .15em;
 }
 .trip-main>p { margin:0; color:#fff6e2; font-size:1.1em; text-shadow:0 1px 4px #28200f }
@@ -82,51 +86,63 @@ body:has(.trip-page) :is(#lingnan-hud-root,#lingnan-storage-notice,.atlas3d-wher
 .trip-page .trip-foot [data-trip-open]:hover { text-decoration:underline; text-underline-offset:.3em }
 .trip-foot>span { margin-left:auto; color:#fff7e6; font-size:.95em }
 .trip-page .trip-foot .trip-start {
-  min-height:clamp(44px,5.6dvh,65px); padding:.57em 1.35em; border-radius:4px;
-  background:#fff6df; color:#11392f; font-size:1.05em;
+  min-height:clamp(44px,5.6dvh,65px); padding:.57em 1.35em; font-size:1.05em;
 }
-.trip-page .trip-foot .trip-start:hover { background:#ffdfa2 }
 
 /* 手记保留原纸页输入区，固定上沿，正文独立滚动。 */
 body:has(.trip-sheet[open]) { overflow:hidden }
 .trip-sheet {
-  position:fixed; inset:3dvh 2.4vw 3dvh auto; margin:0; padding:0; width:clamp(460px,35vw,660px);
-  height:94dvh; max-height:none; color:var(--ln-ink); background:var(--ln-paper); border:1px solid var(--ln-gold);
-  border-left:8px solid var(--ln-green); border-radius:4px; box-shadow:0 16px 80px #0b211c99,inset 8px 0 20px #a7803522;
-  font:clamp(15px,1vw,18px)/1.7 var(--trip-ui);
+  position:fixed; inset:0 0 0 auto; margin:0; padding:0; width:clamp(460px,36vw,700px);
+  height:100dvh; max-height:none; color:var(--ln-ink); background:var(--ln-bound-leaf);
+  border:clamp(8px,.8vw,16px) solid var(--ln-green); overflow:hidden;
+  box-shadow:0 16px 80px #0b211c99,inset 0 0 0 2px var(--ln-gold);
+  font:clamp(16px,1.05vw,20px)/1.7 var(--trip-ui);
+}
+.trip-sheet::before {
+  content:""; position:absolute; pointer-events:none; top:1%; bottom:1%; left:0; width:5.8%;
+  background:var(--ln-binding); background-size:100% 46px;
 }
 .trip-sheet[open] { display:flex; flex-direction:column }
-.trip-sheet::backdrop { background:#081e19a6 }
+.trip-sheet::backdrop { background:var(--ln-scrim) }
 .trip-sheet .trip-binding {
-  justify-content:space-between; flex:none; border-bottom:1px solid #b29e7461;
-  min-height:60px; margin:0 5%; font-weight:bold; color:var(--ln-green);
+  justify-content:space-between; flex:none; border-bottom:1px solid var(--ln-rule);
+  min-height:64px; margin:0 6% 0 9%; color:var(--ln-red);
 }
-.trip-sheet .trip-binding button { width:44px; color:var(--ln-red) }
-.trip-leaf { padding:20px 5% 32px; overflow-y:auto; overscroll-behavior:contain; overflow-wrap:anywhere }
+.trip-binding>span { display:flex; align-self:stretch; align-items:center; gap:.75em; font:700 1.13em/1.4 var(--ln-kai); letter-spacing:.045em }
+.trip-page .trip-binding button { width:44px; color:var(--ln-green); border-radius:3px }
+.trip-page .trip-binding button:hover { background:#ebd9ae77; color:var(--ln-red) }
+.trip-leaf {
+  padding:18px 6% 32px 9%; overflow-y:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+  scrollbar-width:thin; scrollbar-color:#a28a58 transparent; scroll-padding-block:12px;
+}
 .trip-leaf :is(.gz-outcome,.gz-compare,.gz-note) { background:none; margin:0; padding:0; border:0; box-shadow:none }
-.trip-leaf :is(.gz-outcome h2,#enning-reading>summary) { font:700 2em/1.25 KaiTi,STKaiti,serif; color:var(--ln-green); margin:0 0 10px }
+.trip-leaf :is(.gz-outcome h2,#enning-reading>summary) { font:normal 2.1em/1.25 var(--ln-title); color:var(--ln-green); margin:0 0 10px }
 .trip-leaf :is(.gz-outcome,.gz-compare,.gz-note)>p { font:1.04em/1.7 var(--trip-serif); color:#263c33; margin:.5em 0 }
-.trip-leaf :is(.gz-outcome,.gz-note) h3 { font:700 1.35em/1.3 KaiTi,STKaiti,serif; color:var(--ln-red); margin:1em 0 .45em }
+.trip-leaf :is(.gz-outcome,.gz-note) h3 { font:700 1.32em/1.4 var(--ln-kai); color:var(--ln-red); margin:1em 0 .45em }
 .trip-leaf .gz-compare figure { width:100%; margin:1em 0 }
 .trip-leaf .gz-compare figure img { display:block; width:100%; height:auto; object-fit:contain; max-height:32dvh }
 .trip-leaf figcaption,.trip-leaf .gz-note .muted,.trip-leaf .gz-outcome #gz-compare-check { font:14px/1.6 var(--trip-ui); color:#5f5646 }
 .trip-leaf .gz-compare a,.trip-meta a { color:var(--ln-green); text-decoration:underline; text-underline-offset:3px }
 .trip-leaf .trip-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:1em }
-.trip-pair img { display:block; width:100%; aspect-ratio:1.75; object-fit:cover; margin-bottom:.45em }
+.trip-pair img { display:block; width:100%; aspect-ratio:1.75; object-fit:cover; margin-bottom:.65em }
+.trip-pair img,.trip-leaf .gz-compare figure img { border:1px solid var(--ln-rule); box-shadow:0 0 0 4px #fffdf5,0 4px 10px #58481940 }
+.trip-pair strong { font:700 1.1em/1.4 var(--ln-kai) }
 .trip-pair a { display:block; border-bottom:1px solid #b29e7461 }
 .trip-pair a:hover strong { text-decoration:underline }
 .trip-pair .gz-kicker { margin:0 0 .6em; font-weight:400; letter-spacing:0 }
 .trip-page .trip-sheet textarea {
   display:block; width:100%; min-height:112px; resize:vertical; border:1px solid #b29e74;
-  background:#fffdf6; font:1em/1.65 var(--trip-ui); color:var(--ln-ink); border-radius:3px; padding:10px; margin:.7em 0;
+  background:var(--ln-writing); font:1.08em/1.8 var(--ln-kai); color:var(--ln-ink); border-radius:3px; padding:10px; margin:.7em 0;
 }
 .trip-sheet .gz-compare-actions { align-items:start; flex-direction:column }
+.trip-sheet #gz-compare-text { scroll-margin-block-end:68px }
 .trip-sheet .gz-compare-actions [role=status] { font-size:.94em }
 .trip-sheet :is(.gz-action,.mini-btn,.btn.secondary) {
   width:auto; min-height:44px; background:transparent; color:var(--ln-green); border:1px solid #a69978;
   padding:.42em .8em; font:600 15px/1.4 var(--trip-ui); border-radius:3px;
 }
-.trip-sheet :is(.gz-primary,.btn.secondary,.gz-action:hover) { background:var(--ln-green); color:var(--ln-paper); border-color:var(--ln-green) }
+.trip-sheet :is(.gz-primary,.btn.secondary) { background:var(--ln-green); color:var(--ln-paper); border-color:var(--ln-green); box-shadow:var(--ln-action-line); padding-inline:1.3em }
+.trip-sheet :is(.gz-action,.btn.secondary,.mini-btn):hover { background:var(--ln-deep); color:var(--ln-paper); border-color:var(--ln-deep) }
 .trip-sheet .gz-sequence { margin:18px 0 0; font-size:.9em; border-color:#b29e7461 }
 .trip-sheet .gz-progress { margin-left:0 }
 .trip-sheet .gz-sequence button { margin-left:auto }
@@ -167,8 +183,19 @@ body:has(.trip-sheet[open]) { overflow:hidden }
   .trip-foot { gap:12px; flex-wrap:wrap }
   .trip-page .trip-foot :is(a,button)[data-trip-open],.trip-page .trip-foot .trip-start { font-size:14px; padding-inline:.48em; gap:.4em }
   .trip-page .trip-foot .trip-start { margin-left:auto }
-  .trip-sheet { inset:auto 0 0; width:100%; max-width:none; height:min(66dvh,840px); border-radius:8px 8px 0 0; border-left-width:4px }
-  .trip-sheet .trip-binding { min-height:54px }
+  .trip-sheet { inset:auto 0 0; width:100%; max-width:none; height:min(66dvh,740px); border-width:7px }
+  /* 对照时让两张照片与书写区同屏，短屏仍可在页内滚动。 */
+  .trip-sheet[data-trip-sheet=compare] { height:min(90dvh,840px) }
+  .trip-sheet .trip-pair img { margin-bottom:.35em }
+  .trip-sheet .trip-pair .gz-kicker { margin-bottom:.35em }
+  .trip-leaf .gz-outcome h3 { font-size:1.2em; margin:.55em 0 .25em }
+  .trip-leaf .gz-outcome>p { font-size:1em; line-height:1.55; margin:.35em 0 }
+  .trip-page .trip-sheet textarea { min-height:90px; font-size:16px; padding:6px 10px; margin:.5em 0 }
+  .trip-sheet .trip-binding { min-height:54px; margin-inline:8% 4% }
+  .trip-binding>span { font-size:1em; letter-spacing:0; gap:.5em }
+  .trip-sheet::before { background-size:100% 34px }
+  .trip-sheet .trip-leaf { padding-inline:8% 5% }
+  .trip-leaf :is(.gz-outcome h2,#enning-reading>summary) { font-size:1.7em }
   .trip-leaf { padding-top:14px; padding-bottom:max(32px,env(safe-area-inset-bottom)) }
 }
 @media(max-width:420px) {
@@ -194,5 +221,8 @@ body:has(.trip-sheet[open]) { overflow:hidden }
   .trip-thumb { width:11dvh }
   .trip-thumb i { font-size:11px }
   .trip-foot { padding-top:1dvh }
-  .trip-sheet { height:96dvh; width:min(90vw,500px); inset:2dvh 2vw auto auto }
+  .trip-sheet { width:min(100%,520px); height:100dvh; max-height:none; inset:0 0 0 auto }
+  .trip-sheet[data-trip-sheet=compare] { height:100dvh }
+  .trip-sheet .trip-pair img { max-height:26dvh }
+  .trip-sheet .trip-leaf { padding-top:10px }
 }

@@ -1,4 +1,5 @@
 import './guangzhou-architecture.css';
+import '../styles/station-book.css';
 import { visitBack } from '../visit.js';
 import { routePaper, syncRoutePaper } from './route-paper.js';
 import { esc, state, isDone, fav, saveObservation, safeUrl, recordTrace } from '../store.js';
@@ -191,18 +192,16 @@ function stationIcon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${stationIcons[name]}"/></svg>`;
 }
 
-function buildingNotes(id, index, title, evidence) {
+function buildingNotes(id, index, title) {
   const q = buildingQuiz[id];
   const next = nextBuildingAction(id);
   const checked = isDone(observationId(id));
-  return `<aside class="gz-quiz" id="gz-quiz" data-quiz-id="${id}" aria-label="学习手记" hidden>
+  return `<aside class="gz-quiz station-book" id="gz-quiz" data-quiz-id="${id}" aria-label="学习手记" hidden>
     <div class="gz-sheet-head"><span>${stationIcon('book')} 学习手记 · 第 ${index + 1} 站</span>
       <button type="button" data-gz-fold aria-label="收起手记">${stationIcon('close')}</button>
     </div>
     <div class="gz-sheet-body">
-      <p class="gz-sheet-tag">观察判断</p>
-      <h3>${title}</h3>
-      <p class="gz-evidence">${evidence}</p>
+      <h3 class="station-heading"><img src="assets/stations/${index ? 'hall' : 'arcade'}-heading.webp" alt="${title}"></h3>
       <h2 tabindex="-1" id="gz-question">${esc(q.prompt)}</h2>
       <div class="gz-quiz-options" role="radiogroup" aria-labelledby="gz-question">
         ${q.options.map((opt, idx) => `<button type="button" class="gz-quiz-opt" role="radio" aria-checked="false" tabindex="${idx === 0 ? '0' : '-1'}" data-gz-opt="${idx}">${esc(opt)}</button>`).join('')}
@@ -214,7 +213,7 @@ function buildingNotes(id, index, title, evidence) {
     </div>
     <div class="gz-building-next">
       <span data-observed="${id}">${checked ? '本站已观察' : '答对后自动记录'}</span>
-      <button type="button" data-gz-quiz-submit>提交观察判断</button>
+      <button type="button" class="station-submit" data-gz-quiz-submit>提交观察判断</button>
       <a data-building-next${next ? ' href="' + next.href + '"' : ' hidden'}>${next ? esc(next.label) : ''}</a>
     </div>
   </aside>`;
@@ -236,8 +235,8 @@ export function buildingPage(id) {
   return `<section class="gz-building" aria-labelledby="gz-building-title" data-stop="${index}">
     <div class="gz-station-nav">
       <div class="gz-building-bar">
-        <a href="${esc(back.hash)}">${stationIcon('back')}${esc(back.label)}</a>
-        <button type="button" data-gz-return hidden>${stationIcon('back')}返回实景</button>
+        <a class="journey-slip" href="${esc(back.hash)}">${stationIcon('back')}${esc(back.label)}</a>
+        <button type="button" class="journey-slip" data-gz-return hidden>${stationIcon('back')}返回实景</button>
       </div>
       <nav class="gz-station-step" aria-label="广州建筑观察站">
         <span>广州　／　建筑与街巷</span>
@@ -260,13 +259,17 @@ export function buildingPage(id) {
         <h1 id="gz-building-title" tabindex="-1">${title}</h1>
         <p>${lead}</p>
         <div class="gz-station-actions">
-          <button type="button" data-gz-model>${stationIcon('model')}<span>观察模型</span></button>
+          <button type="button" class="journey-slip" data-gz-model>${stationIcon('model')}<span>观察模型</span></button>
           <button type="button" data-gz-notes>${stationIcon('book')}学习手记</button>
         </div>
       </div>
       <div class="gz-station-credit">${photo.credit}</div>
     </div>
     <div class="gz-workbench" data-gz-bench hidden>
+      <button type="button" class="station-art" hidden>
+        <img loading="lazy" src="assets/stations/${arcade ? 'arcade' : 'hall'}.webp" alt="${title}场景示意">
+        <span>生成示意 · <b>观察模型</b> →</span>
+      </button>
       <div class="gz-drawing">
         <div class="gz-building-brief">
           <div><h2 tabindex="-1">${title}<small>教学模型</small></h2>
@@ -282,7 +285,7 @@ export function buildingPage(id) {
           <button type="button" data-gz-open aria-controls="gz-quiz">${stationIcon('book')}学习手记</button>
         </div>
       </div>
-      ${buildingNotes(id, index, title, evidence)}
+      ${buildingNotes(id, index, title)}
     </div>
   </section>`;
 }
@@ -340,7 +343,7 @@ export function bindBuildingPage(root) {
     if (qSubmit && q) {
       qSubmit.onclick = () => {
         const picked = quizBox.querySelector('[data-gz-opt].selected');
-        if (!picked) { qStatus.textContent = '请先选择一个选项，再提交判断。'; return; }
+        if (!picked) { qStatus.textContent = '请先选择一个选项，再提交判断。'; qStatus.scrollIntoView({block:'nearest'}); return; }
         const ans = Number(picked.dataset.gzOpt);
         quizBox.dataset.result = ans === q.answer ? 'right' : 'retry';
         if (ans === q.answer) {
@@ -408,39 +411,62 @@ export function bindBuildingPage(root) {
   const model = root.querySelector('[data-gz-model]');
   const notes = root.querySelector('[data-gz-notes]');
   const open = root.querySelector('[data-gz-open]');
+  const art = bench.querySelector('.station-art');
+  const drawing = bench.querySelector('.gz-drawing');
   let opener;
   function updateModelLabel() {
     root.querySelector('[data-gz-model] span').textContent = compact.matches ? '图文观察' : '观察模型';
   }
   function adapt() {
     updateModelLabel();
+    art.querySelector('b').textContent = compact.matches ? '图文观察' : '观察模型';
     if (bench.hidden && !frame && figures.hidden) return;
+    drawing.hidden = !art.hidden && !compact.matches;
     if (compact.matches) showFigures('窄屏可对照图文完成同一判断。', false);
-    else if (!frame) showFigures('', true);
+    else if (!frame && !figures.hidden) showFigures('', true);
   }
   function setNotes(visible) {
     quizBox.hidden = !visible;
     open.hidden = visible;
-    if (visible) quizBox.querySelector('h2').focus();
-    else open.focus({ preventScroll: true });
+    if (visible) {
+      quizBox.querySelector('h2').focus({preventScroll:true});
+      quizBox.querySelector('.gz-sheet-body').scrollTop = 0;
+    } else {
+      revealDrawing();
+      open.focus({ preventScroll: true });
+    }
+  }
+  function revealDrawing() {
+    art.hidden = true;
+    drawing.hidden = false;
+    if (compact.matches) adapt();
+    else if (!frame && figures.hidden) showViewer();
   }
   function enter(withNotes) {
     opener = withNotes ? notes : model;
     scene.hidden = link.hidden = true;
     bench.hidden = goBack.hidden = false;
-    if (compact.matches) adapt();
-    else if (!frame && figures.hidden) showViewer();
+    art.hidden = !withNotes;
+    if (withNotes) {
+      adapt();
+      window.scrollTo(0, 0);
+    }
     setNotes(withNotes);
     if (!withNotes) {
       bench.querySelector('h2').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }
+  art.onclick = () => {
+    revealDrawing();
+    drawing.querySelector('h2').focus();
+  };
   model.onclick = () => enter(false);
   notes.onclick = () => enter(true);
   open.onclick = () => setNotes(true);
   root.querySelector('[data-gz-fold]').onclick = () => setNotes(false);
   goBack.onclick = () => {
+    art.hidden = true;
     bench.hidden = goBack.hidden = true;
     scene.hidden = link.hidden = false;
     opener.focus({ preventScroll: true });

@@ -74,7 +74,7 @@ export function opening(state, back, intro) {
       <figcaption>${caption} · ${demo.name} <i class="origin">${origin}</i></figcaption>
     </figure>
     <article class="journal"><div class="paper">
-      <header><b class="ribbon">${icon('book')}</b>食桌手记<span>${intro ? place : '岭南游纪'}</span></header>
+      <header><b class="ribbon journey-ribbon">${icon('book')}</b>食桌手记<span>${intro ? place : '岭南游纪'}</span></header>
       ${intro ? `<div class="title"><h1>岭南食桌</h1><em class="stamp">${seal}</em></div>` : '<h1 class="generic">岭南美食合成猜菜</h1>'}
       <div class="glance">
         <img class="doodle" src="${illustration}" alt="">
@@ -91,7 +91,7 @@ export function opening(state, back, intro) {
           <button id="btn-gallery-start">${icon('book')}美食图鉴</button></div>
       </div>
     </div></article>
-    <dialog class="rules" aria-labelledby="help-title">
+    <dialog class="rules journey-panel" aria-labelledby="help-title">
       <h2 id="help-title">玩法说明</h2>
       <p>看点菜单，点选食材或拖入空碟。点已放入的食材可以撤回。放满后选一个灶台，再点“合成这道菜”。</p>
       <h3>以${demo.name}为例</h3>
@@ -118,7 +118,7 @@ export function playing(state, time) {
   const stoves = REGIONS.map(({ id, label }) => `<button class="stove" data-act="stove" data-region="${id}" aria-pressed="${selectedStove === id}">
     ${icon('flame')}${label}</button>`).join('');
   return `<section class="scene playing">
-    <button class="back tag exit-btn" data-act="exit" aria-label="退出本局" aria-haspopup="dialog">${icon('back')}退出<span>本局</span></button>
+    <button class="back tag exit-btn journey-slip" data-act="exit" aria-label="退出本局" aria-haspopup="dialog">${icon('back')}退出<span>本局</span></button>
     <div class="stats tag">
       <span class="stat time${state.timeLeft <= 10000 ? ' low' : ''}" id="stat-time" role="timer" aria-label="剩余时间">${icon('clock')}<span>剩余</span> <b>${time}</b></span>
       <span class="stat">分数 <b>${state.score}</b></span><span class="stat">连击 <b>×${state.combo}</b></span>
@@ -141,7 +141,7 @@ export function playing(state, time) {
       </div>
     </div>
   </section>
-  <dialog class="exit-dialog" aria-labelledby="exit-title">
+  <dialog class="exit-dialog journey-panel" aria-labelledby="exit-title">
     <h2 id="exit-title">退出本局？</h2>
     <p>已收入图鉴的菜会保留。本局不结算，也不更新最高分。</p>
     <form method="dialog">
@@ -161,7 +161,7 @@ export function result(state, back) {
     ${back}
     <div class="mat"></div><div class="sticks"></div>
     <article class="journal"><div class="paper">
-      <header><b class="ribbon">${icon('bowl')}</b>食桌手记<span role="status">${state.unsaved ? '本局记录未完整保存' : '本局结算'}</span></header>
+      <header><b class="ribbon journey-ribbon">${icon('bowl')}</b>食桌手记<span role="status">${state.unsaved ? '本局记录未完整保存' : '本局结算'}</span></header>
       <h1>${dishes.length ? '这一桌好味' : '本局结束'}</h1>
       <div class="score-line"><span class="score"><strong>${state.score}</strong> 分</span>
         ${state.newRecord ? '<em class="stamp">新纪录</em>' : ''}</div>
@@ -220,7 +220,7 @@ export function gallery(state, back) {
     ${back}
     <article class="spread">
       <div class="index">
-        <header><b class="ribbon">${icon('book')}</b>岭南游纪<span>历史最高分：${state.highScore}</span></header>
+        <header><b class="ribbon journey-ribbon">${icon('book')}</b>岭南游纪<span>历史最高分：${state.highScore}</span></header>
         <h1>美食图鉴 <small class="sub">已解锁 <b>${unlocked.length}</b> / ${RECIPES.length} 道</small></h1>
         <div class="catalogue">${columns}</div>
         <footer><span>${legend}</span><span>${remaining ? '答对后收入图鉴' : '选一道菜，翻看食谱'}</span></footer>
@@ -235,7 +235,7 @@ export function gallery(state, back) {
 }
 
 export function cultureCard(recipe, gain, saved) {
-  return `<div class="modal" role="dialog" aria-modal="true" aria-label='答对了'>
+  return `<div class="modal journey-panel" role="dialog" aria-modal="true" aria-label='答对了'>
     <div class="sub">答对了！ +${gain} 分${saved ? '' : ' · 图鉴未能保存'}</div>
     <h2>${recipe.name}</h2>
     <img class="recipe-img" src="${recipe.image}" alt="${recipe.name}">

@@ -2,7 +2,6 @@
 .field-row,.field-journey>a{display:flex;align-items:center;width:100%;gap:14px;padding:17px 10px;border:0;border-radius:0;border-bottom:1px solid var(--regions-line);background:transparent;text-align:left;color:inherit;cursor:pointer}
 .field-row:hover,.field-journey>a:hover{background:#d3ae6421}
 .field-row i,.field-journey i{min-width:32px;text-align:center;font:italic 20px Georgia,KaiTi,serif;color:var(--regions-red)}
-.field-row[aria-pressed=true]{background:linear-gradient(90deg,#cdb97c44,transparent)}
 .field-row[aria-pressed=true] i{color:#fff5cd;background:var(--book-green);padding:6px 0 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)}
 .field-row b,.field-journey b{font:700 22px KaiTi,SimSun,serif}
 .field-row small,.field-journey small{display:block;color:var(--regions-muted);font-size:13px;margin-top:3px}
@@ -34,7 +33,13 @@
 .field-section .regions-folio .record p{font:20px/32px KaiTi,serif;color:var(--regions-ink);background:repeating-linear-gradient(transparent 0 31px,#99805440 31px 32px);margin:5px 0}
 .field-section .regions-folio .head h2{font-size:30px;margin-block:4px}
 .field-section .regions-folio .head{margin-bottom:10px}
-.field-section .regions-folio .note-area{width:100%;max-width:100%;background:#fffdf4}
+.field-section .regions-folio .note-area{width:100%;max-width:100%;font:17px/1.8 var(--ln-kai)}
+.field-section :is(.mini-btn,.fav-chip,.rec-mini){
+  padding:6px 12px;min-height:40px;border:1px solid #b69e70;border-radius:3px;
+  background:#fffaf0a8;color:var(--book-green);font:600 14px/1.45 var(--book-ui)
+}
+.field-section :is(.mini-btn,.fav-chip,.rec-mini):hover{background:#f3e6c6;border-color:#997647}
+.field-section .fav-chip[aria-pressed=true]{background:var(--book-green);color:var(--ln-paper)}
 .field-section .field-blank,.field-section .bookmark{margin-top:14px;padding:12px 0 4px;border-top:1px solid var(--regions-line);display:flow-root}
 .field-section .field-blank[hidden]{display:none}
 .field-blank>span,.field-section .bookmark>span{font:12px/1.6 var(--book-ui);color:var(--regions-red);letter-spacing:.08em}
@@ -58,9 +63,9 @@
 .journal-travel li+li::before{content:"\2192";color:#997438}
 .journal-travel a{color:var(--book-green);font-weight:bold;font-size:15px}
 .journal-travel li:last-child a{color:var(--regions-red)}
-.field-record-management,.field-records{grid-column:1/-1;min-width:0;background:var(--regions-paper)}
+.field-record-management,.field-records{grid-column:1/-1;min-width:0}
 .field-record-management{margin-top:16px;border-top:1px solid var(--regions-line)}
-.field-records{margin-top:18px;font-size:15px}
+.field-records{margin-top:18px;font-size:15px;background:var(--ln-leaf);padding:0 clamp(10px,2.1vw,44px) 24px;border-block:1px solid var(--regions-line)}
 .field-records .h5-layout,.field-records .h5-side,.field-records .h5-stats,.field-records .head{display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center}
 .field-records .h5-layout{padding:16px 0;border-block:1px solid var(--regions-line);justify-content:space-between}
 .field-records .h5-stats strong{display:block;font:32px var(--book-title);color:var(--regions-red)}
@@ -70,8 +75,11 @@
 .field-records .head h2,.field-records [data-recent] h2{font-size:28px}
 .field-records img{max-width:100%}
 .field-records .grid{gap:18px}
-.field-records h3{font-size:22px}
-.field-records .record-actions{flex-wrap:wrap}
+.field-records :is(.card,.record){box-shadow:none;border-radius:0}
+.field-records .card h3{font:700 21px/1.4 var(--ln-kai)}
+.field-records :is(.record,.card) p{font:15px/1.75 var(--book-copy)}
+.field-records progress{accent-color:var(--book-green)}
+.field-records .record-actions{flex-wrap:wrap;gap:8px}
 [data-trail] a,[data-recent] a{text-decoration:underline;text-underline-offset:4px;color:var(--book-green)}
 [data-recent]{border-top:3px double var(--regions-line);padding:12px 0;margin:0 0 12px}
 [data-recent] p{margin:4px 0}
@@ -172,7 +180,6 @@
   .field-records .record{display:block}
 }
 
-[data-h5-page="me"] .regions-end{grid-column:1/-1;width:100%}
 [data-h5-page="me"] #workshop-record:has([data-cloth]>img)>span{display:none}
 [data-h5-page="me"] .field-record-management .guide-stats{margin:1em 0}
 /* 没有任何进度时，四枚章共用计数，读屏仍可逐枚读出状态。 */
@@ -187,6 +194,9 @@
   [data-h5-page="me"] .journey-stamps strong{font:700 1.3vw var(--book-copy)}
   [data-h5-page="me"] .journey-stamps [data-status]{min-height:13vh;font:1.42vw var(--book-title);border-radius:8px}
   [data-h5-page="me"] .journey-stamps [data-status]::before{width:min(4em,9.6vh);height:auto;aspect-ratio:46/36}
+  /* 初访时把两页底部的管理入口与页脚一并留在书框内。 */
+  [data-h5-page="me"] .regions-left:has([data-start]) .journal-river{height:min(29vh,20vw)}
+  [data-h5-page="me"] .regions-left:has([data-start]) + .regions-folio>.field-blank{margin-top:0}
   [data-h5-page="me"] [data-start]{padding-top:1.9vh}
   [data-h5-page="me"] [data-start] h3{font-size:2.15vw;margin:0 0 1.35vh}
   [data-h5-page="me"] [data-start] a{padding-inline:2vw}

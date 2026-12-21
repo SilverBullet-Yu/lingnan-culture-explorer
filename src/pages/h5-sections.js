@@ -22,7 +22,7 @@ const num=n=>String(n+1).padStart(2,'0');
 /* 按钮与面板用 id 对应，不再依赖位置索引：饮食组插入新行后位置会错位。 */
 const row=(id,mark,title,sub,first)=>'<button type="button" class="field-row" data-field-choice="'+esc(id)+'" aria-controls="field-sheet" aria-pressed="'+(!!first)+'"><i>'+mark+'</i><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><em aria-hidden="true">›</em></button>';
 const noteHead=(a,b)=>'<div class="regions-note-head"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>';
-const foot=(href,label)=>'<div class="regions-note-foot"><span>岭南游纪 / 粤港澳文化地图</span><a class="regions-entry" href="'+esc(href)+'">'+label+'　→</a></div>';
+const foot=(href,label)=>'<div class="regions-note-foot"><a class="regions-entry" href="'+esc(href)+'">'+label+'　→</a></div>';
 function routeEntries(){
   return [
     {id:architectureRouteId,mark:'广',title:architectureTitle,sub:'广州　/　两站模型观察与一份对照小结'},
@@ -73,7 +73,7 @@ function topicIndex(id){
 }
 
 export function h5Section(key,id){
-  if(key==='me')return '<section class="regions-spread field-section" data-h5-page="me"><div class="regions-layout">'+fieldMe()+paperFooter()+'</div></section>';
+  if(key==='me')return '<section class="regions-spread field-section" data-h5-page="me"><div class="regions-layout book-pages" role="region" aria-labelledby="regions-heading" tabindex="0">'+fieldMe()+paperFooter()+'</div></section>';
   if(key==='topics'){
     if(id && !TOPIC_ORDER.includes(id))return missingPage('主题');
     const topic = id==='food' ? sheet('route','food-quiz') : id==='craft' ? sheet('route','workshop') : id ? topicsPage(id) : sheet(key,prompts[0].id);
@@ -94,7 +94,9 @@ export function bindField(root){
       panel.innerHTML=sheet(root.dataset.h5Page,button.dataset.fieldChoice);
       rememberVisit({choice:button.dataset.fieldChoice,entry:undefined});
     }
-    if(matchMedia('(max-width: 850px)').matches)panel.scrollIntoView({block:'nearest'});
+    // 窄屏定位到新内容开头，双页模式保留左侧目录并回到页首。
+    if(matchMedia('(max-width: 850px)').matches)panel.scrollIntoView({block:'start'});
+    else root.querySelector('.book-pages').scrollTop=0;
   });
   const choice=!visit().entry && visit().choice;
   if(choice) [...root.querySelectorAll('[data-field-choice]')].find(b=>b.dataset.fieldChoice===choice)?.click();

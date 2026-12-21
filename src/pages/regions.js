@@ -56,7 +56,7 @@ export function showRegionObservation(id, entry, section, closeLabel='返回观�
   const item=observations[id];
   if(!item)return;
   const dialog=document.createElement('dialog');
-  dialog.className='regions-observation';
+  dialog.className='regions-observation journey-panel';
   dialog.setAttribute('aria-labelledby','regions-observation-title');
   dialog.innerHTML='<form method="dialog"><button class="regions-paper-button" autofocus>'+esc(closeLabel)+'</button></form>'
     +'<h2 id="regions-observation-title">'+esc(item.title)+'</h2><p><strong>'+esc(item.question)+'</strong> '+esc(item.hint)+'</p>'

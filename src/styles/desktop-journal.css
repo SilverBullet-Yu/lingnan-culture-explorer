@@ -4,10 +4,10 @@ body:has(.journal-shell)>main{margin:0;padding:0;max-width:none}
 body:has(.journal-shell)>footer,body:has(.journal-shell)>header,body:has(.journal-shell) .atlas3d-host.is-ambient,
 body:has(.journal-shell)>#lingnan-storage-notice,.journal-shell [hidden]{display:none!important}
 #app:has(.journal-shell)>div{animation:none}
-.journal-shell{position:fixed;inset:0;z-index:1;color:var(--ln-paper);font:clamp(15px,1.12vw,23px)/1.5 'Microsoft YaHei','PingFang SC',sans-serif;letter-spacing:normal}
+.journal-shell{position:fixed;inset:0;z-index:1;color:var(--ln-paper);font:clamp(15px,1.12vw,23px)/1.5 var(--ln-sans);letter-spacing:normal}
 .journal-shell svg{display:block;width:1.26em;height:1.26em;flex:none}
 .journal-shell :is(button,a,summary):focus-visible{outline:3px solid #efc471;outline-offset:2px}
 .journal-shell .yg-study :is(button,a,summary):focus-visible{outline-color:var(--ln-red)}
 .journal-shell summary{cursor:pointer}
 .journal-shell button:disabled{opacity:.55;cursor:default}
-.journal-shell :is(button,a){font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.journal-shell :is(button,a){font-family:var(--ln-sans)}

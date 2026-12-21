@@ -4,11 +4,11 @@ body:has(.gz-building) :is(footer,.atlas3d-host,#lingnan-storage-notice) { displ
 body:has(.gz-building) #app>* { animation:none }
 .gz-building {
   --jade:var(--ln-green); --warm:var(--ln-paper); --seal:var(--ln-red); --gold:var(--ln-gold);
-  --ink:var(--ln-ink); --brush:STXingkai,KaiTi,"Kaiti SC",serif; --song:STZhongsong,SimSun,serif;
+  --ink:var(--ln-ink); --brush:var(--ln-title); --song:var(--ln-song);
   --rail:clamp(15px,3vw,64px); --edge:clamp(14px,3.2dvh,36px);
-  --unit:clamp(15px,1.1vw,22px); --hit:clamp(42px,5.1dvh,60px);
+  --unit:clamp(15px,1.1vw,22px); --hit:clamp(44px,5.1dvh,60px);
   position:relative; isolation:isolate; min-height:100dvh; color:var(--warm);
-  background:#0e2923; font:var(--unit)/1.6 "Microsoft YaHei","PingFang SC",sans-serif;
+  background:#0e2923; font:var(--unit)/1.6 var(--ln-sans);
 }
 .gz-building [hidden] { display:none!important }
 .gz-building :is(h1,h2,h3,p,figure) { margin:0 }
@@ -20,8 +20,8 @@ body:has(.gz-building) #app>* { animation:none }
   cursor:pointer; font:inherit; line-height:1.4; font-weight:600;
 }
 .gz-building :where(button,.gz-building-bar a,.gz-building-next a):hover { background:#205b4b; color:white; border-color:var(--gold) }
-.gz-station-actions [data-gz-model]:hover,.gz-building-tools [data-gz-mode]:hover,.gz-sheet-head [data-gz-fold]:hover { color:var(--warm); background:var(--jade) }
-.gz-building :focus-visible { outline:3px solid var(--gold); outline-offset:3px }
+.gz-building-tools [data-gz-mode]:hover,.gz-sheet-head [data-gz-fold]:hover { color:var(--warm); background:var(--jade) }
+.gz-building :focus-visible { outline:3px solid #ffdc8b; outline-offset:3px }
 .gz-station-nav {
   position:absolute; top:var(--edge); left:var(--rail); right:var(--rail); z-index:1;
   display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;
@@ -33,7 +33,7 @@ body:has(.gz-building) #app>* { animation:none }
 }
 .gz-station-step a { color:#ffe3ab; text-decoration:none; padding:.55em .28em }
 .gz-station-step a:hover { background:transparent; color:#fff6df; text-decoration:underline }
-.gz-station-right { justify-self:end }
+.gz-station-right { justify-self:end; gap:.75em }
 .gz-building-bar a { text-align:left }
 .gz-building :is([data-fullscreen],[data-gz-fold]) { padding:0; width:var(--hit) }
 .gz-station-scene { position:relative; min-height:max(100dvh,400px); overflow:hidden; isolation:isolate }
@@ -54,7 +54,7 @@ body:has(.gz-building) #app>* { animation:none }
   color:#fffbed; text-shadow:0 2px 9px #1b0d05a3; pointer-events:none;
 }
 .gz-station-prompt button { pointer-events:auto }
-.gz-station-tag { color:#ffdf9f; font:700 clamp(18px,1.55vw,30px)/1.4 KaiTi,serif; letter-spacing:.08em; gap:.7em }
+.gz-station-tag { color:#ffdf9f; font:700 clamp(18px,1.55vw,30px)/1.4 var(--ln-kai); letter-spacing:.08em; gap:.7em }
 .gz-station-tag::before { content:""; width:2.1em; border-top:2px solid currentColor }
 .gz-station-tag [data-lens-open] {
   font:400 clamp(13px,.97vw,20px)/1.5 "Microsoft YaHei",sans-serif; min-height:34px; padding:.36em .7em;
@@ -68,7 +68,6 @@ body:has(.gz-building) #app>* { animation:none }
 .gz-station-prompt>p { font-size:clamp(17px,1.45vw,31px); letter-spacing:.015em }
 .gz-station-actions { margin-top:2.4dvh }
 .gz-station-actions button { min-height:clamp(45px,5.65dvh,68px); padding:.62em 1.32em }
-.gz-station-actions [data-gz-model] { background:var(--warm); color:var(--jade) }
 .gz-station-credit {
   position:absolute; bottom:2.8dvh; right:var(--rail); max-width:44%; text-align:right;
   color:#fffdf2; text-shadow:0 1px 4px #051511; font-size:clamp(12px,.84vw,18px);
@@ -76,7 +75,7 @@ body:has(.gz-building) #app>* { animation:none }
 .gz-station-credit a { color:inherit; text-decoration:underline }
 
 /* 工作台只在打开后加载模型，手记伸展时给三维画布留下实际可用宽度。 */
-.gz-building:has(.gz-workbench:not([hidden])) { background:linear-gradient(115deg,#e8dfc7,#fff9ec); color:var(--ink); --edge:14px }
+.gz-building:has(.gz-workbench:not([hidden])) { background:var(--ln-leaf); color:var(--ink); --edge:14px }
 .gz-workbench {
   display:flex; gap:1.6vw; height:100dvh; min-height:570px;
   padding:calc(var(--edge)*2 + var(--hit)) var(--rail) 2.5dvh;
@@ -137,9 +136,9 @@ body:has(.gz-building) #app>* { animation:none }
 .gz-quiz[data-result="retry"] .gz-response { background:#f9eadb; color:#843627; border-color:var(--seal) }
 .gz-building-next { border-top:1px solid #cbbb99; padding-block:1.5dvh; flex-wrap:wrap; gap:8px }
 .gz-building-next [data-observed] { font-size:.86em; color:var(--seal) }
-.gz-building-next a { width:100%; background:var(--seal) }
-.gz-building-next [data-gz-quiz-submit],.gz-building-tools [data-gz-open] { background:var(--jade) }
-.gz-building-next:has(a:not([hidden])) [data-gz-quiz-submit] { min-height:34px; background:transparent; border-color:#b5ad8d; color:var(--jade); font-size:.88em }
+.gz-building-next a { width:100%; background:var(--jade); color:var(--warm); box-shadow:var(--ln-action-line) }
+.gz-building-tools [data-gz-open] { background:var(--jade); box-shadow:var(--ln-action-line) }
+.gz-building-next:has(a:not([hidden])) [data-gz-quiz-submit] { min-height:40px; background:transparent; border-color:#b5ad8d; color:var(--jade); box-shadow:none; font-size:.92em }
 
 @media (min-width:901px) and (max-width:1150px) {
   .gz-building { --rail:2vw }
@@ -149,7 +148,7 @@ body:has(.gz-building) #app>* { animation:none }
   .gz-building-figures figure { flex:auto }
 }
 @media (max-width:900px) {
-  .gz-building { --rail:4vw; --hit:42px; --edge:14px; --unit:14px }
+  .gz-building { --rail:4vw; --hit:44px; --edge:14px; --unit:14px }
   .gz-station-nav { gap:5px }
   .gz-station-step span,.gz-station-right span { display:none }
   .gz-station-right { gap:6px }

@@ -34,9 +34,9 @@ export function guideTabs(tab){
 
 export function guideSpread(tab, index, content) {
   return '<section class="regions-spread field-section guide-book" data-h5-page="'+tab+'">'
-    +'<div class="regions-layout"><div class="regions-left">'+guideTabs(tab)+index+'</div>'
-    +'<article class="regions-folio" id="field-sheet" aria-live="polite">'+content+'</article></div>'
-    +paperFooter()+'</section>';
+    +'<div class="regions-layout book-pages"><div class="regions-left">'+guideTabs(tab)+index+'</div>'
+    +'<article class="regions-folio" id="field-sheet" aria-live="polite">'+content+'</article>'
+    +paperFooter()+'</div></section>';
 }
 
 /* 纸页顶栏只保留返回入口；分区导航统一由常驻 HUD 承接，避免每页重复一套目录。 */

@@ -9,9 +9,9 @@ dialog.ln-lens{
 }
 .ln-lens[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 .ln-lens [hidden]{display:none!important}
-.ln-lens button{display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;min-height:44px;min-width:44px;padding:0;border:0;border-radius:4px;color:inherit;background:none;font:inherit;cursor:pointer}
+.ln-lens :where(button){display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;min-height:44px;min-width:44px;padding:0;border:0;border-radius:4px;color:inherit;background:none;font:inherit;cursor:pointer}
 .ln-lens button:focus-visible{outline:3px solid #ffda72;outline-offset:3px}
-.ln-lens button:hover:not(:disabled){background:#ffffff20}
+.ln-lens button:where(:not(.journey-slip)):hover:not(:disabled){background:#ffffff20}
 .ln-lens button:disabled{opacity:.36;cursor:default}
 .ln-lens svg{display:block;width:1.24em;height:1.24em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ln-stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;isolation:isolate}
@@ -25,9 +25,9 @@ dialog.ln-lens{
 .ln-stage:after{content:'';position:absolute;inset:0;background:linear-gradient(#081b1abb,transparent 16%,transparent 90%,#081b1a8a);pointer-events:none}
 .ln-lens .ln-photo{position:absolute;top:0;left:0;max-width:none;max-height:none;pointer-events:none}
 .ln-title{position:absolute;top:max(3.2vh,env(safe-area-inset-top));left:var(--rail);right:var(--rail);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:1;pointer-events:none}
-.ln-title button,.ln-title b{font-size:.94em;padding:.5em 1em;background:#10281ec9;border:1px solid #fff2c761;border-radius:4px}
-.ln-title button{pointer-events:auto}
-.ln-title button:hover:not(:disabled){background:var(--ln-green)}
+.ln-title button,.ln-title b{font-size:.94em;padding:.5em 1em}
+.ln-title b{background:#10281ec9;border:1px solid #fff2c761;border-radius:4px}
+.ln-title button{pointer-events:auto;font-weight:700}
 .ln-title b{text-align:right;font-weight:500}
 .ln-title i{font-style:normal;color:#efd69a;margin:0 .5em}
 .ln-credit{position:absolute;right:var(--rail);bottom:2vh;max-width:92%;font-size:clamp(11px,.86vw,18px);padding:3px .6em;background:#091f18c4;z-index:1;pointer-events:none}
@@ -43,7 +43,7 @@ dialog.ln-lens{
 #ln-clue button[aria-pressed=true]{color:#ffda85;border-color:#f8c565}
 #ln-clue p{font:normal 1.04em/1.65 "Microsoft YaHei",sans-serif;color:inherit;margin:0;text-wrap:pretty}
 .ln-tools{gap:1.5vw}
-.ln-tools .ln-hint{min-height:46px;padding:.5em 1.1em;background:var(--ln-paper);color:var(--ln-green);font-weight:bold}
+.ln-tools .ln-hint{min-height:46px;box-shadow:var(--ln-slip-line);padding:.5em 1.1em;background:var(--ln-paper);color:var(--ln-green);font-weight:bold}
 .ln-tools .ln-hint:hover:not(:disabled){background:#ffe5ab}
 .ln-scale{border:1px solid #f9dfac66;border-radius:4px;font-variant-numeric:tabular-nums}
 .ln-scale button{font-size:1.3em}

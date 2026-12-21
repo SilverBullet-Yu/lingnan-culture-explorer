@@ -259,7 +259,7 @@ function render(navigating=false){
   else if(guide && p[0]!=='atlas') html=regions(p[0],p[1]);
   else switch(p[0]){
     case 'home': html=home();break;
-    case 'atlas': html=regions('regions')+'<dialog class="guide-atlas" aria-labelledby="atlas-heading"><button class="regions-paper-button" autofocus>← 收起地图</button>'+atlasMarkup()+'</dialog>';break;
+    case 'atlas': html=regions('regions')+'<dialog class="guide-atlas" aria-labelledby="atlas-heading"><button class="regions-paper-button journey-slip" autofocus>← 收起地图</button>'+atlasMarkup()+'</dialog>';break;
     case 'route': html=route(p[1]);break;
     case 'scene': html=scenePage(p[1],desktop);break;
     case 'me': html=me(desktop);break;
@@ -536,7 +536,12 @@ function focusLearningAction(){
   if(location.hash===architectureCompareHash){
     const compare=document.getElementById('gz-compare-text');
     if(!compare)return false;
-    compare.focus({preventScroll:true});compare.scrollIntoView({block:'center'});return true;
+    // 矮横屏从两张照片开始对照，避免自动唤起键盘挤走图片。
+    if(matchMedia('(orientation: landscape) and (max-height: 600px)').matches){
+      compare.closest('dialog').querySelector('[data-trip-close]').focus({preventScroll:true});
+      return true;
+    }
+    compare.focus({preventScroll:true});compare.scrollIntoView({block:'nearest'});return true;
   }
   if(!/^#scene\/[^/]+\/task$/.test(location.hash))return false;
   var task=document.getElementById('task-card'),submit=document.getElementById('task-submit');

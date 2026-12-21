@@ -67,7 +67,7 @@ export function captureEntry(event) {
     const progress = link.matches('#lh-progress .lh-continue');
     const records = recordGroup(link);
     const recordIndex = records ? matchingEntries(document, target, records).indexOf(link) : 0;
-    rememberVisit({entry:{target, choice, topic, bookmark, progress, records, recordIndex, y:window.scrollY}});
+    rememberVisit({entry:{target, choice, topic, bookmark, progress, records, recordIndex, y:document.querySelector('.book-pages')?.scrollTop ?? window.scrollY}});
   }
 }
 
@@ -153,7 +153,9 @@ export function restoreEntry(root) {
   }
   if (!link) return false;
   for(let panel=link.closest('details');panel;panel=panel.parentElement?.closest('details'))panel.open=true;
-  window.scrollTo(0,entry.y);
+  const pages = root.querySelector('.book-pages');
+  if (pages) pages.scrollTop = entry.y;
+  else window.scrollTo(0,entry.y);
   link.focus({preventScroll:true});
   return true;
 }

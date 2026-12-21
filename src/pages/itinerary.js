@@ -45,7 +45,7 @@ function stationLink(stop, index) {
 
 function sheet(key, title, content, open) {
   return `<dialog class="trip-sheet" data-trip-sheet="${key}" aria-label="${title}"${open ? ' data-trip-current' : ''}>
-    <div class="trip-binding"><span>${title}</span><button type="button" data-trip-close aria-label="收起${title}">${icon('close')}</button></div>
+    <div class="trip-binding"><span><i class="journey-ribbon" aria-hidden="true">${icon(key === 'reading' ? 'book' : 'note')}</i>${title}</span><button type="button" data-trip-close aria-label="收起${title}">${icon('close')}</button></div>
     <div class="trip-leaf">${content}</div></dialog>`;
 }
 
@@ -92,7 +92,7 @@ export function itinerary(kind, hash) {
     : `<button type="button" aria-haspopup="dialog" data-trip-open="notes">${icon('note')}学习手记</button>`;
   const backText = esc(d.backLabel.split(' · ')[0]);
   const top = `<div class="trip-bar">
-      <a class="regions-paper-button" href="${esc(d.backHash)}">${icon('back')}${backText}</a>
+      <a class="regions-paper-button journey-slip" href="${esc(d.backHash)}">${icon('back')}${backText}</a>
       <span>${trip.city} <i>／</i> 行程 <b data-trip-count>${done} / ${stops.length}</b></span>
       <button type="button" data-fullscreen aria-label="进入全屏" title="进入全屏">${icon('full')}${icon('exit')}</button>
     </div>`;
@@ -102,7 +102,7 @@ export function itinerary(kind, hash) {
       <div class="trip-place">${trip.place}</div><h1>${trip.title}</h1><p>${trip.question}</p>
       <div class="gz-stops">${stops.map(stationLink).join(gap)}</div>
       <div class="trip-foot">${actions}<span>${trip.hint}</span>
-        <a class="trip-start" data-route-next href="${esc(nextHref)}">${esc(label)}${icon('go')}</a>
+        <a class="trip-start journey-slip" data-route-next href="${esc(nextHref)}">${esc(label)}${icon('go')}</a>
       </div>
     </div>`;
   const caption = trip.place + ' · 教学情境示意';
@@ -155,7 +155,7 @@ export function bindItinerary(root) {
   }
   if (current) {
     current.showModal();
-    current.querySelector('#enning-reading > summary, #gz-compare-text')?.focus({preventScroll:true});
+    current.querySelector('#enning-reading > summary')?.focus({preventScroll:true});
   }
   return () => {
     observer?.disconnect();

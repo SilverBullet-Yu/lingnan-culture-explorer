@@ -236,7 +236,7 @@ function render() {
     root.innerHTML = playing(state, fmtTime(state.timeLeft));
     return;
   }
-  const back = leaveTable('back tag back-map');
+  const back = leaveTable('back tag back-map journey-slip');
   if (state.phase === 'idle') root.innerHTML = opening(state, back, intro);
   else if (state.phase === 'gallery') root.innerHTML = gallery(state, back);
   else if (state.phase === 'result') root.innerHTML = result(state, back);

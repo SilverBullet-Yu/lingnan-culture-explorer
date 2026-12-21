@@ -6,15 +6,28 @@
   --ln-paper:#fff8e8;
   --ln-gold:#d3ae64;
   --ln-red:#9e3828;
+  --ln-muted:#505c4b;
+  --ln-rule:#cdb78c;
+  --ln-deep:#103a31;
   --ln-title:STXingkai,KaiTi,STKaiti,'Kaiti SC',serif;
+  --ln-kai:KaiTi,STKaiti,'Kaiti SC',FangSong,serif;
+  --ln-song:STZhongsong,'Songti SC',SimSun,serif;
   --ln-serif:SimSun,'Songti SC',serif;
   --ln-sans:'Microsoft YaHei','PingFang SC',sans-serif;
   --ln-leaf:linear-gradient(107deg,#d7b47b30,transparent 16%,#fffefa36 64%,#d9bc8429),url('./journey-map/grain.webp') center/480px,var(--ln-paper);
+  --ln-cloth:repeating-linear-gradient(90deg,#0e2b302e 0 1px,transparent 1px 3px),repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px),var(--ln-green);
+  --ln-bound-leaf:linear-gradient(94deg,#ab8b5594,#efdbb160 4%,transparent 14%),var(--ln-leaf);
+  --ln-binding:radial-gradient(circle at 93% 50%,#786241 0 7%,transparent 8%),linear-gradient(transparent 44%,#4a331c 45%,#ebd4a3 49%,#583c24 53%,transparent 56%);
+  --ln-ribbon:linear-gradient(90deg,#90372a 10%,#d6aa63 11% 14%,#a5412d 15% 85%,#d6aa63 86% 89%,#90372a 90%);
+  --ln-writing:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#b8a37a55 calc(1.8em - 1px) 1.8em) content-box local,#fffdf4cc;
+  --ln-action-line:inset 0 0 0 2px var(--ln-green),inset 0 0 0 3px #e7ca888c;
+  --ln-slip-line:inset 0 0 0 .14em #fff8e2,inset 0 0 0 .19em #baa172,0 .2em .6em #20150863;
+  --ln-scrim:#091f1ab8;
   --ln-control:220ms;
   --ln-scene:480ms;
   --ln-shadow:0 5px 18px #21180726,0 1px 4px #3727153d;
 }
-:where(button,a,input,summary,select,textarea):focus-visible{
+:focus-visible{
   outline:3px solid var(--ln-gold);
   outline-offset:3px;
   box-shadow:0 0 0 3px var(--ln-ink)
@@ -24,20 +37,39 @@
 [data-fullscreen][hidden]{display:none!important}
 :where([data-fullscreen]){display:grid;place-items:center}
 :where([data-fullscreen]) svg{width:1.25em;height:1.25em}
-dialog.journey-confirm{
-  color:var(--ln-ink);font:16px/1.75 var(--ln-sans);
-  width:min(28rem,calc(100vw - 36px));padding:0;border:5px solid var(--ln-green);
+.journey-ribbon{
+  display:grid;place-items:center;align-self:flex-start;flex:none;width:1.65em;height:2.9em;
+  padding-bottom:.25em;color:var(--ln-paper);background:var(--ln-red);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);
+}
+/* 实景中的纸签和纸页里的墨绿操作分开着色，尺寸留给各自的场景。 */
+:is(a,button).journey-slip{
+  background:#fff6df;color:var(--ln-green);border:1px solid #725939;border-radius:.3em;
+  box-shadow:var(--ln-slip-line);text-shadow:none;font-weight:700;text-decoration:none;
+  transition:background-color var(--ln-control),border-color var(--ln-control);
+}
+:is(a,button).journey-slip:is(:hover,[aria-pressed=true]){
+  background:#fff1c9;color:var(--ln-deep);border-color:#986528;
+  box-shadow:inset 0 0 0 .14em #fff5cf,inset 0 0 0 .22em #bd9052,0 .15em .7em #1c100781;
+}
+:is(a,button).journey-slip:focus-visible{
+  outline:3px solid #ffdc8b;outline-offset:3px;box-shadow:0 0 0 3px var(--ln-deep)
+}
+/* 观察、玩法与确认窗口共用书框。正文高度和滚动区由各窗口控制。 */
+.journey-panel,dialog.journey-confirm{
+  color:var(--ln-ink);border:5px solid var(--ln-green);
   outline:1px solid var(--ln-gold);outline-offset:-10px;border-radius:5px;
   background:var(--ln-leaf);box-shadow:0 22px 100px #05170f80;
 }
-.journey-confirm::backdrop{background:#091f1ac2}
+.journey-panel::backdrop,.journey-confirm::backdrop{background:var(--ln-scrim)}
+dialog.journey-confirm{width:min(28rem,calc(100vw - 36px));padding:0;font:16px/1.75 var(--ln-sans)}
 .journey-confirm form{padding:2rem}
 .journey-confirm h2{font:600 1.8rem/1.25 var(--ln-title);letter-spacing:.07em;margin:0;color:var(--ln-green)}
 .journey-confirm p{margin:1rem 0 1.8rem;max-height:46dvh;overflow:auto}
-.journey-confirm .choices{display:flex;justify-content:flex-end;gap:14px}
+.journey-confirm .choices{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px}
 .journey-confirm button{font:600 15px var(--ln-sans);min-height:44px;padding:0 1.15em;cursor:pointer;color:var(--ln-ink);border:1px solid #9d8965;background:var(--ln-paper);border-radius:3px}
-.journey-confirm button[value=accept]{background:var(--ln-green);color:var(--ln-paper);border-color:var(--ln-green)}
-.journey-confirm[data-risk] button[value=accept]{background:var(--ln-red);border-color:var(--ln-red)}
+.journey-confirm button[value=accept]{background:var(--ln-green);color:var(--ln-paper);border-color:var(--ln-green);box-shadow:var(--ln-action-line)}
+.journey-confirm[data-risk] button[value=accept]{background:var(--ln-red);border-color:var(--ln-red);box-shadow:none}
 .journey-confirm button:hover{filter:brightness(.93)}
 @media (prefers-reduced-motion: reduce){
   :root{--ln-scene:0s;--ln-control:0s}

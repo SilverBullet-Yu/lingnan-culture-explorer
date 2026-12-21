@@ -5,7 +5,6 @@
 
 body:has(.gz-paper) .atlas3d-host{display:none}
 body:has(.gz-paper) .atlas3d-host.is-stage{display:block}
-.gz-paper{max-width:1440px;min-height:100svh}
 
 /* 报头：左标题右命题，两条路线同一版式 */
 .gz-mast{display:grid;grid-template-columns:1fr minmax(208px,36%);gap:28px;align-items:end;border-bottom:1px solid var(--regions-line);padding:24px 0 20px;margin:0 0 20px}

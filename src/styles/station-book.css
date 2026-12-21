@@ -1,0 +1,204 @@
+/* 左侧示意只在手记展开时使用，实拍和模型各自保留原来的入口。 */
+.scene-journal.yg-studying { --yg-width:clamp(392px,34.8vw,820px) }
+:is(.gz-building,.scene-journal) .station-art {
+  position:relative; display:block; width:calc(100% - var(--yg-width)); height:100%;
+  min-width:0; min-height:0; padding:0; border:0; border-radius:0; overflow:hidden; background:#192f25;
+}
+.scene-journal .station-art[hidden] { display:none }
+.station-art img { display:block; width:100%; height:100%; object-fit:cover }
+.station-art span {
+  position:absolute; right:3%; bottom:3%; background:#102e26e8; color:#fff5dd;
+  border:1px solid #e3c88f90; padding:.65em 1em; border-radius:2em;
+  font:600 clamp(13px,1vw,18px)/1.5 "Microsoft YaHei",sans-serif;
+}
+.station-art:hover span { background:#184839 }
+.yg-studying:has(.station-art:not([hidden])) .yg-photo { display:none }
+.gz-workbench:has(.station-art:not([hidden])) { padding:0; gap:0; background:#213e32 }
+.gz-workbench .station-art { flex:1; width:auto }
+.gz-building:has(.station-art:not([hidden])) .gz-station-nav {
+  inset:auto auto 3% 1.5%; font-size:14px; display:flex; gap:6px;
+}
+.gz-building:has(.station-art:not([hidden])) :is(.gz-station-step,.gz-station-right) span { display:none }
+.gz-building:has(.station-art:not([hidden])) .gz-station-right { gap:6px }
+.gz-building:has(.station-art:not([hidden])) .gz-station-right button { padding:0; width:var(--hit) }
+
+/* 固定纸页与装订环，正文独立滚动。 */
+.station-book:is(.gz-quiz,.yg-study) {
+  --writing:var(--ln-kai);
+  position:relative; padding:0; margin:0; min-width:0; min-height:0;
+  border:clamp(7px,.75vw,17px) solid var(--ln-green); border-radius:0; overflow:visible;
+  background:url('/assets/stations/wash.webp') center bottom/100% auto no-repeat,url('/assets/stations/paper.webp'),#f8eedc;
+  box-shadow:-7px 0 19px #15160855,inset 0 0 0 2px #c5a97c,inset 0 0 16px #ac814044;
+  color:#251f19; container-type:inline-size;
+}
+.scene-journal .station-book { position:absolute; grid-template-rows:minmax(0,1fr) auto }
+.gz-workbench .station-book { flex-basis:var(--book-width) }
+.gz-building { --book-width:clamp(362px,34.8vw,820px) }
+/* 模型和手记并排时，导航留在模型上方，书框独立贴边。 */
+@media(min-width:901px) {
+  .gz-workbench:has(.station-book:not([hidden])) { padding:0; gap:0 }
+  .gz-workbench:has(.station-book:not([hidden])) .gz-drawing {
+    padding:calc(var(--edge)*2 + var(--hit)) var(--rail) 2.5dvh;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden]) ~ .station-book:not([hidden])) .gz-station-nav {
+    right:calc(var(--book-width) + var(--rail)); display:flex; justify-content:space-between; gap:4px;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .station-book:not([hidden])) .gz-station-step span { display:none }
+}
+.station-book::before,.station-book::after {
+  content:""; position:absolute; left:-4.6%; width:11%; height:16%; z-index:2;
+  pointer-events:none; background:url('/assets/stations/ring.webp') center top/100% auto no-repeat,
+    url('/assets/stations/ring.webp') center bottom/100% auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 9%,#000 84%,transparent),linear-gradient(0deg,transparent,#000 5% 95%,transparent); mask-composite:intersect;
+}
+.station-book::before { top:8% }
+.station-book::after { bottom:12% }
+.station-book :is(.yg-title,.gz-sheet-head) {
+  position:absolute; top:0; right:0; z-index:3; margin:0; padding:0; border:none;
+}
+.station-book :is(.yg-title,.gz-sheet-head)>span {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+.station-book :is(.yg-title,.gz-sheet-head) :is([data-study-close],[data-gz-fold]) {
+  display:grid; place-items:center; width:40px; height:40px; min-height:40px;
+  font-size:0; background:#fdf5deeb; color:#772e20; border:1px solid #a47f4c88;
+  border-radius:50%; padding:0; margin:4px;
+}
+.station-book :is([data-study-close],[data-gz-fold]) svg { width:21px; height:21px }
+.station-book :is([data-study-close],[data-gz-fold]):hover { background:#f5dba8 }
+.station-book .yg-tabs { grid-row:2; margin:0 5%; padding:4px 0; border-top:1px solid #b69455; border-bottom:none }
+.station-book .yg-tabs button { border-radius:3px; white-space:nowrap; min-height:44px; font-size:clamp(13px,3.2cqw,19px) }
+.station-book .yg-scroll { grid-row:1; padding:0 8% 5% }
+/* 矮横屏中把收起键放进独立栏，翻阅到任意位置都不压住正文。 */
+@media (orientation:landscape) and (max-height:600px) {
+  .scene-journal .yg-study.station-book { grid-template-rows:auto minmax(0,1fr) auto }
+  .station-book .yg-title {
+    position:static; grid-row:1; margin:0 3% 0 8%; border-bottom:1px solid var(--ln-rule);
+  }
+  .station-book .yg-title>span {
+    position:static; clip-path:none; width:auto; height:auto; color:var(--ln-red); font:700 16px var(--ln-kai);
+  }
+  .yg-study.station-book .yg-scroll { grid-row:2 }
+  .yg-study.station-book .yg-tabs { grid-row:3 }
+  .yg-study .study-leaf-head { padding-right:0 }
+}
+.station-book .yg-scroll:has(#yg-understanding:not([hidden])),.station-book .gz-sheet-body {
+  padding:0 6% 0 8%; margin:0; scrollbar-width:thin; overscroll-behavior:contain;
+}
+.station-book .station-heading:is(h2,h3) { width:100%; margin:0 auto 1.8%; line-height:0 }
+@media(min-width:901px) and (orientation:landscape) {
+  .station-book .station-heading img { transform:scale(1.08); transform-origin:top }
+  .station-book .station-heading:is(h2,h3) { margin-bottom:7% }
+}
+.station-heading img {
+  display:block; width:100%; max-height:36dvh; object-fit:contain;
+  mask-image:linear-gradient(0deg,transparent,#000 6%),linear-gradient(90deg,transparent 6%,#000 8%,#000 97%,transparent);
+  mask-composite:intersect;
+}
+.station-book :is(#gz-question,#scene-interaction .q) {
+  color:#201d14; font:bold clamp(18px,5.6cqw,42px)/1.34 var(--writing); text-align:left;
+  position:relative; margin:0 0 5%; padding-left:10%; letter-spacing:0; text-wrap:pretty;
+  background:linear-gradient(90deg,transparent 7%,#dece6645 15% 88%,transparent) left bottom/100% .52em no-repeat;
+}
+.station-book :is(#gz-question,#scene-interaction .q)::before {
+  content:""; position:absolute; left:0; top:.2em; width:9%; aspect-ratio:1.27;
+  background:url('/assets/stations/cloud.webp') center/contain no-repeat; mask-image:radial-gradient(ellipse,#000 54%,transparent 73%);
+}
+.station-book :is(.gz-quiz-options,.journal-options) { display:grid; gap:clamp(8px,2.9cqw,22px) }
+.station-book :is(.gz-quiz-options,.journal-options) button[role=radio] {
+  display:flex; justify-content:flex-start; align-items:center; gap:5%; text-align:left;
+  color:#231d17; background:#fffaf12b; border:1.5px solid #af9469; border-radius:2em;
+  font:bold clamp(16px,4.9cqw,35px)/1.26 var(--writing); min-height:max(44px,11.6cqw);
+  padding:.24em 4%; margin:0; white-space:normal;
+}
+.station-book [role=radiogroup] button[role=radio]::before {
+  content:""; flex:none; width:1.06em; height:1.06em; border:2px solid #92764a; border-radius:50%;
+}
+.station-book [role=radiogroup] button[role=radio]:is(:hover,.selected) {
+  background:#e1ead8; border-color:#285640; color:#143f2d;
+}
+.station-book [role=radiogroup] button.selected[role=radio]::before {
+  background:#24503a; box-shadow:inset 0 0 0 4px #fff8e8;
+}
+.station-book #scene-interaction .actions,.station-book .gz-building-next {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:.4em; border:none;
+}
+.station-book #scene-interaction .actions { margin:6% 0 0 }
+.station-book #task-card .actions { flex-direction:column; text-align:center }
+.station-book #task-card .q { font:700 clamp(17px,4.75cqw,30px)/1.48 var(--writing); color:var(--ln-ink) }
+.station-book .gz-building-next { padding:1% 7% 3% }
+.station-book [data-observed] { order:2; width:100%; text-align:center }
+.station-book button.station-submit {
+  background:linear-gradient(105deg,#274e36,#103b2a); color:#fff0ca; border-radius:2em;
+  box-shadow:0 2px 4px #61380066,inset 0 0 0 2px #f6d18a,inset 0 0 0 4px #815b31;
+  border:1px solid #946021; width:78%; min-height:max(46px,14cqw); padding:.25em .4em;
+  font:bold clamp(21px,6cqw,42px)/1.3 var(--writing); letter-spacing:.08em;
+}
+.station-book button.station-submit:hover { background:#326044 }
+.station-book button.station-submit::before,
+.station-book button.station-submit::after { content:"\2756"; font:normal .6em serif; color:#ddb86a }
+.station-book #scene-interaction .msg[data-answer=""]:not([aria-live]) { margin:.4em 0 0; padding:0; border:0; background:none; text-align:center }
+.station-book [data-scene-completion],.station-book .gz-response { text-align:center; margin:1em auto; font-size:.9em }
+.station-book .gz-response { margin:.65em auto }
+
+.gz-quiz.station-book .gz-sheet-body { padding-inline:7% 5% }
+.gz-quiz.station-book .gz-quiz-options { gap:1.8cqw }
+.gz-quiz.station-book .gz-quiz-options .gz-quiz-opt[role=radio] { font-size:clamp(16px,4.5cqw,34px) }
+.gz-quiz.station-book #gz-question { font-size:clamp(17px,5cqw,38px); margin-bottom:3% }
+.yg-study .station-submit { display:inline-flex; align-items:center; justify-content:space-evenly }
+.station-book #scene-interaction .msg[data-answer=""]:not([aria-live]) + [data-scene-completion] { margin:0 auto }
+.station-book .yg-forward { display:block; width:100% }
+.station-book .yg-forward[hidden] { display:none }
+@media(max-width:1100px) {
+  .gz-building:has(.station-art:not([hidden])) .gz-station-nav { top:1%; bottom:auto }
+}
+@media(max-width:900px) {
+  .gz-workbench:has(.station-art:not([hidden])) { display:flex; flex-direction:column; padding:62px 0 0 }
+  .gz-workbench:has(.station-art[hidden]):has(.station-book:not([hidden])) { padding-inline:0; padding-bottom:0 }
+  .gz-workbench:has(.station-art[hidden]):has(.station-book:not([hidden])) .gz-drawing { padding:0 var(--rail) 1em }
+  .gz-workbench .station-art { flex:none; width:100%; height:32dvh }
+  .gz-workbench .station-book { flex:none; width:100%; height:calc(68dvh - 62px); margin-top:0 }
+  .gz-workbench:has(.station-art:not([hidden])) .gz-drawing { order:3; padding:1em; background:#faf1dd }
+  .gz-building:has(.station-art:not([hidden])) .gz-station-nav { top:9px; left:2%; right:2%; justify-content:space-between; font-size:12px; gap:2px }
+  .gz-building:has(.station-art:not([hidden])) .gz-station-right { gap:2px }
+  .gz-workbench .station-heading img { max-height:15dvh }
+  .gz-quiz.station-book #gz-question { font-size:17px }
+  .gz-quiz.station-book .gz-quiz-options .gz-quiz-opt[role=radio] { font-size:16px }
+  .station-book .station-heading img { width:auto; max-width:100%; margin:auto }
+  .station-heading { overflow:hidden }
+}
+@media(min-width:620px) and (max-width:900px) and (orientation:landscape) {
+  .gz-workbench:has(.station-art:not([hidden])) {
+    display:grid; grid-template-columns:minmax(0,1fr) max(47vw,318px); grid-template-rows:calc(100dvh - 62px) auto;
+  }
+  .gz-workbench:has(.station-art:not([hidden])) :is(.station-art,.station-book) { height:100% }
+  .gz-workbench:has(.station-art:not([hidden])) .gz-drawing { grid-column:1/-1 }
+  .scene-journal.yg-studying { --yg-width:max(47vw,318px) }
+}
+@media(max-width:900px) and (max-height:520px) {
+  /* 矮屏让题目和提交区一起滚动，避免底部操作挤掉题目。 */
+  .gz-workbench .station-book { overflow:auto; overscroll-behavior:contain }
+  .gz-workbench .gz-sheet-body { flex:none; overflow:visible }
+}
+@media(orientation:portrait),(max-width:720px) and (min-height:500px) {
+  .scene-journal .station-book { position:relative; width:100%; grid-column:1 }
+  .scene-journal.yg-studying { grid-template-columns:minmax(0,1fr) }
+  .scene-journal .station-art { grid-row:1; grid-column:1; width:100% }
+  .scene-journal .station-heading img { max-height:18dvh; object-fit:contain }
+  .station-book .yg-tabs button { font-size:13px }
+  .scene-journal .station-art img { object-fit:contain }
+  .station-art span { font-size:12px; padding:.4em .75em }
+}
+@media(max-height:700px) and (orientation:portrait) {
+  .scene-journal .station-heading img { max-height:14dvh }
+}
+@container(max-width:345px) {
+  .station-book .yg-tabs { margin-inline:2% }
+  .station-book .yg-tabs button:nth-child(2) { flex:1.65 }
+}
+@media(max-width:900px),(orientation:portrait),(max-height:600px) {
+  .station-book :is(#gz-question,#scene-interaction .q) { font-size:clamp(17px,4.7cqw,23px); margin-bottom:3% }
+  .station-book :is(.gz-quiz-options,.journal-options) button[role=radio] { font-size:clamp(16px,4.45cqw,21px) }
+  .station-book button.station-submit { font-size:21px; min-height:45px }
+  .station-book #scene-interaction .actions { margin-top:4% }
+}

@@ -342,13 +342,14 @@ export async function createAtlas3D(options = {}) {
     el.textContent = city.name;
     labelLayer.appendChild(el);
     city.el = el;
-    if (city.leader){
-      city.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      city.dot.setAttribute('r', '2.6'); city.dot.setAttribute('fill', '#3f4a56');
-      city.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      city.line.setAttribute('stroke', '#3f4a56'); city.line.setAttribute('stroke-width', '1'); city.line.setAttribute('opacity', '0.7');
-      leaderSvg.appendChild(city.dot); leaderSvg.appendChild(city.line);
-    }
+    city.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    city.dot.setAttribute('r', city.leader ? 2.6 : 1.5);
+    city.dot.setAttribute('fill', '#3f4a56');
+    city.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    city.line.setAttribute('stroke', '#3f4a56');
+    city.line.setAttribute('opacity', '0.7');
+    city.dot.style.display = city.line.style.display = 'none';
+    leaderSvg.appendChild(city.dot, city.line);
   }
 
   /* —— 贴纸（DOM 层，跟随相机投影；悬停地市才亮出） —— */
@@ -639,6 +640,34 @@ export async function createAtlas3D(options = {}) {
       if (!moved) break;
     }
   }
+  // 按全角字宽和行高计算间距。相邻地名沿重叠较少的方向各退一半，保留地理相对位置。
+  function separateLabels(labels, size, width, height){
+    const row = Math.ceil(size * 1.15) + 4;
+    for (let pass = 0; pass < 18; pass++){
+      let moved = false;
+      for (let i = 0; i < labels.length; i++){
+        const a = labels[i];
+        for (let j = 0; j < i; j++){
+          const b = labels[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const overlapX = a.half + b.half - Math.abs(dx);
+          const overlapY = row - Math.abs(dy);
+          if (overlapX < .25 || overlapY < .25) continue;
+          if (overlapX < overlapY){
+            const shift = Math.sign(dx || 1) * overlapX / 2;
+            a.x = clamp(a.x + shift, a.half, width - a.half);
+            b.x = clamp(b.x - shift, b.half, width - b.half);
+          } else {
+            const shift = Math.sign(dy || 1) * overlapY / 2;
+            a.y = clamp(a.y + shift, row / 2, height - row / 2);
+            b.y = clamp(b.y - shift, row / 2, height - row / 2);
+          }
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+  }
   function updateOverlays(){
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -668,29 +697,36 @@ export async function createAtlas3D(options = {}) {
       const x = Math.round(sticker._x - 24), y = Math.round(sticker._ay - 60);
       if (x !== sticker._px || y !== sticker._py){ sticker._px = x; sticker._py = y; sticker.el.style.left = x + 'px'; sticker.el.style.top = y + 'px'; }
     }
+    const overview = host.parentElement?.id === 'atlas3d-slot';
+    const fs = overview ? clamp(Math.round(13 * fq), 12, 16) : Math.round(13 * fq * 2) / 2;
+    const labels = [];
     for (const city of cities){
       const p = project(city.coord[0], city.coord[1], liftY(city.name));
       const off = LABEL_OFFSETS[city.code] || [0, 0];
-      const fs = Math.round(13 * fq * 2) / 2;
       if (city._fs !== fs){ city._fs = fs; city.el.style.fontSize = fs + 'px'; }
       const onScreen = p.z < 1 && p.x > -40 && p.x < w + 40 && p.y > -40 && p.y < h + 40;
       if (!onScreen){
         if (city.el.style.display !== 'none') city.el.style.display = 'none';
-        if (city.leader){ city.dot.style.display = 'none'; city.line.style.display = 'none'; }
+        city.dot.style.display = city.line.style.display = 'none';
         continue;
       }
-      const x = Math.round(p.x + off[0] * f), y = Math.round(p.y + off[1] * f);
+      labels.push({city, p, x:p.x + off[0] * f, y:p.y + off[1] * f, half:city.name.length * fs / 2 + 3});
+    }
+    if (overview) separateLabels(labels, fs, w, h);
+    for (const {city, p, x:cx, y:cy} of labels){
+      const x = Math.round(cx), y = Math.round(cy);
       if (x !== city._px || y !== city._py){
         city._px = x; city._py = y;
         city.el.style.left = x + 'px'; city.el.style.top = y + 'px';
-        if (city.leader){
-          city.dot.setAttribute('cx', Math.round(p.x)); city.dot.setAttribute('cy', Math.round(p.y));
-          city.dot.setAttribute('r', (2.6 * fq).toFixed(2));
-          city.line.setAttribute('x1', Math.round(p.x)); city.line.setAttribute('y1', Math.round(p.y));
-          city.line.setAttribute('x2', Math.round(p.x + off[0] * 0.82 * f)); city.line.setAttribute('y2', Math.round(p.y + off[1] * 0.82 * f));
-          city.line.setAttribute('stroke-width', fq.toFixed(2));
-          city.dot.style.display = ''; city.line.style.display = '';
-        }
+      }
+      const leader = city.leader || (overview && Math.max(Math.abs(x-p.x), 2*Math.abs(y-p.y)) > fs + 4);
+      const display = leader && !cardCities[city.name] ? '' : 'none';
+      if (city.line.style.display !== display) city.dot.style.display = city.line.style.display = display;
+      if (display === ''){
+        city.dot.setAttribute('cx', Math.round(p.x)); city.dot.setAttribute('cy', Math.round(p.y));
+        city.line.setAttribute('x1', Math.round(p.x)); city.line.setAttribute('y1', Math.round(p.y));
+        const t = Math.min(1, fs / Math.max(Math.abs(x-p.x), 2*Math.abs(y-p.y)));
+        city.line.setAttribute('x2', x + (p.x-x)*t); city.line.setAttribute('y2', y + (p.y-y)*t);
       }
       const want = cardCities[city.name] ? 'none' : '';
       if (city.el.style.display !== want) city.el.style.display = want;

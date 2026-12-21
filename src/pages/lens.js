@@ -62,7 +62,7 @@ function openLens(root, image, trigger, [x, y], onClose) {
     <div class="ln-stage">
       <img class="ln-photo" alt="">
       <div class="ln-title">
-        <button type="button" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>回到全景</button>
+        <button type="button" class="journey-slip" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>回到全景</button>
         <b></b>
       </div>
       <span class="ln-credit">${credit}</span>

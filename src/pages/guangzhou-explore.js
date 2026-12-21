@@ -39,7 +39,7 @@ function spot(c,key) {
   const style='--x:'+x/19.2+'%;--y:'+y/12+'%;--dx:'+dx/19.2+'cqw;--dy:'+dy/19.2+'cqw;--stem:'+Math.hypot(dx,dy-31)/19.2+'cqw;--rot:'+(-Math.atan2(dx,dy-31))+'rad';
   const control = food ? ' aria-controls="gz-food" aria-pressed="false"' : ' data-destination="'+destination+'"';
   return '<div class="spot '+key+'" data-spot="'+key+'" style="'+style+'">'
-    + '<button type="button" class="pin"'+control+'><span class="glyph">'+icon(food?'food':c.key==='gz'?'local':c.key)+'</span>'+(food?'地方饮食':c.local)+'<i class="chev"></i></button>'
+    + '<button type="button" class="pin journey-slip"'+control+'><span class="glyph">'+icon(food?'food':c.key==='gz'?'local':c.key)+'</span>'+(food?'地方饮食':c.local)+'<i class="chev"></i></button>'
     + '<span class="thread"></span><span class="beacon" aria-hidden="true"></span>'
     + (food ? '<div class="action" id="gz-food" hidden><a href="#food-quiz">'+c.food+' · 去食桌</a></div>' : '')+'</div>';
 }
@@ -47,7 +47,7 @@ function spot(c,key) {
 export function placeExplore(place) {
   const c={...place,...scenes[place.key]}, file='assets/explore/'+c.key;
   return '<section class="gz-explore '+c.key+'" aria-label="'+c.name+'探索">'
-    + '<a class="back" href="#home">'+icon('map')+'返回地图</a>'
+    + '<a class="back journey-slip" href="#home">'+icon('map')+'返回地图</a>'
     + '<button type="button" data-fullscreen aria-label="全屏">'+icon('full')+'</button>'
     + '<div class="world"><img class="photo" data-lens="'+c.key+'" draggable="false" src="'+(c.photo||file+'.webp')+'" alt="'+c.place+' · 教学情境示意">'
     + spot(c,'local')+spot(c,'food')+'</div>'

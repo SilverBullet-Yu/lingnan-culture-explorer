@@ -5,6 +5,7 @@ import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { playerMarkup } from '../audio/player.js';
 import '../styles/journal-scenes.css';
+import '../styles/station-book.css';
 
 function phraseAssessBlock(p){
   var cur=state.phraseAssess&&state.phraseAssess[p.id]?state.phraseAssess[p.id].level:'';
@@ -203,7 +204,7 @@ function observation(s,rt,num){
     <img class="yg-photo" data-lens="${lens}" src="${src}" alt="${esc(s.cover_caption)}">
     <div class="yg-shade"></div>
     <div class="yg-bar">
-      <a href="${esc(back.hash)}" class="yg-glass yg-back">${symbol('back')}${esc(backLabel)}</a>
+      <a href="${esc(back.hash)}" class="yg-glass yg-back journey-slip">${symbol('back')}${esc(backLabel)}</a>
       <details class="yg-stations">
         <summary class="yg-glass" title="切换站点"><span>潮汕 / ${esc(rt.name)}</span><i>第 ${num} 站 · 共 ${rt.scene_ids.length} 站</i></summary>
         <div class="navigator">${nav}<a href="${esc(routeLearningHash(rt.id))}">查看行程</a></div>
@@ -218,7 +219,7 @@ function observation(s,rt,num){
       <h1>${esc(shortTitle(s.title))}</h1>
       <p>${guide}</p>
       <div class="yg-open">
-        <button type="button" class="yg-paper" data-study-open="understanding" aria-controls="scene-study" aria-expanded="false">${symbol('journal')}学习手记</button>
+        <button type="button" class="yg-paper journey-slip" data-study-open="understanding" aria-controls="scene-study" aria-expanded="false">${symbol('journal')}学习手记</button>
         <button type="button" class="yg-glass" data-study-open="story" aria-controls="scene-study" aria-expanded="false">${symbol('book')}读资料</button>
       </div>
     </div>
@@ -244,7 +245,7 @@ function storyPage(s){
 function notesPage(id){
   const s=scene(id),note=state.notes[id],cid='card:'+id;
   return '<div class="journal-extras"><div class="journal-side">'
-      +'<div class="card journal-collect"><span class="tag">收藏</span><h3>把这个场景留下</h3>'
+      +'<div class="card journal-collect"><h3>把这个场景留下</h3>'
       +'<p class="muted">收藏、笔记与跟读录音都只保存在本机浏览器。</p>'
       +'<div class="journal-chips">'
       +'<button class="fav-chip'+(fav(id)?' on':'')+'" data-fav="'+esc(id)+'" data-fav-off="☆ 收藏场景" data-fav-on="★ 已收藏场景" aria-pressed="'+fav(id)+'">'+(fav(id)?'★ 已收藏场景':'☆ 收藏场景')+'</button>'
@@ -265,13 +266,14 @@ export function scenePage(id,desktop){
   const num=rt.scene_ids.indexOf(id)+1,done=isDone(id);
   const steps=state.sceneSteps[id]||{},res=state.results[t.id];
   var chosen=Number.isInteger(steps.understandingChoice)?steps.understandingChoice:-1;
+  const illustration=['role','team','legacy'][num-1];
   var interaction='<article id="scene-interaction" class="journal-understanding">'
-    +'<h2>'+esc(shortTitle(s.title))+'</h2>'
+    +'<h2 class="station-heading"><img src="assets/stations/'+illustration+'-heading.webp" alt="'+esc(shortTitle(s.title))+'"></h2>'
     +'<h2 class="q">'+esc(s.understanding_prompt||'看完图文，选出最符合现场线索的一项。')+'</h2>'
     +'<div role="radiogroup" aria-label="理解动作选项" class="journal-options">'
     +optionButtons(s.understanding_options||[],'data-understanding',chosen,s.understanding_order)
     +'</div>'
-    +'<div class="actions"><button class="btn" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交理解动作')+'</button>'
+    +'<div class="actions"><button class="btn station-submit" data-understanding-submit="'+esc(id)+'">'+(steps.interaction?'重新提交理解动作':'提交判断')+'</button>'
     +'<button type="button" class="yg-forward" data-study-continue data-study-switch="task" '+(done?'':'hidden')+'>文化任务 →</button></div>'
     +'<p class="msg" data-answer="'+understandingTone(s,steps)+'" role="status"  data-step-state="interaction">'+esc(understandingFeedback(s,steps))+'</p>'
     +'<p class="muted" data-scene-completion role="status">'+(done?'已完成：已提交本场景理解动作。':'提交理解题后即可进行文化任务。')+'</p>'
@@ -285,7 +287,7 @@ export function scenePage(id,desktop){
       +'<div role="radiogroup" aria-label="任务答案选项" class="journal-options">'
       +taskOptions(t,res)
       +'</div>'
-      +'<div class="actions"><button class="btn" id="task-submit"'+(!done?' disabled':'')+'>'+(taskSubmitted(res)?'重新提交':'提交文化任务')+'</button>'
+      +'<div class="actions"><button class="btn station-submit" id="task-submit"'+(!done?' disabled':'')+'>'+(taskSubmitted(res)?'重新提交':'提交文化任务')+'</button>'
       +sceneNext(s.id,'yg-forward')+(done?'':'<span class="muted">提交本场景理解动作后开放</span>')+'</div>'
       +'<div id="task-result" class="result'+(tone?' '+tone:'')+'" role="status" aria-live="polite"'+(res?'':' hidden')+'>'
       +taskResultHtml(t,res)+'</div>'
@@ -301,10 +303,17 @@ export function scenePage(id,desktop){
   ];
 
   const tabs=pages.map(([key,label])=>`<button type="button" data-study-page="${key}" aria-controls="yg-${key}" aria-pressed="false">${label}</button>`);
-  const views=pages.map(([key,label,body])=>`<section data-study-view="${key}" id="yg-${key}" aria-label="${label}" hidden>${body}</section>`);
+  const views=pages.map(([key,label,body])=>{
+    const heading=key==='understanding'?'':`<div class="study-leaf-head" aria-hidden="true"><i class="journey-ribbon">${symbol('journal')}</i>第 ${num} 站 · ${label}</div>`;
+    return `<section data-study-view="${key}" id="yg-${key}" aria-label="${label}" hidden>${heading}${body}</section>`;
+  });
   return `<section class="scene-journal yg-${stations[id][0]}" data-scene-study="${esc(id)}">
     ${observation(s,rt,num)}
-    <aside id="scene-study" class="yg-study" aria-labelledby="yg-heading" hidden>
+    <button type="button" class="station-art" data-lens-open="${stations[id][0]}" data-lens-original aria-haspopup="dialog" hidden>
+      <img loading="lazy" src="assets/stations/${illustration}.webp" alt="${esc(shortTitle(s.title))}场景示意">
+      <span>生成示意 · 查看原图 ↗</span>
+    </button>
+    <aside id="scene-study" class="yg-study station-book" aria-labelledby="yg-heading" hidden>
       <div class="yg-title"><span id="yg-heading">学习手记 · 第 ${num} 站</span>
         <button type="button" data-study-close>${symbol('close')}收起</button>
       </div>
@@ -327,6 +336,7 @@ export function bindSceneStudy(root){
     if(key!==page)host.querySelectorAll('audio').forEach(el=>el.pause());
     if(key)page=key;
     sheet.hidden=!key;
+    host.querySelector('.station-art').hidden=key!=='understanding';
     host.classList.toggle('yg-studying',!!key);
     menu.open=false;
     openers.forEach(button=>button.setAttribute('aria-expanded',String(!!key)));

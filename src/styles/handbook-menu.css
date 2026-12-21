@@ -5,14 +5,14 @@
   background:url('/assets/folio/ferry.webp') right center / contain no-repeat;mix-blend-mode:multiply;
 }
 .guide-tabs{clear:both;gap:8px;border-bottom:1px solid var(--regions-line);margin-top:15px}
-.guide-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;flex:1;color:var(--book-green);font-size:17px;letter-spacing:.1em}
+.guide-tabs a{display:flex;min-height:44px;border-radius:4px 4px 0 0;align-items:center;justify-content:center;gap:8px;padding:10px 16px;flex:1;color:var(--book-green);font-size:17px;letter-spacing:.1em}
 .guide-tabs a[aria-current]{background:var(--book-green);color:var(--ln-paper);box-shadow:inset 0 -3px var(--book-gold)}
 .guide-tabs a:not([aria-current]):hover,.guide-picks a:hover{background:#d3ae6436}
 .guide-heading{justify-content:space-between;margin:clamp(15px,2.65vh,32px) 0 10px;color:var(--regions-red)}
 .guide-heading b{font:700 22px KaiTi,serif;letter-spacing:.08em}
 .guide-map{color:var(--book-green);font-size:14px}
 .guide-picks{gap:10px}
-.guide-picks a{padding:7px 16px;border:1px solid var(--regions-line);color:var(--book-green);font:600 16px/1.5 var(--book-ui);flex:1;text-align:center;white-space:nowrap}
+.guide-picks a{display:grid;place-items:center;min-height:42px;padding:7px 16px;border:1px solid var(--regions-line);color:var(--book-green);font:600 16px/1.5 var(--book-ui);flex:1;text-align:center;white-space:nowrap}
 .guide-picks a[aria-current]{border-color:var(--regions-red);color:var(--regions-red);background:#a3351b0d}
 .guide-book .regions-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .guide-book .regions-tab{padding:8px;gap:14px;font-family:var(--book-ui)}
@@ -43,7 +43,7 @@
 .guide-book .field-sketch:has(+.regions-hint){height:clamp(152px,27vh,274px)}
 .guide-book .field-journey>a{padding-block:8px}
 .guide-book .regions-note-foot>span{font-size:12px}
-.guide-book .regions-left{position:sticky;top:calc(var(--lh-reserve,68px) + 18px);align-self:start}
+.guide-book .regions-left{position:sticky;top:0;align-self:start}
 .guide-book .regions-layout{align-items:start}
 .guide-book .regions-note-foot{margin-top:14px}
 .guide-book .regions-note-head span{font-size:12px}
@@ -51,7 +51,25 @@
 .guide-book .regions-note-head{padding-right:30px}
 .guide-book .regions-photo img{max-height:clamp(165px,28vh,340px)}
 .guide-book .field-rows{margin-top:10px}
-.guide-book .field-row{padding:15px 6px}
+.guide-book .field-row{padding:15px 10px}
+.guide-book .field-row[aria-pressed=true]{
+  background:linear-gradient(105deg,#79a48759,#f9f6dea8 78%,#deebd3a8);
+  box-shadow:inset 0 0 0 1px #3b7462,inset 4px 0 var(--book-green)
+}
+.guide-book :is(.field-row,.field-journey) b{font:700 clamp(20px,1.55vw,29px)/1.35 var(--ln-kai)}
+.guide-book :is(.field-row,.field-journey) small{font-size:clamp(13px,.96vw,18px);line-height:1.55}
+.guide-book .field-journey>a{position:relative;padding-right:1.8em}
+.guide-book .field-journey>a::after{content:'›' / '';position:absolute;right:.45em;font:26px Georgia,serif}
+/* 路线沿用地图上的地标，和右页的大幅场景速写区分开。 */
+@media(min-width:1000px){
+  .guide-book [data-field-choice="route-gz-architecture"]{--place-art:url('/assets/journey-map/gztag.webp')}
+  .guide-book [data-field-choice="route-yingge-before"]{--place-art:url('/assets/journey-map/cstag.webp')}
+  .guide-book[data-h5-page="route"] .field-row::after{
+    content:'';width:22%;height:clamp(50px,8vh,104px);margin-left:auto;flex:none;
+    background:var(--place-art) center/contain no-repeat;mix-blend-mode:multiply
+  }
+  .guide-book[data-h5-page="route"] .field-row em{order:1;margin-left:0}
+}
 .guide-book .regions-note-foot:empty{display:none}
 .guide-book .guide-copy{margin:12px 0;font-size:17px;line-height:1.75}
 .guide-book .regions-hint{margin:12px 0;padding:12px 0}
@@ -59,70 +77,131 @@
 .guide-book .regions-note-foot{flex-wrap:wrap;gap:10px}
 .guide-book .regions-entry{margin-left:auto}
 
-/* 地区页的两侧插画向书脊与外沿延伸，给索引和照片留出整行。 */
+/* 三个分类共用封脊、题字与页签，选择不同索引时标题和导航不移位。 */
 @media(min-width:1100px){
-  .guide-book[data-h5-page="regions"]{--type:clamp(14px,1.05vw,20px)}
-  [data-h5-page="regions"] .regions-left>h1{position:relative;width:100%;white-space:nowrap}
-  [data-h5-page="regions"] .regions-left>h1::before{
+  .guide-book{--type:clamp(14px,1.05vw,20px)}
+  .guide-book .regions-left>h1{position:relative;width:100%;white-space:nowrap}
+  .guide-book .regions-left>h1::before{
     position:absolute;right:-8%;top:-.45em;z-index:-1;width:52%;height:1.98em;margin:0;background-size:100% 100%;opacity:.8;
   }
-  [data-h5-page="regions"] .guide-tabs{gap:1.2vw;margin-top:3vh}
-  [data-h5-page="regions"] .guide-tabs a{font-size:1.26vw;padding-block:.95vh}
-  [data-h5-page="regions"] .guide-heading b{font:1.7vw var(--book-title)}
-  [data-h5-page="regions"] .guide-map{font-size:var(--type)}
-  [data-h5-page="regions"] .guide-picks a{font-size:1.18vw;padding:5px 8px}
-  [data-h5-page="regions"] .regions-tab{padding:.95vh .55vw;gap:.9vw}
-  [data-h5-page="regions"] .regions-tab img{height:7.45vh;max-width:none}
-  [data-h5-page="regions"] .regions-tab b{font:1.55vw var(--book-title)}
-  [data-h5-page="regions"] .regions-tab small{font-size:.96vw}
-  [data-h5-page="regions"] .regions-tab[aria-current]{
+  .guide-book .guide-tabs{gap:1.2vw;margin-top:3vh}
+  .guide-book .guide-tabs a{font-size:clamp(16px,1.26vw,24px);padding-block:.95vh}
+  .guide-book .guide-heading b{font:clamp(22px,1.7vw,34px) var(--book-title)}
+  .guide-book .guide-map{font-size:var(--type)}
+  .guide-book .guide-picks a{font-size:clamp(15px,1.18vw,22px);padding:5px 8px}
+  .guide-book .regions-tab{padding:.95vh .55vw;gap:.9vw}
+  .guide-book .regions-tab img{height:7.45vh;max-width:none}
+  .guide-book .regions-tab b{font:clamp(20px,1.55vw,30px) var(--book-title)}
+  .guide-book .regions-tab small{font-size:clamp(12px,.96vw,18px)}
+  .guide-book .regions-tab[aria-current]{
     background:linear-gradient(105deg,#79a487a8,#f9f6dea8 78%,#deebd3a8),url('/assets/folio/ferry.webp') bottom right/65% auto no-repeat;
   }
-  [data-h5-page="regions"] .regions-tab[href="#region/region-gz"][aria-current] b::after{
+  .guide-book .regions-tab[href="#region/region-gz"][aria-current] b::after{
     content:'粤' / '';font:normal .85em/1.13 var(--book-title);width:1.12em;height:1.12em;text-align:center;
     color:#fff8e7;rotate:-3deg;vertical-align:baseline;outline:1px solid #fff8e7;outline-offset:-2px;
   }
-  [data-h5-page="regions"] .regions-note-head{padding-right:5.4vw;padding-bottom:.8vh}
-  [data-h5-page="regions"] .regions-note-head span{font-size:.97vw}
-  [data-h5-page="regions"] .regions-folio:has(.regions-keywords)>h2{font-size:min(4.25vw,7.65vh);margin:.55vh 0}
-  [data-h5-page="regions"] .regions-folio:has(.regions-keywords)>h2::after{
+  .guide-book .regions-note-head{padding-right:5.4vw;padding-bottom:.8vh}
+  .guide-book .regions-note-head span{font-size:clamp(12px,.97vw,18px)}
+  .guide-book .regions-folio:has(.regions-keywords)>h2{font-size:min(4.25vw,7.65vh);margin:.55vh 0}
+  .guide-book .regions-folio:has(.regions-keywords)>h2::after{
     height:1.98em;max-width:40%;margin-block:-.5em;margin-right:-8%;opacity:1;
   }
-  [data-h5-page="regions"] .regions-keywords{font-size:var(--type);width:75%;border-bottom:1px solid #d9bf85;margin-bottom:2.6vh}
-  [data-h5-page="regions"] .regions-photo::before{width:7vw;height:2.6vh;left:-1.5vw}
+  .guide-book .regions-keywords{font-size:var(--type);width:75%;border-bottom:1px solid #d9bf85;margin-bottom:2.6vh}
+  .guide-book .regions-photo::before{width:7vw;height:2.6vh;left:-1.5vw}
   [data-h5-page="regions"] .regions-folio .regions-photo img{max-height:32.5vh;object-fit:cover}
-  [data-h5-page="regions"] .regions-photo figcaption{font-size:clamp(12px,.75vw,16px);margin-top:1.25vh}
-  [data-h5-page="regions"] .regions-hint{font-size:var(--type);margin:1.1vh 0;padding-block:1.1vh}
-  [data-h5-page="regions"] .regions-hint strong{font-size:var(--type)}
-  [data-h5-page="regions"] .regions-note-foot{margin:0;padding-top:1.5vh}
-  [data-h5-page="regions"] .regions-note-foot .regions-entry{min-height:5.6vh}
-  [data-h5-page="regions"].regions-spread .regions-end{margin-top:2.3vh}
+  .guide-book .regions-photo figcaption{font-size:clamp(12px,.75vw,16px);margin-top:1.25vh}
+  .guide-book .regions-hint{font-size:var(--type);margin:1.1vh 0;padding-block:1.1vh}
+  .guide-book .regions-hint strong{font-size:var(--type)}
+  .guide-book .regions-note-foot{margin:0;padding-top:1.5vh}
+  .guide-book .regions-note-foot .regions-entry{min-height:max(44px,5.6vh)}
+  .guide-book.regions-spread .regions-end{margin-top:2.3vh}
 }
 .guide-book .culture-overview{display:block;padding:0;margin:0;background:none;border:none;box-shadow:none}
 .guide-book .culture-overview .columns,.guide-book .topic-plates{display:block}
 .guide-book .culture-overview .columns .tag{display:none}
-.guide-book .culture-overview .columns h2{font:36px/1.25 var(--book-title);margin:14px 0}
+.guide-book .culture-overview .columns h2{font:clamp(29px,2.55vw,48px)/1.25 var(--book-title);margin:14px 0;text-wrap:balance}
 .guide-book .culture-overview .columns p{font:17px/1.7 var(--book-copy)}
-.guide-book .culture-overview .culture-photo{margin:14px 0}
-.guide-book .culture-photo img,.guide-book .topic-plates img{object-fit:contain;height:auto;max-height:226px}
-.guide-book .culture-overview .grid{grid-template-columns:1fr}
+.guide-book .culture-overview .culture-photo{margin:20px 0 14px}
+.guide-book .culture-overview .culture-photo img,.guide-book .topic-plates .region-cover-image{
+  object-fit:contain;width:100%;height:auto;max-height:clamp(180px,31vh,365px);background:#f5efdc;
+  border:1px solid var(--regions-line);box-shadow:0 0 0 4px #fffdf5,0 4px 10px #58481935
+}
+.guide-book .culture-overview .grid{grid-template-columns:minmax(0,1fr);gap:0}
 .guide-book .culture-overview .head{margin:18px 0 10px}
 .guide-book .culture-overview .head h2{font-size:26px}
 .guide-book .culture-topic-row{flex-wrap:wrap}
-.guide-book .topic-scene{display:block;text-align:left;margin-top:16px}
+.guide-book .topic-scene{display:block;text-align:left;margin-top:20px}
+.guide-book :is(.topic-plates,.culture-overview) .card{
+  display:flow-root;border-top:1px solid var(--regions-line);border-radius:0;box-shadow:none;
+  padding:18px 0 8px;overflow-wrap:anywhere
+}
+.guide-book .topic-plates .topic-scene:first-child{padding-top:4px;border-top:0}
+.guide-book .topic-scene figure{margin-bottom:14px}
+.guide-book :is(.topic-plates,.culture-overview) .tag{
+  font:600 13px/1.6 var(--book-ui);letter-spacing:.06em;background:none;color:var(--regions-red);padding:0
+}
+.guide-book :is(.topic-plates,.culture-overview) .card h3{font:700 clamp(21px,1.55vw,30px)/1.35 var(--ln-kai);margin:5px 0}
+.guide-book :is(.topic-plates,.culture-overview) .card p{font:clamp(15px,1vw,20px)/1.8 var(--book-copy);color:var(--regions-ink)}
+.guide-book :is(.topic-plates,.culture-overview) .meta{
+  display:flex;align-items:center;min-height:42px;margin:4px 0 0;line-height:1.5;
+  color:var(--book-green);font-weight:700;font-size:clamp(14px,.98vw,18px)
+}
+.guide-book .culture-overview .meta a{display:inline-flex;align-items:center;min-height:44px}
+.guide-book :is(.topic-scene:hover .meta,.culture-overview a:hover){text-decoration:underline;text-underline-offset:4px}
+.guide-book .guide-sketch{float:right;width:clamp(88px,26%,168px);max-height:120px;object-fit:contain;margin:8px 0 8px 1em;mix-blend-mode:multiply}
+.guide-book .culture-empty{padding:10px 0;border:0;border-block:1px dashed var(--regions-line);line-height:1.8}
 .guide-stats{margin:14px 0;gap:30px;color:var(--regions-muted)}
 .guide-stats b{color:var(--regions-red)}
 .guide-activity{grid-column:1/-1;border-block:1px solid var(--regions-line);padding:14px 0}
 .guide-activity summary{font-weight:600;cursor:pointer}
 .guide-activity p{margin:8px 0}
 .guide-activity small{color:var(--regions-muted);margin-right:10px}
-.guide-atlas{width:min(1350px,94vw);height:90dvh;margin:auto;max-height:94dvh;padding:22px 32px;color:var(--ln-ink);background:var(--ln-leaf);border:6px solid var(--ln-green)}
-.guide-atlas::backdrop{background:#07281fd9}
-.guide-atlas>button{position:sticky;top:0;z-index:8;background:var(--ln-paper);color:var(--ln-ink);border:1px solid var(--ln-gold);padding:9px 18px;cursor:pointer}
+.guide-atlas{width:100%;height:100dvh;margin:0;max-width:none;max-height:none;padding:clamp(10px,2vh,22px) clamp(10px,2vw,32px);color:var(--ln-ink);background:var(--ln-leaf);border:6px solid var(--ln-green)}
+.guide-atlas::backdrop{background:var(--ln-scrim)}
+.guide-atlas>button{position:sticky;top:0;z-index:8;padding:9px 18px;cursor:pointer;font-family:var(--ln-sans)}
 body:has(.guide-atlas[open]){overflow:hidden}
 .guide-atlas #replica-map{height:clamp(450px,55vh,700px)}
+.guide-atlas .atlas3d-label{line-height:1.15;letter-spacing:0}
+@media(max-width:520px){
+  .guide-atlas .replica-header{padding:10px 12px}
+  .guide-atlas .replica-sub{gap:3px 7px}
+  .guide-atlas .atlas-toolbar{padding:6px;gap:4px}
+  .guide-atlas .atlas-controls{gap:2px}
+  .guide-atlas .atlas-controls button{min-width:31px;padding-inline:5px}
+  .guide-atlas .control-divider{display:none}
+  .guide-atlas #replica-map{height:clamp(300px,49dvh,460px)}
+}
+@media(max-width:370px){
+  .guide-atlas .replica-header h1{font-size:24px}
+  .guide-atlas .replica-tag{font-size:10px}
+  .guide-atlas .atlas-introduction{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .guide-atlas{padding:4px 8px}
+  .guide-atlas>button{position:absolute;top:7px;left:12px;padding:6px 10px;font-size:14px;min-height:36px}
+  .guide-atlas .replica-header{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:4px 12px 4px 124px;min-height:42px;
+  }
+  .guide-atlas .replica-header h1{margin:0;font-size:22px;white-space:nowrap}
+  .guide-atlas .replica-header::after,.guide-atlas .atlas-eyebrow,.guide-atlas .atlas-introduction,
+  .guide-atlas .atlas-view-label small{display:none}
+  .guide-atlas .replica-sub{margin:0;gap:4px 9px;font-size:11px}
+  .guide-atlas .atlas-toolbar{padding:3px 10px;gap:6px}
+  .guide-atlas .atlas-controls{flex-wrap:nowrap}
+  .guide-atlas .atlas-controls button{min-height:36px}
+  .guide-atlas #replica-map{height:max(210px,calc(100dvh - 110px))}
+  .guide-atlas .atlas-hover-label{top:6px;left:6px;max-width:20%;padding:4px 6px}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:700px){
+  .guide-atlas .replica-header{padding-left:112px}
+  .guide-atlas .replica-header h1{font-size:18px}
+  .guide-atlas .replica-sub{gap:3px 6px}
+  .guide-atlas .atlas-view-label{display:none}
+  .guide-atlas .atlas-controls{margin:auto}
+}
 @media (min-width:851px) and (max-height:820px){
-  .guide-book{--leaf-top:18px;padding-bottom:10px}
+  .guide-book{--leaf-top:18px}
   .guide-book .regions-folio{padding-top:4px}
   .guide-book .regions-folio>h2{margin:9px 0 14px;font-size:clamp(32px,3vw,42px)}
   .guide-book .regions-folio .regions-photo img{max-height:clamp(158px,28vh,229px)}
@@ -143,7 +222,7 @@ body:has(.guide-atlas[open]){overflow:hidden}
 }
 @media (max-width:850px){
   .guide-book .regions-left{position:static}
-  .guide-book .regions-folio{scroll-margin-top:calc(var(--lh-reserve,60px) + 10px)}
+  .guide-book .regions-folio{scroll-margin-top:10px}
   .guide-book .regions-tab img{height:46px}
   .guide-book .regions-left>h1::before{width:42%}
   .guide-tabs{gap:2px}

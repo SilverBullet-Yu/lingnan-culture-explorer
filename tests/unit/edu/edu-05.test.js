@@ -104,7 +104,8 @@ function buildingQuiz(id) {
     dataset: { quizId: id }, querySelectorAll: () => [],
     querySelector: selector => ({ '[data-gz-quiz-submit]': submit, '[data-gz-quiz-status]': message, '[data-gz-opt].selected': choice })[selector],
   };
-  const nodes = { '#gz-quiz': quiz, '[data-observed]': { dataset: { observed: id } }, '[data-gz-figures]': { querySelectorAll: () => [] } };
+  const bench = { querySelector: selector => ({ '.station-art': {}, '.gz-drawing': {} })[selector] };
+  const nodes = { '[data-gz-bench]': bench, '#gz-quiz': quiz, '[data-observed]': { dataset: { observed: id } }, '[data-gz-figures]': { querySelectorAll: () => [] } };
   bindBuildingPage({ dataset: {}, querySelector: selector => nodes[selector] ?? {} });
   return answer => { choice.dataset.gzOpt = String(answer); submit.onclick(); return message.textContent; };
 }

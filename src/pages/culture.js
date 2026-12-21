@@ -4,9 +4,12 @@ import { assetBadge } from '../asset-badges.js';
 import { CULTURES, TOPICS, TOPIC_ORDER, SCENE_TOPICS } from '../atlas/config.js';
 import { missingPage } from './missing.js';
 import { interactionsFor } from './culture-interactions.js';
+import { folioArt } from '../folio-art.js';
 
-function interactionCard(item){
-  return '<article class="card" data-interaction="'+esc(item.id)+'"><span class="tag">'+esc(item.kicker)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="meta"><a href="'+esc(item.href)+'">'+esc(item.label)+' →</a></div></article>';
+const localArt={guangfu:folioArt.gz,chaoshan:folioArt.cs,kejia:folioArt.hy};
+function interactionCard(item, art){
+  const sketch=item.id==='workshop'?art.scene:art.dish;
+  return '<article class="card" data-interaction="'+esc(item.id)+'"><img class="guide-sketch" src="'+sketch+'" alt="" loading="lazy"><span class="tag">'+esc(item.kicker)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p><div class="meta"><a href="'+esc(item.href)+'">'+esc(item.label)+' →</a></div></article>';
 }
 export function culturePage(key){
   var c=CULTURES[key];if(!Object.hasOwn(CULTURES,key)||key==='other')return missingPage('文化圈');
@@ -17,7 +20,7 @@ export function culturePage(key){
   var pid='photo:'+key;
   /* 互动模块只随「地方饮食／非遗技艺」主题出现；「全部主题」下全部展示。 */
   var interactions=interactionsFor(key,topic);
-  var interactionBlock=interactions.length?'<div class="head"><div><h2>互动学习</h2><p>在文化圈的饮食与技艺主题里动手体验。</p></div></div><div class="grid">'+interactions.map(interactionCard).join('')+'</div>':'';
+  var interactionBlock=interactions.length?'<div class="head"><div><h2>互动学习</h2><p>在文化圈的饮食与技艺主题里动手体验。</p></div></div><div class="grid">'+interactions.map(item=>interactionCard(item,localArt[key])).join('')+'</div>':'';
   /* 空态文案与互动块是否出现保持一致：没有互动块时不再指向不存在的下方内容。 */
   var emptyText=topic==='all'
     ?(key==='kejia'?'客家文化暂无图文学习场景，可在下方互动学习中体验客家饮食与非遗技艺。':'当前文化圈暂无图文学习场景，可在下方互动学习中体验。')
