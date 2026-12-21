@@ -1,5 +1,7 @@
 # 墩头蓝工坊三幕交互稿
 
+核对正式版时从[主应用](../../README.md#快速开始)进入河源，检查[工坊页面](../../public/workshop/)和[作品接口](../../backend/workshop/)。本目录两份样稿的检查范围见[独立看样契约](../../docs/handoff/sprint0-contracts.md#四章预览检查)。
+
 用桌面浏览器直接打开本目录的 `index.html`，无需启动服务。这是手动三幕稿。另有[摄影／三维沉浸稿](immersive/index.html)，[亲历手记](../routes/experience/index.html)中的「蓝染 ↗」打开的是后者。两个版本分别检查，均不替换[正式工坊](../../public/workshop/index.html)。
 
 1. 选原棉白或靛蓝线，点织机或“织入一行”。可中途换色，织满 12 行进入染坊。

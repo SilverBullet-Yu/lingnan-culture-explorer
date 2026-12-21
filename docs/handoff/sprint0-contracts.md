@@ -1,4 +1,17 @@
-# Sprint 0｜测试稳定契约与源码特判盘点
+# 岭南游纪 · 回归契约与独立看样检查
+
+## 正式页面回归
+
+在原型目录运行 `npm run check:seed`、`npm run test:unit`、`npm run test:api` 和 `npm run test:e2e`。[浏览器配置](../../playwright.config.js)独占 48137 和 48138 端口，使用 Edge、隔离构建、内存工坊和模拟麦克风。单独运行 `npm run evidence` 取证。历史测试结果与环境见[执行记录](../开发进度.md#执行记录)。
+
+| 测试 | 回归时应看到 |
+| --- | --- |
+| [五站手记](../../tests/e2e/station-book.spec.js) | 桌面和竖屏能从两座建筑、三处英歌场景打开观察及题卡。 |
+| [手记视口](../../tests/e2e/book-viewport.spec.js) | 地区、主题、文化圈、行程索引和个人页的纸面贴合视口，内页可滚。 |
+| [跨页控件](../../tests/e2e/journey-style.spec.js) | 实景、行程、食桌和工坊沿用返回纸签，保存按钮可触达，横屏可开始织布。 |
+| [紧凑布局](../../tests/e2e/compact-visual.spec.js) | 640×360 和 844×390 下滚动英歌题卡不遮题，建筑小结先聚焦收起键且两图可见。完整地图在横屏保留主体，320 和 390 像素宽时 23 个地名互不覆盖。390 像素宽时单菜结算照片和图鉴入口可见。 |
+
+[路由分派](../../src/main.js)先处理三地探索和[完整行程](../../src/pages/itinerary.js)。核对站序、续学、订正和来源返回时使用[三地入口](../../tests/e2e/three-places.spec.js)、[学习闭环](../../tests/e2e/learning-loop.spec.js)和[跨页笔记](../../tests/e2e/cross-tab-note.spec.js)。下方独立看样不计入正式路线完成度。
 
 ## 建筑观察台检查
 
@@ -44,7 +57,7 @@
 
 默认回归使用 `tests/e2e/` 中的现行用例，单独的取证脚本不计入。
 
-## 1. 稳定契约（不可随意破坏，若改必须同批同步测试）
+## 1. 早期稳定契约（2026-12-07 快照）
 
 - **导航**：`#home`、`#atlas`、`#regions`、`#topics`、`#route`、`#me`、`#culture/:id`；详情用 `#region/:id`、`#route/:id`、`#scene/:id[/task]`、`#building/:id`。手记目录仍为五个链接，当前项 `aria-current="page"`，Escape 关闭并归还焦点。
 - **选站**：`.home-paper-map`、`.n-marker`、`aria-pressed`；地区索引保留 6 个 button（2 个已开放、4 个可看简介）。
@@ -52,7 +65,7 @@
 - **场景页**：`[data-scene-status]`「已完成」、`[data-understanding]` / `aria-checked`、`[data-understanding-submit]`、`#task-card` / `#task-submit` / `#task-result`。场景详情仍使用 `journal-shell / jdesk` 外壳，不套路线页框架。
 - **记录与收藏**：`[data-fav]`、`[data-note]`、`[data-remove]`、`[data-route-task]`、`[data-arch-compare-submit]` / `[data-arch-compare-status]`、`[data-route-reset]`。
 
-## 2. 当前源码特判入口
+## 2. 早期源码分流入口（历史路径）
 
 - **分流与记录**：`src/route-links.js` 的 `architectureStops`、`replacementHash()`、`retiredRecordLabel()`；`src/main.js` 的 `render()` 按 `ROUTES` 分派，`#route/:id` 中建筑路线走 `guangzhouArchitecture()`，其余走 `route-paper.js`。
 - **页面**：`home.js`（地图标记与地点手记）、`region.js`（地区页 descriptor）、`route.js`（潮汕路线 descriptor 与路线索引卡）、`guangzhou-architecture.js`（建筑路线 descriptor 与观察站）、`route-paper.js`（统一路线／地区模板）、`h5-sections.js`（路线与主题索引）、`me.js` / `field-me.js`（记录、小结与导出）、`hud.js`（常驻栏、站序与个人中心）。
