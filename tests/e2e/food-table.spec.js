@@ -224,13 +224,15 @@ test('倒计时结束立即收起尚未放下的拖动副本', async ({ page }) 
 test('另一页清空学习记录后，离开旧图鉴且下局不会恢复旧菜', async ({ page, context }) => {
   const oldDish = RECIPES.find(dish => dish.difficulty === '冷门');
   const peer = await context.newPage();
-  await peer.goto('/?map=svg#me');
+  // 在个人页读取记录前准备已解锁的菜品，有记录时数据管理直接展开。
+  await peer.goto('/assets/favicon.svg');
   await peer.evaluate(id => localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([id])), oldDish.id);
+  await peer.goto('/?map=svg#me');
+  await expect(peer.locator('#clear-all')).toBeVisible();
   await page.goto('/?map=svg#food-quiz');
   const frame = page.frameLocator('.food-quiz-frame');
   await frame.locator('#btn-gallery-start').click();
   await expect(frame.locator('.detail h2')).toHaveText(oldDish.name);
-  await peer.getByText('查看录音与本机数据管理', { exact: true }).click();
   await peer.locator('#clear-all').click();
   await peer.locator('.journey-confirm [value=accept]').click();
   await expect(frame.locator('#btn-start')).toBeVisible();

@@ -16,7 +16,7 @@ test('实景、行程和内嵌体验沿用地点页的返回纸签', async ({ pa
   ]) {
     await page.goto('/?map=svg&view=' + hash + '#' + hash);
     const doc = embedded ? page.frameLocator('iframe') : page;
-    expect(await appearance(doc.locator(selector).first()), hash).toEqual(reference);
+    await expect.poll(() => appearance(doc.locator(selector).first()), { message: hash }).toEqual(reference);
   }
 });
 
