@@ -6,6 +6,7 @@
  *  - 目标提示只显示去地区前缀的菜名，不泄露灶台（参考经验 100021562 文案一致性）
  */
 import './style.css';
+import '../../styles/bgm.css';
 import { opening, playing, result, gallery, recipePage, cultureCard, icon } from './views.js';
 import {
   RECIPES, RECIPE_MAP, INGREDIENT_POOL,
@@ -234,12 +235,13 @@ function render() {
   const root = app();
   if (state.phase === 'playing') {
     root.innerHTML = playing(state, fmtTime(state.timeLeft));
-    return;
+  } else {
+    const back = leaveTable('back tag back-map journey-slip');
+    if (state.phase === 'idle') root.innerHTML = opening(state, back, intro);
+    else if (state.phase === 'gallery') root.innerHTML = gallery(state, back);
+    else if (state.phase === 'result') root.innerHTML = result(state, back);
   }
-  const back = leaveTable('back tag back-map journey-slip');
-  if (state.phase === 'idle') root.innerHTML = opening(state, back, intro);
-  else if (state.phase === 'gallery') root.innerHTML = gallery(state, back);
-  else if (state.phase === 'result') root.innerHTML = result(state, back);
+  host?.dispatchEvent(new CustomEvent('food-toolbar', { detail: root.querySelector('.table-actions') }));
 }
 
 /* ---------- 交互绑定（仅在初始化时绑定一次，避免每次 render 叠加监听器导致一次点击多次触发） ---------- */

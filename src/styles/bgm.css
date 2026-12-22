@@ -1,0 +1,56 @@
+/* 音乐入口跟随各页的工具栏，音量面板独立于页面滚动区域。 */
+button.bgm-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .38em;
+  flex: none; width: 44px; height: 44px; padding: 0;
+  cursor: pointer; touch-action: manipulation;
+}
+button.bgm-button:where(:not(.journey-slip)) {
+  background: #102f29ce; color: #fff8e6; border: 1px solid #fff3cd70; border-radius: 4px;
+}
+.bgm-button > span, .trip-page .trip-bar .bgm-button > span, .bgm-button.bgm-on .bgm-slash { display: none; }
+.bgm-button svg { width: 22px; height: 22px; flex: none; }
+.bgm-button.bgm-on svg { color: #ffdb8a; }
+button.bgm-button:where(:not(.journey-slip)):hover { background: var(--ln-green); }
+.lh-right .bgm-button, dialog.guide-atlas .bgm-button {
+  background: transparent; color: var(--ln-green); border: none; font: 600 .94em/1.35 var(--ln-sans);
+}
+.lh-right .bgm-button:hover, .lh-right .bgm-on { background: #e9e2cc94; }
+.lh-right .bgm-on svg, dialog.guide-atlas .bgm-on svg { color: var(--ln-red); }
+@media (min-width: 1130px) {
+  .lh-right .bgm-button { width: auto; padding-inline: .55em; }
+  .lh-right .bgm-button > span { display: inline; }
+}
+.trip-page .trip-bar .bgm-button { margin-left: auto; margin-right: 10px; }
+.gz-station-right .bgm-button { width: var(--hit); height: var(--hit); }
+.gz-explore .bgm-button {
+  position: absolute; top: 3.58%; right: 2.5%; z-index: 2;
+  width: max(42px,3.24cqw); height: auto; aspect-ratio: 1; translate: calc(-100% - 10px) 0;
+}
+.gz-explore:has(.book:not([hidden])) .bgm-button { right: 33%; }
+@media (orientation: landscape) and (min-height: 641px) and (min-aspect-ratio: 8/5) {
+  .gz-explore.gz:has(.book:not([hidden])) .bgm-button { right: 35%; }
+}
+dialog.guide-atlas > button.bgm-button {
+  position: absolute; top: 12px; right: 3vw; left: auto; z-index: 6;
+  background: var(--ln-paper); border: 1px solid #b89e6e;
+}
+#bgm-panel {
+  position: fixed; inset: auto; margin: 0; width: min(268px, calc(100vw - 20px));
+  box-sizing: border-box; max-height: calc(100dvh - 20px); overflow: auto;
+  padding: 12px 19px 14px; color: #143e35; background: var(--ln-paper);
+  border: 1px solid #bba176; border-top: 3px solid var(--ln-green); border-radius: 6px;
+  box-shadow: 0 8px 28px #182e2738; font: 500 14px/1.5 var(--ln-sans);
+}
+#bgm-panel .bgm-heading, #bgm-panel label {
+  display: flex; align-items: center; justify-content: space-between;
+}
+#bgm-panel strong { font: 700 19px/1.4 var(--ln-serif); }
+#bgm-panel p { margin: 0 0 11px; padding-bottom: 12px; border-bottom: 1px solid #bba17673; color: #66573e; font-size: 13px; }
+#bgm-panel button { display: grid; place-items: center; width: 46px; height: 44px; padding: 0; border: none; background: none; }
+#bgm-panel button span { display: block; width: 44px; padding: 3px; border-radius: 14px; background: #736f64; box-sizing: border-box; }
+#bgm-panel button span::before { content: ''; display: block; width: 18px; height: 18px; background: #fffdf4; border-radius: 50%; }
+#bgm-panel [aria-checked="true"] span { background: var(--ln-green); }
+#bgm-panel [aria-checked="true"] span::before { margin-left: auto; }
+#bgm-panel output { font-variant-numeric: tabular-nums; font-weight: 700; }
+#bgm-panel input { display: block; width: 100%; height: 32px; margin: 0; cursor: pointer; accent-color: var(--ln-green); }
+#bgm-panel :focus-visible { outline: 2px solid var(--ln-red); outline-offset: 2px; }

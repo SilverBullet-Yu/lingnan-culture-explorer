@@ -67,7 +67,7 @@ export function opening(state, back, intro) {
   const demo = RECIPE_MAP[intro?.dish || 'yuefu-xiajiao'];
   const { place, seal, caption, origin, art: illustration, title, question } = introductions[demo.id];
   return `<section class="scene start">
-    ${back}
+    <div class="table-actions">${back}</div>
     <div class="mat"></div><div class="tea"></div><div class="sticks"></div>
     <figure class="print">
       <img src="${demo.image}" alt="${demo.name}">
@@ -118,7 +118,9 @@ export function playing(state, time) {
   const stoves = REGIONS.map(({ id, label }) => `<button class="stove" data-act="stove" data-region="${id}" aria-pressed="${selectedStove === id}">
     ${icon('flame')}${label}</button>`).join('');
   return `<section class="scene playing">
-    <button class="back tag exit-btn journey-slip" data-act="exit" aria-label="退出本局" aria-haspopup="dialog">${icon('back')}退出<span>本局</span></button>
+    <div class="table-actions">
+      <button class="back tag exit-btn journey-slip" data-act="exit" aria-label="退出本局" aria-haspopup="dialog">${icon('back')}退出<span>本局</span></button>
+    </div>
     <div class="stats tag">
       <span class="stat time${state.timeLeft <= 10000 ? ' low' : ''}" id="stat-time" role="timer" aria-label="剩余时间">${icon('clock')}<span>剩余</span> <b>${time}</b></span>
       <span class="stat">分数 <b>${state.score}</b></span><span class="stat">连击 <b>×${state.combo}</b></span>
@@ -158,7 +160,7 @@ export function result(state, back) {
     <figcaption><small>${d.region}</small><h3>${d.name}</h3>${dishNote(d).note}</figcaption>
   </figure>`).join('');
   return `<section class="scene result result-big">
-    ${back}
+    <div class="table-actions">${back}</div>
     <div class="mat"></div><div class="sticks"></div>
     <article class="journal"><div class="paper">
       <header><b class="ribbon journey-ribbon">${icon('bowl')}</b>食桌手记<span role="status">${state.unsaved ? '本局记录未完整保存' : '本局结算'}</span></header>
@@ -217,7 +219,7 @@ export function gallery(state, back) {
       <div>${cards || '<span class="undiscovered">等待第一道菜上桌</span>'}</div></section>`;
   }).join('');
   return `<section class="scene gallery">
-    ${back}
+    <div class="table-actions">${back}</div>
     <article class="spread">
       <div class="index">
         <header><b class="ribbon journey-ribbon">${icon('book')}</b>岭南游纪<span>历史最高分：${state.highScore}</span></header>

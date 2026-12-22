@@ -10,7 +10,7 @@ const settlement = 'lingnan-food-quiz-settlement';
 // 运行真实食桌入口；Node 不加载样式，只需替代页面提供的事件和存储接口。
 register('data:text/javascript,' + encodeURIComponent(`
   export function load(url, context, next) {
-    return url.endsWith('/food/quiz/style.css')
+    return url.endsWith('/food/quiz/style.css') || url.endsWith('/styles/bgm.css')
       ? { format: 'module', source: '', shortCircuit: true }
       : next(url, context);
   }
@@ -31,7 +31,7 @@ async function openQuiz(hash, records = new Map()) {
   globalThis.requestAnimationFrame = fn => { events.timer = fn; return 1; };
   globalThis.cancelAnimationFrame = () => { events.timer = null; };
   globalThis.window = {
-    frameElement: hash && { classList: { contains: () => true }, dataset: { return: hash } },
+    frameElement: hash && Object.assign(new EventTarget(), { classList: { contains: () => true }, dataset: { return: hash } }),
     parent: { location: { href: 'https://example.test/#food-quiz' } },
   };
   globalThis.document = {

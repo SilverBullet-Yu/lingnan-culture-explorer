@@ -33,7 +33,15 @@ svg { width:1.22em; height:1.22em; stroke:currentColor; stroke-width:1.65; fill:
   background:var(--cream); border:1px solid #725939; border-radius:.32em;
   box-shadow:var(--ln-slip-line);
 }
-.back { position:absolute; left:2.5%; top:3.58%; height:3.24cqw; padding:0 1.2em; font-size:1.2em; letter-spacing:.04em; z-index:2 }
+/* 返回文字随来源变化，两张纸签共用场景坐标和高度。 */
+.table-actions {
+  position:absolute; left:2.5%; top:3.58%; z-index:2;
+  display:flex; gap:max(8px,.65cqw); height:max(44px,3.24cqw); font-size:1.2em;
+}
+.back { padding:0 1.2em; letter-spacing:.04em }
+.table-actions .bgm-button { width:auto; height:100%; aspect-ratio:1; font:inherit }
+.table-actions .bgm-button svg { width:max(22px,1.22em); height:auto }
+.table-actions .bgm-on svg { color:var(--red) }
 .primary {
   height:3em; background:var(--ink); color:var(--cream);
   border-color:var(--ln-deep); box-shadow:var(--ln-action-line),0 .12em .19em #40230948;
@@ -386,7 +394,8 @@ button,a { touch-action:manipulation; -webkit-tap-highlight-color:#d3ae6455 }
 @media (max-width:1100px), (max-height:640px), (max-aspect-ratio:6/5) {
   .app { width:100% }
   .scene { font-size:clamp(10px,1.22vw,14px); height:100dvh; min-height:320px }
-  .back { height:44px; font:700 14px var(--ui); padding-inline:1em; top:10px; left:2.5% }
+  .table-actions { height:44px; font:700 14px var(--ui); top:10px }
+  .back { padding-inline:1em }
   .paper { padding:0 6% 3% 9% }
   .paper header,.spread header,.spread footer { font-size:1.3em }
   .paper .ribbon,.index .ribbon { height:2.65em; margin:-.32em .52em 0 0 }
@@ -462,7 +471,8 @@ button,a { touch-action:manipulation; -webkit-tap-highlight-color:#d3ae6455 }
   .begin div { margin-top:0 }
   .playing { display:grid; grid-template-rows:46px minmax(90px,20%) 1fr;
     padding:1.25dvh var(--pad) 1.8dvh; gap:1.5dvh }
-  .exit-btn { top:1.25dvh; left:var(--pad); padding-inline:.68em; gap:.25em; font-size:13px }
+  .playing .table-actions { top:1.25dvh; left:var(--pad) }
+  .exit-btn { padding-inline:.68em; gap:.25em; font-size:13px }
   .exit-btn span,.stats .time span,.ticket p small,.pick,.slots>span { display:none }
   .stats { position:relative; inset:auto; justify-self:end; align-self:start; font-size:clamp(11px,3.2vw,15px) }
   .stats>.stat,.stats>.stat+.stat { padding-inline:.45em; gap:.2em }
@@ -620,7 +630,7 @@ button,a { touch-action:manipulation; -webkit-tap-highlight-color:#d3ae6455 }
 @media (min-width:540px) and (aspect-ratio > 6/5) and (max-width:715px) {
   .start .journal,.result .journal { width:43% }
   .print { width:43%; top:23% }
-  .tea { left:44% }
+  .tea { left:46%; width:7.5vw }
   .sticks,.result .sticks,.stats .time span,.stove svg,.cook .primary svg { display:none }
   .stats>.stat,.stats>.stat+.stat { padding-inline:.65em }
   .stove[aria-pressed=true]::after { display:inline }
@@ -659,9 +669,16 @@ button,a { touch-action:manipulation; -webkit-tap-highlight-color:#d3ae6455 }
   .modal h2,.rules h2 { font-size:26px; margin-bottom:.2em }
   .modal p,.rules p { font-size:14px; line-height:1.5 }
 }
+/* 窄屏保留退出、音乐和计时的独立空间，分数等数值排在各自标签下。 */
+@media (max-width:600px) {
+  .table-actions .back-map { padding-inline:.6em }
+  .playing:has(.bgm-button) .stats { font-size:clamp(11px,3vw,13px); line-height:1 }
+  .playing:has(.bgm-button) .stat+.stat { flex-direction:column; padding-inline:.55em }
+}
 @media (max-width:360px) {
   .exit-btn { padding-inline:.48em }
   .stats>.stat,.stats>.stat+.stat { padding-inline:.35em }
+  .playing:has(.bgm-button) .stat+.stat { padding-inline:.32em }
   .stats .time svg { display:none }
 }
 @media (max-height:360px) and (orientation:landscape) {

@@ -3,6 +3,7 @@
    产品红线：全部在本机完成，不上传，不做任何评分。
    IndexedDB：库名 lingnan-audio，对象仓 takes（自增主键），记录 {scene_id,phrase_id,phrase_text,at,duration_ms,blob}。 */
 import '../styles/recorder.css';
+import { watchPlayback } from './bgm.js';
 import { state, scene, phraseFor, fmtDate, esc } from '../store.js';
 
 /* ---------- IndexedDB 助手 ---------- */
@@ -189,7 +190,9 @@ function compareTake(id){
   var takeAudio=document.querySelector('audio[data-take-id="'+id+'"]');
   if(!takeAudio)return;
   if(!p||!p.audio_url){announce('这条表达还没有示范音频，暂不能与原声对比。');return}
-  startComparison(new Audio(p.audio_url),takeAudio,false);
+  const original = new Audio(p.audio_url);
+  watchPlayback(original);
+  startComparison(original,takeAudio,false);
 }
 function cancelComparison(){
   if(!comparison)return;

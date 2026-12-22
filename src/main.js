@@ -7,6 +7,7 @@ import './styles/food-quiz.css';
 import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
+import { syncMusic } from './audio/bgm.js';
 import { state, save, saveNote, saveArchitectureCompare, saveRouteTask, routeCompletedAt, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
@@ -34,6 +35,7 @@ import { foodQuizPage } from './pages/food-quiz.js';
 import { syncWorkshopRecord } from './pages/field-me.js';
 import { readQuizRecord } from './food/quiz/record.js';
 import { readWorkshopCloth, describeWorkshopCloth } from './workshop-api.js';
+import './styles/bgm.css';
 
 /* 三维地图层按需加载：three 单独成块（约 240KB gzip），首屏不等它；
    层加载完成后由 syncAtlas3D 接管「路由 → 镜头位姿」 */
@@ -316,6 +318,8 @@ function render(navigating=false){
     recordTravel(location.hash,visit());
   }
   syncFullscreen();
+  const releaseMusic = syncMusic(app);
+  if (releaseMusic) releasePage.push(releaseMusic);
   setPageTitle(p[0]);
   if(p[0]==='scene'&&scene(p[1]))recordTrace('visit','进入「'+scene(p[1]).title.split('：')[0]+'」','#scene/'+p[1]);
   else if(p[0]==='building'&&p.length===2){
