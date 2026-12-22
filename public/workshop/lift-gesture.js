@@ -1,3 +1,5 @@
+import { createGestureGuide } from "./gesture-guide.js";
+
 const ASSETS = "./assets/hand-tracking";
 const FRAME_INTERVAL = 30;
 const TRACK_GAP = 160;
@@ -104,6 +106,14 @@ export function createDyeGestures(panel, getAction, onAction, onPosition) {
   let gestureDip = false;
   let feedback = "";
 
+  const guide = createGestureGuide(preview, () => {
+    if (session && canReplayGuide()) guide.play("dye");
+  });
+
+  function canReplayGuide() {
+    return !busy && !pending && !water && !["dipping", "soaking", "soaked", "lifting"].includes(currentPhase);
+  }
+
   function message(text) {
     if (status.textContent !== text) status.textContent = text;
   }
@@ -112,6 +122,7 @@ export function createDyeGestures(panel, getAction, onAction, onPosition) {
     toggle.textContent = session ? "关闭摄像头" : "开启摄像头";
     toggle.disabled = !session && currentPhase === "dyed";
     toggle.setAttribute("aria-expanded", String(!preview.hidden));
+    guide.setReplayEnabled(canReplayGuide());
     if (!session) {
       message(currentPhase === "dyed" ? "浸染已完成，可以去晒场。"
         : feedback || "可选择开启摄像头，也可直接使用操作台。");
@@ -161,6 +172,7 @@ export function createDyeGestures(panel, getAction, onAction, onPosition) {
     video.pause();
     video.srcObject = null;
     preview.hidden = true;
+    guide.end(false);
     cursor.hidden = true;
     movement.reset();
     onPosition(null);
@@ -233,6 +245,16 @@ export function createDyeGestures(panel, getAction, onAction, onPosition) {
 
     const tick = (now) => {
       if (session !== current) return;
+      if (guide.playing) {
+        if (wasTracking) {
+          wasTracking = false;
+          movement.reset();
+          onPosition(null);
+          cursor.hidden = true;
+        }
+        current.frame = requestAnimationFrame(tick);
+        return;
+      }
       if (video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastFrame >= FRAME_INTERVAL) {
         lastFrame = now;
         lastVideoTime = video.currentTime;
@@ -286,6 +308,7 @@ export function createDyeGestures(panel, getAction, onAction, onPosition) {
       }
       video.srcObject = stream;
       preview.hidden = false;
+      guide.play("dye", { liftOnly: ["soaking", "soaked"].includes(currentPhase) });
       paint();
       message("正在加载手势识别…");
       await video.play();

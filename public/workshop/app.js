@@ -7,6 +7,7 @@ import { createDyeGestures } from "./lift-gesture.js";
 import { createProcessGestures } from "./process-gestures.js";
 import { createStudio } from "./studio.js";
 import { setupKnowledgeBox } from "./knowledge.js";
+import { createLearningDialogs } from "./learning.js";
 import { setupWorkshopExit } from "./exit.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -50,6 +51,7 @@ const nav = [...document.querySelectorAll("[data-step].step-link")];
 const action = $("#workshop-action");
 const restart = $("#reset-button");
 const finishDye = $("#finish-dye");
+const finishStudio = $("#finish-studio");
 const studioRoute = $("#studio-route");
 const studioOptions = $("#studio-options");
 const batchChoice = $("#batch-choice");
@@ -66,6 +68,7 @@ const motifLibrary = $("#motif-library");
 const stageView = $("#stage-view");
 const reference = $("#reference");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const learning = createLearningDialogs($("#learning-dialog"));
 let repaintOpening;
 const textile = createTextile(() => {
   paint();
@@ -98,6 +101,9 @@ let moving = "";
 let animationFrame = 0;
 let clockTimer = 0;
 let previewTimer = 0;
+let pendingLesson;
+let quizOffered = false;
+const shownLessons = new Set();
 const visual = { offset: 0, wet: false, color: "#eee1c9", ripple: 0 };
 
 function elapsedUntil(end) {
@@ -118,7 +124,7 @@ function dyeBatchCount() {
 }
 
 function gestureAction() {
-  if (step !== "dye" || busy || drag) return undefined;
+  if (step !== "dye" || busy || drag || $("#learning-dialog").open) return undefined;
   const event = controls().event;
   return event === "dip" && !dyeStarted() && !validBatchCount() ? undefined : event;
 }
@@ -140,6 +146,15 @@ function navigate(target, replace = false, focus = false) {
     target = available("yard") ? "yard" : available("dye") ? "dye" : "weave";
     replace = true;
   }
+  // 按钮与浏览器前进、后退共用工序切换逻辑。关闭知识页后继续原来的跳转。
+  const finishesLesson = (step === "dye" && target === "yard")
+    || (step === "pattern" && ["card", "studio"].includes(target));
+  if (finishesLesson && !busy && !document.querySelector("dialog[open]")) {
+    const from = step;
+    if (showLesson(from, () => {
+      if (step === from) navigate(target, replace, focus);
+    })) return;
+  }
   step = target;
   if (currentHash() !== target) {
     history[replace ? "replaceState" : "pushState"](null, "", `#${target}`);
@@ -152,7 +167,38 @@ function navigate(target, replace = false, focus = false) {
   }
 }
 
+function showLesson(stage, resume) {
+  if (shownLessons.has(stage)) return false;
+  shownLessons.add(stage);
+  learning.showLesson(stage, resume);
+  return true;
+}
+
+function showCompletedLesson() {
+  if (pendingLesson !== step || busy || document.querySelector("dialog[open]")) return;
+  if (pendingLesson === "dye" && !available("yard")) return;
+  const stage = pendingLesson;
+  pendingLesson = undefined;
+  showLesson(stage);
+}
+
 function setWork(next) {
+  // 比较已确认的作品状态，保存响应丢失后重新同步也能识别刚完成的工序。
+  if (!work || work.clothId !== next.clothId) {
+    shownLessons.clear();
+    pendingLesson = undefined;
+    quizOffered = false;
+  } else if (dyeStarted() && !next.dips && !next.liftAfter) {
+    for (const stage of ["dye", "yard", "pattern"]) shownLessons.delete(stage);
+    pendingLesson = undefined;
+    quizOffered = false;
+  } else if (work.rows.length < next.settings.rowCount && next.rows.length === next.settings.rowCount) {
+    pendingLesson = "weave";
+  } else if (work.dips < next.settings.maxDips && next.dips === next.settings.maxDips) {
+    pendingLesson = "dye";
+  } else if (!work.hung && next.hung) {
+    pendingLesson = "yard";
+  }
   batchInput.max = next.settings.maxBatchCount ?? 8;
   if (work?.clothId !== next.clothId || dyeStarted() || work?.batchCount !== next.batchCount) {
     batchInput.value = next.batchCount ?? 1;
@@ -348,6 +394,8 @@ function setControls(error) {
   studioRoute.hidden = !["pattern", "card", "studio"].includes(step);
   studioRoute.disabled = busy;
   studioRoute.textContent = step === "studio" ? "修改纹样" : "去文创设计";
+  finishStudio.hidden = step !== "studio";
+  finishStudio.disabled = busy || studio.state !== "ready";
   if (step === "studio") studio.setBusy(busy);
   yarn.disabled = busy || ui.phase !== "weaving";
   if (step === "pattern") pattern.setBusy(busy);
@@ -422,6 +470,7 @@ function render(error) {
   paintDyePreview();
   paintDyeSamples();
   schedule();
+  showCompletedLesson();
 }
 
 async function readState() {
@@ -557,6 +606,7 @@ async function downloadWork() {
   busy = true;
   setControls();
   let error;
+  let downloadStarted = false;
   try {
     if (target === "card") {
       await readState();
@@ -575,6 +625,7 @@ async function downloadWork() {
     const subject = target === "studio" ? studio.name : "明信片";
     link.download = `墩头蓝${subject}-${work.clothId}.png`;
     link.click();
+    downloadStarted = true;
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (problem) {
     error = problem.message;
@@ -582,6 +633,12 @@ async function downloadWork() {
     busy = false;
     render(error);
   }
+  if (downloadStarted && target === "studio" && step === "studio" && !quizOffered) startStudioQuiz();
+}
+
+function startStudioQuiz() {
+  quizOffered = true;
+  learning.startQuiz();
 }
 
 action.disabled = false;
@@ -617,6 +674,9 @@ resetDye.addEventListener("click", () => {
 finishDye.addEventListener("click", () => {
   if (!busy && !drag && available("yard")) navigate("yard", false, true);
 });
+finishStudio.addEventListener("click", () => {
+  if (!busy && step === "studio" && studio.state === "ready") startStudioQuiz();
+});
 studioRoute.addEventListener("click", () => {
   if (!busy && !drag && work?.hung) navigate(step === "studio" ? "pattern" : "studio", false, true);
 });
@@ -626,10 +686,13 @@ for (const button of nav) {
   });
 }
 window.addEventListener("hashchange", () => {
-  if (work) navigate(currentHash(), true);
+  if (!work) return;
+  if ($("#learning-dialog").open) $("#learning-dialog").close();
+  navigate(currentHash(), true);
 });
 setupWorkshopExit($(".back-to-site"), () => syncState);
 setupKnowledgeBox($("#knowledge-launch"), $("#knowledge-box"));
+document.addEventListener("close", showCompletedLesson, true);
 
 const dyeCanvas = steps.dye.canvas;
 dyeCanvas.addEventListener("pointerdown", (event) => {

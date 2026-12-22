@@ -226,6 +226,7 @@
                 <button class="text-button reset" id="reset-button" type="button" disabled>重新织布</button>
                 <button class="text-button" id="finish-dye" type="button" hidden>去晒场</button>
                 <button class="text-button" id="studio-route" type="button" hidden>去文创设计</button>
+                <button class="text-button" id="finish-studio" type="button" hidden>完成设计</button>
                 <button class="primary-button" id="workshop-action" type="button" disabled>织入一行</button>
               </div>
             </div>
@@ -235,6 +236,22 @@
       </div>
     </section>
   </main>
+
+  <template id="gesture-guide-template">
+    <section class="gesture-guide" aria-label="手势示范" hidden>
+      <div class="gesture-guide-header">
+        <strong>手势示范</strong>
+        <button class="text-button" type="button" data-guide-skip>跳过示范</button>
+      </div>
+      <canvas width="640" height="276" aria-hidden="true"></canvas>
+      <div class="gesture-guide-caption" role="status" aria-atomic="true">
+        <strong data-guide-title></strong>
+        <p data-guide-note></p>
+      </div>
+      <button class="text-button" type="button" data-guide-next hidden>下一个动作</button>
+    </section>
+    <button class="text-button gesture-guide-replay" type="button" data-guide-replay>重看动作示范</button>
+  </template>
 
   <dialog id="workshop-opening" class="opening" aria-labelledby="opening-title" aria-describedby="opening-lead">
     <div class="opening-layout">
@@ -260,6 +277,43 @@
     </div>
   </dialog>
 
+  <dialog id="learning-dialog" class="learning-dialog" aria-labelledby="learning-title">
+    <header class="learning-header">
+      <h2 id="learning-title"></h2>
+      <form method="dialog">
+        <button class="text-button" type="submit">关闭</button>
+      </form>
+    </header>
+    <section class="learning-content" id="learning-lesson" hidden>
+      <p class="learning-progress" id="lesson-progress"></p>
+      <h3 id="lesson-title" tabindex="-1"></h3>
+      <div id="lesson-body"></div>
+      <div class="learning-actions">
+        <button class="text-button" id="lesson-back" type="button">上一条</button>
+        <button class="primary-button" id="lesson-next" type="button">下一条</button>
+      </div>
+    </section>
+    <form class="learning-content" id="quiz-form" hidden>
+      <p class="learning-progress" id="quiz-progress"></p>
+      <fieldset class="quiz-field">
+        <legend id="quiz-question" tabindex="-1"></legend>
+        <div class="quiz-answers" id="quiz-answers"></div>
+      </fieldset>
+      <div class="learning-actions">
+        <button class="primary-button" id="quiz-next" type="submit">下一题</button>
+      </div>
+    </form>
+    <section class="learning-content" id="quiz-results" hidden>
+      <h3 id="quiz-score" tabindex="-1"></h3>
+      <ul class="quiz-breakdown" id="quiz-breakdown"></ul>
+      <div class="learning-actions">
+        <form method="dialog"><button class="text-button" type="submit">返回工坊</button></form>
+        <button class="primary-button" id="quiz-retry" type="button">再测一次</button>
+      </div>
+      <div id="quiz-review"></div>
+    </section>
+  </dialog>
+
   <dialog id="knowledge-box" class="knowledge-box journey-panel" aria-labelledby="knowledge-title" data-view="pouch">
     <header class="knowledge-header">
       <h2 id="knowledge-title">知识盲盒</h2>
@@ -282,7 +336,6 @@
         <h3 id="knowledge-story-title" tabindex="-1"></h3>
         <div id="knowledge-story"></div>
         <div class="knowledge-details" id="knowledge-details" hidden></div>
-        <p class="knowledge-source" id="knowledge-source"></p>
       </article>
     </div>
     <div class="knowledge-navigation" id="knowledge-navigation" hidden>

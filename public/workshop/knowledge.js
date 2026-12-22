@@ -1,4 +1,4 @@
-import { cards, sources } from "./knowledge-cards.js";
+import { cards } from "./knowledge-cards.js";
 
 function shuffle(items) {
   const deck = [...items];
@@ -52,22 +52,6 @@ export function setupKnowledgeBox(launch, dialog) {
     const details = query("#knowledge-details");
     details.replaceChildren(...current.details.map(paragraph));
     details.hidden = !current.details.length;
-    const source = query("#knowledge-source");
-    source.textContent = "资料来源：";
-    for (const part of current.source.split(/(\[\d+\])/)) {
-      const reference = part.startsWith("[") && sources[part.slice(1, -1)];
-      if (!reference) {
-        source.append(part);
-        continue;
-      }
-      const link = document.createElement("a");
-      link.href = reference.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = part;
-      link.setAttribute("aria-label", reference.title);
-      source.append(link);
-    }
   }
 
   async function turn(from, view, focus) {

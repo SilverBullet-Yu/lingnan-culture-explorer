@@ -1,4 +1,5 @@
 import { loadHandDetector, palmPosition } from "./lift-gesture.js";
+import { createGestureGuide } from "./gesture-guide.js";
 
 const FRAME_INTERVAL = 40;
 const TRACK_LOSS = 330;
@@ -118,6 +119,10 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
   let busy = false;
   let audio;
 
+  const guide = createGestureGuide(preview, () => {
+    if (session && !busy) guide.play(session.mode, { direction: getShuttleDirection() });
+  });
+
   function message(text) {
     if (status.textContent !== text) status.textContent = text;
   }
@@ -143,6 +148,7 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
     video.pause();
     video.srcObject = null;
     preview.hidden = true;
+    guide.end(false);
     for (const cursor of cursors) cursor.hidden = true;
     button.textContent = "开启摄像头";
     button.setAttribute("aria-expanded", "false");
@@ -251,6 +257,17 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
 
     const tick = (now) => {
       if (session !== current) return;
+      if (guide.playing) {
+        if (lastSeen !== -Infinity) {
+          lastSeen = -Infinity;
+          gesture = newGesture();
+          clearPose();
+          showStep();
+          for (const cursor of cursors) cursor.hidden = true;
+        }
+        current.frame = requestAnimationFrame(tick);
+        return;
+      }
       if (video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastFrame >= FRAME_INTERVAL) {
         lastFrame = now;
         lastVideoTime = video.currentTime;
@@ -301,6 +318,7 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
       }
       video.srcObject = stream;
       preview.hidden = false;
+      guide.play(current.mode, { direction: getShuttleDirection() });
       button.setAttribute("aria-expanded", "true");
       message(current.handCount === 1 ? "正在加载单手识别…" : "正在加载双手识别…");
       await video.play();
@@ -334,6 +352,7 @@ export function createProcessGestures(panel, onPose, onCommit, getShuttleDirecti
     update(next, nextBusy) {
       busy = nextBusy;
       button.disabled = busy && !session;
+      guide.setReplayEnabled(!busy);
       if (mode === next) return;
       mode = next;
       panel.hidden = !mode;
