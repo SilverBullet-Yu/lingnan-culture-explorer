@@ -12,6 +12,28 @@ async function openTable(page, ids = []) {
   await page.goto('/food-quiz.html');
 }
 
+for (const [id, ingredient] of [['yuefu-laohuotang', '萝卜'], ['hakka-ban', '萝卜干']]) {
+  test('食桌选料和图鉴区分' + ingredient, async ({ page }) => {
+    const target = RECIPE_MAP[id];
+    await openTable(page, RECIPES.filter(dish => dish.id !== id).map(dish => dish.id));
+    await page.locator('#btn-start').click();
+    const hand = name => page.locator('.bag').getByRole('button', { name, exact: true });
+    const art = hand(ingredient).locator('.ingredient.pantry');
+    await expect(art).toBeVisible();
+    const position = await art.evaluate(el => parseFloat(getComputedStyle(el).backgroundPositionX));
+    expect(position).toBeCloseTo(ingredient === '萝卜' ? 100 : 1000 / 11, 2);
+    for (const name of target.ingredients) await hand(name).click();
+    await page.locator('[data-region="' + target.region + '"]').click();
+    await page.locator('.submit-btn').click();
+    await expect(page.getByRole('dialog')).toContainText(target.name);
+    await page.locator('[data-act=culture-ok]').click();
+    await page.clock.fastForward(61000);
+    await page.locator('[data-act=gallery]').click();
+    await page.locator('.gcard[data-id="' + id + '"]').click();
+    await expect(page.locator('.gallery .recipe-list')).toContainText(target.ingredients.join(''));
+  });
+}
+
 async function checkGalleryCounts(page, unlocked) {
   const gallery = page.locator('.gallery');
   const remaining = RECIPES.length - unlocked;

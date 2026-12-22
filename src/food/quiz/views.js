@@ -6,7 +6,7 @@ export const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg
 const art = new Map();
 for (const [sheet, names] of [
   ['ingredients', ['豆腐', '猪肉', '蒜末', '虾', '米', '玉米', '青菜']],
-  ['pantry', ['面粉', '海鱼', '腌菜', '茄子', '笋干', '牛肉', '鸡蛋', '腌汁酱料', '蜜汁腌料', '艾叶', '萝卜干']],
+  ['pantry', ['面粉', '海鱼', '腌菜', '茄子', '笋干', '牛肉', '鸡蛋', '腌汁酱料', '蜜汁腌料', '艾叶', '萝卜干', '萝卜']],
 ]) {
   names.forEach((name, i) => {
     art.set(name, `<span class="ingredient ${sheet}" aria-hidden="true" style="--x:${100 * i / (names.length - 1)}%"></span>`);

@@ -4,7 +4,7 @@
  */
 export const INGREDIENT_POOL = [
   '米', '面粉', '猪肉', '海鱼', '虾', '豆腐', '青菜', '腌菜', '茄子',
-  '蒜末', '玉米', '笋干', '牛肉', '鸡蛋', '腌汁酱料', '蜜汁腌料', '艾叶', '萝卜干',
+  '蒜末', '玉米', '萝卜', '笋干', '牛肉', '鸡蛋', '腌汁酱料', '蜜汁腌料', '艾叶', '萝卜干',
 ];
 
 export const REGIONS = [
@@ -45,7 +45,7 @@ export const RECIPES = [
     image: localImage('yuefu-baizhuocaixin') },
   { id: 'yuefu-hefen', name: '河粉', region: '广府', ingredients: ['米', '青菜', '猪肉'], difficulty: '招牌', culture: '珠三角河涌地带诞生，常用来干炒牛河。',
     image: localImage('yuefu-hefen') },
-  { id: 'yuefu-laohuotang', name: '老火排骨汤', region: '广府', ingredients: ['猪肉', '玉米', '豆腐'], difficulty: '招牌', culture: '广府养生文化，慢熬数小时的家常靓汤。',
+  { id: 'yuefu-laohuotang', name: '老火排骨汤', region: '广府', ingredients: ['猪肉', '玉米', '萝卜'], difficulty: '招牌', culture: '广府人煲汤讲究火候。玉米和萝卜慢慢煮出清甜，和排骨的鲜味融在一起。',
     image: localImage('yuefu-laohuotang') },
   { id: 'yuefu-xiajiao', name: '广府虾饺', region: '广府', ingredients: ['虾', '面粉', '猪肉'], difficulty: '招牌', culture: '澄面包鲜虾，广府早茶四大天王之一。',
     image: localImage('yuefu-xiajiao') },

@@ -194,7 +194,7 @@ header span { margin-left:auto; letter-spacing:.02em; color:var(--ink) }
 .ingredient {
   display:block; width:80%; aspect-ratio:1; background:url('ingredients.svg') var(--x,0%) 50%/700% 100% no-repeat;
 }
-.ingredient.pantry { background-image:url('pantry.svg'); background-size:1100% 100% }
+.ingredient.pantry { background-image:url('pantry.svg'); background-size:1200% 100% }
 .slots .dish { width:9.8em }
 .empty strong { font:3em var(--kai); color:#915116 }
 .empty { outline:.18em solid #ffdb77; box-shadow:0 0 1em #f0b8528c }

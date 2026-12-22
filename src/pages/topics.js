@@ -48,7 +48,10 @@ function food(){
   return heading('饮食','广府 · 潮汕 · 客家','岭南食桌','看看这三道菜，你能从外形猜出它们用了哪些食材吗？')
     +'<div class="guide-dishes">'+table+'</div>'
     +captions([['认菜名','看清菜名和地方风味'],['配食材','选好食材，送到对应灶台'],['翻文化卡','合成后读一读菜里的故事']])
-    +action('#food-quiz','进入岭南食桌');
+    +`<div class="regions-note-foot">
+      <button type="button" class="regions-paper-button" data-food-book aria-haspopup="dialog">美食百科</button>
+      <a class="regions-entry" href="#food-quiz">进入岭南食桌　→</a>
+    </div>`;
 }
 
 function craft(){

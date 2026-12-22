@@ -81,6 +81,21 @@ export function h5Section(key,id){
 }
 export function bindField(root){
   if(!root || !root.matches('.guide-book'))return;
+  const book = root.querySelector('[data-food-book]');
+  book?.addEventListener('click', async () => {
+    if (book.getAttribute('aria-busy') === 'true') return;
+    book.setAttribute('aria-busy', 'true');
+    try {
+      const { openFoodBook } = await import('../food/book.js');
+      if (book.isConnected) openFoodBook(root);
+      book.textContent = '美食百科';
+    } catch (error) {
+      book.textContent = '百科加载失败，点击重试';
+      console.error('无法打开美食百科', error);
+    } finally {
+      book.removeAttribute('aria-busy');
+    }
+  });
   root.addEventListener('click',e=>{
     const button=e.target.closest('button[data-field-choice]');
     if(!button)return;

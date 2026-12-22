@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1760" height="160" viewBox="0 0 1760 160" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="160" viewBox="0 0 1920 160" stroke-linecap="round" stroke-linejoin="round">
 <defs>
+  <linearGradient id="daikon" x1="0" y1="0" x2=".65" y2=".8">
+    <stop stop-color="#94b367"/><stop offset=".27" stop-color="#deedba"/>
+    <stop offset=".48" stop-color="#fffff6"/><stop offset=".75" stop-color="#eee7ce"/><stop offset="1" stop-color="#cbac84"/>
+  </linearGradient>
   <radialGradient id="shade">
     <stop stop-color="#613412" stop-opacity=".38"/><stop offset=".67" stop-color="#714520" stop-opacity=".18"/><stop offset="1" stop-color="#946332" stop-opacity="0"/>
   </radialGradient>
@@ -257,5 +261,18 @@
   <use xlink:href="#strip" transform="translate(105 100) rotate(-31) scale(.98 1.15)"/>
   <use xlink:href="#strip" transform="translate(56 105) rotate(34) scale(.97)"/>
   <use xlink:href="#strip" transform="translate(81 115) rotate(6) scale(1.17 1.02)"/>
+</g>
+<!-- 白萝卜保留青肩、叶柄与须根，和前一格的萝卜干区分。 -->
+<g id="fresh-radish" transform="translate(1760)">
+  <ellipse fill="url(#shade)" cx="73" cy="124" rx="67" ry="20"/>
+  <g stroke="#567133" stroke-width="2">
+    <path fill="#a4bc48" d="M89 62Q64 44 68 32L74 33Q68 10 85 8Q97 14 92 27L99 23Q103 34 90 48Z"/>
+    <path fill="#719e42" d="M89 63Q104 40 103 25L111 29Q109 10 131 9Q139 24 123 30L130 34Q114 48 103 46Z"/>
+    <path fill="#8fba4b" d="M92 63L121 44L124 49Q138 34 153 43Q155 59 135 60L141 66Q133 73 116 61Z"/>
+  </g>
+  <path fill="none" stroke="#daea89" stroke-width="3" d="M85 52L82 22M91 59L121 21M98 58L141 50"/>
+  <path fill="url(#daikon)" stroke="#967448" stroke-width="2" d="M87 46C59 36 46 70 34 98Q26 119 18 127L8 135L25 130C48 129 95 106 108 83Q116 68 94 58Z"/>
+  <path fill="none" stroke="#ba995f" stroke-width="2" d="M49 73L56 80M40 91L44 95M86 93L93 99M65 110L70 115M32 114L37 117"/>
+  <path fill="none" stroke="#fffcea" stroke-width="5" d="M59 69Q72 50 81 54"/>
 </g>
 </svg>
