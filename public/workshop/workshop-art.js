@@ -101,7 +101,9 @@ function drawHangingCloth(ctx, textile, cloth, sceneX, sceneWidth, length, sway,
   ctx.moveTo(0, 4);
   ctx.bezierCurveTo(23, -2, width - 25, -3, width, 3);
   ctx.bezierCurveTo(width - 8, 89, width + 9 + sway * .6, 209, width - 6 + sway, drop - 11);
-  ctx.quadraticCurveTo(width * .53 + sway, drop + 10, 2 + sway, drop - 2);
+  ctx.bezierCurveTo(203 + sway, drop + 1, 186 + sway, drop - 11, 156 + sway, drop - 4);
+  ctx.bezierCurveTo(119 + sway, drop + 6, 106 + sway, drop - 9, 79 + sway, drop - 4);
+  ctx.bezierCurveTo(44 + sway, drop + 1, 28 + sway, drop - 8, 2 + sway, drop - 2);
   ctx.bezierCurveTo(-5 + sway * .6, 215, 5, 99, 0, 4);
   ctx.closePath();
   ctx.fillStyle = cloth.color;
@@ -115,6 +117,18 @@ function drawHangingCloth(ctx, textile, cloth, sceneX, sceneWidth, length, sway,
   }
   ctx.fillStyle = folds;
   ctx.fillRect(-17, -3, width + 34, drop + 10);
+  for (const [x, spread, lean, alpha] of [[6, 22, 7, .85], [51, 35, 12, .76], [96, 25, -10, .44],
+    [142, 44, 14, .68], [182, 19, -6, .55], [220, 28, 9, .85]]) {
+    ctx.save();
+    ctx.transform(1, 0, (lean + sway) / drop, 1, x, 0);
+    ctx.globalAlpha = alpha * .49;
+    const shade = ctx.createLinearGradient(-spread, 0, spread, 0);
+    for (const [at, tone] of [[0, "#fff5d900"], [.28, "#fff5d96a"], [.54, "#1121369c"],
+      [.68, "#101c3870"], [.87, "#fff7da21"], [1, "#fff7da00"]]) shade.addColorStop(at, tone);
+    ctx.fillStyle = shade;
+    ctx.fillRect(-spread, 0, 2 * spread, drop + 8);
+    ctx.restore();
+  }
   const drape = ctx.createLinearGradient(0, 0, 0, 25);
   drape.addColorStop(0, "#f4e8c752");
   drape.addColorStop(.38, "#141b3440");
@@ -227,13 +241,16 @@ export function drawPostcard(canvas, textile, cloth, dips, motifs) {
   ctx.strokeStyle = "#a9a38d";
   ctx.lineWidth = 2;
   ctx.strokeRect(72, 290, width - 144, 770);
-  ctx.fillStyle = "#e9dfc9";
+  ctx.fillStyle = "#f4ead3";
   ctx.fillRect(76, 294, width - 152, 762);
 
   const clothWidth = 492;
   const clothX = 116;
   ctx.strokeStyle = "#b3ab96";
-  for (const line of [560, 663, 766, 869]) {
+  ctx.fillStyle = "#244568";
+  ctx.font = "46px KaiTi, serif";
+  ctx.fillText("寄给远方的你", 661, 448);
+  for (const line of [620, 706, 792, 904]) {
     ctx.beginPath();
     ctx.moveTo(666, line);
     ctx.lineTo(965, line);
@@ -261,6 +278,27 @@ export function drawPostcard(canvas, textile, cloth, dips, motifs) {
   ctx.fillRect(clothX, 347, clothWidth, 656);
   ctx.restore();
   drawDesignedTextile(ctx, textile, cloth, { x: clothX, y: 347, width: clothWidth, height: 656 }, motifs);
+  ctx.save();
+  ctx.strokeStyle = "#f7eed6bf";
+  ctx.setLineDash([8, 7]);
+  ctx.strokeRect(clothX + 10, 357, clothWidth - 20, 636);
+  ctx.translate(864, 1070);
+  ctx.rotate(-.21);
+  ctx.strokeStyle = ctx.fillStyle = "#9e3828bf";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([]);
+  for (const r of [99, 88]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath();
+    ctx.ellipse(0, -40, 10, 30, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   ctx.fillStyle = "#1e3a6e";
   ctx.font = `500 41px ${SERIF}`;

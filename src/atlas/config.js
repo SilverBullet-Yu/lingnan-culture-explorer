@@ -1,10 +1,10 @@
 /* 地图静态配置：从原 atlas.js 抽出的常量，构建期脚本与运行时共用。 */
 
 export const CULTURES = {
-  guangfu: { name: '广府文化', color: '#B4442F', dark: '#8E3324', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'opera.svg', caption: '粤剧戏服、水袖与折扇 · 项目原创教学插图', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
+  guangfu: { name: '广府文化', color: '#B4442F', dark: '#8E3324', subtitle: '一盅两件，街巷有人情', desc: '从茶楼的点心到骑楼的廊道，从街坊的招呼到戏台上的水袖，在日常生活中认识广府。', keywords: ['早茶', '骑楼', '粤剧'], regions: ['region-gz', 'region-fs'], photo: 'opera-art.svg', caption: '粤剧戏服、水袖与折扇 · 项目原创教学插图', source: 'https://ich.unesco.org/en/RL/cantonese-opera-00203' },
   /* 客家系首版不启用：色值 #6FBF73 / #4E9A52 本轮保持不变，待客家站开工时另选（现值对页面底 #fff7e8 仅 2.10，不达图形级 3:1）。 */
-  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', cardTitle: '麒麟起舞，围村同庆', place: '香港', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: ['region-mz'], photo: 'qilin.svg', caption: '客家舞麒麟：头饰与披布 · 项目原创示意，非现场记录', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
-  chaoshan: { name: '潮汕文化', color: '#B87A1F', dark: '#8F5D17', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮汕街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], place: '香港', photo: 'yulan.svg', caption: '盂兰胜会供桌上的供果与寿桃 · 项目原创示意，非特定会场', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
+  kejia: { name: '客家文化', color: '#6FBF73', dark: '#4E9A52', subtitle: '围屋里的家，山歌里的乡', cardTitle: '麒麟起舞，围村同庆', place: '香港', desc: '围龙屋、酿豆腐与客家山歌，连接着聚居生活、饮食习惯和代代相传的乡土记忆。', keywords: ['围龙屋', '酿豆腐', '舞麒麟'], regions: ['region-mz'], photo: 'qilin-art.svg', caption: '客家舞麒麟：头饰与披布 · 项目原创示意，非现场记录', source: 'https://www.icho.hk/en/web/icho/representative_list_unicorn.html' },
+  chaoshan: { name: '潮汕文化', color: '#B87A1F', dark: '#8F5D17', subtitle: '一席工夫茶，慢慢道来', desc: '小小的茶杯里装着待客之道。沿着潮汕街巷，认识工夫茶、地方饮食与潮人的文化生活。', keywords: ['工夫茶', '牌坊街', '潮人节俗'], regions: ['region-cz'], place: '香港', photo: 'yulan-art.svg', caption: '盂兰胜会供桌上的供果与寿桃 · 项目原创示意，非特定会场', source: 'https://www.icho.hk/en/web/icho/representative_list_yulan.html' },
   other: { name: '其他文化区域', color: '#d7d9d2', dark: '#666e66', regions: [] }
 };
 
@@ -26,9 +26,9 @@ export const ATLAS_TERRITORIES = {
 
 /* 完整地图的纸本色板：浅色用于地块与色标，深色用于侧壁、描边与标记。 */
 export const ATLAS_PAPER_PALETTE = {
-  guangfu: { color: '#ecd2bf', dark: '#966748' },
-  kejia: { color: '#d5e1c4', dark: '#677752' },
-  chaoshan: { color: '#ecdcb2', dark: '#927238' },
+  guangfu: { color: '#e6c49d', dark: '#966748' },
+  kejia: { color: '#adccb2', dark: '#677752' },
+  chaoshan: { color: '#efd78f', dark: '#927238' },
   other: { color: '#dfe0d2', dark: '#686d5e' },
   810000: { color: '#d8d2c3', dark: '#7d7564' },
   820000: { color: '#d6c9df', dark: '#786185' },
@@ -39,7 +39,7 @@ export function atlasPaperFor(code) {
 }
 
 /* 文化着色不决定入口。入口状态对应种子数据，首屏无需等待种子加载。 */
-export const MAP_HELP = '选择广州或潮汕进入学习，文化贴纸可查看文化介绍';
+export const MAP_HELP = '选择广州或潮汕，进入学习';
 export const MAP_DISPLAY_ONLY = '仅地图展示';
 export const MAP_CULTURE_LABEL = '文化介绍';
 export const MAP_REGION_ENTRIES = [

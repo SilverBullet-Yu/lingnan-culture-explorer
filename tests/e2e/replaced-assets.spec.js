@@ -22,8 +22,8 @@ test('首页进入恩宁路街景、街区选读和英歌练习图均能加载',
   await page.getByRole('link', { name: '街区选读' }).click();
   await expect(page).toHaveURL(/#route\/route-gz-architecture\/enning-reading$/);
   const reading = page.getByRole('dialog', { name: '街区选读' }).locator('details[open]');
-  await expect(reading.locator('summary')).toHaveText('恩宁路街区 · 选读');
-  await expectDecoded(reading.locator('img[src$="gz-arcade.png"]'));
+  await expect(reading.locator(':scope > summary')).toHaveText('恩宁路街区 · 选读');
+  await expectDecoded(page.locator('[data-trip-sheet=reading] .trip-album').locator('img[src$="gz-arcade.png"]'));
   await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
   const practice = page.getByRole('img', { name: /多人英歌练习场景/ });
   await expect(practice).toHaveAttribute('src', 'yingge/assets/yg-train.png');
@@ -54,3 +54,12 @@ for (const [culture, id, subject, caption] of [
     await expect(cover.locator('figcaption')).toBeVisible();
   });
 }
+
+test('三大文化圈展示相应的新版教学插画', async ({page}) => {
+  for (const [key,art] of [['guangfu','opera'],['kejia','qilin'],['chaoshan','yulan']]) {
+    await page.goto('/#culture/'+key);
+    const image = page.locator('.culture-photo img');
+    await expect(image).toHaveAttribute('src','assets/'+art+'-art.svg');
+    await expectDecoded(image);
+  }
+});

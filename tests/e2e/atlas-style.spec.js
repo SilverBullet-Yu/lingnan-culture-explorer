@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 const areas = {
-  440100: ['#ecd2bf', '广府文化'],
-  441400: ['#d5e1c4', '客家文化'],
-  445100: ['#ecdcb2', '潮汕文化'],
+  440100: ['#e6c49d', '广府文化'],
+  441400: ['#adccb2', '客家文化'],
+  445100: ['#efd78f', '潮汕文化'],
   440800: ['#dfe0d2'],
   810000: ['#d8d2c3', '香港'],
   820000: ['#d6c9df', '澳门'],
@@ -49,4 +49,23 @@ test('三维手机地图沿用纸本底色，工具栏完整且缩放可用', as
   const stored = await page.locator('#atlas-zoom').textContent();
   await page.getByRole('button', { name: '放大地图' }).click();
   await expect(page.locator('#atlas-zoom')).not.toHaveText(stored);
+});
+
+test('完整地图在桌面临界宽度保留可点击的地区入口和独立图例', async ({page}) => {
+  await page.goto('/#atlas');
+  await expect(page.locator('#atlas3d-slot canvas')).toBeVisible({timeout:20000});
+  const atlas = page.locator('dialog.guide-atlas');
+  for (const [width,height] of [[1080,650],[1280,720],[1600,1000]]) {
+    await page.setViewportSize({width,height});
+    const areas = await atlas.evaluate(root => {
+      const box = s => root.querySelector(s).getBoundingClientRect();
+      return {
+        gap: box('.atlas-controls').left - box('.atlas-places').right,
+        legend: box('.replica-footer').top - box('.atlas-cultures').bottom,
+      };
+    });
+    expect(areas.gap).toBeGreaterThan(0);
+    expect(areas.legend).toBeGreaterThan(0);
+    await atlas.locator('.atlas-places a').last().click({trial:true});
+  }
 });

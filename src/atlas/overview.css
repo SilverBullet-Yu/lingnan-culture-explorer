@@ -1,0 +1,101 @@
+/* 完整文化地图专用。 */
+dialog.guide-atlas {padding:0;border:0}
+dialog.guide-atlas .atlas-dimensional {
+  --edge:3.3vw;
+  border:0;box-shadow:none;position:relative;
+  background:radial-gradient(ellipse at 48% 20%,#fffdf5c7,#f7f2de65 73%),
+    linear-gradient(180deg,#faf6eacc,#fffbe9aa 44%,#bfd8cd77 78%,#fff6db77),
+    url("/assets/journey-map/grain.webp") center/cover;
+}
+dialog.guide-atlas .atlas-dimensional::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("/assets/journey-map/landscape.svg") center/cover;
+  mask-image:linear-gradient(180deg,transparent 26%,black 54%);
+}
+dialog.guide-atlas .atlas3d-canvas {filter:drop-shadow(4px 9px 5px #60441a46)}
+dialog.guide-atlas .atlas3d-label {
+  font-family:var(--ln-serif);color:#183e33;font-weight:600;
+  text-shadow:0 0 2px #fffbe6,1px 1px 2px #fffbe6,-1px -1px 2px #fffbe6;
+}
+dialog.guide-atlas .atlas-svg ellipse {display:none}
+@media(min-width:1080px) and (min-height:650px) {
+  dialog.guide-atlas .replica-wrap, dialog.guide-atlas .replica-atlas #replica-map {background:none}
+  dialog.guide-atlas>button {position:absolute;top:3vh;left:3.3vw;font-size:16px}
+  dialog.guide-atlas .atlas-dimensional {height:100dvh}
+  dialog.guide-atlas .replica-wrap {position:absolute;inset:0 0 10vh 12vw}
+  dialog.guide-atlas .replica-atlas #replica-map {height:100%}
+  dialog.guide-atlas .replica-header {
+    position:absolute;top:12vh;left:var(--edge);z-index:3;
+    padding:0;background:none;border:0;pointer-events:none;
+  }
+  dialog.guide-atlas .replica-header::after {
+    right:-1.7em;top:2em;font-size:clamp(18px,1.8vw,30px);
+    outline:1px solid #fff0ca;outline-offset:-3px;
+  }
+  dialog.guide-atlas .replica-header h1 {
+    font-size:clamp(34px,3.3vw,65px);letter-spacing:0;margin:12px 0;
+  }
+  dialog.guide-atlas .atlas-eyebrow {font-size:15px;letter-spacing:.22em}
+  dialog.guide-atlas .replica-sub,dialog.guide-atlas .atlas-introduction {display:none}
+  dialog.guide-atlas .atlas-toolbar {display:contents}
+  dialog.guide-atlas .atlas-view-label {
+    position:absolute;top:26vh;left:var(--edge);font-size:16px;z-index:4;
+  }
+  dialog.guide-atlas .atlas-view-label small {font-size:14px}
+  dialog.guide-atlas .atlas-controls {
+    position:absolute;right:var(--edge);bottom:4vh;z-index:4;
+    padding:5px;background:#fffbecf5;border:1px solid #baa579;
+    border-radius:4px;box-shadow:0 4px 13px #684e2529;
+  }
+  dialog.guide-atlas .atlas-controls button {
+    min-width:40px;min-height:42px;background:none;border-color:transparent;
+    font-size:16px;color:var(--ln-green);
+  }
+  dialog.guide-atlas .atlas-controls button[aria-label]:not(:last-child){font-size:21px}
+  dialog.guide-atlas .atlas-controls output {font-size:15px;font-weight:600}
+  dialog.guide-atlas .atlas-hover-label {
+    position:fixed;top:30vh;left:var(--edge);width:19vw;font-size:15px;
+    border:0;background:none;padding:0;
+  }
+  dialog.guide-atlas .replica-legend:not(.atlas-fallback-active *) {display:contents}
+  dialog.guide-atlas .replica-legend>h3,dialog.guide-atlas .legend-muted {display:none}
+  dialog.guide-atlas .replica-legend .atlas-cultures {
+    position:absolute;top:38vh;left:var(--edge);width:clamp(180px,14vw,244px);
+    display:grid;z-index:4;
+  }
+  dialog.guide-atlas .replica-legend h3 {
+    margin:0;font:600 clamp(19px,1.4vw,26px)/1.7 var(--ln-serif);color:var(--ln-green);
+  }
+  dialog.guide-atlas .atlas-cultures h3 {padding-bottom:7px;border-bottom:1px solid #997f4e99}
+  dialog.guide-atlas .atlas-cultures .replica-legend-row {
+    padding:0 2px;min-height:5.4vh;gap:.6vw;font-size:clamp(15px,1.15vw,18px);white-space:nowrap;
+    color:#173f34;border-bottom:1px solid #997f4e55;
+  }
+  dialog.guide-atlas .atlas-cultures i {width:20px;height:18px;transform:rotate(-4deg)}
+  dialog.guide-atlas .atlas-cultures small {font-size:12px}
+  dialog.guide-atlas .replica-legend .atlas-places {
+    position:absolute;bottom:4vh;left:var(--edge);min-height:54px;z-index:4;
+    display:flex;gap:1vw;align-items:center;
+  }
+  dialog.guide-atlas .atlas-places .replica-legend-row {
+    font-size:clamp(15px,1.16vw,20px);color:var(--ln-green);
+    display:grid;grid-template-columns:auto 1fr;gap:0 7px;
+    padding:0 .7vw;border-left:1px solid #ae9768a1;
+  }
+  dialog.guide-atlas .atlas-places small {grid-column:2;font-size:12px}
+  @media(max-width:1279px) {
+    dialog.guide-atlas .atlas-places h3 {display:none}
+    dialog.guide-atlas .replica-legend .atlas-places {gap:0}
+    dialog.guide-atlas .atlas-places .replica-legend-row {padding-inline:.55vw;gap:0 4px}
+  }
+  dialog.guide-atlas .replica-footer {
+    position:absolute;left:var(--edge);top:calc(54.2vh + 52px);border:0;background:none;padding:0;
+    font-size:12px;pointer-events:none;
+  }
+  dialog.guide-atlas .atlas3d-label.has-entry {font-weight:800;color:#763019}
+  dialog.guide-atlas .replica-wrap:has(.atlas3d-mode)::before {
+    content:"";position:absolute;right:24%;bottom:9%;pointer-events:none;
+    width:180px;height:100px;
+    background:url("/assets/journey-map/boat.svg") center/contain no-repeat;
+  }
+}

@@ -240,3 +240,11 @@ body:has(.guide-atlas[open]){overflow:hidden}
   .guide-map{font-size:13px}
   .guide-picks a{padding-inline:3px;font-size:14px}
 }
+.guide-book .culture-overview .columns .culture-photo img{
+  max-height:none;aspect-ratio:2;height:auto;object-fit:contain;
+  border:0;background:transparent;box-shadow:none;mix-blend-mode:multiply;
+}
+.guide-book .culture-overview .columns .culture-photo figcaption{
+  padding:.75em 0;border-block:1px solid #bba88685;font:15px/1.7 var(--book-copy);
+}
+.guide-book .culture-overview .columns .culture-photo{margin:12px 0 20px}

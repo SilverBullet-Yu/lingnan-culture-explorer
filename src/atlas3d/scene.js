@@ -340,6 +340,7 @@ export async function createAtlas3D(options = {}) {
     const el = document.createElement('div');
     el.className = 'atlas3d-label' + (city.leader ? ' is-leader' : '');
     el.textContent = city.name;
+    if (mapEntryFor(city.code)) el.classList.add('has-entry');
     labelLayer.appendChild(el);
     city.el = el;
     city.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -429,6 +430,46 @@ export async function createAtlas3D(options = {}) {
   landBox = new THREE.Box3();
   for (const mesh of allMeshes) landBox.expandByObject(mesh);
   landSize = landBox.getSize(new THREE.Vector3());
+
+  // 按整幅地图的投影范围铺设山纹，跨市边界连续，随地块一起旋转。
+  let mountainTexture;
+  function updateMountainPaper(overview) {
+    if (overview && !mountainTexture) {
+      const paper = document.createElement('canvas');
+      paper.width = 1912;
+      paper.height = 1448;
+      const ctx = paper.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, paper.width, paper.height);
+      mountainTexture = new THREE.CanvasTexture(paper);
+      const mountain = new Image();
+      mountain.onload = () => {
+        if (disposed) return;
+        ctx.globalAlpha = 0.9;
+        ctx.drawImage(mountain, 0, 0, paper.width, paper.height);
+        mountainTexture.needsUpdate = true;
+        dirty = true;
+      };
+      mountain.src = 'assets/journey-map/mountains.svg';
+      for (const mesh of allMeshes) {
+        const position = mesh.geometry.getAttribute('position');
+        const uv = mesh.geometry.getAttribute('uv');
+        for (let i = 0; i < position.count; i++) {
+          uv.array[i * 2] = (position.getX(i) - landBox.min.x) / landSize.x;
+          uv.array[i * 2 + 1] = (landBox.max.z - position.getZ(i)) / landSize.z;
+        }
+        uv.needsUpdate = true;
+      }
+    }
+    const map = overview ? mountainTexture : null;
+    for (const group of Object.values(landGroups)) {
+      for (const { capMat } of group.parts) {
+        if (capMat.map === map) continue;
+        capMat.map = map;
+        capMat.needsUpdate = true;
+      }
+    }
+  }
 
   /* 方案 5：把「完成场景数」换算成各地块的目标抬高量 */
   function setProgress(next){
@@ -698,7 +739,7 @@ export async function createAtlas3D(options = {}) {
       if (x !== sticker._px || y !== sticker._py){ sticker._px = x; sticker._py = y; sticker.el.style.left = x + 'px'; sticker.el.style.top = y + 'px'; }
     }
     const overview = host.parentElement?.id === 'atlas3d-slot';
-    const fs = overview ? clamp(Math.round(13 * fq), 12, 16) : Math.round(13 * fq * 2) / 2;
+    const fs = overview ? clamp(Math.round(16 * fq), w > 1100 ? 16 : 12, 19) : Math.round(13 * fq * 2) / 2;
     const labels = [];
     for (const city of cities){
       const p = project(city.coord[0], city.coord[1], liftY(city.name));
@@ -798,9 +839,11 @@ export async function createAtlas3D(options = {}) {
           if(topOnly){geo.addGroup(topStart,topCount,0);geo.setDrawRange(topStart,topCount);}
           else{fullGroups.forEach(g=>geo.addGroup(g.start,g.count,g.materialIndex));geo.setDrawRange(0,Infinity);}
         }
-        tray.visible=shadowPlane.visible=originalStrokes.visible=!topOnly;
+        originalStrokes.visible=!topOnly;
         homeStrokes.forEach(line=>{line.visible=topOnly;});
       }
+      tray.visible = shadowPlane.visible = !topOnly && host.parentElement?.id !== 'atlas3d-slot';
+      updateMountainPaper(host.parentElement?.id === 'atlas3d-slot');
       if (paperMap !== paper){
         paperMap = paper;
         tray.material.color.set(paper ? '#eee6d3' : trayColor);
@@ -860,6 +903,7 @@ export async function createAtlas3D(options = {}) {
       renderer.setAnimationLoop(null);
       disposeMeshes(scene);
       shadowTex.dispose();
+      mountainTexture?.dispose();
       renderer.dispose();
       if (host.parentNode) host.parentNode.removeChild(host);
     }

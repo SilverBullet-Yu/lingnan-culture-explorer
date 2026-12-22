@@ -1,5 +1,5 @@
 import './itinerary.css';
-import { esc, isDone, routeById } from '../store.js';
+import { esc, isDone, routeById, state, safeUrl } from '../store.js';
 import { architectureCompareHash, architectureReadingHash, architectureRouteHash, observationId, yinggeRouteId } from '../route-links.js';
 import { architectureDescriptor } from './guangzhou-architecture.js';
 import { banner, sequence, outcome, noteBlock, info } from './route-paper.js';
@@ -43,32 +43,66 @@ function stationLink(stop, index) {
     <span class="trip-state">${esc(stop.status)}</span></span></a></div>`;
 }
 
-function sheet(key, title, content, open) {
+function sheet(key, title, pages, open) {
+  const [place, left, right] = pages;
   return `<dialog class="trip-sheet" data-trip-sheet="${key}" aria-label="${title}"${open ? ' data-trip-current' : ''}>
-    <div class="trip-binding"><span><i class="journey-ribbon" aria-hidden="true">${icon(key === 'reading' ? 'book' : 'note')}</i>${title}</span><button type="button" data-trip-close aria-label="收起${title}">${icon('close')}</button></div>
-    <div class="trip-leaf">${content}</div></dialog>`;
+    <div class="trip-spread">
+      <section class="trip-verso">
+        <div class="trip-running"><i class="journey-ribbon" aria-hidden="true">${icon('book')}</i>岭南游纪<span>${place}</span></div>
+        <div class="trip-album">${left}</div>
+      </section>
+      <div class="trip-hinge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <section class="trip-recto">
+        <div class="trip-binding"><span>${icon(key === 'reading' ? 'book' : 'note')}${title}</span><button type="button" data-trip-close aria-label="收起${title}">${icon('close')}</button></div>
+        <div class="trip-leaf">${right}</div>
+      </section>
+    </div></dialog>`;
+}
+
+function albumTitle(title, mark) {
+  return `<h2 class="trip-inscription">${title}<span aria-hidden="true">${mark}</span></h2>`;
+}
+
+// 示意图和街段照片分开标注，不将两者作为改造前后的影像证据。
+function readingPages(street) {
+  const reading = state.data.architecture_reading;
+  const album = albumTitle('骑楼下的街巷', '西关') + `
+    <figure class="trip-plate"><img src="${esc(reading.cover_image)}" alt="${esc(reading.cover_caption)}">
+      <figcaption>${esc(reading.cover_caption)}</figcaption></figure>
+    <div class="trip-glimpse"><img src="${esc(street.image)}" alt="${esc(street.alt)}">
+      <div><b>恩宁路街段实拍</b><p>从街对面望过去，找一找连成一线的柱廊。</p>
+      <small>${street.credit}</small></div></div>`;
+  const article = `<details class="gz-compare" id="enning-reading" aria-labelledby="enning-reading-title" open>
+    <summary id="enning-reading-title">${esc(reading.title)}</summary>
+    <p>补充阅读，不计入路线任务或学习进度。</p>
+    <div class="trip-prose">${reading.story.split(/(?=2016 年起|咖啡店、)/).map(part => `<p>${esc(part)}</p>`).join('')}</div>
+    <details class="trip-meta"><summary>报道出处与图片说明</summary><p>${esc(reading.source_note)}</p></details>
+    <a class="trip-source" href="${esc(safeUrl(reading.source_url))}" target="_blank" rel="noopener noreferrer">阅读报道原文 ↗</a>
+    <img class="trip-sketch" src="assets/folio/arcade.webp" alt="">
+  </details>`;
+  return ['广州 · 恩宁路', album, article];
 }
 
 function observationStatus(id) {
   return isDone(observationId(id)) ? '已观察' : '实拍 · 建筑模型';
 }
 
-function comparison(stops) {
-  return '<div class="trip-pair">' + stops.map(stop => `<a href="${esc(stop.href)}">
-    <img src="${esc(stop.image)}" alt=""><strong>${esc(stop.title)}</strong>
-    <p class="gz-kicker" data-stop-kicker="${esc(stop.id)}">${esc(stop.kicker)}</p></a>`).join('') + '</div>';
-}
-
-// 两条路线共用正式纸页的成果、收藏和笔记控件。主入口移至全景下沿。
 function journalContent(d, stops, architecture) {
-  const result = architecture
-    ? outcome({...d, outcome:{...d.outcome, html:comparison(stops) + d.outcome.html}})
-    : outcome(d) + '<aside class="gz-note card">' + noteBlock(d.note) + '</aside>';
+  const trip = architecture ? trips.gz : trips.cs;
+  const gallery = stops.map(stop => `<a href="${esc(stop.href)}">
+    <img src="${esc(stop.image)}" alt="${esc(stop.alt)}">
+    <div><p class="gz-kicker" data-stop-kicker="${esc(stop.id)}">${esc(stop.kicker)}</p>
+      <strong>${esc(stop.title)}${icon('more')}</strong><span>${esc(architecture ? stop.desc : stop.prompt)}</span>
+      ${architecture ? '' : `<small>${esc(stop.status)}</small>`}</div></a>`).join('');
+  const album = albumTitle(trip.title, architecture ? '广府' : '潮汕') +
+    `<p class="trip-question">${trip.question}</p><div class="trip-pair">${gallery}</div>` +
+    sequence({...d, cta:null});
+  const result = outcome(d) + (architecture ? '' : '<aside class="gz-note card">' + noteBlock(d.note) + '</aside>' + banner(d));
   const metadata = `<details class="trip-meta"><summary>行程资料与图片出处</summary>
     <p>${d.proposition}</p>
     ${stops.map(stop => `<p><b>${esc(stop.title)}</b> · ${stop.credit}</p>`).join('')}
     ${info({...d, note:null})}</details>`;
-  return result + sequence({...d, cta:null}) + (architecture ? '' : banner(d)) + metadata;
+  return [architecture ? '广州 · 两站观察' : '普宁 · 三站回顾', album, result + metadata];
 }
 
 export function itinerary(kind, hash) {
@@ -85,7 +119,7 @@ export function itinerary(kind, hash) {
   const nextHref = d.cta?.href || (architecture ? architectureCompareHash : '#me');
   const label = actionLabel(d.cta?.label || (architecture ? '看对比小结' : '查看探索成果'), trip);
   const journal = journalContent(d, stops, architecture);
-  const reading = d.reading ? sheet('reading', '街区选读', d.reading, hash === architectureReadingHash) : '';
+  const reading = d.reading ? sheet('reading', '街区选读', readingPages(stops[0]), hash === architectureReadingHash) : '';
   const actions = architecture
     ? (reading ? `<a data-trip-open="reading" href="${architectureReadingHash}">${icon('book')}街区选读</a>` : '')
       + `<a data-trip-open="compare" href="${architectureCompareHash}">${icon('edit')}对比小结</a>`

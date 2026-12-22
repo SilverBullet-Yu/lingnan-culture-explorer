@@ -1,0 +1,65 @@
+/* 主题图版共用题签、观察问题和图下注释。 */
+.guide-book .guide-plate-head+h2{margin-bottom:8px}
+.guide-plate-ask{font:clamp(17px,1.36vw,25px)/1.65 var(--ln-kai);margin:0 0 1.8vh}
+.guide-captions,.guide-observe ol{list-style:none;padding:0;margin:0}
+.guide-captions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-block:1px solid var(--ln-rule);padding:2vh 0;margin:.9vh 0}
+.guide-captions li{padding-inline:1vw}
+.guide-captions li+li{border-left:1px solid var(--ln-rule)}
+.guide-captions li:first-child{padding-left:0}
+.guide-captions li:last-child{padding-right:0}
+.guide-captions b,.guide-observe b{display:block;font:700 clamp(19px,1.42vw,28px)/1.4 var(--ln-kai)}
+:is(.guide-captions,.guide-observe,.guide-folk) i{color:var(--ln-red);font:italic .83em Georgia;margin-right:.6em}
+.guide-captions span,.guide-observe span{display:block;margin-top:.6em;font:clamp(14px,.98vw,18px)/1.6 var(--ln-sans);color:var(--ln-muted)}
+.guide-hall{margin:2.6vh 0 1.8vh}
+.guide-book .guide-hall .regions-photo img{max-height:32vh}
+.guide-dishes,.guide-indigo{display:flex;align-items:center;height:clamp(220px,34vh,410px);mix-blend-mode:multiply}
+.guide-indigo img{height:100%;width:100%;object-fit:contain}
+.guide-dishes figure{flex:1;margin:0;min-width:0;text-align:center}
+.guide-dishes figure:nth-child(2){align-self:flex-start}
+.guide-dishes figure:not(:nth-child(2)){transform:translateY(2.3vh)}
+.guide-dishes img{width:100%;height:clamp(123px,19vh,230px);object-fit:contain;object-position:center bottom}
+.guide-dishes figure figcaption{font:clamp(21px,1.7vw,32px)/1.5 var(--ln-title)}
+.guide-dishes figcaption span{font:600 .58em var(--ln-sans);color:var(--ln-red);margin-right:.6em}
+.guide-folk-stop{display:grid;grid-template-columns:33% 1fr auto;gap:1.4vw;align-items:center;padding:1.45vh .35vw;border-top:1px solid var(--ln-rule);color:inherit}
+.guide-folk-stop:last-child{border-bottom:1px solid var(--ln-rule)}
+.guide-folk-stop:hover{background:#d3ae641c}
+.guide-folk-stop img{width:100%;height:clamp(100px,13.5vh,184px);object-fit:contain;background:#eee3cc;box-shadow:0 0 0 4px #fffdf5,0 5px 10px #58481940}
+.guide-folk-stop h3{margin:0 0 .25em;font-size:clamp(23px,1.85vw,34px)}
+.guide-folk-stop strong{font:700 clamp(16px,1.14vw,22px)/1.4 var(--ln-kai)}
+.guide-folk-stop small{display:block;font-size:clamp(12px,.8vw,16px);line-height:1.6;color:var(--ln-muted);margin-top:6px}
+.guide-folk-stop>span{font:30px Georgia}
+
+/* 全身原片与三处局部细节并排，白底融入书纸。 */
+dialog.regions-observation{width:min(1120px,94vw);padding:clamp(22px,3.1vw,50px);padding-block:clamp(22px,3.4vh,38px)}
+.regions-observation form{display:flex;align-items:center;justify-content:space-between;color:var(--ln-red);font:600 16px var(--ln-sans)}
+.regions-observation h2{margin:0 0 8px}
+.regions-observation>p{font:clamp(18px,1.5vw,26px)/1.5 var(--ln-kai);margin:0 0 14px}
+.guide-observe{display:grid;grid-template-columns:55% 1fr;gap:2.5%;align-items:center;border-top:1px solid var(--ln-rule);padding:1vh 0}
+.guide-observe figure{margin:0;text-align:center}
+.guide-observe img{display:block;width:100%;height:46vh;max-height:504px;object-fit:contain;object-position:46% center;mix-blend-mode:multiply}
+.guide-observe figcaption{color:var(--ln-muted);font-size:13px}
+.guide-observe li{display:flex;align-items:center;gap:1.5vw;padding:1.2vh 0}
+.guide-observe li+li{border-top:1px dashed var(--ln-rule)}
+.guide-observe svg{flex:none;width:min(14vh,34%,146px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:1px solid #b29459;box-shadow:0 0 0 4px #fffef3,0 0 0 5px #c8ad7c}
+.regions-observation details{margin-top:0}
+.regions-observation summary{font-size:18px}
+.regions-observation details p{margin:0;line-height:1.8}
+@media(max-width:1000px),(max-aspect-ratio:4/3){
+  .guide-observe img{height:auto}
+}
+@media(max-width:850px){
+  .guide-observe{display:block}
+  .guide-observe img{max-height:35vh}
+  .guide-observe li{gap:18px;padding:14px 0}
+  .guide-observe svg{width:80px}
+  .guide-captions{grid-auto-flow:row;gap:14px}
+  .guide-captions li,.guide-captions li+li{padding:0;border:0}
+  .guide-captions span{margin:3px 0 0}
+  .guide-folk-stop{gap:14px}
+  .guide-folk-stop>span{display:none}
+  .guide-folk-stop{grid-template-columns:33% 1fr}
+  .guide-dishes{height:210px}
+  .guide-dishes img{height:110px}
+  .guide-dishes figcaption span{display:block;margin:0}
+  .regions-observation form{font-size:13px;margin-bottom:8px}
+}

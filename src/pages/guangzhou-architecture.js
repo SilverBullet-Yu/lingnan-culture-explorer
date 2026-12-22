@@ -34,7 +34,7 @@ export function guangzhouRegionDescriptor() {
     } : null,
     routes: [
       { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true },
-      { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: 'assets/opera.svg', alt: '粤剧戏服、水袖与折扇教学插画' }
+      { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: 'assets/opera-art.svg', alt: '粤剧戏服、水袖与折扇教学插画' }
     ]
   };
 }
@@ -272,15 +272,15 @@ export function buildingPage(id) {
       </button>
       <div class="gz-drawing">
         <div class="gz-building-brief">
-          <div><h2 tabindex="-1">${title}<small>教学模型</small></h2>
+          <div class="gz-plate-title"><h2 tabindex="-1">${title}<small>教学模型</small></h2>
             <p>${question}</p>
           </div>
-          <details><summary>观察线索</summary><p>${clues}</p></details>
+          <details><summary>${stationIcon('lens')}观察线索</summary><p>${clues}</p></details>
         </div>
         <div data-gz-stage></div>
         <div class="gz-building-figures" data-gz-figures hidden>${fig}</div>
         <div class="gz-building-tools">
-          <div><p data-gz-status role="status"></p><p>${evidence}</p></div>
+          <div class="gz-plate-credit"><p data-gz-status role="status"></p><p>${evidence}</p></div>
           <button type="button" data-gz-mode hidden>切换为图文观察</button>
           <button type="button" data-gz-open aria-controls="gz-quiz">${stationIcon('book')}学习手记</button>
         </div>

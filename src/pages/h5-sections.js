@@ -11,6 +11,7 @@ import {architectureProgress} from './guangzhou-architecture.js';
 import {architectureRouteHash,architectureReadingHash,architectureRouteId,architectureStops,architectureTitle,buildingHash} from '../route-links.js';
 import '../styles/regions-journal.css';
 import '../styles/h5-sections.css';
+import './guide-plates.css';
 
 /* 观察选题：id 是按钮与面板的对应键；ask 是列表里的问题，hint 是面板里的观察问题，area 是面板的地点标注。 */
 const prompts=[
@@ -32,8 +33,6 @@ function routeEntries(){
 function sheetArt(id){
   const artwork={
     [architectureRouteId]:folioArt.gz.scene,
-    'food-quiz':folioArt.gz.dish,
-    workshop:folioArt.hy.scene,
     'route-yingge-before':folioArt.cs.scene,
   };
   return artwork[id]?'<img class="field-sketch" src="'+artwork[id]+'" alt="">':'';
@@ -52,8 +51,6 @@ function sheet(key,id){
     return noteHead('观察选题 / '+num(i),p.area)+'<h2>'+p.title+'</h2>'+sceneImage(scene(p.sceneId))+'<p class="regions-hint"><b>观察问题</b>'+p.hint+'</p>'+foot('#scene/'+p.sceneId,'进入观察');
   }
   /* 路线手记面板：两条路线的站序、进度与成果达成条件用同一套口径，与路线详情页一致 */
-  if(id==='food-quiz')return noteHead('地方饮食','广府 / 潮汕 / 客家')+'<h2>岭南食桌</h2>'+sheetArt(id)+'<p class="regions-hint">看菜名，挑选食材和灶台。每合成一道菜，就能翻看它的文化卡。</p>'+foot('#food-quiz','进入岭南食桌');
-  if(id==='workshop')return noteHead('非遗技艺','河源 · 和平')+'<h2>墩头蓝织染工坊</h2>'+sheetArt(id)+'<p class="regions-hint">从选线开始，亲手把布织好、染蓝、晾干，再配上纹样，做成自己的明信片。</p>'+foot('#workshop','进入工坊');
   const entries=routeEntries();
   const i=entries.findIndex(e=>e.id===id),e=entries[i];
   if(!e)return '';
@@ -76,7 +73,7 @@ export function h5Section(key,id){
   if(key==='me')return '<section class="regions-spread field-section" data-h5-page="me"><div class="regions-layout book-pages" role="region" aria-labelledby="regions-heading" tabindex="0">'+fieldMe()+paperFooter()+'</div></section>';
   if(key==='topics'){
     if(id && !TOPIC_ORDER.includes(id))return missingPage('主题');
-    const topic = id==='food' ? sheet('route','food-quiz') : id==='craft' ? sheet('route','workshop') : id ? topicsPage(id) : sheet(key,prompts[0].id);
+    const topic = id ? topicsPage(id) : sheet(key,prompts[0].id);
     return guideSpread(key,topicIndex(id),topic);
   }
   const rows=routeEntries().map((e,i)=>row(e.id,e.mark,e.title,e.sub,i===0)).join('');

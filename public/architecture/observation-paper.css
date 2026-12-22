@@ -190,3 +190,78 @@ body.observation-paper:has(#viewport:target) {
 @media (max-width: 500px) {
   .chen-paper:has(#viewport:target) .controls button { min-width: 32px }
 }
+
+/* 观察画板使用两级方格和无量纲边刻，不把教学示意标成实测图。 */
+body.observation-paper:has(#viewport:target) {
+  --strip:66px;
+  --ruling:#546f642f;
+  --fine:#68786212;
+  --minor:linear-gradient(90deg,var(--fine) 1px,transparent 1px),linear-gradient(var(--fine) 1px,transparent 1px);
+  --major:linear-gradient(90deg,#667c6c1b 1px,transparent 1px),linear-gradient(#667c6c1b 1px,transparent 1px);
+}
+.observation-paper:has(#viewport:target) main {
+  background-image:var(--major),var(--minor),radial-gradient(ellipse at 50% 45%,#fffdf2d9 0%,#fbf7e9a6 56%,#dcd5bb85),url('../assets/stations/paper.webp');
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px,cover,300px;
+  background-position:20px 20px,20px 20px,20px 20px,20px 20px,center,center;
+  background-color:#f3eedc;
+}
+.observation-paper:has(#viewport:target) main::after {
+  content:''; position:absolute; inset:19px 19px calc(var(--strip) + 19px); pointer-events:none;
+  border:1px solid #66756584;
+  background:
+    repeating-linear-gradient(90deg,#36574c85 0 1px,transparent 1px 100px) top left / 100% 11px,
+    repeating-linear-gradient(90deg,#36574c68 0 1px,transparent 1px 10px) top left / 100% 5px,
+    repeating-linear-gradient(#36574c85 0 1px,transparent 1px 100px) top left / 11px 100%,
+    repeating-linear-gradient(#36574c68 0 1px,transparent 1px 10px) top left / 5px 100%,
+    repeating-linear-gradient(90deg,var(--ruling) 0 1px,transparent 1px 20px) bottom left / 100% 5px,
+    repeating-linear-gradient(var(--ruling) 0 1px,transparent 1px 20px) top right / 5px 100%;
+  background-repeat:no-repeat;
+}
+.observation-paper #viewport:target::before {
+  position:absolute; top:44px; left:46px; pointer-events:none;
+  font:700 18px/1.4 var(--ln-kai); color:#486056; letter-spacing:.12em;
+  border-bottom:3px double #54675870; padding-bottom:6px;
+}
+.arcade-paper #viewport:target::before { content:'图一　骑楼构件' }
+.chen-paper #viewport:target::before { content:'图二　门厅构件' }
+.observation-paper:has(#viewport:target) :is(.annotation-label,#callouts rect) {
+  fill:#fffaf0; background:#fffaf0; color:#153f34; stroke:#58705e; border-color:#58705e;
+  border-radius:2px; filter:drop-shadow(1px 2px 1px #513c1b22);
+}
+.observation-paper:has(#viewport:target) .annotation-label {
+  font:700 clamp(14px,1.25vw,17px)/1.35 var(--ln-kai); letter-spacing:.04em;
+  padding:5px 11px; border-left:3px solid #355d4b;
+}
+.observation-paper:has(#viewport:target) #callouts text { font-family:var(--ln-kai); font-weight:700 }
+.observation-paper:has(#viewport:target) :is(.annotations path,#callouts polyline) {
+  stroke:#335a4b; stroke-width:1.35; stroke-linejoin:round; filter:drop-shadow(0 1px 0 #fff9dcba);
+}
+.observation-paper:has(#viewport:target) :is(.annotations circle,#callouts circle) {
+  fill:#a53928; stroke:#fff6d3; stroke-width:1.7; r:4.6px; filter:drop-shadow(0 0 1px #2c2219);
+}
+.observation-paper:has(#viewport:target) #callouts g:has([stroke-dasharray="4 3"]) :is(polyline,rect) { stroke:#994732 }
+.observation-paper:has(#viewport:target) :is(.side:last-child,.model-strip) {
+  background-image:linear-gradient(100deg,#092e28f2,#184e42f2 47%,#092921f2),url('../assets/journey-map/grain.webp');
+  box-shadow:inset 0 1px #876d42,inset 0 4px var(--night),inset 0 5px #dabd7859;
+  font-size:clamp(14px,1.12vw,16px); gap:clamp(10px,1.4vw,22px);
+}
+.observation-paper:has(#viewport:target) :is(.mode button,.controls button,#reset,.model-strip summary) {
+  padding:0 1em; min-height:40px; border-color:#f3d59777; border-radius:3px;
+}
+.chen-paper:has(#viewport:target) .model-strip summary { line-height:38px }
+.observation-paper:has(#viewport:target) .mode button[aria-pressed=true] {
+  box-shadow:inset 0 0 0 2px #ffefce,inset 0 0 0 3px #ac8d59; font-weight:700;
+}
+.observation-paper:has(#viewport:target) #slider { max-width:300px; cursor:pointer }
+.observation-paper:has(#viewport:target) :is(.line,.range) { font-size:inherit }
+@media(max-width:850px) {
+  .observation-paper:has(#viewport:target) :is(.side:last-child,.model-strip) { font-size:13px; gap:7px }
+  .observation-paper:has(#viewport:target) :is(.mode button,.controls button,#reset,.model-strip summary) { padding:0 7px }
+}
+@media(max-width:710px), (max-height:485px) {
+  .observation-paper #viewport:target::before { display:none }
+  .observation-paper:has(#viewport:target) main::after { inset:7px 7px calc(var(--strip) + 7px) }
+}
+@media(max-width:625px) {
+  body.arcade-paper:has(#viewport:target) { --strip:104px }
+}

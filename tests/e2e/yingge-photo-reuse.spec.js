@@ -24,7 +24,7 @@ test('普宁英歌地点手记、地区观察与三站图文实际加载配图',
   await expect(hero).toHaveAccessibleName('普宁英歌表演者持双槌腾跃');
   await expect(hero).toHaveCSS('object-fit', 'contain');
   await expect(dialog).toContainText('两手各拿着什么');
-  const caption = dialog.locator('.regions-photo figcaption');
+  const caption = dialog.locator('.guide-observe figcaption');
   await expect(caption).toBeVisible();
   await expect(caption).toHaveText(/普宁市人民政府门户网站.*内部演示.*素材待授权/);
   await page.keyboard.press('Escape');

@@ -205,3 +205,53 @@ body:has(.gz-building) #app>* { animation:none }
   .gz-station-credit { font-size:10px; bottom:2% }
   .gz-station-tag { font-size:15px }
 }
+
+/* 建筑画板与手记合页，各自保留翻阅和操作空间。 */
+@media(min-width:901px) {
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) {
+    --rail:clamp(23px,2.55vw,55px);
+    --edge:clamp(12px,1.7dvh,21px);
+    --hit:clamp(42px,4.7dvh,56px);
+    background:linear-gradient(105deg,#efe3c850,#fffaf1a6 60%,#cfb38440),url('/assets/stations/paper.webp') repeat,#fff6e5;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) .gz-station-nav {
+    padding-bottom:var(--edge);
+    border-bottom:1px solid #99826083;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) :is(.gz-station-step,.gz-station-right button,[data-gz-return]) {
+    color:var(--jade); background:transparent; border:0; box-shadow:none; padding-inline:0;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) .gz-station-nav :is(button:hover,.gz-station-step a:hover) { color:var(--seal) }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) .gz-station-step a {
+    color:var(--seal); font-family:var(--ln-kai); font-size:1.14em;
+  }
+  .gz-building:has(.gz-workbench:not([hidden]) .gz-drawing:not([hidden])) .gz-station-right button + button {
+    border-left:1px solid #a28d6680; border-radius:0; padding-left:.8em; min-height:1.5em;
+  }
+  .gz-building-brief { margin:clamp(12px,1.7dvh,22px) 0; gap:14px }
+  .gz-plate-title { display:flex; align-items:center; gap:clamp(14px,1.6vw,34px) }
+  .gz-plate-title h2 { font-size:clamp(32px,2.9vw,60px); letter-spacing:.045em; white-space:nowrap }
+  .gz-plate-title h2 small {
+    display:inline-block; white-space:normal; width:2.6em; padding:.17em .15em; margin-left:.7em;
+    font:700 clamp(12px,.94vw,18px)/1.04 var(--ln-kai); text-align:center; letter-spacing:.08em;
+    border-radius:3px; color:#a43322; border:1.5px solid currentColor; transform:rotate(-3deg);
+  }
+  .gz-plate-title p {
+    border-left:1px solid #a18759a1; padding-inline-start:clamp(14px,1.6vw,34px);
+    font:700 clamp(18px,1.45vw,28px)/1.45 var(--ln-kai); color:#443e2e; text-wrap:balance;
+  }
+  .gz-building-brief summary { display:flex; align-items:center; gap:.4em; font:700 1.06em var(--ln-kai) }
+  .gz-building-brief details[open] summary { color:var(--jade) }
+  .gz-drawing [data-gz-stage],.gz-building-figures {
+    border:1px solid #816b45ad; border-radius:2px; box-shadow:0 4px 10px #4f341519,0 1px #fffcf0;
+  }
+  .gz-building-tools { margin-top:1.6dvh; gap:1em }
+  .gz-building-tools .gz-plate-credit { font:clamp(13px,.98vw,17px)/1.65 var(--song); color:#665f4e }
+  .gz-plate-credit [data-gz-status] { font-weight:700; color:var(--jade); letter-spacing:.06em }
+  .gz-building-tools [data-gz-open] { padding-inline:1.55em; border-radius:3px }
+  .gz-building-tools [data-gz-mode] { padding-inline:1em; border-color:#45655094 }
+}
+@media(min-width:901px) and (max-width:1300px) {
+  .gz-workbench:has(.station-book:not([hidden])) .gz-plate-title { display:block }
+  .gz-workbench:has(.station-book:not([hidden])) .gz-plate-title p { border:none; padding:0; font-size:16px }
+}

@@ -3,6 +3,8 @@ import {
 } from "./motifs.js";
 
 const BOARD = { x: 155, y: 30, width: 330, height: 440 };
+// 中心团花与对角配花错开，后续图案仍可单独拖动、缩放。
+const PLACEMENTS = [[.5, .5, .59], [.2, .21, .31], [.8, .79, .31], [.2, .79, .24], [.8, .21, .24]];
 const clamp = (number) => Math.max(0, Math.min(1, number));
 
 export function createPatternEditor(textile, commit) {
@@ -50,6 +52,12 @@ export function createPatternEditor(textile, commit) {
     ctx.fillRect(BOARD.x, BOARD.y, BOARD.width, BOARD.height);
     ctx.restore();
     drawDesignedTextile(ctx, textile, cloth, BOARD, items());
+    ctx.save();
+    ctx.lineWidth = .8;
+    ctx.strokeStyle = "#fff5d099";
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(BOARD.x + 6, BOARD.y + 6, BOARD.width - 12, BOARD.height - 12);
+    ctx.restore();
 
     const layer = items().find((item) => item.id === selected);
     if (layer) {
@@ -119,8 +127,10 @@ export function createPatternEditor(textile, commit) {
 
   function addMotif(motif) {
     if (busy || drag || saved.length >= maximum) return;
-    const offset = [0, .10, -.10, .19, -.19][saved.length % 5];
-    const layer = { id: crypto.randomUUID(), motif, x: .5 + offset, y: .48 + offset, size: .34 };
+    const [x, y, initialSize] = PLACEMENTS.find(([cx, cy]) =>
+      !saved.some((item) => Math.hypot(item.x - cx, item.y - cy) < .08)
+    ) ?? [.35 + (saved.length % 4) * .1, .33 + (saved.length % 5) * .08, .2];
+    const layer = { id: crypto.randomUUID(), motif, x, y, size: initialSize };
     selected = layer.id;
     save([...saved, layer]);
   }
@@ -133,7 +143,7 @@ export function createPatternEditor(textile, commit) {
       button.type = "button";
       button.className = "motif-tile";
       button.setAttribute("aria-label", `添加${name}`);
-      icon.width = icon.height = 72;
+      icon.width = icon.height = 180;
       icon.setAttribute("aria-hidden", "true");
       drawMotifPreview(icon, id);
       button.append(icon, name);

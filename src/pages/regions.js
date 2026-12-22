@@ -7,6 +7,7 @@ import { missingPage } from './missing.js';
 import { regionDescriptor } from './region.js';
 import { guangzhouRegionDescriptor } from './guangzhou-architecture.js';
 import '../styles/regions-journal.css';
+import './guide-plates.css';
 
 const observations = {
   'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 仅限课堂内部演示，素材待授权', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
@@ -58,10 +59,23 @@ export function showRegionObservation(id, entry, section, closeLabel='返回观�
   const dialog=document.createElement('dialog');
   dialog.className='regions-observation journey-panel';
   dialog.setAttribute('aria-labelledby','regions-observation-title');
-  dialog.innerHTML='<form method="dialog"><button class="regions-paper-button" autofocus>'+esc(closeLabel)+'</button></form>'
-    +'<h2 id="regions-observation-title">'+esc(item.title)+'</h2><p><strong>'+esc(item.question)+'</strong> '+esc(item.hint)+'</p>'
-    +'<figure class="regions-photo"><img src="'+esc(item.image)+'" alt="'+esc(item.alt)+'"><figcaption>'+esc(item.credit)+'</figcaption></figure>'
-    +'<details><summary>核对观察线索</summary><p>'+esc(item.answer)+'</p></details>';
+  // 局部图共用原片，取景框按 1080 × 720 像素标定。
+  const details=[
+    ['545 131 130 130','看脸谱','眉眼周围有哪些颜色？'],
+    ['406 0 178 178','看高举的手','槌身朝哪边倾斜？'],
+    ['565 312 178 178','看腰旁的手','手指握在槌的什么位置？'],
+  ].map(([frame,label,ask],i)=>`<li>
+    <svg aria-hidden="true" viewBox="${frame}"><image width="1080" height="720" href="${esc(item.image)}"/></svg>
+    <div><b><i>0${i+1}</i>${label}</b><span>${ask}</span></div>
+  </li>`).join('');
+  dialog.innerHTML=`<form method="dialog"><span>普宁英歌　／　实景观察</span><button class="regions-paper-button" autofocus>${esc(closeLabel)}</button></form>
+    <h2 id="regions-observation-title">${esc(item.title)}</h2>
+    <p>${esc(item.question)}</p>
+    <div class="guide-observe">
+      <figure><img src="${esc(item.image)}" alt="${esc(item.alt)}"><figcaption>${esc(item.credit)}</figcaption></figure>
+      <ol>${details}</ol>
+    </div>
+    <details><summary>核对观察线索</summary><p>${esc(item.hint)}${esc(item.answer)}</p></details>`;
   section.append(dialog);
   dialog.addEventListener('close',()=>{dialog.remove();entry.focus();},{once:true});
   dialog.showModal();

@@ -8,6 +8,7 @@ import { allFeatures, createProjection, featureProfile, ringsTextToPaths, topPat
 import { esc, state } from '../store.js';
 import mapDefault from '../generated/map-default.json';
 import { mountHomePaper } from './home-paper.js';
+import './overview.css';
 
 var activeObserver=null;
 /* 城市名统一放在顶层图层并做避让：标签不再嵌在各自区块里，避免被相邻区块盖住；
@@ -33,7 +34,8 @@ function legendRows() {
   const cultures = Object.entries(CULTURES).filter(function ([id]) { return id !== 'other'; }).map(function ([id, culture]) {
     return row('#culture/' + id, culture.name, id, MAP_CULTURE_LABEL);
   });
-  return regions.concat(cultures).join('')
+  return '<div class="atlas-cultures"><h3>三大文化圈</h3>' + cultures.join('') + '</div>'
+    + '<div class="atlas-places"><h3>探索地区</h3>' + regions.join('') + '</div>'
     + '<div class="legend-muted">其余城市 · ' + MAP_DISPLAY_ONLY + '</div>';
 }
 
@@ -71,7 +73,7 @@ export function atlasMarkup({ immersive=false, heading='', markers='', overlays=
     '<div class="atlas-hover-label" id="atlas-hover-label" aria-hidden="true">' + MAP_HELP + '</div>',
     '</div></div><aside class="replica-legend" aria-label="地区学习与文化介绍"><h3>从这里出发</h3>',
     legendRows(), '</aside>',
-    '<p class="replica-footer">行政轮廓展示粤港澳地理关系 · 文化分区沿用参考图的展示性归类 · 港澳标签以引线连接真实位置</p>',
+    '<p class="replica-footer">文化分区仅作示意，色块不代表文化边界。</p>',
     '<p class="sr-only" id="atlas-status" role="status" aria-live="polite"></p></section>'
   ].join('');
 }

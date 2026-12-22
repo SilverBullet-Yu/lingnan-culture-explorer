@@ -56,3 +56,22 @@ for(const {id,panel,bottom} of stations){
     });
   }
 }
+
+test('陈家祠拆解时屋脊、背面、石柱和台基标注互不遮挡',async({page})=>{
+  await page.goto('/#building/chen-clan-entrance-hall');
+  await page.locator('[data-gz-model]').click();
+  const frame=page.frameLocator('[data-gz-stage] iframe');
+  const slider=frame.locator('#slider');
+  await expect(slider).toBeEnabled({timeout:15000});
+  for (const value of [34,54,67,100]) {
+    const gaps=await slider.evaluate(async (el,percentage)=>{
+      el.value=String(percentage);
+      el.dispatchEvent(new Event('input'));
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const rects=['roof','rear','column','base'].map(id=>
+        document.querySelector('#callouts [data-part="'+id+'"] rect').getBoundingClientRect());
+      return rects.slice(1).map((box,i)=>box.top-rects[i].bottom);
+    },value);
+    expect(Math.min(...gaps)).toBeGreaterThan(0);
+  }
+});

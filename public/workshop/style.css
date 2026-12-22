@@ -518,3 +518,51 @@ html:has(.opening[open]) { overflow: hidden; }
   .knowledge-bookmark, .knowledge-page { animation: none; }
   .knowledge-pouch:is(:hover, :active) img { transform: none; }
 }
+
+@media (min-width: 1000px) and (min-height: 720px) {
+  body.design { --scene: url("./assets/close-loom.jpg"); }
+  body:is(.design,[data-step=yard])::before { filter: brightness(.51) saturate(.78) blur(9px); }
+  body:is(.design,[data-step=yard]) .hero-grid { padding-top: 18px; }
+  body:is(.design,[data-step=yard]) .intro {
+    padding-block: 28px; border-radius: 3px 10px 10px 3px;
+    box-shadow: inset 0 0 0 2px #bf9a5c, 3px 4px #e5d7ae, 5px 8px #143f33, 8px 19px 29px #0d120d85;
+  }
+  body:is(.design,[data-step=yard]) .stage-header {
+    top: 19px; left: 0; padding: 13px 24px 13px 17px; letter-spacing: .075em;
+    border-left: 5px solid #c59850; background: var(--ln-cloth);
+    clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%);
+  }
+  body[data-step=yard] .stage-view { width: min(100cqw, 120cqh); height: min(100cqh, 110cqw); }
+  body[data-step=yard] .stage-header { left: max(0px, (100cqw - 120cqh) / 2); }
+  body[data-step=yard] #pole-guide { top: calc(50% - min(20cqw, 24cqh)); }
+  body[data-step=yard] .stage-view::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 5px #ffedbeaa, inset 0 0 65px #362b2166;
+  }
+  .design .stage-view {
+    padding: 0; background:
+      linear-gradient(123deg,#f7dfb08a 8%,#e8cfab7a 44%,#98745588),
+      repeating-linear-gradient(0deg,#63361175 0 2px,#faddaa7a 2px 4px,transparent 5px 142px),
+      url("./assets/oak.svg") center / 830px 430px, #bd8954;
+    box-shadow: inset 0 0 58px #482a1566,0 14px 35px #170f0866;
+  }
+  .design .stage #postcard { padding: 48px; transform: rotate(-3deg); filter: drop-shadow(8px 12px 12px #38231088); }
+  .design .stage #studio-preview { padding: 66px 46px 42px; transform: rotate(-1.3deg); filter: drop-shadow(5px 10px 12px #28180499); }
+  .design .stage-view:has(#postcard:not([hidden]))::before {
+    content: ""; position: absolute; inset: 11% 21%; transform: rotate(7deg);
+    background: var(--ln-leaf); box-shadow: 4px 8px 19px #40231185;
+  }
+  .pattern-display { padding-block: 32px 10px; }
+  .motif-tools { background: var(--ln-leaf); padding: 14px 20px; font-size: 15px; box-shadow: 0 -4px 10px #48301650; }
+  .motif-order .text-button { font-size: 14px; padding-inline: 6px; }
+  .motif-palette:has(:nth-child(6):last-child) { grid-template-columns: repeat(3,1fr); }
+  .motif-palette:has(:nth-child(6):last-child) canvas { width: min(100%,83px); }
+  .motif-tile, .studio-sample { font: 16px var(--ln-kai); gap: 7px; }
+  .motif-tile canvas {
+    padding: 5px; background: linear-gradient(#1d3e63ed,#142f50ee),url("./assets/cloth-grain.jpg") center/cover;
+    box-shadow: 1px 3px 5px #3228144d; outline: 1px dashed #f2dec082; outline-offset: -3px;
+  }
+  .studio-sample { background: #fffdf4; border: 1px solid #ccb89199; box-shadow: 1px 2px 4px #412f1730; }
+  .studio-sample[aria-pressed=true] { color: #fff3d7; background: var(--ln-cloth); }
+  .studio-sample span { font-size: 15px; min-height: 27px; }
+}
