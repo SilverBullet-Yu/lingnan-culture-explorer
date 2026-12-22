@@ -10,6 +10,12 @@
 | [手记视口](../../tests/e2e/book-viewport.spec.js) | 地区、主题、文化圈、行程索引和个人页的纸面贴合视口，内页可滚。 |
 | [跨页控件](../../tests/e2e/journey-style.spec.js) | 实景、行程、食桌和工坊沿用返回纸签，保存按钮可触达，横屏可开始织布。 |
 | [紧凑布局](../../tests/e2e/compact-visual.spec.js) | 640×360 和 844×390 下滚动英歌题卡不遮题，建筑小结先聚焦收起键且两图可见。完整地图在横屏保留主体，320 和 390 像素宽时 23 个地名互不覆盖。390 像素宽时单菜结算照片和图鉴入口可见。 |
+| [建筑观察台](../../tests/e2e/architecture-theme.spec.js)与[完整地图](../../tests/e2e/atlas-style.spec.js) | 陈家祠拆解后四处标注不重叠。桌面地图的地区入口与图例分开，窄屏能缩放。 |
+| [教学插画](../../tests/e2e/replaced-assets.spec.js)与[英歌配图](../../tests/e2e/yingge-photo-reuse.spec.js) | 三个文化圈分别显示粤剧、舞麒麟、盂兰胜会插画。地区封面、地点手记和站内观察图按各自用途加载。 |
+| [美食百科](../../tests/e2e/food-book.spec.js)与[食桌](../../tests/e2e/food-table.spec.js) | 桌面与窄屏从详情回到原筛选、滚动位置和焦点。浏览百科不请求视频平台、不写游戏记录。老火排骨汤与客家粄区分萝卜和萝卜干。 |
+| [工坊接入](../../tests/e2e/workshop.spec.js)与[工序学习](../../tests/e2e/workshop-learning.spec.js) | 从主站进入，完成织染、读卡、设计、下载、测验和重织。另测重染、保存响应丢失后的回读，以及窄屏示范的跳过和重看。 |
+
+**工坊专项复测**可用 `npm run test:workshop` 检查题库、作品状态与存储，用 `npm run test:e2e -- workshop` 选中两份浏览器测试。默认配置启用模拟媒体设备，权限列表只显式列出麦克风。遇到摄像头授权提示时，用独立测试配置在 `use.permissions` 中同时指定 `microphone` 和 `camera`，保留模拟设备参数。检查预览服务是否持续可访问，再判断页面操作是否失败。模拟视频只能验证示范和控件流程。
 
 [路由分派](../../src/main.js)先处理三地探索和[完整行程](../../src/pages/itinerary.js)。核对站序、续学、订正和来源返回时使用[三地入口](../../tests/e2e/three-places.spec.js)、[学习闭环](../../tests/e2e/learning-loop.spec.js)和[跨页笔记](../../tests/e2e/cross-tab-note.spec.js)。下方独立看样不计入正式路线完成度。
 

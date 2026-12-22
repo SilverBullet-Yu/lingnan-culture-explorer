@@ -36,11 +36,11 @@ node_modules/.bin/esbuild.cmd design-preview/field-kit/projection.js --bundle --
 
 雨线和开口是教学叠加，模型没有真实切割。测点横向移动，判定依据是本图预设区域。下方九张图属于旧版手记，保留作结构对照。
 
-## 正式应用的先后顺序
+## 独立看样与正式页面
 
-1. 食桌先做独立终审。对照[四幕原稿](../food-table/index.html)与[工作副本实屏](../../docs/效果图/食桌-1216/实屏/)，同一局检查退局、结算与图鉴，不把静态参考图当作运行证据。
-2. 工坊先比较[手动三幕](../workshop/index.html)和[沉浸操作](../workshop/immersive/index.html)。用同一块布走完引梭、浸染、提布、晾晒。另测跳过染布时是否标明练习布。确定采用哪种操作后再改正式页。
-3. 首页地图先看全景、三地标记与入场过渡。复用现有行政区几何与[广州、潮汕、河源场景](../../src/pages/guangzhou-explore.js)，保留缩放、复位和返回位置。三地入口与四枚文化章分开。地图看样尚未制作。
+1. [食桌四幕原稿](../food-table/index.html)保留示例局。实际退局、结算和图鉴见[食桌回归](../../tests/e2e/food-table.spec.js)，查阅菜品另走[美食百科](../../src/food/book.js)。
+2. [手动三幕](../workshop/index.html)和[沉浸操作](../workshop/immersive/index.html)用于比较操作与镜头。检查手势示范、工序知识、作品保存与测验时，进入[正式工坊](../../docs/墩头蓝染坊并入清单.md)。
+3. [地图看样](../map/index.html)用于观察构图。正式[首页](../../src/pages/home.js)从三个地点进入[探索场景](../../src/pages/guangzhou-explore.js)。广州建筑行程包含两站，独立观察台中的感想不写入这两站。
 
 ## 四章预览的织染素材
 
