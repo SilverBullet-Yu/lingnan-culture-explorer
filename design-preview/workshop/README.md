@@ -14,4 +14,4 @@
 
 背景和布料分别使用项目内的 `public/assets/explore/hy.webp` 与 `public/workshop/assets/cloth-grain.jpg`。本稿仅用于体验单块布的手动织染，布纹与进度只存在当前页面，刷新即重置。未接入正式存档、摄像头或后续创作。
 
-在项目根目录运行 `node design-preview/workshop/check.mjs` 可检查三幕交互。加 `--screenshots` 可更新 `hand-01.png` 至 `hand-03.png`。旧版动效截图仅供历史对照。
+在项目根目录运行 `node design-preview/workshop/check.mjs` 可检查三幕交互。加 `--screenshots` 可更新 `hand-01.png` 至 `hand-03.png`。
