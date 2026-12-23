@@ -6,17 +6,16 @@ const circles = [
   ['chaoshan', '一席工夫茶，慢慢道来', ['region-cz']],
 ];
 
-for (const width of [1600, 390]) {
+for (const [width, height] of [[1600, 900], [1920, 1080]]) {
   test.describe(width + 'px 文化圈', () => {
-    test.use({ viewport: { width, height: 900 }, hasTouch: width === 390, reducedMotion: 'reduce' });
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
     test('三页共用常驻 HUD 并返回文化地图', async ({ page }) => {
       test.setTimeout(70000);
-      const activate = el => width === 390 ? el.tap() : el.click();
       for (const [key, title, regions] of circles) {
         const hash = '#culture/' + key;
         await page.goto('/?map=svg&circle=' + key + '#atlas');
-        await activate(page.locator('.replica-legend a[href="' + hash + '"]'));
+        await page.locator('.replica-legend a[href="' + hash + '"]').click();
         await expect(page).toHaveURL(new RegExp(hash + '$'));
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
         const top = page.locator('.lingnan-hud');
@@ -28,22 +27,21 @@ for (const width of [1600, 390]) {
         await expect(page.locator('.regions-tabs a')).toHaveCount(6);
         for (const id of regions) await expect(page.locator('.regions-tabs a[href="#region/' + id + '"]')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-        await activate(back);
+        await back.click();
         await expect(page.getByRole('heading', { name: '岭南游纪', exact: true })).toBeVisible();
         await expect(page).toHaveURL(/#home$/);
       }
     });
 
     test('潮汕文化圈仅提供正式图文场景，浏览器返回仍回到文化圈', async ({ page }) => {
-      const activate = el => width === 390 ? el.tap() : el.click();
       await page.goto('/?map=svg#culture/chaoshan');
       const overview = page.locator('.culture-overview');
       await expect(overview.getByRole('heading', { name: '按主题找场景' })).toBeVisible();
       await expect(overview.locator('a[href^="#scene/"]')).toHaveCount(3);
-      await activate(overview.locator('a[href="#scene/scene-cz-yingge-role"]'));
+      await overview.locator('a[href="#scene/scene-cz-yingge-role"]').click();
       await expect(page).toHaveURL(/#scene\/scene-cz-yingge-role$/);
       await expect(page.getByRole('link', { name: '返回潮汕文化' })).toHaveAttribute('href', '#culture/chaoshan');
-      await activate(page.locator('.yg-stations summary'));
+      await page.locator('.yg-stations summary').click();
       await expect(page.getByRole('link', { name: '查看行程' })).toHaveAttribute('href', '#route/route-yingge-before');
       await page.goBack();
       await expect(page).toHaveURL(/#culture\/chaoshan$/);

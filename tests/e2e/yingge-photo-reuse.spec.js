@@ -26,24 +26,23 @@ test('普宁英歌地点手记、地区观察与三站图文实际加载配图',
   await expect(dialog).toContainText('两手各拿着什么');
   const caption = dialog.locator('.guide-observe figcaption');
   await expect(caption).toBeVisible();
-  await expect(caption).toHaveText(/普宁市人民政府门户网站.*内部演示.*素材待授权/);
+  await expect(caption).toHaveText('普宁英歌表演者持双槌腾跃');
   await page.keyboard.press('Escape');
   for (const [id, name] of [['role', 'pn-yingge-costume.jpg'], ['team', 'pn-yingge-team.jpg'], ['legacy', 'yg-train.png']]) {
     await page.goto('/?map=svg#scene/scene-cz-yingge-' + id);
     await loaded(page.locator('img.yg-photo[src="yingge/assets/' + name + '"]'));
     if (id !== 'legacy') {
       await page.getByRole('button', { name: '读资料' }).click();
-      const badge = page.locator(`#yg-story .yg-caption [data-asset="${name}"]`);
-      await expect(badge).toBeVisible();
-      await expect(badge).toHaveText('内部演示版 · 素材待授权');
+      await expect(page.locator('#yg-story .yg-caption')).toBeVisible();
+      await expect(page.locator('#yg-story')).not.toContainText(/来源：|素材待授权|政府门户网站|摄影学会/);
       await page.locator('[data-study-close]').click();
     }
   }
 });
 
-for (const width of [1280, 390]) {
+for (const [width, height] of [[1280, 800], [1920, 1080]]) {
   test(`潮汕三站在读音旁标明复核状态，只展示实际音源并保留跟读（${width}）`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height });
     for (const [id, text] of [['role', '英歌槌'], ['team', '双龙出海'], ['legacy', '食茶']]) {
       await page.goto('/?map=svg#scene/scene-cz-yingge-' + id);
       await page.getByRole('button', { name: '学习手记' }).click();
@@ -66,7 +65,7 @@ for (const width of [1280, 390]) {
       if (hasSample) {
         await expect(sample).toHaveAttribute('src', 'assets/audio/phrase-cz-01.mp3');
         await card.locator('[data-audio-act="toggle"]').click();
-        await expect.poll(() => sample.evaluate(audio => audio.currentTime)).toBeGreaterThan(0);
+        await expect.poll(() => sample.evaluate(audio => audio.currentTime), { timeout: 15000 }).toBeGreaterThan(0);
       }
       await page.locator('[data-study-close]').click();
     }

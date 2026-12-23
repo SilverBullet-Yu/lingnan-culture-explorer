@@ -1,0 +1,64 @@
+button.ai-guide, button.ai-review, .learning-ai button {
+  font: 600 15px/1.5 "Microsoft YaHei", sans-serif;
+  background: #fff9e9; color: #205747; cursor: pointer;
+  border: 1px solid #a59a76; border-radius: 8px; padding: 8px 14px;
+}
+button.ai-guide, .station-book button.ai-guide {
+  flex: none; gap: 0; white-space: nowrap; min-height: 36px; padding: 5px 10px;
+  border-radius: 4px; letter-spacing: .04em; line-height: 1.4;
+  color: #fff6d8; background: #194c40;
+}
+button.ai-guide::before { content: '✧'; margin-right: .32em; color: #ffd388; font-size: 16px }
+.guide-book .regions-kicker:has(.ai-guide) { white-space: nowrap }
+.guide-book .regions-kicker .ai-guide { order: 1; margin-left: auto }
+@media (max-width: 850px) {
+  /* 单页图录的右上角留给装订书签。 */
+  .guide-book .regions-kicker .ai-guide { margin-right: 36px }
+  .guide-book .regions-kicker:has(.ai-guide)::after { flex: 1; width: auto }
+}
+@container (max-width: 360px) {
+  .station-book button.ai-guide { padding-inline: 7px; font-size: 14px }
+  .station-book button.ai-guide::before { content: none }
+}
+.trip-page .trip-bar button.ai-guide { width: auto; padding-inline: .6em; margin-left: 10px; gap: 0 }
+@media (max-width: 400px) {
+  .trip-page .trip-bar button.ai-guide { margin-left: 5px; padding-inline: .4em; font-size: 13px }
+  .trip-page .trip-bar button.ai-guide::before { content: none }
+  .guide-book .regions-kicker:has(.ai-guide) { gap: 6px }
+  .guide-book .regions-kicker .ai-guide { padding-inline: 7px; margin-right: 28px; font-size: 14px }
+}
+button.ai-review { font-size: 14px; padding: 6px 12px; margin: 3px; align-self: center }
+button.ai-review:hover, .learning-ai button:not(:disabled):hover, :is(.station-book, .guide-book, .gz-explore, .trip-page) button.ai-guide:hover {
+  color: white; background: #8b402b;
+}
+dialog.learning-ai {
+  box-sizing: border-box; width: min(490px, 94vw); max-height: 90dvh;
+  padding: clamp(18px, 3vw, 30px); margin: auto; background: #fffbef; color: #263e34;
+  border: 1px solid #bfaa79; border-top: 5px solid #225643;
+  border-radius: 14px; box-shadow: 0 15px 64px #112c2355;
+  font: 16px/1.65 "Microsoft YaHei", sans-serif; overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.learning-ai::backdrop { background: #182a236e }
+.learning-ai .ai-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px }
+.trip-sheet .gz-outcome .gz-compare-actions { flex-direction: row; align-items: center }
+.trip-sheet .gz-compare-actions button.ai-review { min-height: 44px; margin: 0; border-radius: 3px }
+.trip-sheet .gz-compare-actions [role=status] { flex-basis: 100% }
+.learning-ai h2 { font: bold 27px/1.4 KaiTi, serif; margin: 3px 0 }
+.learning-ai small, .learning-ai h3 { color: #914325; font-weight: bold }
+.learning-ai h3 { margin: 12px 0 2px; font-size: 16px }
+.learning-ai p { margin: 0 0 10px; white-space: pre-wrap }
+.learning-ai textarea {
+  display: block; resize: vertical; box-sizing: border-box; width: 100%;
+  font: inherit; border: 1px solid #abac94; color: inherit; background: #fffef9;
+  padding: 9px 12px; margin: 6px 0; border-radius: 6px;
+}
+.learning-ai .ai-sample { border: 0; background: #e7efdf; text-align: left; font-size: 14px }
+.learning-ai .ai-consent { color: #566257; font-size: 13px; margin: 12px 0 }
+.learning-ai .ai-send { color: white; background: #205747; width: 100% }
+.learning-ai button:disabled { opacity: .65; cursor: default }
+.learning-ai section:not(:empty) { margin: 16px 0 0; border-top: 1px dashed #b0a482; padding: 8px 0 }
+.learning-ai details { color: #35554a; font-size: 14px; padding: 10px; background: #eef2e6 }
+.learning-ai summary { cursor: pointer }
+.learning-ai details b { display: block; margin: 8px 0 4px }
+.learning-ai .ai-back { margin-top: 12px }

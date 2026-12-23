@@ -44,7 +44,6 @@ export function paperTop(back,label){
   return '<div class="regions-top"><a href="'+esc(back)+'" class="regions-paper-button">← '+esc(label)+'</a></div>';
 }
 
-/* 纸页页脚：品牌、演示边界各只出现一次。 */
 export function paperFooter(){
-  return '<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span><span>内部演示版 · 素材待授权</span></div>';
+  return '<div class="regions-end"><span>岭南游纪 / 粤港澳文化地图</span></div>';
 }

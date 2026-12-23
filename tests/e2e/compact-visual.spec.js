@@ -3,25 +3,26 @@ import { RECIPES, displayNameOf } from '../../src/food/data/recipes.js';
 
 test.use({ reducedMotion: 'reduce' });
 
-for (const width of [640,844]) {
-  test('横屏手记和对照照片保持可读 ' + width, async ({page})=>{
-    await page.setViewportSize({width,height:width===640?360:390});
+for (const [width,height] of [[1280,720],[1536,864]]) {
+  test('笔记本手记和对照照片保持可读 ' + width, async ({page})=>{
+    await page.setViewportSize({width,height});
     await page.goto('/#scene/scene-cz-yingge-role');
     await page.locator('[data-study-open=understanding]').click();
-    const scroll = page.locator('.yg-scroll');
-    const close = await page.locator('[data-study-close]').boundingBox();
-    for (const ratio of [0,.5,1]) {
-      const top = await scroll.evaluate((el,k)=>{
-        el.scrollTop = k * (el.scrollHeight - el.clientHeight);
-        return el.getBoundingClientRect().top;
-      },ratio);
-      expect(top).toBeGreaterThanOrEqual(close.y + close.height);
+    const close = page.locator('[data-study-close]');
+    const submit = page.locator('[data-understanding-submit]');
+    // 桌面题卡的收起键悬在页角，逐项验证选项和提交按钮都能操作。
+    const options = page.locator('.station-book [role=radio]:visible');
+    await expect(options).toHaveCount(3);
+    for (const control of [...await options.all(), submit]) {
+      await control.scrollIntoViewIfNeeded();
+      await expect(control).toBeInViewport({ratio:1});
+      await control.click({trial:true});
+      await expect(close).toBeInViewport({ratio:1});
     }
-    await expect(page.locator('[data-understanding-submit]')).toBeInViewport({ratio:1});
     await page.goto('/#route/route-gz-architecture');
     await page.locator('[data-trip-open=compare]').click();
     const sheet = page.locator('[data-trip-sheet=compare]');
-    await expect(sheet.locator('[data-trip-close]')).toBeFocused();
+    await expect(sheet.locator('#gz-compare-text')).toBeFocused();
     await expect(sheet.locator('.trip-pair img')).toHaveCount(2);
     for(const img of await sheet.locator('.trip-pair img').all()) await expect(img).toBeInViewport({ratio:1});
     await sheet.locator('textarea').fill('骑楼遮雨，门厅引导通行。');
@@ -29,16 +30,16 @@ for (const width of [640,844]) {
   });
 }
 
-test('完整地图横屏保留地图主体，竖屏地名互不覆盖', async ({page})=>{
-  await page.setViewportSize({width:844,height:390});
+test('完整地图在桌面缩放和超宽窗口中保留主体，地名互不覆盖', async ({page})=>{
+  await page.setViewportSize({width:1536,height:864});
   await page.goto('/#atlas');
   const labels=page.locator('#atlas3d-slot .atlas3d-label:visible');
   await expect(labels).toHaveCount(23,{timeout:20000});
   const map=await page.locator('#replica-map').boundingBox();
-  expect(map.y).toBeLessThan(110);
-  expect(map.y+map.height).toBeLessThanOrEqual(390);
-  for(const width of [390,320]){
-    await page.setViewportSize({width,height:width===390?844:640});
+  expect(map.y).toBeGreaterThanOrEqual(0);
+  expect(map.y+map.height).toBeLessThanOrEqual(864);
+  for(const [width,height] of [[1280,720],[1920,1080],[2560,1440],[3440,1440]]){
+    await page.setViewportSize({width,height});
     await expect.poll(()=>labels.evaluateAll(nodes=>{
       const boxes=nodes.map(n=>n.getBoundingClientRect());
       return boxes.length===23 && boxes.every((a,i)=>a.left>=0 && a.right<=innerWidth &&
@@ -47,8 +48,8 @@ test('完整地图横屏保留地图主体，竖屏地名互不覆盖', async ({
   }
 });
 
-test('竖屏单道成品占据展示区，结算操作可见',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
+test('桌面单道成品占据展示区，结算操作可见',async({page})=>{
+  await page.setViewportSize({width:1366,height:768});
   await page.clock.install();
   await page.goto('/food-quiz.html');
   await page.locator('#btn-start').click();

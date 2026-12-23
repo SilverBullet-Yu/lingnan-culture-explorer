@@ -12,9 +12,9 @@ const app = page => page.locator('#app');
 const districtEntry = page => page.locator('#field-sheet .regions-entry');
 const resume = page => page.locator('#lh-progress .lh-continue[href]');
 
-for (const width of [1366, 390]) {
+for (const [width, height] of [[1366, 768], [1920, 1080]]) {
   test.describe('地区导航 ' + width + 'px', () => {
-    test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
     for (const [name, marker, district, place, activity, route] of [
       ['广州', '广州', gz, '#explore/guangzhou', '建筑与街巷', architecture],

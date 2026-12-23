@@ -2,7 +2,6 @@
    2026-12-07：封面与占位统一到 --region-entry-* 规格（2.03:1 / cover / 圆角 0 / 1px 纸边），
    图注改用 <figcaption>，与地区资料手记、地区页封面、首页手记口径一致。 */
 import { state, esc, routes } from '../store.js';
-import { assetBadge } from '../asset-badges.js';
 import {architectureStops, guangzhouRegionId} from '../route-links.js';
 export function regionCard(r){
   var scenes=state.data.scenes.filter(function(s){return s.region_id===r.id});
@@ -14,7 +13,7 @@ export function regionCard(r){
      「未开放」只限制学习入口，不再隐藏照片。 */
   var media=r.cover_image
     ?'<figure class="region-media"><img class="region-cover-image" src="'+esc(r.cover_image)+'" alt="'+esc(r.cover_caption||r.name)+'" loading="lazy" width="600" height="296">'
-      +(r.cover_caption?'<figcaption>'+assetBadge(r.cover_image)+esc(r.cover_caption)+'</figcaption>':'')+'</figure>'
+      +(r.cover_caption?'<figcaption>'+esc(r.cover_caption)+'</figcaption>':'')+'</figure>'
     :'<div class="region" aria-hidden="true">'+esc(r.icon)+'</div>';
   var statusTag=locked?'<span class="region-status">未开放</span>':'';
   var meta=isArchitecture?'<span>'+architectureStops.length+' 站 3D 观察 · 街区选读</span>':count?('<span>'+routeCount+' 条路线 · '+count+' 个学习场景</span>'):'<span>暂无学习场景</span>';

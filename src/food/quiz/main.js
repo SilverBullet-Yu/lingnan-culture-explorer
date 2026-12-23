@@ -224,7 +224,16 @@ function leaveTable(className) {
   link.target = '_top';
   link.href = host ? window.parent.location.href.split('#')[0] + '#' + host.dataset.return.slice(1) : './#home';
   link.innerHTML = icon('back');
-  link.append(host?.dataset.returnLabel || '返回地图');
+  const label = host?.dataset.returnLabel || '返回地图';
+  const [destination, topic] = label.split(' · ');
+  link.append(destination);
+  if (topic) {
+    const detail = document.createElement('span');
+    detail.className = 'back-topic';
+    detail.textContent = ' · ' + topic;
+    link.append(detail);
+    link.setAttribute('aria-label', label);
+  }
   return link.outerHTML;
 }
 

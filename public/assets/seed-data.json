@@ -19,7 +19,7 @@
         "街区变迁"
       ],
       "cover_image": "assets/regions/region-gz.webp",
-      "cover_caption": "恩宁路骑楼街景 · Tombus20032000 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "恩宁路骑楼街景",
       "source_url": "https://commons.wikimedia.org/wiki/File:Enning_Lu_2026.jpg"
     },
     {
@@ -36,7 +36,7 @@
         "岭南生活"
       ],
       "cover_image": "assets/regions/region-fs.webp",
-      "cover_caption": "佛山祖庙 · Yumeto 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "佛山祖庙",
       "source_url": "https://commons.wikimedia.org/wiki/File:20251122_Foshan_Shi_Zumiao_Bowuguan_%28132626%29.jpg"
     },
     {
@@ -53,7 +53,7 @@
         "潮汕饮食"
       ],
       "cover_image": "assets/regions/region-cz.webp",
-      "cover_caption": "潮州下西平路老街坊 · 三猎 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "潮州下西平路老街坊",
       "source_url": "https://commons.wikimedia.org/wiki/File:%E6%BD%AE%E5%B7%9E%E8%80%81%E8%A1%97%E5%9D%8A_%E4%B8%8B%E8%A5%BF%E5%B9%B3%E8%B7%AF.jpg"
     },
     {
@@ -70,7 +70,7 @@
         "客家山歌"
       ],
       "cover_image": "assets/regions/region-mz.webp",
-      "cover_caption": "兴宁围龙屋 · HKB08 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "兴宁围龙屋",
       "source_url": "https://commons.wikimedia.org/wiki/File:Hakka_WeiLong_House_in_Xingning_City.jpg"
     },
     {
@@ -87,7 +87,7 @@
         "大坑舞火龙"
       ],
       "cover_image": "assets/regions/region-hk.webp",
-      "cover_caption": "大坑舞火龙 · TheGarrulousMky 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "大坑舞火龙",
       "source_url": "https://commons.wikimedia.org/wiki/File:Tai_Hang_Fire_Dragon_Dance_2024_01.jpg"
     },
     {
@@ -104,7 +104,7 @@
         "澳门博物馆"
       ],
       "cover_image": "assets/regions/region-mo.webp",
-      "cover_caption": "议事亭前地 · LN9267 摄 · CC BY-SA 4.0 · 缩放裁切",
+      "cover_caption": "议事亭前地",
       "source_url": "https://commons.wikimedia.org/wiki/File:Largo_do_Senado_11-12-2025%281%29.jpg"
     }
   ],
@@ -124,7 +124,7 @@
       "topic": "folk",
       "phrase_id": "phrase-cz-yingge-01",
       "cover_image": "yingge/assets/pn-yingge-costume.jpg",
-      "cover_caption": "泥沟乡英歌表演者的脸谱、头饰与双槌 · 来源：深圳民俗摄影学会；非剧情人物",
+      "cover_caption": "泥沟乡英歌表演者的脸谱、头饰与双槌",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "narrative": {
         "story": "先看眉眼和色块，再看队员手里的双槌。表演者按梁山泊英雄形象勾画脸谱，着武士服、紧身短打。不同扮相帮助观众辨认角色，手持木槌则是表演装备。选一处看得清的细节，说明它属于脸谱、服饰还是双槌。",
@@ -158,7 +158,7 @@
       "topic": "folk",
       "phrase_id": "phrase-cz-yingge-02",
       "cover_image": "yingge/assets/pn-yingge-team.jpg",
-      "cover_caption": "普宁英歌表演：观察哪些队员位于画面前排；单帧不表示变阵顺序 · 来源：普宁市人民政府门户网站",
+      "cover_caption": "普宁英歌表演：观察哪些队员位于画面前排；单帧不表示变阵顺序",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "narrative": {
         "story": "先看照片前排有哪些队员，再找出他们身旁的人。资料记载，舞者随锣鼓点和吆喝叩槌、行进；节奏分慢板、中板、快板，队列有「双龙出海」「猛虎下山」「麦穗花」「田螺圈」等变化。观察相邻位置和间距有助于配合，但静态照片不能证明鼓点、起步先后或变阵过程。",
@@ -236,10 +236,10 @@
       "source_region": "潮汕地区（潮州、汕头、揭阳一带）",
       "review_status": "pending_review",
       "audio_status": "provided",
-      "audio_note": "由潮州母语网「食」「茶」两个单字真人发音拼接而成，非整句连续录音；读音与授权待复核。",
+      "audio_note": "由「食」「茶」两个单字的真人发音拼接而成，读音待复核。",
       "audio_url": "assets/audio/phrase-cz-01.mp3",
       "audio_source": "spliced",
-      "audio_label": "真人单字发音拼接 · 潮州母语网",
+      "audio_label": "真人单字发音拼接",
       "audio_credit": "潮州母语网（Mogher）单字发音",
       "audio_source_url": "https://www.mogher.com/%E9%A3%9F"
     },
@@ -377,7 +377,7 @@
       "description": "先从脸谱和双槌认角色，再看队员如何合拍、变阵，最后读排练记录，理解技艺怎样延续。",
       "estimated_minutes": 25,
       "cover_image": "yingge/assets/pn-yingge-performance.png",
-      "cover_caption": "普宁英歌表演者持双槌腾跃 · 来源：普宁市人民政府门户网站",
+      "cover_caption": "普宁英歌表演者持双槌腾跃",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "scene_ids": [
         "scene-cz-yingge-role",

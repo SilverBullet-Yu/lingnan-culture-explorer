@@ -8,9 +8,10 @@ import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
 import { syncMusic } from './audio/bgm.js';
-import { state, save, saveNote, saveArchitectureCompare, saveRouteTask, routeCompletedAt, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, safeUrl, reloadState, fmtDate, recordTrace } from './store.js';
+import { state, save, saveNote, saveArchitectureCompare, saveRouteTask, routeCompletedAt, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
+import { bindReviews, mountLearningAI } from './learning-ai.js';
 
 import './styles/desktop-journal.css';
 import { journalShell } from './pages/journal-shell.js';
@@ -193,7 +194,7 @@ function askQA(question){
   list.forEach(function(q){var s=scoreQA(q,question);if(s>bestScore){bestScore=s;best=q}});
   if(best&&bestScore>=2){
     box.className='qa-result good';
-    box.innerHTML='<b>回答</b><p>'+esc(best.answer)+'</p><p class="muted">来源：'+esc(best.source)+(best.source_url?' · <a href="'+esc(safeUrl(best.source_url))+'" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>':'')+'</p>';
+    box.innerHTML='<b>回答</b><p>'+esc(best.answer)+'</p>';
   }else{
     box.className='qa-result warn';
     /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
@@ -271,6 +272,7 @@ function render(navigating=false){
     default: html=missingPage('页面');
   }
   app.innerHTML=shell(journalDetail?journalShell(html,!desktop):html);
+  releasePage.push(mountLearningAI(app,p));
   app.setAttribute('aria-busy','false');
   bind();
   bindHome(app.querySelector('.immersive-home'));
@@ -421,6 +423,7 @@ function bind(){
     if(state.notes[k]){
       /* 只把这一条记录从编辑态换成只读态，其余记录与焦点之外的内容不动 */
       if(row)row.outerHTML=noteRecordHtml(k);
+      bindReviews(app);
       bind();
       var edit=document.querySelector('[data-note-edit="'+k+'"]');
       if(edit)edit.focus({preventScroll:true});
@@ -610,6 +613,7 @@ function loadSeed(){
 loadSeed();
 const draftChannel=new BroadcastChannel('lingnan-clear-drafts');
 draftChannel.onmessage=()=>{
+  document.querySelector('dialog.learning-ai[open]')?.close();
   compareDraft=undefined;
   const input=app.querySelector('#note-text, #edit-note-text, #gz-compare-text');
   if(input)input.value='';
@@ -633,6 +637,7 @@ window.addEventListener('storage',function(e){
   const oldCompare=state.notes[architectureRouteId];
   reloadState();
   var cleared=!e.key||(e.key==='lingnan-notes'&&e.newValue===null);
+  if(cleared||e.key==='lingnan-notes')document.querySelector('dialog.learning-ai[data-review][open]')?.close();
   if(cleared || oldCompare?.text!==state.notes[architectureRouteId]?.text)compareDraft=undefined;
   applyMotion(motionPref());
   // 同源子页写入成绩也会触发父窗口的存储事件，不能重建正在操作的子页。

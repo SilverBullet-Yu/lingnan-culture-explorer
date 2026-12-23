@@ -1,6 +1,6 @@
 # 岭南游纪 UI 组件库
 
-这是田野手记主题的原生 DOM 组件库。它由 [设计规范](../DESIGN.md) 约束，由 [开发预览](../design-preview/ui-library/index.html) 直接调用。不依赖框架、不运行路由、不读写学习数据；不是现有页面的替代实现，也不包含独立学习页和英歌主题。
+田野手记使用原生 DOM 组件，遵循[设计规范](../DESIGN.md)。组件不运行应用路由，也不读写学习数据。
 
 2026-12-22 核对了 [8 个组件导出](components.js)和[组件测试](../tests/unit/ui-library.test.mjs)。测试随 `npm run test:unit` 运行，最新结果见[开发进度](../docs/开发进度.md#执行记录)。
 
@@ -35,9 +35,7 @@
 
 ## 查看与验证
 
-在原型根目录执行 `npm run dev`，打开 `http://localhost:5173/design-preview/ui-library/`（如 Vite 另选端口，以终端为准）。仅预览组件不需启动后端，不要双击 HTML。本预览不在 `public/` 或 Vite 生产入口中，不进入 `dist/` 和课堂包。
-
-有本机 Edge 时可运行 `node --test tests/unit/ui-library.test.mjs`。测试自行启动并关闭独立 Vite 服务，不复用现成的端口，不要求后台运行主站。
+在原型根目录运行 `node --test tests/unit/ui-library.test.mjs`。[组件测试](../tests/unit/ui-library.test.mjs)直接在本机 Edge 中载入组件、样式和示例照片，检查图片解码、键盘焦点、反馈、布局与数据隔离。查看当前课程页面请按[构建预览](../README.md#构建预览)操作。
 
 ## 组件登记
 

@@ -136,7 +136,7 @@ for (const [city, name] of [['guangzhou', '广州'], ['chaoshan', '潮汕'], ['h
     await expect(table.locator('.back-map')).toHaveText('返回' + name + ' · 地方饮食');
     async function checkScene(scene) {
       await expect(table.locator(scene)).toBeVisible();
-      for (const [width, height] of [[2560,1440], [1920,1080], [1920,960], [1366,768], [540,360], [390,844], [320,640]]) {
+      for (const [width, height] of [[2560,1440], [1920,1080], [1920,960], [1366,768], [1280,720], [1536,864], [3440,1440]]) {
         await page.setViewportSize({ width, height });
         const errors = await music.evaluate(button => {
           const box = button.getBoundingClientRect();

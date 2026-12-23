@@ -30,12 +30,12 @@ test('首页进入恩宁路街景、街区选读和英歌练习图均能加载',
   await expectDecoded(practice);
 });
 
-// 文化圈与地区共用左页索引，照片说明与作者署名展示在点开的地区正文里。
+// 文化圈与地区共用左页索引，正文只展示取景内容。
 for (const [culture, id, subject, caption] of [
-  ['guangfu', 'gz', '恩宁路', 'Tombus20032000 摄 · CC BY-SA 4.0'],
-  ['chaoshan', 'cz', '下西平路', '三猎 摄 · CC BY-SA 4.0'],
+  ['guangfu', 'gz', '恩宁路', '恩宁路骑楼街景'],
+  ['chaoshan', 'cz', '下西平路', '潮州下西平路老街坊'],
 ]) {
-  test('文化圈索引与地区封面使用同一张已署名街景图 · ' + culture, async ({ page }) => {
+  test('文化圈索引与地区封面使用同一张街景图 · ' + culture, async ({ page }) => {
     await page.goto('/?map=svg#culture/' + culture);
     await expect(page.locator('#field-sheet .culture-overview')).toBeVisible();
     const hash = '#region/region-' + id;
@@ -50,16 +50,36 @@ for (const [culture, id, subject, caption] of [
     const image = cover.getByRole('img', { name: new RegExp(subject) });
     await expect(image).toHaveAttribute('src', path);
     await expectDecoded(image);
-    await expect(cover.locator('figcaption')).toContainText(caption);
+    await expect(cover.locator('figcaption')).toHaveText(caption);
     await expect(cover.locator('figcaption')).toBeVisible();
   });
 }
 
-test('三大文化圈展示相应的新版教学插画', async ({page}) => {
-  for (const [key,art] of [['guangfu','opera'],['kejia','qilin'],['chaoshan','yulan']]) {
+test('三大文化圈展示地区实拍，仅保留地点、民俗资料和收藏入口', async ({page}) => {
+  for (const [key,area,subject,author,topic] of [
+    ['guangfu','gz','恩宁路','Tombus20032000','粤剧'],
+    ['kejia','mz','兴宁围龙屋','HKB08','舞麒麟'],
+    ['chaoshan','cz','下西平路','三猎','盂兰胜会'],
+  ]) {
     await page.goto('/#culture/'+key);
-    const image = page.locator('.culture-photo img');
-    await expect(image).toHaveAttribute('src','assets/'+art+'-art.svg');
+    const figure = page.locator('.culture-photo');
+    const image = figure.getByRole('img', { name: new RegExp(subject) });
+    await expect(image).toHaveAttribute('src','assets/regions/region-'+area+'.webp');
+    await expectDecoded(image);
+    await expect(figure).not.toContainText(author);
+    await expect(figure).toContainText(subject);
+    await expect(page.locator('body')).not.toContainText(/CC BY|缩放裁切|图片来源|照片出处|素材待授权/);
+    await expect(figure.getByRole('link',{name:/文化资料/})).toContainText(topic);
+  }
+});
+
+test('完整地图港澳入口加载地区实拍并链接到对应地区', async ({page}) => {
+  await page.goto('/?map=svg#atlas');
+  for (const area of ['hk','mo']) {
+    const link = page.locator('.atlas-region-pin[data-region="region-'+area+'"]');
+    await expect(link).toHaveAttribute('href','#region/region-'+area);
+    const image = link.locator('img.territory-art');
+    await expect(image).toHaveAttribute('src','assets/regions/region-'+area+'.webp');
     await expectDecoded(image);
   }
 });

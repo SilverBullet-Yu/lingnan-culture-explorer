@@ -150,7 +150,7 @@ test('从游记的同址学习明细回来，不被前面的逐站回看夺走�
   await expect(link).toBeInViewport();
 });
 
-for(const [width,height] of [[1366,768],[390,844]])test('地图文化章不挡标记或控件，长笔记不撑破游记 · '+width,async({page})=>{
+for(const [width,height] of [[1366,768],[1920,1080]])test('地图文化章不挡标记或控件，长笔记不撑破游记 · '+width,async({page})=>{
   await page.setViewportSize({width,height});
   const text='我看到队员互相调整位置。'+'Observe'.repeat(38);
   await seed(page,{...full,notes:{[ids[0]]:{text}}},'home');

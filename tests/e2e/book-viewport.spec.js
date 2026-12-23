@@ -5,8 +5,8 @@ const pages = ['regions','me','topics','route',
   ...['guangfu','chaoshan','kejia'].map(id=>'culture/'+id),
   ...['architecture','folk','craft','food'].map(id=>'topics/'+id)];
 
-for (const [width,height] of [[1920,944],[1366,768],[390,844],[844,390]]) {
-  test('手记贴边与内页滚动 '+width, async ({page})=>{
+for (const [width,height] of [[1920,944],[1366,768],[1920,1080],[2560,1440]]) {
+  test('手记贴边与内页滚动 '+width + '×' + height, async ({page})=>{
     await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.addInitScript(()=>localStorage.setItem('lingnan-notice-dismissed','1'));

@@ -13,10 +13,10 @@ const sections = [
 
 test.use({ reducedMotion: 'reduce' });
 
-for (const width of [1600, 390]) for (const [section, label, titles] of sections) {
+for (const [width, height] of [[1600, 900], [1920, 1080]]) for (const [section, label, titles] of sections) {
   test(label + '详情共享常驻探索栏，可返回图录对应分类 ' + width, async ({ page }) => {
     test.setTimeout(65000);
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height });
     const parent = section === 'topics' ? 'topics' : 'regions';
     const category = page.getByRole('navigation', { name: '图录分类' }).getByRole('link', { name: label });
     for (const [id, title] of Object.entries(titles)) {

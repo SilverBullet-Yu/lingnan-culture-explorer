@@ -62,8 +62,11 @@ async function checkBounds(page) {
   expect(bad).toEqual([]);
 }
 
-for (const [width, height] of [[1600, 900], [1920, 1200], [1366, 768], [1280, 800]]) {
-  test('食桌四幕、玩法说明与零分空局 ' + width, async ({ page }) => {
+for (const [width, height] of [
+  [1024, 768], [1093, 540], [1093, 615], [1280, 640], [1280, 800], [1366, 768], [1536, 864], [1600, 900],
+  [1920, 1080], [1920, 1200], [2560, 1440], [3440, 1440],
+]) {
+  test('食桌四幕、玩法说明与零分空局 ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openTable(page);
     await expect(page.locator('.start .journal')).toBeVisible();
@@ -247,7 +250,7 @@ test('另一页清空学习记录后，离开旧图鉴且下局不会恢复旧�
   const oldDish = RECIPES.find(dish => dish.difficulty === '冷门');
   const peer = await context.newPage();
   // 在个人页读取记录前准备已解锁的菜品，有记录时数据管理直接展开。
-  await peer.goto('/assets/favicon.svg');
+  await peer.goto('/assets/red-sail-64.png');
   await peer.evaluate(id => localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([id])), oldDish.id);
   await peer.goto('/?map=svg#me');
   await expect(peer.locator('#clear-all')).toBeVisible();

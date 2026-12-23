@@ -10,9 +10,9 @@ const modules = [
   ['技艺', 'craft', '墩头蓝织染工坊', '进入工坊', '#workshop', '墩头蓝织染工坊'],
 ];
 
-for (const width of [1366, 390]) {
+for (const [width, height] of [[1366, 768], [1920, 1080]]) {
   test.describe('图录分类 ' + width + 'px', () => {
-    test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
     test('两地行程分别展示站序和路线入口，筹备主题不导航', async ({ page }) => {
       await page.goto('/?map=svg#route');

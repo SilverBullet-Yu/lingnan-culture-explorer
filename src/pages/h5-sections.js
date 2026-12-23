@@ -1,6 +1,5 @@
 import { folioArt } from '../folio-art.js';
 import {hallPlate, topicsPage} from './topics.js';
-import { assetBadge } from '../asset-badges.js';
 import { paperFooter, guideSpread } from './directory.js';
 import {state,esc,isDone,routes,scene,taskSubmitted} from '../store.js';
 import {TOPIC_ORDER} from '../atlas/config.js';
@@ -60,7 +59,7 @@ function sheet(key,id){
   return noteHead('路线手记 / '+num(i),(r.region_ids.includes('region-gz')?'广州':'普宁')+' · '+ids.length+' 站图文')+'<h2>'+esc(r.name)+'</h2>'+sheetArt(e.id)+'<div class="field-journey">'+ids.map((sid,k)=>{const [t,sub]=scene(sid).title.split('：');return '<a href="#scene/'+sid+'"><i>'+num(k)+'</i><span><b>'+esc(t)+'</b><small>'+esc(sub||'')+'</small></span></a>'}).join('')+'</div><p class="regions-hint"><b>站点进度</b>站点 '+done+'/'+ids.length+' 已完成 · 任务已提交 '+submitted+'/'+tasks.length+'</p>'+foot('#route/'+r.id,'打开实景行程');
 }
 function sceneImage(photo){
-  return '<figure class="regions-photo"><img src="'+esc(photo.cover_image)+'" alt="'+esc(photo.cover_caption)+'"><figcaption>'+assetBadge(photo.cover_image)+esc(photo.cover_caption)+'</figcaption></figure>';
+  return '<figure class="regions-photo"><img src="'+esc(photo.cover_image)+'" alt="'+esc(photo.cover_caption)+'"><figcaption>'+esc(photo.cover_caption)+'</figcaption></figure>';
 }
 function topicIndex(id){
   const themes = {architecture:'建筑',folk:'民俗',food:'饮食',craft:'技艺'};

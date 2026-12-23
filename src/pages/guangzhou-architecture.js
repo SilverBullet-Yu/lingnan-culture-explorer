@@ -1,9 +1,11 @@
 import './guangzhou-architecture.css';
+import { buildingEvidence } from '../learning-context.js';
 import '../styles/station-book.css';
 import { visitBack } from '../visit.js';
 import { routePaper, syncRoutePaper } from './route-paper.js';
 import { esc, state, isDone, fav, saveObservation, safeUrl, recordTrace } from '../store.js';
-import { regionPhotoCredit } from '../asset-badges.js';
+import { stationArt } from '../folio-art.js';
+import { stopPhotos } from '../asset-badges.js';
 import { syncHud } from './hud.js';
 import { architectureStops, architectureTitle, architectureRouteHash, architectureCompareHash, architectureRouteId, guangzhouRegionId, buildingHash, observationId } from '../route-links.js';
 
@@ -14,12 +16,6 @@ const arcadeAsset = 'architecture/arcade-enning-142-140/';
 const stopCount = () => architectureStops.filter(s => isDone(observationId(s.id))).length;
 export function architectureProgress() { return stopCount() + ' / ' + architectureStops.length + ' 站已观察'; }
 
-/* 两站日间实拍：实拍交代地点，模型解释构件；出处与授权标注不得省略。 */
-const stopPhotos = [
-  { image: 'architecture/arcade-enning-142-140/route-daylight.webp', alt: '恩宁路骑楼街段日间实拍', credit: '街段实拍，非特定门牌 · 新华网李清摄 · <a href="https://www.news.cn/politics/20251203/95d6884e736b4db4b4ca9b489399a74e/c.html" target="_blank" rel="noopener noreferrer">出处</a> · 仅供内部预览，公开复用许可未核' },
-  { image: 'architecture/chen-clan-entrance-hall/route-daylight.webp', alt: '陈家祠首进正门厅日间实拍', credit: '<a href="https://commons.wikimedia.org/wiki/File:Chen_Clan_Ancestral_Hall_2025.06_02.jpg" target="_blank" rel="noopener noreferrer">Shujianyang 摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 缩放压缩，未裁切' }
-];
-
 /* 广州地区页：按路线分类，筹备项只给状态不给入口。 */
 export function guangzhouRegionDescriptor() {
   const gz = state.data.regions.find(r => r.id === guangzhouRegionId);
@@ -29,12 +25,11 @@ export function guangzhouRegionDescriptor() {
     proposition: '<strong>观察问题</strong><br>沿街廊道和正门厅怎样组织通行？完成两站 3D 观察，也可选读恩宁路街区变迁。',
     photo: gz && gz.cover_image ? {
       image: gz.cover_image,
-      alt: gz.cover_caption || gz.name,
-      credit: regionPhotoCredit(gz)
+      alt: gz.cover_caption || gz.name
     } : null,
     routes: [
       { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true },
-      { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: 'assets/opera-art.svg', alt: '粤剧戏服、水袖与折扇教学插画' }
+      { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: gz.cover_image, alt: gz.cover_caption }
     ]
   };
 }
@@ -69,7 +64,7 @@ function architectureReading(open) {
   return '<details class="gz-compare gz-compare-box" id="enning-reading" aria-labelledby="enning-reading-title"' + (open ? ' open' : '') + '>'
     + '<summary id="enning-reading-title">' + esc(reading.title) + '</summary>'
     + '<p>补充阅读，不计入路线任务或学习进度。</p><figure class="regions-photo"><img src="' + esc(reading.cover_image) + '" alt="' + esc(reading.cover_caption) + '" loading="lazy"><figcaption>' + esc(reading.cover_caption) + '</figcaption></figure>'
-    + '<p>' + esc(reading.story) + '</p><p><small>' + esc(reading.source_note) + ' <a href="' + esc(safeUrl(reading.source_url)) + '" target="_blank" rel="noopener noreferrer">阅读报道原文 ↗</a></small></p></details>';
+    + '<p>' + esc(reading.story) + '</p><p><small><a href="' + esc(safeUrl(reading.source_url)) + '" target="_blank" rel="noopener noreferrer">阅读报道原文 ↗</a></small></p></details>';
 }
 
 function compareAction(done, ready) { return done ? '更新对比小结' : ready ? '提交对比并完成路线' : '暂存对比笔记'; }
@@ -107,7 +102,6 @@ export function architectureDescriptor(openReading = false) {
       desc: s.question,
       image: stopPhotos[i].image,
       alt: stopPhotos[i].alt,
-      credit: stopPhotos[i].credit,
       href: buildingHash(s.id),
       label: '进入第 ' + (i + 1) + ' 站 · 观察',
       primary: true
@@ -201,7 +195,7 @@ function buildingNotes(id, index, title) {
       <button type="button" data-gz-fold aria-label="收起手记">${stationIcon('close')}</button>
     </div>
     <div class="gz-sheet-body">
-      <h3 class="station-heading"><img src="assets/stations/${index ? 'hall' : 'arcade'}-heading.webp" alt="${title}"></h3>
+      <h3 class="station-heading"><img src="${stationArt[id].heading}" alt="${title}"></h3>
       <h2 tabindex="-1" id="gz-question">${esc(q.prompt)}</h2>
       <div class="gz-quiz-options" role="radiogroup" aria-labelledby="gz-question">
         ${q.options.map((opt, idx) => `<button type="button" class="gz-quiz-opt" role="radio" aria-checked="false" tabindex="${idx === 0 ? '0' : '-1'}" data-gz-opt="${idx}">${esc(opt)}</button>`).join('')}
@@ -230,7 +224,7 @@ export function buildingPage(id) {
   const lead = arcade ? '下雨时，怎样从一家店走到隔壁，又不被淋湿？' : '站在前场，找一条穿过石柱、走进正门厅的路。';
   const evidence = arcade ? '左 142 号、右 140 号。模型依据现状绘制，非测绘复原。' : '首进正门厅教学示意，非测绘复原。拆解不代表实际营造顺序。';
   const question = arcade ? '从街边往里看，哪一段路头顶有楼板？' : '看台阶正对着哪里，找出进入正门厅的路。';
-  const clues = arcade ? '先辨认靠街的廊柱，再找后退的店门。沿两家铺面看过去，哪一段路上方一直有楼板？' : '从台阶下往上看，找出两侧石柱之间的开口。再看侧面，山墙的位置与门洞有什么不同？判断走法时请看完整态。';
+  const clues = buildingEvidence[arcade ? 'arcade-typical' : 'chen-clan-entrance-hall'];
   const fig = arcade ? '<figure><img decoding="async" data-src="' + arcadeAsset + 'front.webp" alt="恩宁路骑楼正面：左 142 号，右 140 号"><figcaption>左 142 号、右 140 号。找出临街柱列、后退的店门和跨在通廊上方的楼板，看看通廊在哪里接到隔壁。</figcaption></figure>' : '<figure><img decoding="async" data-src="' + asset + 'assembled.png" alt="正门厅完整态"><figcaption>完整态 · 从前场的台阶向上看，比较门洞和两侧前檐石柱的位置。</figcaption></figure><figure><img decoding="async" data-src="' + asset + 'exploded.png" alt="正门厅拆解态"><figcaption>拆解态 · 对照两侧山墙的位置。判断通行方向时请看完整态。</figcaption></figure>';
   return `<section class="gz-building" aria-labelledby="gz-building-title" data-stop="${index}">
     <div class="gz-station-nav">
@@ -263,11 +257,11 @@ export function buildingPage(id) {
           <button type="button" data-gz-notes>${stationIcon('book')}学习手记</button>
         </div>
       </div>
-      <div class="gz-station-credit">${photo.credit}</div>
+      ${arcade ? '<div class="gz-station-credit">街段实拍，非特定门牌</div>' : ''}
     </div>
     <div class="gz-workbench" data-gz-bench hidden>
       <button type="button" class="station-art" hidden>
-        <img loading="lazy" src="assets/stations/${arcade ? 'arcade' : 'hall'}.webp" alt="${title}场景示意">
+        <img loading="lazy" src="${stationArt[id].scene}" alt="${title}场景示意">
         <span>生成示意 · <b>观察模型</b> →</span>
       </button>
       <div class="gz-drawing">

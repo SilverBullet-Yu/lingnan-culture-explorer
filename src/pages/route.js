@@ -3,16 +3,8 @@
    换成 descriptor（站序、进度、成果、任务解锁、笔记、路线地图）。 */
 import { state, isDone, scene, region, taskFor, recordedTask, fmtDate, fav, esc, TASK_TYPES, routes, routeById, nextReadyTask, taskSubmitted, routeCompletedAt } from '../store.js';
 import { missingPage } from './missing.js';
-import { assetBadge } from '../asset-badges.js';
 import { visitBack } from '../visit.js';
 import { routePaper } from './route-paper.js';
-
-/* 场景配图：种子数据未登记场景图，按站登记；缺图时回退路线封面。 */
-var STATION_FIGURES = {
-  'scene-cz-yingge-role': { image: 'yingge/assets/pn-yingge-costume.jpg', caption: '泥沟乡英歌表演者的脸谱、头饰与双槌 · 来源：深圳民俗摄影学会' },
-  'scene-cz-yingge-team': { image: 'yingge/assets/pn-yingge-team.jpg', caption: '普宁英歌表演：观察哪些队员位于画面前排 · 来源：普宁市人民政府门户网站' },
-  'scene-cz-yingge-legacy': { image: 'yingge/assets/yg-train.png', caption: '多人英歌练习：观察持槌、站位与协作 · 背景参考图，非特定传承人记录' }
-};
 
 /* 路线任务：与路线卡同口径，站点与任务分开计数 */
 function routeTasks(r) {
@@ -128,7 +120,7 @@ export function routeDescriptor(r) {
     stops: ids.map(function (id, i) {
       var s = scene(id);
       var parts = sceneParts(s && s.title);
-      var fig = STATION_FIGURES[id] || { image: r.cover_image, caption: r.cover_caption || r.name };
+      var fig = s || r;
       var stateText = isDone(id) ? '已完成' : (learningScene([id]) ? '学习中' : '待探索');
       return {
         id: id,
@@ -136,9 +128,8 @@ export function routeDescriptor(r) {
         status: stationState(id),
         title: parts.name || '未知场景',
         desc: parts.sub || '',
-        image: fig.image,
-        alt: fig.caption || parts.name || '',
-        credit: assetBadge(fig.image) + esc(fig.caption || ''),
+        image: fig.cover_image,
+        alt: fig.cover_caption,
         href: '#scene/' + esc(id),
         label: '进入第 ' + (i + 1) + ' 站 · 图文',
         primary: true
@@ -200,7 +191,7 @@ export function desktopItinerary(r) {
   var cover = r.cover_image ? '<img src="' + esc(r.cover_image) + '" alt="' + esc(r.cover_caption || r.name) + '">' : '';
   var minutes = r.estimated_minutes ? '约 ' + esc(r.estimated_minutes) + ' 分钟' : '待定';
   return '<a class="itinerary route-card" data-route-card="' + esc(r.id) + '" href="#route/' + esc(r.id) + '">'
-    + '<figure>' + cover + '<figcaption>' + esc(r.cover_caption || r.name) + ' ' + assetBadge(r.cover_image) + '</figcaption></figure>'
+    + '<figure>' + cover + '<figcaption>' + esc(r.cover_caption || r.name) + '</figcaption></figure>'
     + '<div class="it-body"><div class="foliohead"><span>' + regionLine(r) + '</span><span>' + minutes + '</span></div>'
     + '<span class="tag">' + esc(r.theme_name || '文化路线') + '</span>'
     + '<h2>' + esc(r.name || '当前路线') + '</h2><p>' + esc(r.description || '') + '</p>'

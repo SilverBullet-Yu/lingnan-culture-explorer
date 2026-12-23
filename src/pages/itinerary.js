@@ -71,12 +71,11 @@ function readingPages(street) {
       <figcaption>${esc(reading.cover_caption)}</figcaption></figure>
     <div class="trip-glimpse"><img src="${esc(street.image)}" alt="${esc(street.alt)}">
       <div><b>恩宁路街段实拍</b><p>从街对面望过去，找一找连成一线的柱廊。</p>
-      <small>${street.credit}</small></div></div>`;
+      <small>街段实拍，非特定门牌</small></div></div>`;
   const article = `<details class="gz-compare" id="enning-reading" aria-labelledby="enning-reading-title" open>
     <summary id="enning-reading-title">${esc(reading.title)}</summary>
     <p>补充阅读，不计入路线任务或学习进度。</p>
     <div class="trip-prose">${reading.story.split(/(?=2016 年起|咖啡店、)/).map(part => `<p>${esc(part)}</p>`).join('')}</div>
-    <details class="trip-meta"><summary>报道出处与图片说明</summary><p>${esc(reading.source_note)}</p></details>
     <a class="trip-source" href="${esc(safeUrl(reading.source_url))}" target="_blank" rel="noopener noreferrer">阅读报道原文 ↗</a>
     <img class="trip-sketch" src="assets/folio/arcade.webp" alt="">
   </details>`;
@@ -98,9 +97,8 @@ function journalContent(d, stops, architecture) {
     `<p class="trip-question">${trip.question}</p><div class="trip-pair">${gallery}</div>` +
     sequence({...d, cta:null});
   const result = outcome(d) + (architecture ? '' : '<aside class="gz-note card">' + noteBlock(d.note) + '</aside>' + banner(d));
-  const metadata = `<details class="trip-meta"><summary>行程资料与图片出处</summary>
+  const metadata = `<details class="trip-meta"><summary>行程资料</summary>
     <p>${d.proposition}</p>
-    ${stops.map(stop => `<p><b>${esc(stop.title)}</b> · ${stop.credit}</p>`).join('')}
     ${info({...d, note:null})}</details>`;
   return [architecture ? '广州 · 两站观察' : '普宁 · 三站回顾', album, result + metadata];
 }

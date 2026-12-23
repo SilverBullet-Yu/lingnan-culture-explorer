@@ -26,6 +26,8 @@ _archive_20261116/
 /docs/效果图/
 # 工坊会话数据库（运行时生成，不随仓库分发）
 /backend/.data/
+# 后端本机模型配置
+/backend/.env
 
 # 未纳入公开首发的旧素材；已跟踪文件不受此规则影响
 /public/assets/audio/ambient-kitchen.wav

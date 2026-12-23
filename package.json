@@ -1,16 +1,16 @@
 {
   "name": "lingnan-youji-prototype",
   "private": true,
-  "version": "0.6.1",
+  "version": "0.7.0",
   "type": "module",
   "engines": {
     "node": "^22.13.0 || >=23.4.0"
   },
-  "description": "岭南游纪 · 阶段2 原型（Vite 工程化版）· v0.6：粤港澳文化地图与两条现行学习路线",
+  "description": "岭南游纪 · 粤港澳文化学习原型，含三地探索、两条学习路线、岭南食桌和墩头蓝织染工坊",
   "scripts": {
     "predev": "npm run generate",
     "dev": "vite",
-    "backend": "node backend/server.js",
+    "backend": "node --env-file-if-exists=backend/.env backend/server.js",
     "test:api": "node --test \"tests/api/*.test.js\"",
     "test:unit": "node --test \"tests/unit/**/*.test.js\" \"tests/unit/**/*.test.mjs\"",
     "test:workshop": "node --test \"tests/unit/workshop/*.test.js\"",

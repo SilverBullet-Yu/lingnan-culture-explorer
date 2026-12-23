@@ -20,9 +20,9 @@ function paperShell({ backHash, backLabel, kicker, title, proposition, body, reg
 }
 
 /* 站点卡 / 路线分类卡：同一张 gz-tile，kicker 统一为「序号 ／ 类型 ／ 状态」 */
-function tile({ id, kicker, title, desc, image, alt, credit, href, label, primary = false }) {
+function tile({ id, kicker, title, desc, image, alt, href, label, primary = false }) {
   return '<article class="gz-tile"><figure><img src="' + esc(image) + '" alt="' + esc(alt) + '">'
-    + (credit ? '<figcaption>' + credit + '</figcaption>' : '') + '</figure>'
+    + '</figure>'
     + '<div class="gz-tile-copy"><p class="gz-kicker"' + (id ? ' data-stop-kicker="' + esc(id) + '"' : '') + '>' + esc(kicker) + '</p>'
     + '<h2>' + esc(title) + '</h2><p>' + esc(desc) + '</p>'
     + (href ? '<a class="gz-action' + (primary ? ' gz-primary' : '') + '" href="' + esc(href) + '">' + esc(label) + ' →</a>'

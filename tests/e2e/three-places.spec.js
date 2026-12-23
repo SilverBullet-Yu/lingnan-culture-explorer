@@ -6,8 +6,8 @@ const cs = '#explore/chaoshan';
 const route = '#route/route-yingge-before';
 const snapshot = page => page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.startsWith('lingnan-') && key !== 'lingnan-travel'));
 for (const [code, city, local, food] of [['445200','chaoshan','民俗文化','粿条'],['441600','heyuan','非遗技艺','酿豆腐']]) {
-  for (const [width,height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
-    test(city+' · 直入双热点、手记、离桌和再访 '+width, async ({page})=>{
+  for (const [width,height] of [[1920,1200],[1600,900],[1366,768],[2560,1440],[1920,1080]]) {
+    test(city+' · 直入双热点、手记、离桌和再访 '+width + '×' + height, async ({page})=>{
       await page.setViewportSize({width,height});
       await page.goto('/?map=svg#home');
       const pin=page.locator('.n-marker[data-code="'+code+'"]');
@@ -26,7 +26,7 @@ for (const [code, city, local, food] of [['445200','chaoshan','民俗文化','�
       expect(await boxes()).toEqual(before);
       await expect(view.locator('.local .pin')).toHaveText(local);
       await view.locator('.food .pin').click();
-      await view.locator('.book button').click();
+      await view.getByRole('button', {name:'收起', exact:true}).click();
       await expect(view.locator('.food .pin')).toHaveAttribute('aria-pressed','true');
       await view.locator('.food a').click();
       const game=page.frameLocator('.food-quiz-frame');

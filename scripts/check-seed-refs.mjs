@@ -1,10 +1,13 @@
-/* 构建期种子数据引用自查（见 README「内容范围与原型边界」：漂移零容错）：
+/* 构建期种子数据引用自查：
    读取 public/assets/seed-data.json，校验 regions/routes/scenes/phrases/tasks/qa 之间的
    引用完整性、必填字段、内容量与音频文件；任何一条不满足就逐条打印中文错误并以 exit 1 退出。
    数据形态：顶层 {version,theme,regions[],routes[],scenes[],phrases[],tasks[],qa[]}。 */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { markerImage, stationArt } from '../src/folio-art.js';
+import { architectureStops, places } from '../src/route-links.js';
+import { RECIPES } from '../src/food/data/recipes.js';
 
 var here = dirname(fileURLToPath(import.meta.url));
 var root = join(here, '..');
@@ -287,7 +290,7 @@ function checkIchScope(url, allowed, label) {
    「界面不引用」不等于「未发布」。这里按「种子引用 + 源码引用」做差集，
    把清单打印出来，供素材授权台账与发布前清理对账；只报告，不阻断构建。
    判定为启发式：仅统计常见素材扩展名；src/ 与 scripts/ 中的完整文件名会被收集，
-   recipes.js 的 `assets/food/${id}.jpg` 动态菜品图按菜谱 id 回填。 */
+   地图纸签、五站插画和菜品图按页面使用的资源表核对。 */
 var ASSET_EXT = /\.(jpg|jpeg|png|gif|webp|svg|mp3|wav|ogg|m4a|aac|flac)$/i;
 function listFiles(dir, base, out) {
   var entries = [];
@@ -328,12 +331,21 @@ listSrcFiles(join(root, 'scripts'), entryFiles).forEach(function (f) {
 listSrcFiles(join(root, 'tests'), entryFiles).forEach(function (f) {
   try { collectBasename(readFileSync(f, 'utf8'), referenced); } catch (e) { /* 读不到就跳过，不阻断 */ }
 });
-/* recipes.js 用 `./assets/food/${id}.jpg` 拼接菜品图；按菜谱 id 回填实际文件名。 */
-try {
-  var recipesSrc = readFileSync(join(root, 'src', 'food', 'data', 'recipes.js'), 'utf8');
-  var recipeIdRe = /\bid:\s*'([a-z0-9-]+)'/g, recipeIdMatch;
-  while ((recipeIdMatch = recipeIdRe.exec(recipesSrc)) !== null) referenced.add(recipeIdMatch[1].toLowerCase() + '.jpg');
-} catch (e) { /* 读不到就跳过，不阻断 */ }
+// 用实际路由和菜谱取动态图片，避免把仍在展示的资源误列为未引用。
+function checkPageImage(path, label) {
+  if (!nonEmpty(path)) {
+    errors.push(label + ' 缺少图片路径');
+    return;
+  }
+  checkAsset(path, label);
+  collectBasename(path, referenced);
+}
+for (const place of Object.values(places)) checkPageImage(markerImage(place.key), place.name + '纸签');
+for (const id of [...architectureStops.map(stop => stop.id), ...Object.keys(sceneIds)]) {
+  checkPageImage(stationArt[id]?.scene, id + ' 场景图');
+  checkPageImage(stationArt[id]?.heading, id + ' 题字');
+}
+for (const recipe of RECIPES) checkPageImage(recipe.image?.replace(/^\.\//, ''), recipe.id + ' 菜品图');
 var assetDirs = [join(root, 'public', 'assets'), join(root, 'public', 'yingge', 'assets')];
 var assetFiles = [];
 assetDirs.forEach(function (dir) { listFiles(dir, root, assetFiles); });

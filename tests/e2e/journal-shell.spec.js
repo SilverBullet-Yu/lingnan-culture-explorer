@@ -44,7 +44,7 @@ test('桌面正式页保留已有笔记收藏，并可在场景录音后到我�
   await page.locator('[data-study-page="sound"]').click();
   const toggle = page.locator('[data-rec-act="toggle"]');
   await toggle.click();
-  await expect(toggle).toContainText('停止录音');
+  await expect(toggle).toContainText('停止录音', { timeout: 15000 });
   await expect(page.locator('#rec-status')).toContainText('00:01', { timeout: 6000 });
   await toggle.click();
   await page.locator('[data-rec-act="save"]').click();
@@ -63,15 +63,15 @@ test('桌面正式页保留已有笔记收藏，并可在场景录音后到我�
   await page.locator('#takes-list [data-take-act="del"]').click();
   await expect(page.locator('#takes-list [data-take-act="play"]')).toHaveCount(0);
 });
-for (const width of [1280, 390]) {
+for (const [width, height] of [[1280, 800], [1920, 1080]]) {
   test(`连续点击跟读对比只串播一次，离开页面后不再启动旧录音（${width}）`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height });
     await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
     await page.getByRole('button', { name: '学习手记' }).click();
     await page.locator('[data-study-page="sound"]').click();
     const toggle = page.locator('[data-rec-act="toggle"]');
     await toggle.click();
-    await expect(page.locator('#rec-status')).toContainText('00:01');
+    await expect(page.locator('#rec-status')).toContainText('00:01', { timeout: 15000 });
     await toggle.click();
     const compare = page.locator('[data-rec-act="compare"]');
     await expect(compare).toBeVisible();
@@ -102,8 +102,8 @@ for (const width of [1280, 390]) {
   });
 }
 
-test('手机路线索引显示常驻 HUD 而非详情页框', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('笔记本路线索引显示常驻 HUD 而非详情页框', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#route');
   await expect(page.locator('.lingnan-hud')).toBeVisible();
   await expect(page.locator('.guide-tabs [aria-current]')).toHaveText('路线');

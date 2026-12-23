@@ -325,22 +325,15 @@ function mountDefaultAtlas(stage) {
     stickerCard.classList.remove('on');
   }
 
-  function territoryIllustration(code) {
-    // R-5 裁决（2026-11-19）：下面这张暖金 SVG 是所有非香港行政区共用的通用装饰插画，
-    // 与各地块色（广府 #B4442F、潮汕 #B87A1F、澳门 #B0A3BC 等）不联动，
-    // 因此本轮色相改版不调整其配色，沿用原暖金。
-    if (code === '810000') return '<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M10 8h28v34H10Z" fill="#75a8be" stroke="#415f72" stroke-width="2"/><path d="M14 13h20v10H14ZM14 27h20v9H14Z" fill="#fff7dc"/><path d="M8 7h32M19 3h10M24 3v4" stroke="#415f72" stroke-width="2"/><circle cx="16" cy="44" r="4" fill="#415f72"/><circle cx="32" cy="44" r="4" fill="#415f72"/><path d="M5 49h38" stroke="#879d94" stroke-width="2"/></svg>';
-    return '<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M7 46V20h34v26Z" fill="#ead7a5" stroke="#8e7957" stroke-width="2"/><path d="M5 20L24 5L43 20Z" fill="#d7bd83" stroke="#8e7957" stroke-width="2"/><path d="M20 46V33a4 4 0 0 1 8 0v13M13 25v6M35 25v6M13 37v6M35 37v6" fill="#faf0d8" stroke="#8e7957" stroke-width="2"/><circle cx="24" cy="19" r="3" fill="#faf0d8"/><path d="M3 48h42" stroke="#8e7957" stroke-width="2"/></svg>';
-  }
-
   const territoryElements = Object.keys(ATLAS_TERRITORIES).map(function (code) {
     const entry = mapEntryFor(code);
     const link = document.createElement('a');
+    const region = state.data.regions.find(r => r.id === entry.id);
     link.className = 'atlas-region-pin';
     link.dataset.region = entry.id;
     link.href = entry.href;
     link.style.setProperty('--pin-color', atlasPaperFor(code).dark);
-    link.innerHTML = '<span class="territory-art">' + territoryIllustration(code) + '</span><span><b>' + entry.name + '</b><small>' + entry.label + '</small></span><i aria-hidden="true">↗</i>';
+    link.innerHTML = '<img class="territory-art" src="' + esc(region.cover_image) + '" alt=""><span><b>' + entry.name + '</b><small>' + entry.label + '</small></span><i aria-hidden="true">↗</i>';
     markers.append(link);
     return { code: code, element: link };
   });

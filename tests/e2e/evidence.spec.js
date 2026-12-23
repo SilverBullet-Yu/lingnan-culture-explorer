@@ -56,7 +56,8 @@ test('现行界面证据截图（首页/主题/路线/场景/答疑/我的探索
 
   await openPage('qa');
   await page.locator('.qa-suggest-btn').first().click();
-  await expect(page.locator('#qa-result')).toContainText('来源');
+  await expect(page.locator('#qa-result.good p')).toHaveText(/.+/);
+  await expect(page.locator('#qa-result')).not.toContainText('来源');
   await shot(page, dir, '06-场景页-答疑.png');
 
   /* 按当前门槛完成当前场景：提交理解动作即完成 */

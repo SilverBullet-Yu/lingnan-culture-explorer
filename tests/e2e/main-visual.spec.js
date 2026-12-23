@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test('手机图录分类和常驻栏共五个入口可达，不超出视口', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('笔记本图录分类和常驻栏共五个入口可达，不超出视口', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#route');
   const tabs = page.getByRole('navigation', { name: '图录分类' });
   await expect(tabs.getByRole('link')).toHaveCount(3);
@@ -10,14 +10,14 @@ test('手机图录分类和常驻栏共五个入口可达，不超出视口', as
   }
   await expect(page.locator('#lh-back-map')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#lh-profile-btn')).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1366);
   await tabs.getByRole('link', { name: '主题' }).click();
   await expect(page).toHaveURL(/#topics$/);
   await expect(tabs.locator('[aria-current="page"]')).toHaveText('主题');
   await expect(page.locator('#field-sheet h2')).toHaveText('建筑与街巷');
 });
 
-for (const [width, height] of [[1440, 900], [390, 844]]) {
+for (const [width, height] of [[1440, 900], [1920, 1080]]) {
   test('沉浸首页地名、图录和工具均落在首屏 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');

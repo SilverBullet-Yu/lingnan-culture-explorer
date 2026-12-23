@@ -213,22 +213,6 @@ header button:hover{color:var(--ink);border-color:var(--accent)}
 
 
 
-/* 素材授权角标（.asset-badge）：映射表在 src/asset-badges.js，样式单一来源在此，JS 侧不再内联。
-   底色 #FBEFD0 / 文字 #6B4E12 = 6.74（文字级达标）；边框 #A8801A 对纯白底 3.64（图形级达标）。
-   圆角 2px，与 G 皮肤统一圆角一致。 */
-.asset-badge{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid #A8801A;border-radius:2px;background:#FBEFD0;color:#6B4E12;font-size:.75rem;line-height:1.6;letter-spacing:.04em;vertical-align:baseline}
-
-
-/* 全局演示版徽标（.demo-badge）：与 .asset-badge 同族同色，圆角随 G 皮肤统一 2px（原文案是 999px 胶囊，是 G 落地后唯一漏掉的圆角组件）。
-   可见性口径同 .asset-badge：底色 #FBEFD0 对纯白底仅 1.14，靠 1px #A8801A 边框（对白底 3.64，图形级达标）补足。
-   字号/字重/字距/内边距沿用现行值，只把 13px 换算成等值的 .8125rem，不改视觉尺寸。
-   注意：index.html:17 的内联 style 优先级高于样式表，本规则要生效须由前端架构师删掉那段内联。 */
-.demo-badge{display:inline-block;padding:4px 10px;border:1px solid #A8801A;border-radius:2px;background:#FBEFD0;color:#6B4E12;font-size:.8125rem;line-height:1.5;font-weight:700;letter-spacing:.04em}
-
-
-/* 页脚演示版提示（.demo-notice b）：原文是 index.html:21 的内联 color:#6B4E12，移入样式表并补回 <b> 的默认字重 700，避免删内联后字重掉档。 */
-.demo-notice b{color:#6B4E12;font-weight:700}
-
 /* ===== 合并自 map.css ===== */
 /* 粤港澳文化地图：保留三色分区，统一绘制立体地块与直立标识。 */
 .replica-atlas{color:#1a1d1a;overflow:hidden}
@@ -275,8 +259,8 @@ header button:hover{color:var(--ink);border-color:var(--accent)}
 .sticker-card p{margin:6px 0 0;font-size:12px;color:#5b615c}
 .atlas-region-pin{position:absolute;transform:translate(-50%,-50%);display:flex;gap:9px;align-items:center;pointer-events:auto;width:163px;min-height:70px;padding:7px 10px 7px 6px;border:1.5px solid var(--pin-color);border-radius:2px;background:#ffffff;box-shadow:none;line-height:1.3;transition:background .2s,box-shadow .2s}
 .atlas-region-pin:hover{background:white;box-shadow:none}
-.territory-art{display:block;flex:none;width:37px;height:46px}
-.territory-art svg{display:block;width:100%;height:100%}
+.territory-art{display:block;flex:none;width:52px;height:46px;object-fit:cover}
+.atlas-region-pin[data-region="region-hk"] .territory-art{object-position:37% center}
 .atlas-region-pin b{display:block;font-family:var(--font-display);font-size:21px;letter-spacing:2px;color:#3b423c}
 .atlas-region-pin small{display:block;font-size:9px;color:#6f6b56;margin-top:3px;white-space:nowrap}
 .atlas-region-pin>i{font-style:normal;margin-left:auto;color:#66755f;font-size:12px}
@@ -318,7 +302,7 @@ nav a[aria-current=page]{font-weight:700}
    .topic-scene 不是地市入口，保留原 2px 圆角与 150px 高度（高度在 styles.css）。 */
 .topic-scene .region-cover-image{display:block;width:100%;object-fit:cover;margin-bottom:14px;border-radius:2px}
 
-@media(max-width:860px){.atlas-toolbar{padding:12px 16px;flex-wrap:wrap;gap:9px}.atlas-controls{margin-left:auto}.atlas-view-label small{margin-left:4px}.replica-legend{gap:9px;padding:11px 14px}.replica-legend h3{font-size:1rem}.legend-muted{margin-left:0}.replica-legend-row small{display:none}.replica-header h1{font-size:2.125rem;letter-spacing:.08em}.replica-sub{gap:12px}#replica-map{height:540px}.replica-sticker .badge{width:42px;height:42px}.atlas-region-pin{width:143px;min-height:64px;gap:6px;padding:5px}.territory-art{width:31px;height:40px}.atlas-region-pin b{font-size:20px}.atlas-region-pin small{font-size:8px}}
+@media(max-width:860px){.atlas-toolbar{padding:12px 16px;flex-wrap:wrap;gap:9px}.atlas-controls{margin-left:auto}.atlas-view-label small{margin-left:4px}.replica-legend{gap:9px;padding:11px 14px}.replica-legend h3{font-size:1rem}.legend-muted{margin-left:0}.replica-legend-row small{display:none}.replica-header h1{font-size:2.125rem;letter-spacing:.08em}.replica-sub{gap:12px}#replica-map{height:540px}.replica-sticker .badge{width:42px;height:42px}.atlas-region-pin{width:143px;min-height:64px;gap:6px;padding:5px}.territory-art{width:42px;height:40px}.atlas-region-pin b{font-size:20px}.atlas-region-pin small{font-size:8px}}
 
 @media(max-width:800px){header{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 16px;gap:12px}nav{display:flex;order:3;width:100%;justify-content:space-between;gap:8px;font-size:13px}header button{font-size:12px}main:has(.replica-atlas){padding:20px 10px 50px}.replica-header{padding:24px 12px 18px}.atlas-introduction{max-width:400px;margin:12px auto 0}.atlas-city-label{font-size:13px}.replica-footer{font-size:10px}}
 
@@ -486,7 +470,6 @@ a.card:hover,.region-card:hover{transform:none}
 .region-card .region-media{margin:-1px -1px 16px;width:calc(100% + 2px)}
 .region-card .region-cover-image{display:block;width:100%;height:auto;aspect-ratio:var(--region-entry-ratio);object-fit:var(--region-entry-fit);border-radius:var(--region-entry-radius);border:1px solid var(--region-entry-line)}
 .region-card .region-media figcaption{margin-top:6px;color:var(--regions-muted);font-size:var(--region-entry-caption);line-height:1.5}
-.region-card .region-media figcaption .asset-badge{vertical-align:baseline}
 
 /* 未开放占位：与 .regions-placeholder 同款虚线框 + 单字，比例与封面一致 */
 .region-card .region{display:grid;place-items:center;height:auto;aspect-ratio:var(--region-entry-ratio);margin:-1px -1px 16px;width:calc(100% + 2px);border:1px dashed var(--region-entry-line);border-radius:var(--region-entry-radius);background:#ededdc;color:#546752;font:700 42px KaiTi,STKaiti,SimSun,serif}

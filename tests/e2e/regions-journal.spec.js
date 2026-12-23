@@ -40,8 +40,8 @@ test('完整地图与地区索引联动，只展开一份手记并进入开放�
   }
 });
 
-test('手机图录保留地区简介、分类导航和地图返回，无横向滚动', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('笔记本图录保留地区简介、分类导航和地图返回，无横向滚动', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#regions');
   const tabs = page.getByRole('navigation', { name: '图录分类' });
   await expect(tabs.getByRole('link')).toHaveText(['地区', '主题', '路线']);
@@ -64,9 +64,10 @@ test('手机图录保留地区简介、分类导航和地图返回，无横向�
     const photo = note(page).getByRole('img');
     await expect(photo).toHaveCount(1);
     await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(note(page).locator('figcaption')).toContainText('CC BY-SA 4.0');
+    await expect(note(page).locator('figcaption')).toHaveText(await photo.getAttribute('alt'));
+    await expect(note(page)).not.toContainText(/摄 ·|CC BY|缩放裁切|照片出处/);
     await expect(note(page).locator('a[href^="#"], button')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1366);
   }
   await page.goBack();
   await expect(note(page).getByRole('heading')).toHaveText('香港');

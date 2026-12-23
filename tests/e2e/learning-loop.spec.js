@@ -42,9 +42,9 @@ async function expectSaveFailure(page) {
   await dialog.getByRole('button', { name: '知道了' }).click();
 }
 
-for (const width of [1366, 390]) {
+for (const [width, height] of [[1366, 768], [1920, 1080]]) {
   test.describe(width + 'px 学习闭环', () => {
-    test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
     test('首次打开请从地图选地点，不显示续学捷径', async ({ page }) => {
       await go(page, '#home');
@@ -381,17 +381,17 @@ test('理解题与路线任务选项支持方向键和 Home/End', async ({ page 
   await expect(task.nth(1)).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(task.first()).toHaveAttribute('aria-checked', 'true');
-  /* 改为窄屏后重新打开手记，核对焦点顺序和方向键选中。 */
-  await page.setViewportSize({ width: 390, height: 844 });
+  /* 调整电脑窗口后重新打开手记，核对焦点顺序和方向键选中。 */
+  await page.setViewportSize({ width: 1536, height: 864 });
   await page.reload();
   await openStudy(page);
-  const mobileUnderstanding = page.locator('#scene-interaction [data-understanding]');
-  await expect(mobileUnderstanding.first()).toHaveAttribute('tabindex', '0');
-  await mobileUnderstanding.first().focus();
+  const resizedUnderstanding = page.locator('#scene-interaction [data-understanding]');
+  await expect(resizedUnderstanding.first()).toHaveAttribute('tabindex', '0');
+  await resizedUnderstanding.first().focus();
   await page.keyboard.press('ArrowRight');
-  await expect(mobileUnderstanding.nth(1)).toHaveAttribute('aria-checked', 'true');
-  await expect(mobileUnderstanding.nth(1)).toBeFocused();
-  await expect(mobileUnderstanding.nth(1)).toHaveAttribute('tabindex', '0');
+  await expect(resizedUnderstanding.nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(resizedUnderstanding.nth(1)).toBeFocused();
+  await expect(resizedUnderstanding.nth(1)).toHaveAttribute('tabindex', '0');
   await page.locator('[data-study-page="task"]').click();
   await task.first().press('End');
   await expect(task.last()).toHaveAttribute('aria-checked', 'true');

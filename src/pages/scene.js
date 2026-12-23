@@ -1,7 +1,7 @@
 import { taskSubmitted, routeCompletedAt, recordedTask, understandingFeedback, state, phraseLang, isDone, scene, region, phraseFor, taskFor, fav, fmtDate, esc, safeUrl, routeForScene } from '../store.js';
 import { visitBack } from '../visit.js';
+import { stationArt } from '../folio-art.js';
 import { routeLearningHash } from '../route-links.js';
-import { assetBadge } from '../asset-badges.js';
 import { missingPage } from './missing.js';
 import { playerMarkup } from '../audio/player.js';
 import '../styles/journal-scenes.css';
@@ -116,8 +116,8 @@ function phraseReading(p){
 
 function readingsBlock(p){
   if(!p.readings||!p.readings.length)return '';
-  return '<div class="readings"><div class="head"><h3>多地区读音对照</h3><span class="tag">来源可查 · 读音待母语者复核</span></div><div class="reading-grid">'+p.readings.map(function(r){
-    return '<div class="reading-item"><b>'+esc(r.region)+'</b><span class="reading-text">'+esc(r.text)+'</span><small>'+esc(r.reading)+'</small><p>'+esc(r.note||'')+'</p>'+(r.source_url?'<small class="muted"><a href="'+esc(safeUrl(r.source_url))+'" target="_blank" rel="noopener noreferrer">'+esc(r.source||'来源')+' ↗</a></small>':'')+'</div>';
+  return '<div class="readings"><div class="head"><h3>多地区读音对照</h3><span class="tag">读音待母语者复核</span></div><div class="reading-grid">'+p.readings.map(function(r){
+    return '<div class="reading-item"><b>'+esc(r.region)+'</b><span class="reading-text">'+esc(r.text)+'</span><small>'+esc(r.reading)+'</small><p>'+esc(r.note||'')+'</p></div>';
   }).join('')+'</div></div>';
 }
 
@@ -175,8 +175,8 @@ function soundPage(s,p){
 }
 
 const stations={
-  'scene-cz-yingge-role':[2,'脸谱与英歌槌','看清一位舞者的脸，再数数两只手里各握着什么。','泥沟乡英歌表演者 · 深圳民俗摄影学会'],
-  'scene-cz-yingge-team':[3,'锣鼓与队形','照片能看出站位。鼓点和起步先后，还需要哪些证据？','普宁英歌表演 · 普宁市人民政府门户网站'],
+  'scene-cz-yingge-role':[2,'脸谱与英歌槌','看清一位舞者的脸，再数数两只手里各握着什么。','泥沟乡英歌表演者'],
+  'scene-cz-yingge-team':[3,'锣鼓与队形','照片能看出站位。鼓点和起步先后，还需要哪些证据？','普宁英歌表演'],
   'scene-cz-yingge-legacy':[4,'从学会到上场','一名新队员，怎样才能跟上整支队伍？','英歌练习场景参考图 · 非特定传承人记录']
 };
 
@@ -231,12 +231,11 @@ function storyPage(s){
   const source=s.source_url?`<a class="yg-source" href="${esc(safeUrl(s.source_url))}" target="_blank" rel="noopener noreferrer">阅读背景资料 ↗</a>`:'';
   return `<h2>${stations[s.id][1]}</h2>
     <p class="yg-reading">${esc(n.story)}</p>
-    <p class="yg-caption">${assetBadge(s.cover_image)}${esc(s.cover_caption)}</p>
-    <p class="yg-caption">${esc(n.source_note||'')} ${source}</p>
+    <p class="yg-caption">${esc(s.cover_caption)}</p>
+    ${source}
     <details class="journal-more">
       <summary>现场信息与环境声</summary>
       ${journalFacts([['地点',n.place],['人物',n.people],['物件',n.objects]],1)}
-      <p class="muted">内容状态：${n.review_status==='reviewed'?'已审核（课程原型）':'待复核'}</p>
       ${playerMarkup(n.ambient_url,n.ambient_label||'环境声',n.ambient_note,true)}
     </details>
     <button type="button" class="btn" data-study-switch="understanding">去做理解题 →</button>`;
@@ -266,9 +265,9 @@ export function scenePage(id,desktop){
   const num=rt.scene_ids.indexOf(id)+1,done=isDone(id);
   const steps=state.sceneSteps[id]||{},res=state.results[t.id];
   var chosen=Number.isInteger(steps.understandingChoice)?steps.understandingChoice:-1;
-  const illustration=['role','team','legacy'][num-1];
+  const illustration=stationArt[id];
   var interaction='<article id="scene-interaction" class="journal-understanding">'
-    +'<h2 class="station-heading"><img src="assets/stations/'+illustration+'-heading.webp" alt="'+esc(shortTitle(s.title))+'"></h2>'
+    +'<h2 class="station-heading"><img src="'+illustration.heading+'" alt="'+esc(shortTitle(s.title))+'"></h2>'
     +'<h2 class="q">'+esc(s.understanding_prompt||'看完图文，选出最符合现场线索的一项。')+'</h2>'
     +'<div role="radiogroup" aria-label="理解动作选项" class="journal-options">'
     +optionButtons(s.understanding_options||[],'data-understanding',chosen,s.understanding_order)
@@ -310,7 +309,7 @@ export function scenePage(id,desktop){
   return `<section class="scene-journal yg-${stations[id][0]}" data-scene-study="${esc(id)}">
     ${observation(s,rt,num)}
     <button type="button" class="station-art" data-lens-open="${stations[id][0]}" data-lens-original aria-haspopup="dialog" hidden>
-      <img loading="lazy" src="assets/stations/${illustration}.webp" alt="${esc(shortTitle(s.title))}场景示意">
+      <img loading="lazy" src="${illustration.scene}" alt="${esc(shortTitle(s.title))}场景示意">
       <span>生成示意 · 查看原图 ↗</span>
     </button>
     <aside id="scene-study" class="yg-study station-book" aria-labelledby="yg-heading" hidden>

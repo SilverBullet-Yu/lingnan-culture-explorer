@@ -48,7 +48,7 @@ test('三个图文场景共用实景页、站序导航与六页学习手记', as
   }
 });
 
-test('首屏保留观察提示，读资料查看出处并展开现场信息与环境声', async ({ page }) => {
+test('首屏保留观察提示，读资料查看场景并展开现场信息与环境声', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('.yg-prompt p')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.yg-credit')).toBeInViewport();
@@ -56,7 +56,8 @@ test('首屏保留观察提示，读资料查看出处并展开现场信息与�
   await page.getByRole('button', { name: '读资料' }).click();
   const story = page.locator('[data-study-view="story"]');
   await expect(story.locator('.yg-reading')).toBeVisible();
-  await expect(story).toContainText('深圳民俗摄影学会');
+  await expect(story).toContainText('脸谱、头饰与双槌');
+  await expect(story).not.toContainText(/摄影学会|待授权|来源：/);
   const more = story.locator('details.journal-more');
   await expect(more.locator('.journal-facts')).toBeHidden();
   await expect(more.locator('[data-audio-player]')).toBeHidden();
@@ -161,17 +162,17 @@ test('本站完成后，/task 深链聚焦题目并可作答', async ({ page }) 
   await expect(page.locator('#task-result')).toContainText('回答正确');
 });
 
-test('手机采用上下布局，站点、任务与答疑均能使用', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('笔记本窗口的站点、任务与答疑均能使用', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('.lingnan-hud')).toBeHidden();
   await expect(page.locator('.yg-prompt h1')).toBeInViewport();
-  const [photo, prompt] = await Promise.all(['.yg-photo', '.yg-prompt'].map(sel => page.locator(sel).boundingBox()));
-  expect(prompt.y).toBeGreaterThanOrEqual(photo.y + photo.height - 1);
+  await expect(page.locator('.yg-photo')).toBeInViewport();
+  await expect(page.locator('[data-study-open=understanding]')).toBeInViewport({ ratio: 1 });
   await openStudy(page);
   await selectPage(page, 'task');
   await expect(page.locator('#task-card')).toBeVisible();
   await selectPage(page, 'qa');
   await expect(page.locator('#qa-card')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });

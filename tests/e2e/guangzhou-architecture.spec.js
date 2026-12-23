@@ -60,10 +60,10 @@ test('恩宁路 142、140 号双跨版保留原深链，三视角可观察与拆
     await expect.poll(()=>photo.evaluate(img=>[img.naturalWidth,img.naturalHeight])).toEqual([width,height]);
   }
   await openCompare(page);
-  await page.getByText('行程资料与图片出处',{exact:true}).click();
-  const credits=page.locator('.trip-meta');
-  await expect(credits.getByText(/^恩宁路骑楼.*非特定门牌/)).toBeVisible();
-  await expect(credits.getByRole('link',{name:'CC BY-SA 4.0'})).toBeVisible();
+  await page.getByText('行程资料',{exact:true}).click();
+  const info=page.locator('.trip-meta');
+  await expect(info.locator('.gz-facts')).toBeVisible();
+  await expect(info).not.toContainText(/CC BY|新华网|图片出处|许可未核/);
   await page.keyboard.press('Escape');
   await entry.click();
   await expect(page).toHaveURL(/#building\/arcade-typical$/);
@@ -99,18 +99,20 @@ test('双跨静态页可加载', async ({ request }) => {
   expect(html).not.toContain('<!-- VIEWER_SCRIPT -->');
 });
 
-test('骑楼站保留观察记录，骑楼窄屏显示同版模型图', async ({ page }) => {
+test('骑楼站保留观察记录，桌面可切换至同版模型图', async ({ page }) => {
   await page.addInitScript(()=>localStorage.setItem('lingnan-progress',JSON.stringify({'route-gz-architecture:arcade-typical':{done:true,at:'2026-12-01'}})));
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(pageUrl(arcadeBuildingHash));
   await openNotes(page);
   await expect(page.locator('[data-observed]')).toHaveText('本站已观察');
+  await page.locator('.station-art').click();
+  await page.locator('[data-gz-mode]').click();
   const figure=page.getByRole('img', { name: '恩宁路骑楼正面：左 142 号，右 140 号' });
   await expect(figure).toBeVisible();
   await expect.poll(()=>figure.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('[data-gz-stage] iframe')).toHaveCount(0);
-  await expect(page.locator('[data-gz-status]')).toHaveText('窄屏可对照图文完成同一判断。');
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(page.locator('[data-gz-mode]')).toHaveText('打开 3D 观察');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1366);
 });
 
 test('双跨模型无法绘制时立即回退到同版模型图', async ({ page }) => {
@@ -124,17 +126,18 @@ test('双跨模型无法绘制时立即回退到同版模型图', async ({ page 
   await expect(page.locator('[data-gz-stage] iframe')).toHaveCount(0);
 });
 
-test('窄屏直达默认图文，可刷新和返回', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('桌面直达后切换图文，可刷新和返回', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(pageUrl(buildingHash));
   await expect(page.getByRole('heading', { name: '陈家祠正门厅', exact: true })).toBeVisible();
-  await page.getByRole('button',{name:'图文观察'}).click();
+  await page.locator('[data-gz-model]').click();
+  await page.locator('[data-gz-mode]').click();
   await expect(page.locator('iframe')).toHaveCount(0);
   for (const name of ['正门厅完整态', '正门厅拆解态']) {
     const image = page.getByRole('img', { name, exact: true });
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1366);
   await page.reload();
   await page.getByRole('link', { name: '返回地图' }).click();
   await expect(page).toHaveURL(/#home$/);
@@ -196,7 +199,7 @@ const judge = async (page, option) => {
 
 for (const id of buildingIds) {
   test('微判断门槛：跳过不能写入观察 · ' + id, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(pageUrl('#building/' + id));
     await openNotes(page);
     const submit = page.getByRole('button', { name: '提交观察判断' });
@@ -213,7 +216,7 @@ for (const id of buildingIds) {
   });
 
   test('微判断门槛：不作答、连续答错都不写入观察 · ' + id, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(pageUrl('#building/' + id));
     await openNotes(page);
     const submit = page.getByRole('button', { name: '提交观察判断' });
@@ -253,9 +256,9 @@ test('广州逆序观察：先做陈家祠，再做骑楼，原位引导写小�
   expect(await routeResult(page)).toBeNull();
 });
 
-for (const width of [1366, 390]) {
+for (const [width, height] of [[1366, 768], [1920, 1080]]) {
   test('EDU-04 笔记拒写保留旧稿和本次输入，重试才记录成果 · ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
+    await page.setViewportSize({ width, height });
     const old = { text: '先记下骑楼的观察。', at: '2026-12-01T08:00:00.000Z' };
     await page.goto(pageUrl(architectureRoute + '/compare'));
     await page.evaluate(({ routeId, buildingIds, old }) => {
@@ -293,7 +296,7 @@ for (const width of [1366, 390]) {
   });
 
   test('EDU-04 小结用留空句式与自检，不代写或另设评分门槛 · ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
+    await page.setViewportSize({ width, height });
     await page.goto(pageUrl(architectureRoute + '/compare'));
     const input = page.getByRole('textbox', { name: '对照两处观察的路线小结' });
     const submit = page.locator('[data-arch-compare-submit]');
@@ -339,8 +342,8 @@ for (const width of [1366, 390]) {
   });
 }
 
-test('微判断门槛：窄屏答对两站后仍须提交小结才计路线成果', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('微判断门槛：答对两站后仍须提交小结才计路线成果', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   const compare = page.locator('#gz-compare-text');
   const submit = page.locator('[data-arch-compare-submit]');
   const status = page.locator('[data-arch-compare-status]');
@@ -387,7 +390,7 @@ test('微判断门槛：已存旧观察仍计入两站，重做不覆盖旧时�
       }));
     }
   }, { routeId, old, buildingIds });
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(pageUrl(buildingHash));
   await openNotes(page);
   await expect(page.locator('[data-observed]')).toHaveText('本站已观察');
@@ -419,7 +422,7 @@ test('跨页观察：即使存储事件延后，两站答对记录都能保存',
   });
   const peer = await context.newPage();
   for (const [index, tab] of [page, peer].entries()) {
-    await tab.setViewportSize({ width: 390, height: 844 });
+    await tab.setViewportSize({ width: 1366, height: 768 });
     await tab.goto(pageUrl('#building/' + buildingIds[index]));
     await openNotes(tab);
     await expect(tab.locator('[data-gz-quiz-submit]')).toBeVisible();
@@ -434,7 +437,7 @@ test('跨页观察：即使存储事件延后，两站答对记录都能保存',
 test('跨页观察：路线实时刷新且保留小结草稿、原输入框和选区', async ({ page, context }) => {
   await page.goto(pageUrl(architectureRoute));
   const peer = await context.newPage();
-  await peer.setViewportSize({ width: 390, height: 844 });
+  await peer.setViewportSize({ width: 1366, height: 768 });
   await peer.goto(pageUrl(arcadeBuildingHash));
   await openNotes(peer);
   await expect(peer.locator('[data-gz-quiz-submit]')).toBeVisible();
@@ -453,7 +456,7 @@ test('跨页观察：路线实时刷新且保留小结草稿、原输入框和�
 
 test('清除全部本机学习数据会清除两站新观察与打开的小结草稿', async ({ page, context }) => {
   const peer = await context.newPage();
-  await peer.setViewportSize({ width: 390, height: 844 });
+  await peer.setViewportSize({ width: 1366, height: 768 });
   for (const [index, id] of buildingIds.entries()) {
     await peer.goto(pageUrl('#building/' + id));
     await openNotes(peer);

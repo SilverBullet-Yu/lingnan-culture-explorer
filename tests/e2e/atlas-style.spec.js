@@ -32,12 +32,13 @@ test('SVG 分区配色与图例一致，旋转重绘后不退回旧色', async (
   await verify();
 });
 
-test('三维手机地图沿用纸本底色，工具栏完整且缩放可用', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('三维桌面地图沿用纸本底色，工具栏完整且缩放可用', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/#atlas');
   await expect(page.locator('#atlas3d-slot canvas')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#replica-map')).toHaveCSS('background-color', 'rgb(255, 250, 240)');
-  await expect(page.getByRole('button', { name: '放大地图' })).toHaveCSS('min-height', '40px');
+  await expect(page.locator('.atlas-dimensional')).toHaveCSS('background-image', /grain\.webp/);
+  await expect(page.locator('#replica-map')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.getByRole('button', { name: '放大地图' })).toBeInViewport({ ratio: 1 });
   const buttons = page.locator('.atlas-controls button');
   await expect(buttons).toHaveCount(6);
   for (const button of await buttons.all()) await expect(button).toBeVisible();
@@ -45,7 +46,7 @@ test('三维手机地图沿用纸本底色，工具栏完整且缩放可用', as
     width: el.clientWidth, scrollWidth: el.scrollWidth, pageWidth: document.documentElement.scrollWidth,
   }));
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width);
-  expect(metrics.pageWidth).toBe(390);
+  expect(metrics.pageWidth).toBe(1920);
   const stored = await page.locator('#atlas-zoom').textContent();
   await page.getByRole('button', { name: '放大地图' }).click();
   await expect(page.locator('#atlas-zoom')).not.toHaveText(stored);
@@ -55,17 +56,28 @@ test('完整地图在桌面临界宽度保留可点击的地区入口和独立�
   await page.goto('/#atlas');
   await expect(page.locator('#atlas3d-slot canvas')).toBeVisible({timeout:20000});
   const atlas = page.locator('dialog.guide-atlas');
-  for (const [width,height] of [[1080,650],[1280,720],[1600,1000]]) {
+  const windows = [
+    [1024, 768], [1080, 601], [1080, 650], [1093, 540], [1093, 615],
+    [1280, 600], [1280, 640], [1280, 650], [1280, 720], [1280, 800],
+    [1440, 960], [1600, 650], [1600, 1000], [1920, 800], [1920, 1080],
+    [2560, 1080], [2560, 1440], [3440, 1440],
+  ];
+  for (const [width, height] of windows) {
     await page.setViewportSize({width,height});
     const areas = await atlas.evaluate(root => {
       const box = s => root.querySelector(s).getBoundingClientRect();
       return {
+        heading: box('.atlas-eyebrow').top - box('dialog.guide-atlas > button').bottom,
+        help: box('.atlas-hover-label').top - box('.atlas-view-label').bottom,
+        bottom: innerHeight - Math.max(box('.atlas-places').bottom, box('.atlas-controls').bottom),
+        title: box('.atlas-view-label').top - box('.replica-header h1').bottom,
         gap: box('.atlas-controls').left - box('.atlas-places').right,
         legend: box('.replica-footer').top - box('.atlas-cultures').bottom,
       };
     });
-    expect(areas.gap).toBeGreaterThan(0);
-    expect(areas.legend).toBeGreaterThan(0);
+    for (const [name, gap] of Object.entries(areas)) {
+      expect.soft(gap, width + '×' + height + ' ' + name).toBeGreaterThan(0);
+    }
     await atlas.locator('.atlas-places a').last().click({trial:true});
   }
 });

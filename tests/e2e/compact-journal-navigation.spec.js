@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
+test.use({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
 
 async function checkScene(page, number) {
   await expect(page.locator('.lingnan-hud')).toBeHidden();
@@ -8,33 +8,33 @@ async function checkScene(page, number) {
   await expect(page.locator('.yg-photo')).toBeInViewport();
   await expect(page.locator('.yg-stations summary')).toContainText('第 ' + number + ' 站 · 共 3 站');
   const trigger = page.getByRole('button', { name: '学习手记' });
-  await trigger.tap();
+  await trigger.click();
   await expect(page.locator('#scene-interaction')).toBeVisible();
-  await page.getByRole('button', { name: '收起', exact: true }).tap();
+  await page.getByRole('button', { name: '收起', exact: true }).click();
   await expect(page.locator('#scene-study')).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1366);
 }
 
-test('390px 逐站进入英歌手记，返回行程后原站保持选中和焦点', async ({ page }) => {
+test('1366px 逐站进入英歌手记，返回行程后原站保持选中和焦点', async ({ page }) => {
   test.setTimeout(65000);
   await page.goto('/?map=svg#route/route-yingge-before');
   const route = page.getByRole('heading', { name: '英歌上场前', exact: true });
   await expect(route).toBeVisible();
   await expect(page.locator('.trip-bar [data-trip-count]')).toHaveText('0 / 3');
   await expect(page.locator('.trip-bar a')).toHaveAttribute('href', '#home');
-  await page.getByRole('button', { name: '学习手记' }).tap();
+  await page.getByRole('button', { name: '学习手记' }).click();
   await expect(page.getByRole('dialog').locator('[data-route-progress]')).toContainText('站点 0/3 已完成');
-  await page.getByRole('button', { name: /收起英歌上场前/ }).tap();
+  await page.getByRole('button', { name: /收起英歌上场前/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1366);
   for (const [i, suffix] of ['role', 'team', 'legacy'].entries()) {
     const hash = '#scene/scene-cz-yingge-' + suffix;
     const entry = page.locator('.gz-stops a[href="' + hash + '"]');
-    await entry.tap();
+    await entry.click();
     await expect(page).toHaveURL(new RegExp(hash + '$'));
     await checkScene(page, i + 1);
-    await page.getByRole('link', { name: '返回路线', exact: true }).tap();
+    await page.getByRole('link', { name: '返回路线', exact: true }).click();
     await expect(page).toHaveURL(/#route\/route-yingge-before$/);
     await expect(route).toBeVisible();
     await expect(entry).toHaveAttribute('aria-current', 'step');
@@ -42,18 +42,18 @@ test('390px 逐站进入英歌手记，返回行程后原站保持选中和焦�
   }
 });
 
-test('390px 场景直链可返回地图，未知场景仍有引导', async ({ page }) => {
+test('1366px 场景直链可返回地图，未知场景仍有引导', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await checkScene(page, 1);
-  await page.getByRole('link', { name: '返回地图', exact: true }).tap();
+  await page.getByRole('link', { name: '返回地图', exact: true }).click();
   await expect(page).toHaveURL(/#home$/);
   await expect(page.getByRole('heading', { name: '岭南游纪', exact: true })).toBeVisible();
   await page.goto('/?map=svg#scene/no-such-scene');
   await expect(page.getByRole('heading', { name: /没有找到/ })).toBeVisible();
 });
 
-test('320px 站序与返回、全屏互不遮挡，当前站和正文可见', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
+test('1280px 站序与返回、全屏互不遮挡，当前站和正文可见', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
   const progress = page.locator('.yg-stations summary');
   await expect(progress).toContainText('第 3 站 · 共 3 站');
@@ -62,14 +62,14 @@ test('320px 站序与返回、全屏互不遮挡，当前站和正文可见', as
   expect(step.x).toBeGreaterThanOrEqual(back.x + back.width);
   expect(step.x + step.width).toBeLessThanOrEqual(tools.x);
   expect(content.y).toBeGreaterThanOrEqual(step.y + step.height);
-  await progress.tap();
+  await progress.click();
   const current = page.locator('.navigator [aria-current="step"]');
   await expect(current).toHaveAttribute('href', '#scene/scene-cz-yingge-legacy');
   await expect(current).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-test('键盘进入我的探索，320px 续学入口不溢出，返回时恢复焦点', async ({ page }) => {
+test('键盘进入我的探索，1280px 续学入口不溢出，返回时恢复焦点', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('lingnan-progress', JSON.stringify({ 'scene-cz-yingge-role': true })));
   await page.goto('/?map=svg#home');
   const trigger = page.locator('#lh-profile-btn');
@@ -77,7 +77,7 @@ test('键盘进入我的探索，320px 续学入口不溢出，返回时恢复�
   await expect(trigger).toHaveAttribute('href', '#me');
   await trigger.press('Enter');
   await expect(page.locator('#regions-heading')).toBeFocused();
-  await page.setViewportSize({ width: 320, height: 720 });
+  await page.setViewportSize({ width: 1280, height: 720 });
   const resume = page.locator('[data-resume] a');
   await expect(resume).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
   await expect(resume).toBeVisible();

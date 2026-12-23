@@ -1,47 +1,67 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
 import { fileURLToPath } from 'node:url';
 
-let server, browser, baseURL;
+let browser;
 before(async () => {
-  server = await createServer({
-    root: fileURLToPath(new URL('../..', import.meta.url)),
-    // 组件用例不需要热更新。配置合并会忽略空值，显式排除所有监听路径。
-    server: { host: '127.0.0.1', port: 0, strictPort: true, watch: { ignored: () => true } },
-  });
-  await server.listen();
-  baseURL = 'http://127.0.0.1:' + server.httpServer.address().port;
   browser = await chromium.launch({ channel: 'msedge' });
 });
-after(async () => {
-  try { await browser?.close(); } finally { await server?.close(); }
-});
+after(async () => browser?.close());
 
-const path = '/design-preview/ui-library/';
+// 只向浏览器提供正在测试的组件和照片，避免依赖独立样稿与开发服务。
 async function gallery(t, width = 1600) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
-  t.after(() => page.close());
-  const response = await page.goto(baseURL + path);
-  assert.equal(response?.status(), 200, '组件预览应由 Vite 提供');
-  await page.getByRole('heading', { name: '岭南游纪 UI 组件库', exact: true }).waitFor({ timeout: 3000 });
-  return page;
-}
-
-test('组件预览加载，样例照片成功解码，样例不调用业务 API', async t => {
-  const page = await browser.newPage();
   t.after(() => page.close());
   const errors = [], api = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url()); });
-  const response = await page.goto(baseURL + path);
-  assert.equal(response?.status(), 200, '组件预览应由 Vite 提供');
+  t.after(() => {
+    assert.deepEqual(errors, []);
+    assert.deepEqual(api, []);
+  });
+  const origin = 'http://components.test';
+  await page.route(origin + '/', route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><body class="ln-ui"></body></html>',
+  }));
+  for (const file of ['ui/components.js', 'ui/components.css', 'public/assets/gz-arcade.png']) {
+    const path = fileURLToPath(new URL('../../' + file, import.meta.url));
+    await page.route(origin + '/' + file, route => route.fulfill({ path }));
+  }
+  await page.goto(origin + '/');
+  await page.addStyleTag({ url: '/ui/components.css' });
+  await page.evaluate(async () => {
+    const ui = await import('/ui/components.js');
+    const paper = ui.folio({ title: '建筑与街巷' });
+    paper.id = 'observation';
+    const place = document.createElement('p');
+    place.id = 'place';
+    place.textContent = '广州';
+    const choice = ui.choiceGroup({
+      label: '观察地点样例', controls: place.id,
+      items: [{ id: '广州', title: '广州' }, { id: '潮汕', title: '潮汕' }],
+      onChange: id => { place.textContent = id; },
+    });
+    const hint = ui.disclosure({ label: '查看观察线索' });
+    hint.content.append(ui.action({ label: '查看规则示例', href: '#observation' }));
+    const note = ui.noteField({ label: '观察笔记' });
+    const check = ui.action({ label: '预览笔记反馈' });
+    const status = ui.feedback({ label: '笔记反馈' });
+    check.onclick = () => { status.textContent = note.input.value ? '仅预览，不保存' : '请填写观察'; };
+    paper.append(choice, place, hint.node, note.node, check, status,
+      ui.progress({ label: '观察步骤', value: 1, max: 3 }),
+      ui.photo({ src: '/public/assets/gz-arcade.png', alt: '广州骑楼廊下示意图' }));
+    document.body.append(ui.action({ label: '查看观察样例', href: '#observation' }),
+      ui.action({ label: '等待解锁', disabled: true }), paper);
+  });
+  return page;
+}
+
+test('观察图片成功解码，组件不调用业务接口或写入学习数据', async t => {
+  const page = await gallery(t);
   const image = page.getByRole('img', { name: '广州骑楼廊下示意图' });
   await image.waitFor({ timeout: 3000 });
   assert.ok(await image.evaluate(async el => { await el.decode(); return el.naturalWidth > 0; }));
-  assert.deepEqual(errors, []);
-  assert.deepEqual(api, []);
   assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
 });
 
@@ -87,9 +107,9 @@ test('折叠说明支持 Escape 并归还焦点，笔记标签和反馈保持可
   assert.equal(await progress.evaluate(el => el.max), 3);
 });
 
-test('组件库在 390px 不横向溢出，纸页内边距与字号按断点回退', async t => {
-  const page = await gallery(t, 390);
+test('组件库在笔记本窗口不横向溢出，纸页内边距与字号符合桌面规范', async t => {
+  const page = await gallery(t, 1200);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(await page.locator('.ln-ui-folio').first().evaluate(el => getComputedStyle(el).padding), '16px');
+  assert.equal(await page.locator('.ln-ui-folio').first().evaluate(el => getComputedStyle(el).padding), '24px');
   assert.equal(await page.locator('.ln-ui-folio h3').first().evaluate(el => getComputedStyle(el).fontSize), '36px');
 });

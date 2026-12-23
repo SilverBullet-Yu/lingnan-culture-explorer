@@ -6,11 +6,10 @@ const places = [
   ['河源', 'heyuan', '河源 · 客家', '和平县 · 墩头村', '出缸以后'],
 ];
 
-for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
+for (const [width, height] of [[1440, 900], [1366, 768], [1920, 1080]]) {
   test.describe(width + 'px 地点探索', () => {
-    const mobile = width === 390;
-    test.use({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce' });
-    const activate = locator => mobile ? locator.tap() : locator.press('Enter');
+    test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const activate = locator => locator.press('Enter');
 
     test('纸签进入三地探索页，手记完整可见，收起与返回时归还焦点', async ({ page }) => {
       test.setTimeout(65000);

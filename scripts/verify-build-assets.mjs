@@ -173,7 +173,6 @@ var required = [
   'assets/regions/region-mz.webp',
   'assets/regions/region-hk.webp',
   'assets/regions/region-mo.webp',
-  'assets/opera-art.svg', 'assets/qilin-art.svg', 'assets/yulan-art.svg',
   'workshop/assets/oak.svg', 'assets/journey-map/mountains.svg',
   'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/seed-data.json',

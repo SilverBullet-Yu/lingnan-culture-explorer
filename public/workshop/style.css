@@ -42,6 +42,11 @@ body::before {
   color: var(--p-ink); height: 68px; background: var(--paper); border-bottom: 1px solid var(--gold);
 }
 .back-to-site { font-size: 15px; padding: .65em 1em; }
+.masthead-inner .ai-guide { min-height: 38px; padding: 0 .75em; white-space: nowrap; }
+@media (max-width: 1040px) {
+  .masthead-inner .ai-guide { font-size: 13px; padding-inline: .55em; }
+  .masthead-inner:has(.ai-guide) .step-link { padding-inline: 3px; white-space: nowrap; }
+}
 .workshop-nav { display: flex; gap: clamp(4px, 1vw, 20px); }
 .step-link {
   min-height: 44px; padding: 0 clamp(8px, 1.2vw, 22px); background: transparent;
@@ -551,11 +556,18 @@ html:has(.opening[open]) { overflow: hidden; }
   .step-link, .actions .text-button { font-size: 12px; }
   .actions .primary-button { min-width: 94px; }
 }
+@media (max-width: 370px) {
+  /* 从河源进入时保留完整返回文字，工序仍独占第二行。 */
+  .masthead-inner:has(.ai-guide) { padding-inline: 8px; }
+  .masthead-inner:has(.ai-guide) .knowledge-launch img { display: none; }
+  .masthead-inner:has(.ai-guide) .back-to-site { padding-inline: .5em; font-size: 13px; }
+}
 /* 横屏将操作和画布放在同一屏，说明页内部滚动。 */
 @media (min-width: 600px) and (max-width: 860px) and (orientation: landscape) {
   .masthead-inner { height: 52px; flex-wrap: nowrap; gap: 8px; padding-inline: 8px; }
   .back-to-site, .knowledge-launch { white-space: nowrap; font-size: 13px; }
   .knowledge-launch img { display: none; }
+  .masthead-inner:has(.ai-guide) .step-link { font-size: 12px; padding-inline: 1px; }
   .workshop-nav { order: 0; flex: 1; }
   .hero-grid {
     grid-template: minmax(190px, 1fr) auto / minmax(0, 1fr) max(300px, 42vw);

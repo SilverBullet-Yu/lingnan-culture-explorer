@@ -71,7 +71,7 @@ test("主站织染全流程、作品下载、测验和重织", async ({ page }) 
   await expect(dialog).toBeHidden();
   await frame.locator("#studio-route").click();
   await expect(frame.locator("#finish-studio")).toBeEnabled();
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   for (const id of ["reset-button", "studio-route", "finish-studio", "workshop-action"]) {
     await expect(frame.locator("#" + id)).toBeInViewport({ ratio: 0.98 });
   }
@@ -117,8 +117,8 @@ test("织满时保存响应丢失，回读后展示知识且不重复写入", as
   await expect(page.locator("#stage-count")).toContainText("12 / 12");
 });
 
-test("窄屏织布示范支持逐步阅读、跳过与重看", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test("笔记本窗口织布示范支持逐步阅读、跳过与重看", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/workshop/index.html#weave");
   await page.locator("html").evaluate(node => node.classList.add("reduced-motion"));
   const panel = page.locator("#process-gestures");

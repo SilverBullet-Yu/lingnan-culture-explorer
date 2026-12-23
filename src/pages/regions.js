@@ -10,7 +10,7 @@ import '../styles/regions-journal.css';
 import './guide-plates.css';
 
 const observations = {
-  'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', credit:'照片：普宁市人民政府门户网站 · 仅限课堂内部演示，素材待授权', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
+  'region-cz': { title:'脸谱与双槌', image:'yingge/assets/pn-yingge-performance.png', alt:'普宁英歌表演者持双槌腾跃', question:'先看脸，再看手：脸上画了什么？两手各拿着什么？', hint:'留意脸上的色块和线条，再找左手和右手握着的器物。', answer:'脸谱是辨认角色形象的线索，两手各握着一支表演用的英歌槌。只凭这张照片，无法判断整队的节奏或动作顺序。' },
 };
 function entries(){
   return state.data.regions.map(region=>{
@@ -25,7 +25,7 @@ function journal(region,index,total) {
   const detail = region.id==='region-gz' ? guangzhouRegionDescriptor() : regionDescriptor(region.id);
   const photo = detail.photo;
   const route = detail.routes.find(item=>item.href);
-  const cover = photo ? '<figure class="regions-photo"><img src="'+esc(photo.image)+'" alt="'+esc(photo.alt)+'"><figcaption>'+photo.credit+'</figcaption></figure>' : '';
+  const cover = photo ? '<figure class="regions-photo"><img src="'+esc(photo.image)+'" alt="'+esc(photo.alt)+'"><figcaption>'+esc(photo.alt)+'</figcaption></figure>' : '';
   const observation = observations[region.id]
     ? '<button type="button" class="regions-paper-button" data-observe="'+esc(region.id)+'" aria-haspopup="dialog">观察脸谱与双槌</button>' : '';
   const learn = route ? '<a class="regions-entry" href="'+esc(route.href)+'">'+esc(route.title)+'　→</a>' : '';
@@ -72,7 +72,7 @@ export function showRegionObservation(id, entry, section, closeLabel='返回观�
     <h2 id="regions-observation-title">${esc(item.title)}</h2>
     <p>${esc(item.question)}</p>
     <div class="guide-observe">
-      <figure><img src="${esc(item.image)}" alt="${esc(item.alt)}"><figcaption>${esc(item.credit)}</figcaption></figure>
+      <figure><img src="${esc(item.image)}" alt="${esc(item.alt)}"><figcaption>${esc(item.alt)}</figcaption></figure>
       <ol>${details}</ol>
     </div>
     <details><summary>核对观察线索</summary><p>${esc(item.hint)}${esc(item.answer)}</p></details>`;

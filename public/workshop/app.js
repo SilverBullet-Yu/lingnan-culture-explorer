@@ -750,26 +750,4 @@ async function start() {
   }
 }
 
-async function watchSiteUpdates() {
-  const currentVersion = $('meta[name="workshop-version"]').content;
-  if (!currentVersion) return;
-  if (!document.hidden) {
-    try {
-      const result = await fetch("/api/site-version", { signal: AbortSignal.timeout(2500) });
-      if (result.ok) {
-        const { version } = await result.json();
-        if (version && version !== currentVersion && !busy && !drag
-            && !$("#pattern-art").hasAttribute("data-dragging") && !$("#motif-size:active")) {
-          location.reload();
-          return;
-        }
-      }
-    } catch {
-      // Keep the current page available while the Python service restarts.
-    }
-  }
-  setTimeout(watchSiteUpdates, 1400);
-}
-
 start();
-setTimeout(watchSiteUpdates, 1400);

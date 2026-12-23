@@ -1,7 +1,6 @@
 /* 地区详情页：与广州地区页共用统一纸页框架（route-paper.js），
    按路线分类卡呈现；未开放地区给实义空态，不伪造入口。 */
 import { state, esc, routes, scene } from '../store.js';
-import { assetBadge, regionPhotoCredit } from '../asset-badges.js';
 
 
 
@@ -20,8 +19,7 @@ export function regionDescriptor(id) {
     proposition: proposition,
     photo: r.cover_image ? {
       image: r.cover_image,
-      alt: r.cover_caption || r.name,
-      credit: regionPhotoCredit(r)
+      alt: r.cover_caption || r.name
     } : null,
     routes: locked ? [] : regionRoutes.map(function (rt) {
       const count = (rt.scene_ids || []).filter(function (sid) { var s = scene(sid); return s && s.region_id === id; }).length;
@@ -31,7 +29,6 @@ export function regionDescriptor(id) {
         desc: rt.description || '',
         image: rt.cover_image,
         alt: rt.cover_caption || rt.name,
-        credit: assetBadge(rt.cover_image) + esc(rt.cover_caption || ''),
         href: '#route/' + rt.id,
         label: '查看图文文化路线',
         primary: true

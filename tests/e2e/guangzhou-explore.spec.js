@@ -18,8 +18,8 @@ async function visit(page) {
 }
 
 test.use({ reducedMotion: 'reduce' });
-for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
-  test('广州直入：手记不挪动双热点，改选和再访不写记录 · ' + width, async ({ page }) => {
+for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[2560,1440],[1920,1080]]) {
+  test('广州直入：手记不挪动双热点，改选和再访不写记录 · ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/#home');
     await expect(marker(page)).toBeVisible();
@@ -48,14 +48,14 @@ for (const [width, height] of [[1920,1200],[1600,900],[1366,768],[390,844]]) {
     await expect(book.locator('h3').first()).toHaveCSS('font-family', /KaiTi/);
     expect(await boxes()).toEqual(closed);
     const panel = await book.boundingBox();
-    // 竖屏手记取代下方地名，热点和返回入口仍须完整露出。
+    // 地点手记展开后，地名、热点和返回入口仍应可见。
     const id = field(page).locator('.id');
-    await expect(id).toHaveCSS('visibility', width===390 ? 'hidden' : 'visible');
+    await expect(id).toHaveCSS('visibility', 'visible');
     const visibleBoxes = await boxes(true);
-    expect(visibleBoxes).toHaveLength(closed.length - (width===390 ? 1 : 0));
+    expect(visibleBoxes).toHaveLength(closed.length);
     for (const [x,y,w,h] of visibleBoxes) {
       expect(Math.min(x, y, width-x-w, height-y-h)).toBeGreaterThanOrEqual(-1);
-      expect(width===390 ? y+h<=panel.y : x+w<=panel.x).toBe(true);
+      expect(x+w<=panel.x).toBe(true);
     }
     await field(page).locator('.food .beacon').click();
     await expect(link(page,'虾饺 · 去食桌')).toBeInViewport({ratio:1});

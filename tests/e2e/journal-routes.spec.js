@@ -11,9 +11,9 @@ async function seed(page, entries) {
   }, entries);
 }
 
-/* 直接访问正式 hash，桌面与手机均使用同一份生产数据。 */
-async function render(page, id, desktop) {
-  await page.setViewportSize({ width: desktop ? 1366 : 390, height: desktop ? 768 : 844 });
+/* 在不同电脑窗口直接访问正式路线，使用同一份生产数据。 */
+async function render(page, id, width = 1366) {
+  await page.setViewportSize({ width, height: Math.round(width * 9 / 16) });
   await page.goto('about:blank'); await page.goto(APP + (id ? '/' + id : ''));
   await expect(page.locator('#app h1').first()).toBeVisible();
   return page.locator('#app').innerHTML();
@@ -28,7 +28,7 @@ async function openNotes(page) {
 }
 
 test('图录切换两地行程，站序、任务和进度与实景行程一致', async ({ page }) => {
-  await render(page, '', true);
+  await render(page, '');
   const section = probe(page).locator('.regions-spread.field-section[data-h5-page=route]');
   const rows = section.locator('button.field-row[aria-pressed]');
   const folio = section.locator('.regions-folio');
@@ -59,11 +59,11 @@ test('图录切换两地行程，站序、任务和进度与实景行程一致',
   await dialog.locator('.trip-meta summary').click();
   await expect(dialog.locator('.gz-facts')).toContainText('节庆与民俗');
   await expect(dialog.locator('.gz-facts')).toContainText('潮汕 · 潮汕文化');
-  await expect(dialog.locator('.trip-meta .asset-badge')).toHaveCount(2);
+  await expect(dialog.locator('.trip-meta .asset-badge')).toHaveCount(0);
 });
 
 test('路线详情：实景行程，站卡、顺序条、成果区与信息笔记齐备', async ({ page }) => {
-  await render(page, 'route-yingge-before', true);
+  await render(page, 'route-yingge-before');
   await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
   await expect(probe(page).locator('.trip-main h1')).toHaveText('英歌上场前');
   await expect(probe(page).locator('.trip-bar')).toContainText('潮汕');
@@ -91,7 +91,7 @@ test('路线详情：实景行程，站卡、顺序条、成果区与信息笔�
 });
 
 test('详情保留收藏、笔记、任务行、三维 slot 与未解锁口径', async ({ page }) => {
-  await render(page, 'route-yingge-before', true);
+  await render(page, 'route-yingge-before');
   const notes = await openNotes(page);
   await notes.locator('.trip-meta summary').click();
   await expect(probe(page).locator('[data-fav="route-yingge-before"]')).toHaveAttribute('data-fav-off', '收藏路线');
@@ -113,7 +113,7 @@ test('站点完成后顺序条进度与任务入口同步，任务行解锁为�
   const progress = {};
   CZ_SCENES.forEach((id) => { progress[id] = true; });
   await seed(page, { 'lingnan-progress': progress });
-  await render(page, 'route-yingge-before', true);
+  await render(page, 'route-yingge-before');
   await expect(page.locator('[data-trip-count]')).toHaveText('3 / 3');
   await expect(probe(page).getByRole('link', { name: '补交文化任务', exact: true })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
   const notes = await openNotes(page);
@@ -137,7 +137,7 @@ test('全部提交后显示完成横幅，不再出现开始第一站与继续�
     },
     'lingnan-route-completed': { 'route-yingge-before': '2026-01-05T00:00:00.000Z' },
   });
-  await render(page, 'route-yingge-before', true);
+  await render(page, 'route-yingge-before');
   await expect(page.locator('[data-route-next]')).toHaveAttribute('href', '#me');
   await expect(page.locator('[data-route-next]')).toHaveText('查看探索成果');
   await openNotes(page);
@@ -149,8 +149,8 @@ test('全部提交后显示完成横幅，不再出现开始第一站与继续�
   await expect(probe(page).getByRole('link', { name: '补交文化任务' })).toHaveCount(0);
 });
 
-test('窄屏与桌面共用同一套实景行程，旧手记类名不外泄', async ({ page }) => {
-  const html = await render(page, 'route-yingge-before', false);
+test('全高清窗口显示实景行程，旧手记类名不外泄', async ({ page }) => {
+  const html = await render(page, 'route-yingge-before', 1920);
   await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
   await expect(probe(page).locator('.gz-stops .gz-tile')).toHaveCount(3);
   await expect(page.locator('.trip-start')).toBeInViewport();
@@ -163,12 +163,12 @@ test('窄屏与桌面共用同一套实景行程，旧手记类名不外泄', as
   await expect(probe(page).locator('.triphead')).toHaveCount(0);
   await expect(probe(page).locator('#atlas3d-route-slot')).toHaveCount(1);
   await expect(probe(page).locator('#note-text')).toHaveCount(1);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1920);
   await expect(html).not.toContain('<script');
 });
 
 test('广州行程与潮汕共用站卡、成果和进度，建筑小结独立于任务', async ({ page }) => {
-  await render(page, 'route-gz-architecture', true);
+  await render(page, 'route-gz-architecture');
   await expect(probe(page).locator('.trip-page.gz-paper')).toHaveCount(1);
   await expect(probe(page).locator('.trip-main')).toHaveCount(1);
   await page.locator('[data-trip-open="compare"]').click();
@@ -185,8 +185,8 @@ test('广州行程与潮汕共用站卡、成果和进度，建筑小结独立�
   await expect(probe(page).locator('.trip-pair [data-stop-kicker]').first()).toContainText('01 ／ 街道空间');
 });
 
-test('窄屏 H5 列表保留建筑与唯一图文路线入口', async ({ page }) => {
-  await render(page, '', false);
+test('桌面图录保留建筑与唯一图文路线入口', async ({ page }) => {
+  await render(page, '', 1920);
   const rows = probe(page).locator('button.field-row[aria-pressed]');
   await expect(rows).toHaveCount(2);
   for (const [title, id] of [['建筑与街巷', 'route-gz-architecture'], ['英歌上场前', 'route-yingge-before']]) {
@@ -195,9 +195,9 @@ test('窄屏 H5 列表保留建筑与唯一图文路线入口', async ({ page })
   }
 });
 
-test('未知路线在两种模式下都给出引导页', async ({ page }) => {
-  await render(page, 'no-such-route', true);
+test('未知路线在两档电脑窗口下都给出引导页', async ({ page }) => {
+  await render(page, 'no-such-route');
   await expect(probe(page).getByRole('heading', { name: '没有找到这个路线' })).toBeVisible();
-  await render(page, 'no-such-route', false);
+  await render(page, 'no-such-route', 1920);
   await expect(probe(page).getByRole('heading', { name: '没有找到这个路线' })).toBeVisible();
 });

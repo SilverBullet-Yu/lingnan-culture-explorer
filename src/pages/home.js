@@ -2,6 +2,7 @@
 import { atlasMarkup } from '../atlas/render.js';
 import { readTravel } from '../travel.js';
 import { esc } from '../store.js';
+import { markerImage } from '../folio-art.js';
 import { places } from '../route-links.js';
 import { rememberVisit, visit } from '../visit.js';
 
@@ -17,7 +18,7 @@ function travelLog(history) {
     '<div>'+recent+'</div><small>已到访 '+new Set(history).size+' / 3 地　·　按到访顺序连线</small></div>';
 }
 const compass = '<svg  viewBox="-29 -29 58 58"><circle r="21" stroke="#987342" stroke-width=".6" fill="none"/><circle r="19" stroke="#887142" stroke-width=".5" stroke-dasharray="1 3" fill="none"/><path d="M-28 0h56M0-28v56M-14-14l28 28M-14 14l28-28" stroke="#a2824f" stroke-width=".5"/><path d="M0-24L6 2L0-1L-6 2Z" fill="#184538"/><path d="M0 24L5 3L0 6L-5 3Z" fill="#957448"/><circle r="2" fill="#f2d997"/></svg>';
-const info = '到访顺序、进度、收藏、任务结果和笔记只保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。这些本机记录都不会上传。工坊作品单独保存在后端会话。在「我的探索」选择「清除本机学习记录」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
+const info = '到访顺序、进度、收藏、任务结果和笔记保存在当前浏览器的 localStorage，跟读录音保存在 IndexedDB。保存时这些记录都不会上传。仅当你主动确认发送 AI 提问或点评时，本次文字和相关课程资料才会发送给模型服务。工坊作品单独保存在后端会话。在「我的探索」选择「清除本机学习记录」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。';
 
 export function home(){
   const history = readTravel();
@@ -30,12 +31,12 @@ export function home(){
       (seen?' aria-description="'+(history.at(-1)===s.key?'最近到访':'已到访')+'"':'');
     const classes = 'n-marker'+(seen?' visited':'')+(history.at(-1)===s.key?' latest':'');
     return '<button type="button" class="'+classes+'" data-city="'+s.city+'" data-code="'+s.code+'" '+attrs+' hidden>'+
-      '<span class="n-mark-label"><img draggable="false" src="assets/journey-map/'+s.key+'tag.webp" alt="">'+s.tag+icon('M9 5l7 7-7 7')+'</span>'+
+      '<span class="n-mark-label"><img draggable="false" src="'+markerImage(s.key)+'" alt="">'+s.tag+icon('M9 5l7 7-7 7')+'</span>'+
       '<span class="n-pin-dot" aria-hidden="true">'+(seen?icon('M5 12l5 5 9-11'):'')+'</span>'+
       '<svg class="n-leader" aria-hidden="true"><path/></svg></button>';
   }).join('')+'</div>';
   const tools = '<div class="n-compass" aria-hidden="true">北'+compass+'</div><div class="n-rail">拖动平移　·　滚轮缩放</div>';
-  const privacy = '<aside class="n-data"><button type="button" aria-expanded="false" aria-controls="home-privacy">学习记录仅存本机</button><div id="home-privacy" hidden><p>'+esc(info)+'</p><p>内部演示版 · 素材待授权</p><button type="button" class="n-ack">知道了</button></div></aside>';
+  const privacy = '<aside class="n-data"><button type="button" aria-expanded="false" aria-controls="home-privacy">学习记录仅存本机</button><div id="home-privacy" hidden><p>'+esc(info)+'</p><button type="button" class="n-ack">知道了</button></div></aside>';
   return atlasMarkup({ immersive:true, heading, markers, overlays:menu+tools+privacy });
 }
 

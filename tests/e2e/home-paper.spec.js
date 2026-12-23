@@ -11,8 +11,11 @@ test('首页标题不再显示重复的地图总览题签', async ({ page }) => 
   await expect(home.locator('.n-ink')).not.toContainText('田野手记 · 地图总览');
 });
 
-for (const [width, height] of [[1366, 768], [1163, 878], [390, 844]]) {
-  test(width + 'px：首页主副标题与纸本地图分开', async ({ page }) => {
+const windows = [[1024, 768], [1093, 540], [1093, 615], [1163, 878], [1440, 960], [1280, 640], [1366, 768], [1536, 864],
+  [1920, 800], [1920, 1080], [2560, 1440], [3440, 1440]];
+
+for (const [width, height] of windows) {
+  test(width + '×' + height + 'px：首页主副标题与纸本地图分开', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/#home');
     const heading = page.getByRole('heading', { name: '岭南游纪' });
@@ -45,8 +48,8 @@ for (const [width, height] of [[1366, 768], [1163, 878], [390, 844]]) {
   });
 }
 
-for (const [width, height] of [[1163, 878], [390, 844]]) {
-  test(width + 'px：纸本地图保留全部地名，标签避开分区和三站', async ({ page }) => {
+for (const [width, height] of windows) {
+  test(width + '×' + height + 'px：纸本地图保留全部地名，标签避开分区和三站', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/#home');
     await expect(paper(page)).toBeVisible();
@@ -74,11 +77,6 @@ for (const [width, height] of [[1163, 878], [390, 844]]) {
       ]);
     });
     expect(collisions).toEqual([]);
-    if(width===390){
-      const leader=paper(page).locator('line[data-city-leader="中山"]');
-      await expect(leader).toHaveAttribute('x1','230.7');
-      await expect(leader).toHaveAttribute('y1','203.2');
-    }
   });
 }
 

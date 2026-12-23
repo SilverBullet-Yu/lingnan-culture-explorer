@@ -11,6 +11,8 @@ test('行程两站采用相同的圆形缩略图、编号和可见键盘焦点',
   const buttons=page.locator('.gz-stops .gz-action');
   await expect(buttons).toHaveCount(2);
   await page.locator('.trip-bar [data-fullscreen]').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.trip-bar .ai-guide')).toBeFocused();
   for (const link of await buttons.all()) {
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();

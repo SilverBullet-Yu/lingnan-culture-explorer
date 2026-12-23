@@ -33,12 +33,22 @@ svg { width:1.22em; height:1.22em; stroke:currentColor; stroke-width:1.65; fill:
   background:var(--cream); border:1px solid #725939; border-radius:.32em;
   box-shadow:var(--ln-slip-line);
 }
-/* 返回文字随来源变化，两张纸签共用场景坐标和高度。 */
+/* 返回文字随来源变化，工具栏内的纸签共用场景坐标和高度。 */
 .table-actions {
   position:absolute; left:2.5%; top:3.58%; z-index:2;
   display:flex; gap:max(8px,.65cqw); height:max(44px,3.24cqw); font-size:1.2em;
 }
 .back { padding:0 1.2em; letter-spacing:.04em }
+.table-actions .back-map { gap:0 }
+.table-actions .back-map svg { margin-right:.53em }
+.table-actions .back-topic { white-space:pre }
+.table-actions .ai-guide { order:1; padding-inline:.8em; font:inherit; white-space:nowrap; cursor:pointer }
+@media (max-width: 760px) {
+  /* 窄屏显示返回目的地，完整来源仍可由读屏软件读取。 */
+  .table-actions:has(.ai-guide) .back-topic { display:none }
+  .table-actions:has(.ai-guide) .back-map { font-size:13px; padding-inline:.45em }
+  .table-actions .ai-guide { padding-inline:.55em; font-size:13px }
+}
 .table-actions .bgm-button { width:auto; height:100%; aspect-ratio:1; font:inherit }
 .table-actions .bgm-button svg { width:max(22px,1.22em); height:auto }
 .table-actions .bgm-on svg { color:var(--red) }
@@ -381,6 +391,11 @@ button,a { touch-action:manipulation; -webkit-tap-highlight-color:#d3ae6455 }
 .tut-chip .ingredient { width:min(14vw,3.6em) }
 .modal .recipe-list { margin-top:.7em }
 .rules .tut-stove { color:var(--red) }
+@media (min-width:1101px) and (min-height:641px) and (aspect-ratio > 6/5) {
+  /* 示例图标和字号跟随食桌缩放，说明框也按同一字号分配行宽。 */
+  dialog.rules { width:min(92vw,max(540px,26em)) }
+  .rules .tut-stove { white-space:nowrap }
+}
 @media (prefers-reduced-motion:no-preference) {
   .start,.result,.gallery { animation:enter .16s ease-out }
   @keyframes enter { from { opacity:.75 } }

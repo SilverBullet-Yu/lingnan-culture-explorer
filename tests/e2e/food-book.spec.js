@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { RECIPES } from '../../src/food/data/recipes.js';
 import { DISH_INFO } from '../../src/food/data/encyclopedia.js';
 
-for (const [width, height] of [[1440, 900], [390, 844]]) {
+for (const [width, height] of [[1440, 900], [1920, 1080]]) {
   test('饮食主题可查阅百科，返回原筛选且不写入食桌记录 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const external = [];

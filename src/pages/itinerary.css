@@ -189,6 +189,39 @@ body:has(.trip-sheet[open]) { overflow:hidden }
 .trip-sheet .gz-sequence { margin:18px 0 0; font-size:.9em; border-color:#b29e7461 }
 .trip-sheet .gz-progress { margin-left:0 }
 .trip-sheet .gz-sequence>span:first-of-type { flex-basis:75% }
+@media (min-width:901px) and (orientation:landscape) {
+  /* 英歌左页先留出题头和收藏栏，再把余高分给三站，文字决定行高下限。 */
+  [data-trip-sheet=notes] .trip-pair {
+    flex:1 1 0; grid-auto-rows:minmax(min-content,1fr); gap:clamp(18px,2dvh,1.2em);
+  }
+  /* 照片跟随网格行高，不用图片的原始宽高反向撑开整页。 */
+  [data-trip-sheet=notes] .trip-pair img { height:0; min-height:100%; max-height:none }
+  [data-trip-sheet=notes] .trip-pair strong { margin-block:.15em }
+  [data-trip-sheet=notes] .trip-pair span { line-height:1.45 }
+}
+@media (min-width:901px) and (orientation:landscape) and (max-height:820px) {
+  .trip-sheet[data-trip-sheet=notes] { height:96dvh }
+  [data-trip-sheet=notes] .trip-album { padding-block:.6em .25em }
+  [data-trip-sheet=notes] .trip-question { margin-block:.2em .5em }
+  [data-trip-sheet=notes] .gz-sequence { margin-top:.55em; padding-block:.3em }
+}
+@media (min-width:901px) and (max-height:720px) {
+  /* 笔记本窗口收紧题头和行距，让三站照片与收藏栏同屏。 */
+  [data-trip-sheet=notes] .trip-album { padding-block:.25em }
+  [data-trip-sheet=notes] .trip-inscription { font-size:2em }
+  [data-trip-sheet=notes] .trip-question { margin-block:.1em .25em; font-size:1em }
+  [data-trip-sheet=notes] .trip-pair a { line-height:1.25 }
+  [data-trip-sheet=notes] .trip-pair strong { font-size:1.15em; line-height:1.25; margin:0 }
+  [data-trip-sheet=notes] .trip-pair small { margin:0 }
+  [data-trip-sheet=notes] .gz-sequence { row-gap:0; padding-block:.1em }
+}
+@media (min-width:901px) and (max-height:590px) {
+  [data-trip-sheet=notes] .trip-verso { padding-bottom:1% }
+  [data-trip-sheet=notes] .trip-running { min-height:2.6em }
+  [data-trip-sheet=notes] .trip-album { font-size:14px }
+  [data-trip-sheet=notes] .trip-pair :is(.gz-kicker,small) { font-size:12px; line-height:1.25 }
+  [data-trip-sheet=notes] .gz-sequence { font-size:13px }
+}
 .trip-sheet #gz-compare-text { min-height:clamp(150px,22dvh,300px) }
 .trip-sheet .trip-leaf .gz-outcome #gz-compare-check { font-size:.9em; line-height:1.8 }
 .trip-sheet .trip-meta { border-top:1px solid var(--ln-rule) }

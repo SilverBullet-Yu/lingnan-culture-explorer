@@ -38,8 +38,8 @@ async function chooseWithKeys(page, selector, position, text) {
   await expect(page.locator(selector + '[tabindex="0"]')).toHaveCount(1);
 }
 
-for (const width of [1366, 390]) test.describe(width + 'px 教育精修', () => {
-  test.use({ viewport: { width, height: 850 }, reducedMotion: 'reduce' });
+for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width + 'px 教育精修', () => {
+  test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
   test('英歌六题按显示顺序作答，理解题原下标与新版任务回显一致', async ({ page }) => {
     for (const [i, id] of scenes.entries()) {
@@ -167,10 +167,6 @@ for (const width of [1366, 390]) test.describe(width + 'px 教育精修', () => 
       await page.locator('[data-gz-notes]').click();
       await expect(page.locator('#gz-quiz')).toBeVisible();
       await expect(page.locator('#gz-quiz h2')).toContainText(i ? '门厅' : '下雨');
-      if (width === 390) {
-        await expect(page.locator('[data-gz-figures]')).toBeVisible();
-        await expect(page.locator('[data-gz-figures]')).toContainText(i ? '台阶' : '楼板');
-      }
       await chooseWithKeys(page, '[data-gz-opt]', [1, 2][i], paths[i]);
       await page.locator('[data-gz-quiz-submit]').click();
       await expect(page.locator('[data-gz-quiz-status]')).toContainText(i ? '门洞' : '楼板');

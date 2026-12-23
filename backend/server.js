@@ -1,5 +1,6 @@
 /* 主站接口：
    - GET  /api/seed-data   只读种子数据（直接返回 public/assets/seed-data.json 原文）
+   - POST /api/learning-ai 文化向导及学习点评
    - GET  /api/workshop    墩头蓝工坊：按会话 cookie 读取/新建一块布
    - POST /api/workshop    推进一步工序（织/浸/晾/纹样），revision 不符回 409
    其余路径返回 JSON 404；方法不符返回 405 并带 Allow。
@@ -11,6 +12,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { InvalidRequest, StateConflict } from './workshop/state.js';
 import { WorkshopStore } from './workshop/store.js';
+import { createLearningAI } from './learning-ai.js';
 
 const seedUrl = new URL('../public/assets/seed-data.json', import.meta.url);
 const defaultWorkshopDb = new URL('./.data/workshop.sqlite3', import.meta.url);
@@ -135,6 +137,7 @@ async function handleWorkshop(request, response, getStore) {
 
 export function createApiServer(options = {}) {
   const seedPath = options.seedPath || seedUrl;
+  const learn = createLearningAI(seedPath);
   const workshopDb = options.workshopDb || process.env.WORKSHOP_DB || fileURLToPath(defaultWorkshopDb);
   let store = null;
   const getStore = () => {
@@ -144,6 +147,16 @@ export function createApiServer(options = {}) {
 
   const server = createServer((request, response) => {
     const pathname = new URL(request.url || '/', 'http://127.0.0.1').pathname;
+    if (pathname === '/api/learning-ai') {
+      const send = (code, body) => sendJson(response, code, body);
+      if (request.method !== 'POST') return sendJson(response, 405, { error: '请使用 POST。' }, { Allow: 'POST' });
+      if (request.headers['sec-fetch-site'] === 'cross-site') return send(403, { error: '不接受跨站请求。' });
+      readJsonBody(request, 16384).then(
+        payload => learn(payload, response, send),
+        () => send(400, { error: '无法读取本次输入。' }),
+      );
+      return;
+    }
     if (pathname === SEED_PATH) {
       if (request.method !== 'GET') {
         sendJson(response, 405, { error: 'Method not allowed' }, { Allow: 'GET' });

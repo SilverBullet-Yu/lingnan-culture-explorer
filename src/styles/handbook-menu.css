@@ -176,7 +176,8 @@ body:has(.guide-atlas[open]){overflow:hidden}
   .guide-atlas .replica-tag{font-size:10px}
   .guide-atlas .atlas-introduction{display:none}
 }
-@media(orientation:landscape) and (max-height:600px){
+@media(orientation:landscape) and (max-height:600px) and (max-width:1023px),
+      (orientation:landscape) and (max-height:539px){
   .guide-atlas{padding:4px 8px}
   .guide-atlas>button{position:absolute;top:7px;left:12px;padding:6px 10px;font-size:14px;min-height:36px}
   .guide-atlas .replica-header{
@@ -241,10 +242,11 @@ body:has(.guide-atlas[open]){overflow:hidden}
   .guide-picks a{padding-inline:3px;font-size:14px}
 }
 .guide-book .culture-overview .columns .culture-photo img{
-  max-height:none;aspect-ratio:2;height:auto;object-fit:contain;
-  border:0;background:transparent;box-shadow:none;mix-blend-mode:multiply;
+  max-height:none;height:auto;aspect-ratio:1600/788;border-radius:0;
 }
 .guide-book .culture-overview .columns .culture-photo figcaption{
-  padding:.75em 0;border-block:1px solid #bba88685;font:15px/1.7 var(--book-copy);
+  padding:.5em 0 .7em;border-bottom:1px solid #bba88685;font:13px/1.7 var(--book-copy);
 }
+.culture-photo figcaption a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.culture-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:15px}
 .guide-book .culture-overview .columns .culture-photo{margin:12px 0 20px}

@@ -1,15 +1,15 @@
 /* 主题详情：索引页（#topics）由 h5-sections.js 承接观察选题与七类主题目录，
    本文件只负责 #topics/:key 的主题详情。 */
 import { state, esc } from '../store.js';
-import { assetBadge } from '../asset-badges.js';
 import { TOPICS, SCENE_TOPICS } from '../atlas/config.js';
 import { missingPage } from './missing.js';
 import {architectureRouteHash, architectureStops, yinggeRouteHash} from '../route-links.js';
+import {stopPhotos} from '../asset-badges.js';
 import {folioArt} from '../folio-art.js';
 
 export function hallPlate(){
-  const photo={ image: 'architecture/chen-clan-entrance-hall/route-daylight.webp', alt: '陈家祠首进正门厅日间实拍', credit: '<a href="https://commons.wikimedia.org/wiki/File:Chen_Clan_Ancestral_Hall_2025.06_02.jpg" target="_blank" rel="noopener noreferrer">Shujianyang 摄</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 缩放压缩，未裁切' };
-  return '<figure class="regions-photo"><img src="'+esc(photo.image)+'" alt="'+esc(photo.alt)+'"><figcaption>'+esc(photo.alt)+' · '+photo.credit+'</figcaption></figure>';
+  const photo=stopPhotos[1];
+  return '<figure class="regions-photo"><img src="'+esc(photo.image)+'" alt="'+esc(photo.alt)+'"><figcaption>'+esc(photo.alt)+'</figcaption></figure>';
 }
 
 function heading(label, area, title, question){
@@ -36,7 +36,7 @@ function folk(){
     return `<a class="guide-folk-stop" href="#scene/${esc(s.id)}">
       <img src="${esc(s.cover_image)}" alt="${esc(s.cover_caption)}">
       <div><h3><i>0${i+1}</i>${esc(name)}</h3><strong>${esc(subject)}</strong>
-      <small>${assetBadge(s.cover_image)}${esc(s.cover_caption)}</small></div><span aria-hidden="true">›</span></a>`;
+      <small>${esc(s.cover_caption)}</small></div><span aria-hidden="true">›</span></a>`;
   }).join('');
   return heading('民俗','普宁 · 英歌上场前',TOPICS.folk,'从一个人的动作到一支队伍的配合，英歌队员怎样跟上同一拍？')
     +'<div class="guide-folk">'+entries+'</div>'+action(yinggeRouteHash,'查看英歌路线');

@@ -21,9 +21,9 @@ test('损坏的活动条目不影响站内回看，站外地址只显示文字',
   await expect(page.locator('.yg-stations summary')).toContainText('第 2 站');
 });
 
-for (const width of [1422, 390]) {
+for (const [width, height] of [[1422, 844], [1920, 1080]]) {
   test('首页、图录与我的探索共用进度栏，实景行程和站点使用页内导航 ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
+    await page.setViewportSize({ width, height });
     const hud = page.locator('.lingnan-hud');
     const profile = page.locator('#lh-profile-btn');
     for (const key of ['home', 'regions', 'route', 'me']) {

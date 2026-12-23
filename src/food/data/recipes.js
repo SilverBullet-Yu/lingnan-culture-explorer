@@ -1,6 +1,6 @@
 /* 岭南美食合成猜菜：菜谱数据。
  * 契约：同一灶台(region) + 同一食材组合(combo)必须唯一对应一道菜。
- * 每道菜带 image 字段（生成图 URL，landscape_4_3），用于目标旁缩略图 + 文化卡大图。
+ * 每道菜的 image 指向本地菜品图，供目标缩略图和文化卡共用。
  */
 export const INGREDIENT_POOL = [
   '米', '面粉', '猪肉', '海鱼', '虾', '豆腐', '青菜', '腌菜', '茄子',
@@ -13,8 +13,7 @@ export const REGIONS = [
   { id: '客家', label: '客家灶台', color: '#A67C52', effect: '砂锅火光' },
 ];
 
-/* 菜品图片：使用本地静态资源（由 scripts/fetch-food-images.mjs 一次性生成），
- * 不再依赖远程生成 API，避免占位图/限流导致部分图片显示不出来。 */
+/* public/assets/food 下的图片按菜谱编号命名。 */
 const localImage = (id) => `./assets/food/${id}.jpg`;
 
 export const RECIPES = [

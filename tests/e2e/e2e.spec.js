@@ -161,8 +161,8 @@ test('正式图文路线详情：英歌上场前三站三题', async ({ page }) 
 });
 
 for (const { label, viewport } of [
-  { label: '手机', viewport: { width: 390, height: 844 } },
-  { label: '桌面', viewport: { width: 1366, height: 768 } },
+  { label: '1080p', viewport: { width: 1920, height: 1080 } },
+  { label: '笔记本', viewport: { width: 1366, height: 768 } },
 ]) test(`场景完成门槛（${label}）：提交理解动作即完成并持久化`, async ({ page }) => {
   await page.setViewportSize(viewport);
   await page.goto(APP + '#scene/scene-cz-yingge-role');
@@ -302,7 +302,8 @@ test('场景答疑与异常地址：审核回答、范围兜底和空提交提�
   await page.goto(APP + '#scene/scene-cz-yingge-role');
   await openStudy(page, 'qa');
   await page.locator('.qa-suggest-btn').first().click();
-  await expect(page.locator('#qa-result')).toContainText('来源');
+  await expect(page.locator('#qa-result.good p')).toHaveText(/.+/);
+  await expect(page.locator('#qa-result')).not.toContainText('来源');
   const example = await page.locator('.qa-suggest-btn').first().innerText();
   await expect(page.locator('#qa-input')).toHaveAttribute('placeholder', '例如：' + example);
   await page.locator('#qa-input').fill('今天股市行情如何？');
