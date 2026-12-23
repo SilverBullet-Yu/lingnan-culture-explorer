@@ -64,7 +64,7 @@ function ingredients(recipe) {
 }
 
 export function opening(state, back, intro) {
-  const demo = RECIPE_MAP[intro?.dish || 'yuefu-xiajiao'];
+  const demo = intro || RECIPE_MAP['yuefu-xiajiao'];
   const { place, seal, caption, origin, art: illustration, title, question } = introductions[demo.id];
   return `<section class="scene start">
     <div class="table-actions">${back}</div>
@@ -83,7 +83,7 @@ export function opening(state, back, intro) {
       </div>
       <div class="instructions">
         <b>下一道，轮到你掌勺</b>
-        <p>${intro ? '看点菜单，挑食材，再选灶台。' : '点选或拖动食材，放进空碟。'}<br>广府、潮汕、客家菜都会上桌。</p>
+        <p>${intro ? '看点菜单，挑食材，再选灶台。' : '点选或拖动食材，放进空碟。'}<br>${intro?.region ? '这一桌只上' + intro.region + '菜。' : '广府、潮汕、客家菜都会上桌。'}</p>
       </div>
       <div class="begin">
         <button class="primary" id="btn-start">${icon('clock')}${state.participated || state.unlocked.size ? '再开一局' : '开席'} · 60 秒</button>

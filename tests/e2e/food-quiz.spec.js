@@ -22,6 +22,40 @@ async function answerCorrectly(page) {
   await page.locator('.submit-btn').press('Enter');
 }
 
+for (const [route, city, region] of [
+  ['guangzhou', '广州', '广府'],
+  ['chaoshan', '潮汕', '潮汕'],
+  ['heyuan', '河源', '客家'],
+]) {
+  test(`${city}地方饮食只抽${region}菜，全部解锁、再来一局和刷新后仍保留地区`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto(`/?map=svg#explore/${route}`);
+    await page.locator('.food .beacon').click();
+    await page.locator('#gz-food a').click();
+    const table = page.frameLocator('.food-quiz-frame');
+    const local = RECIPES.filter(r => r.region === region).map(displayNameOf);
+    await expect(table.getByText(`这一桌只上${region}菜`, { exact: false })).toBeVisible();
+    const target = table.locator('.dish-name');
+    await table.locator('#btn-start').click();
+    const seen = new Set();
+    for (let i = 0; i < local.length; i++) {
+      const name = await target.innerText();
+      expect(local).toContain(name);
+      expect(seen.has(name)).toBe(false);
+      seen.add(name);
+      await answerCorrectly(table);
+      await table.locator('[data-act="culture-ok"]').click();
+    }
+    expect(local).toContain(await target.innerText());
+    await page.clock.fastForward(61000);
+    await table.locator('[data-act="restart"]').click();
+    expect(local).toContain(await target.innerText());
+    await page.reload();
+    await table.locator('#btn-start').click();
+    expect(local).toContain(await target.innerText());
+  });
+}
+
 test('文化卡隔离底层提交，关闭后恢复下一题焦点', async ({ page }) => {
   await startQuiz(page);
   await answerCorrectly(page);

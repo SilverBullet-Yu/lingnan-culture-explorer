@@ -43,16 +43,16 @@ const state = {
 /* ---------- 抽题 & 发牌 ---------- */
 function pickTarget() {
   const diff = difficultyForCorrectCount(state.correctCount);
-  const byDiff = RECIPES.filter(r => r.difficulty === diff && r.id !== state.lastTargetId);
-  // 优先出图鉴里还没点亮的菜：先在本难度里找未解锁的，找不到再放宽到全局未解锁
+  // 放宽难度或重复限制时也只在本次入口的菜谱中选择。
+  const candidates = targetRecipes.filter(r => r.id !== state.lastTargetId);
+  const byDiff = candidates.filter(r => r.difficulty === diff);
   const lockedByDiff = byDiff.filter(r => !state.unlocked.has(r.id));
-  const lockedAny = RECIPES.filter(r => !state.unlocked.has(r.id) && r.id !== state.lastTargetId);
+  const lockedAny = candidates.filter(r => !state.unlocked.has(r.id));
   let pool;
   if (lockedByDiff.length) pool = lockedByDiff;
   else if (lockedAny.length) pool = lockedAny;
   else if (byDiff.length) pool = byDiff;
-  else pool = RECIPES.filter(r => r.id !== state.lastTargetId);
-  if (!pool.length) pool = [...RECIPES];
+  else pool = candidates.length ? candidates : targetRecipes;
   const target = pool[Math.floor(Math.random() * pool.length)];
   state.target = target;
   state.lastTargetId = target.id;
@@ -214,10 +214,11 @@ const app = () => document.getElementById('app');
 // 同源外壳只传回站内锚点。独立打开没有外壳，返回主站地图。
 const host = window.frameElement?.classList.contains('food-quiz-frame') ? window.frameElement : null;
 const intro = new Map([
-  ['#explore/guangzhou', { dish: 'yuefu-xiajiao' }],
-  ['#explore/chaoshan', { dish: 'chaoshan-guotiao' }],
-  ['#explore/heyuan', { dish: 'hakka-niangdoufu' }],
+  ['#explore/guangzhou', RECIPE_MAP['yuefu-xiajiao']],
+  ['#explore/chaoshan', RECIPE_MAP['chaoshan-guotiao']],
+  ['#explore/heyuan', RECIPE_MAP['hakka-niangdoufu']],
 ]).get(host?.dataset.return);
+const targetRecipes = intro ? RECIPES.filter(r => r.region === intro.region) : RECIPES;
 function leaveTable(className) {
   const link = document.createElement('a');
   link.className = className;
