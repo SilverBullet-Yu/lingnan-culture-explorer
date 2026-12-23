@@ -9,7 +9,7 @@ async function checkScene(page, number) {
   await expect(page.locator('.yg-stations summary')).toContainText('第 ' + number + ' 站 · 共 3 站');
   const trigger = page.getByRole('button', { name: '学习手记' });
   await trigger.click();
-  await expect(page.locator('#scene-interaction')).toBeVisible();
+  await expect(page.locator('#task-card')).toBeVisible();
   await page.getByRole('button', { name: '收起', exact: true }).click();
   await expect(page.locator('#scene-study')).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -70,7 +70,10 @@ test('1280px 站序与返回、全屏互不遮挡，当前站和正文可见', a
 });
 
 test('键盘进入我的探索，1280px 续学入口不溢出，返回时恢复焦点', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('lingnan-progress', JSON.stringify({ 'scene-cz-yingge-role': true })));
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role/task');
+  await page.locator('#task-card [data-a="0"]').click();
+  await page.locator('#task-submit').click();
+  await expect(page.locator('#task-result')).toContainText('已记录本次提交');
   await page.goto('/?map=svg#home');
   const trigger = page.locator('#lh-profile-btn');
   await expect(trigger).toBeVisible();
@@ -79,11 +82,13 @@ test('键盘进入我的探索，1280px 续学入口不溢出，返回时恢复�
   await expect(page.locator('#regions-heading')).toBeFocused();
   await page.setViewportSize({ width: 1280, height: 720 });
   const resume = page.locator('[data-resume] a');
-  await expect(resume).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
+  await expect(resume).toHaveAttribute('href', '#scene/scene-cz-yingge-team');
   await expect(resume).toBeVisible();
   expect(await resume.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await resume.press('Enter');
-  await expect(page.locator('#task-card')).toBeFocused();
+  await expect(page.locator('.yg-stations summary')).toContainText('第 2 站 · 共 3 站');
+  await page.getByRole('button', { name: '学习手记' }).press('Enter');
+  await expect(page.locator('#task-card')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: '学习手记' })).toBeFocused();
   await page.getByRole('link', { name: '返回我的探索' }).press('Enter');

@@ -41,32 +41,30 @@ test('普宁英歌地点手记、地区观察与三站图文实际加载配图',
 });
 
 for (const [width, height] of [[1280, 800], [1920, 1080]]) {
-  test(`潮汕三站在读音旁标明复核状态，只展示实际音源并保留跟读（${width}）`, async ({ page }) => {
+  test(`潮汕三站展示读音和跟读，不显示内部审核或制作信息（${width}）`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const [id, text] of [['role', '英歌槌'], ['team', '双龙出海'], ['legacy', '食茶']]) {
+    for (const [id, text] of [['role', '英歌槌'], ['team', '双龙出海'], ['legacy', '英歌舞']]) {
       await page.goto('/?map=svg#scene/scene-cz-yingge-' + id);
       await page.getByRole('button', { name: '学习手记' }).click();
       await page.locator('[data-study-page="sound"]').click();
       const card = page.locator('#yg-sound .journal-sound');
       await expect(card.getByText(text, { exact: true })).toBeVisible();
       await expect(card.locator('.reading')).toBeVisible();
-      await expect(card.locator('.reading')).toContainText('潮汕话 · 待母语者复核');
+      await expect(card.locator('.reading')).toContainText('潮汕话读音：');
+      await expect(card.locator('.player')).toContainText('逐字跟读 · ' + text);
+      await expect(page.locator('#scene-study')).not.toContainText(/复核|审核|音频已提供|单字发音拼接|待补|待提供|暂无旁白|IndexedDB|知识库/);
       const record = card.locator('[data-rec-act="toggle"]');
       await expect(record).toBeVisible();
       await expect(record).toBeEnabled();
 
-      const hasSample = id === 'legacy';
-      await expect(card.locator('[data-rec-act="compare"]')).toHaveCount(hasSample ? 1 : 0);
-      await expect(page.locator('.player')).toHaveCount(hasSample ? 2 : 1);
-      await expect(page.locator('audio.rec-src')).toHaveCount(hasSample ? 2 : 1);
-      await expect(page.locator('audio[src="assets/audio/ambient-street.wav"]')).toHaveCount(1);
+      await expect(card.locator('[data-rec-act="compare"]')).toHaveCount(1);
+      await expect(page.locator('.player')).toHaveCount(1);
+      await expect(page.locator('audio[src="assets/audio/ambient-street.wav"]')).toHaveCount(0);
       const sample = card.locator('audio[data-audio-kind="phrase"]');
-      await expect(sample).toHaveCount(hasSample ? 1 : 0);
-      if (hasSample) {
-        await expect(sample).toHaveAttribute('src', 'assets/audio/phrase-cz-01.mp3');
-        await card.locator('[data-audio-act="toggle"]').click();
-        await expect.poll(() => sample.evaluate(audio => audio.currentTime), { timeout: 15000 }).toBeGreaterThan(0);
-      }
+      const index = { role: '01', team: '02', legacy: '03' }[id];
+      await expect(sample).toHaveAttribute('src', 'assets/audio/phrase-cz-yingge-' + index + '.mp3');
+      await card.locator('[data-audio-act="toggle"]').click();
+      await expect.poll(() => sample.evaluate(audio => audio.currentTime)).toBeGreaterThan(0);
       await page.locator('[data-study-close]').click();
     }
   });

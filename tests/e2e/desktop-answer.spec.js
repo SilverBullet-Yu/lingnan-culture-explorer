@@ -5,31 +5,34 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('lingn
 
 test.beforeEach(async ({ page }) => {
   await page.goto(scene);
-  await page.locator('[data-study-open="understanding"]').click();
+  await page.locator('[data-study-open="task"]').click();
 });
 
-test('只选择理解题不解锁文化任务，提交后才记录本站', async ({ page }) => {
-  await page.locator('[data-understanding="0"]').click();
-  await expect(page.locator('[data-study-continue]')).toBeHidden();
-  await expect(page.locator('#task-submit')).toBeDisabled();
-  await page.locator('[data-understanding-submit]').click();
-  await expect(page.locator('[data-study-continue]')).toBeVisible();
+test('本站文化任务可直接作答，选择后须提交才记录进度', async ({ page }) => {
+  const status = page.locator('[data-scene-status]');
+  await expect(page.locator('#task-card')).toBeVisible();
+  await expect(page.locator('[data-study-page="understanding"]')).toHaveCount(0);
+  await expect(page.locator('#task-card [data-a]')).toHaveCount(3);
+  await page.locator('#task-card [data-a="0"]').click();
+  await expect(status).toContainText('未完成');
   expect(await saved(page)).toEqual({});
+  await page.locator('#task-submit').click();
+  await expect(page.locator('#task-result')).toContainText('已记录本次提交');
+  await expect(status).toContainText('已完成');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-progress'))))
+    .toHaveProperty('scene-cz-yingge-role');
+  expect(await page.evaluate(() => localStorage.getItem('lingnan-scene-steps'))).toBeNull();
 });
 
-test('理解题重新提交按本次选择反馈，改错仍可进入文化任务', async ({ page }) => {
-  for (const [choice, tone] of [[0, 'correct'], [1, 'incorrect'], [0, 'correct']]) {
-    await page.locator('[data-understanding="' + choice + '"]').click();
-    await page.locator('[data-understanding-submit]').click();
-    await expect(page.locator('[data-step-state="interaction"]')).toHaveAttribute('data-answer', tone);
-    await expect(page.locator('[data-study-continue]')).toBeVisible();
+test('文化任务重新提交按本次选择反馈', async ({ page }) => {
+  for (const [choice, feedback] of [[2, '回答正确'], [0, '再想想'], [2, '回答正确']]) {
+    await page.locator('#task-card [data-a="' + choice + '"]').click();
+    await page.locator('#task-submit').click();
+    await expect(page.locator('#task-result')).toContainText(feedback);
   }
 });
 
 test('文化任务改选未提交时保留原记录，重新提交后刷新只回显最新答案', async ({ page }) => {
-  await page.locator('[data-understanding="0"]').click();
-  await page.locator('[data-understanding-submit]').click();
-  await page.locator('[data-study-continue]').click();
   await page.locator('#task-card [data-a="2"]').click();
   await page.locator('#task-submit').click();
   await expect(page.locator('#task-result')).toContainText('已记录本次提交');

@@ -149,26 +149,22 @@ var SCENE_AUDIO_EXEMPT = {
   if (!TOPIC_KEYS[s.topic]) errors.push(label + '.topic 取值非法：' + JSON.stringify(s.topic));
   checkCover(s, label);
   var n = s.narrative || {};
-  ['story', 'place', 'people', 'objects', 'audio_note', 'ambient_note', 'source_note'].forEach(function (k) {
+  ['story', 'place', 'people', 'objects', 'audio_note', 'source_note'].forEach(function (k) {
     if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失');
   });
   if (n.review_status !== 'reviewed' && n.review_status !== 'pending_review') errors.push(label + '.narrative.review_status 取值非法：' + JSON.stringify(n.review_status));
-  ['audio_url', 'ambient_url'].forEach(function (k) {
-    if (k === 'audio_url' && SCENE_AUDIO_EXEMPT[s.id]) return;
-    if (!nonEmpty(n[k])) errors.push(label + '.narrative.' + k + ' 为空或缺失（' + (k === 'audio_url' ? '仅待补录豁免场景可缺省旁白' : '每场景必须提供环境声') + '）');
-    else checkAsset(n[k], label + '.narrative.' + k);
-  });
+  if (!SCENE_AUDIO_EXEMPT[s.id] || nonEmpty(n.audio_url)) {
+    if (!nonEmpty(n.audio_url)) errors.push(label + '.narrative.audio_url 为空或缺失');
+    else checkAsset(n.audio_url, label + '.narrative.audio_url');
+  }
   if (!AUDIO_SOURCE[n.audio_source]) errors.push(label + '.narrative.audio_source 取值非法：' + JSON.stringify(n.audio_source));
   if (n.audio_source === 'synthetic' && !(nonEmpty(n.audio_label) && n.audio_label.indexOf('非真人') >= 0)) {
     errors.push(label + '.narrative.audio_label 合成语音必须标注「非真人录音」');
   }
-  if (n.ambient_source === 'synthetic' && !(nonEmpty(n.ambient_label) && n.ambient_label.indexOf('合成') >= 0)) {
-    errors.push(label + '.narrative.ambient_label 合成环境声必须标注「合成」');
-  }
 });
 
 /* phrases */
-var PHRASE_REQUIRED = ['text', 'reading', 'meaning_zh', 'meaning_en', 'speaker', 'audience', 'occasion', 'source_region'];
+var PHRASE_REQUIRED = ['text', 'reading', 'meaning_zh', 'speaker', 'audience', 'occasion', 'source_region'];
 (d.phrases || []).forEach(function (p, i) {
   var label = 'phrases[' + i + '](' + (p && p.id ? p.id : '缺 id') + ')';
   if (!p || !nonEmpty(p.id)) { errors.push(label + ' 缺少 id'); return; }
@@ -198,7 +194,7 @@ var referencedPhrases = {};
 (d.scenes || []).forEach(function (s) { if (s && s.phrase_id) referencedPhrases[s.phrase_id] = true; });
 if (Object.keys(referencedPhrases).length < (d.scenes || []).length) errors.push('每个场景必须至少关联 1 条方言表达，当前可到达 ' + Object.keys(referencedPhrases).length + ' 条');
 /* 未被任何场景引用的表达必须显式豁免（见 README「内容范围与原型边界」），防止新表达写成后从界面漏挂 */
-var PHRASE_EXEMPT = {};
+var PHRASE_EXEMPT = { 'phrase-cz-01': '保留食茶旧收藏和自评的词条信息' };
 (d.phrases || []).forEach(function (p) {
   if (p && p.id && !referencedPhrases[p.id] && !PHRASE_EXEMPT[p.id]) {
     errors.push('表达 ' + p.id + ' 未被任何场景引用且不在豁免清单：接入场景或加入 PHRASE_EXEMPT 并注明理由');

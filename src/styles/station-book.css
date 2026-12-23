@@ -70,11 +70,16 @@
 .station-book .yg-tabs button { border-radius:3px; white-space:nowrap; min-height:44px; font-size:clamp(13px,3.2cqw,19px) }
 .station-book .yg-scroll { grid-row:2; padding:0 8% 5% }
 .yg-study .study-leaf-head { padding-right:0 }
-.station-book .yg-scroll:has(#yg-understanding:not([hidden])),.station-book .gz-sheet-body {
+.station-book .yg-scroll:has(#yg-task:not([hidden])),.station-book .gz-sheet-body {
   padding:0 6% 0 8%; margin:0; scrollbar-width:thin; overscroll-behavior:contain;
 }
 .station-book .station-heading:is(h2,h3) { width:100%; margin:0 auto 1.8%; line-height:0 }
 @media(min-width:901px) and (orientation:landscape) {
+  /* 英歌情境题较长，给选项与提交按钮留出同页空间。 */
+  .yg-study #task-card .station-heading img { max-height:24dvh }
+  .yg-study #task-card .station-heading { margin-bottom:4% }
+  .yg-study #task-card .journal-options button[role=radio] { font-size:clamp(16px,4.25cqw,31px) }
+  .yg-study #task-card .journal-options { gap:2cqw }
   /* 五站题字在插画左上角，等比铺满时只从右侧或底部裁去多余画面。 */
   .station-art img { object-position:left top }
   .station-book .station-heading img { transform:scale(1.08); transform-origin:top }
@@ -85,12 +90,12 @@
   mask-image:linear-gradient(0deg,transparent,#000 6%),linear-gradient(90deg,transparent 6%,#000 8%,#000 97%,transparent);
   mask-composite:intersect;
 }
-.station-book :is(#gz-question,#scene-interaction .q) {
+.station-book :is(#gz-question,#task-card .q) {
   color:#201d14; font:bold clamp(18px,5.6cqw,42px)/1.34 var(--writing); text-align:left;
   position:relative; margin:0 0 5%; padding-left:10%; letter-spacing:0; text-wrap:pretty;
   background:linear-gradient(90deg,transparent 7%,#dece6645 15% 88%,transparent) left bottom/100% .52em no-repeat;
 }
-.station-book :is(#gz-question,#scene-interaction .q)::before {
+.station-book :is(#gz-question,#task-card .q)::before {
   content:""; position:absolute; left:0; top:.2em; width:9%; aspect-ratio:1.27;
   background:url('/assets/stations/cloud.webp') center/contain no-repeat; mask-image:radial-gradient(ellipse,#000 54%,transparent 73%);
 }
@@ -110,11 +115,10 @@
 .station-book [role=radiogroup] button.selected[role=radio]::before {
   background:#24503a; box-shadow:inset 0 0 0 4px #fff8e8;
 }
-.station-book #scene-interaction .actions,.station-book .gz-building-next {
+.station-book #task-card .actions,.station-book .gz-building-next {
   display:flex; justify-content:center; flex-wrap:wrap; gap:.4em; border:none;
 }
-.station-book #scene-interaction .actions { margin:6% 0 0 }
-.station-book #task-card .actions { flex-direction:column; text-align:center }
+.station-book #task-card .actions { margin:6% 0 0; flex-direction:column; text-align:center }
 .station-book #task-card .q { font:700 clamp(17px,4.75cqw,30px)/1.48 var(--writing); color:var(--ln-ink) }
 .station-book .gz-building-next { padding:1% 7% 3% }
 .station-book [data-observed] { order:2; width:100%; text-align:center }
@@ -127,8 +131,7 @@
 .station-book button.station-submit:hover { background:#326044 }
 .station-book button.station-submit::before,
 .station-book button.station-submit::after { content:"\2756"; font:normal .6em serif; color:#ddb86a }
-.station-book #scene-interaction .msg[data-answer=""]:not([aria-live]) { margin:.4em 0 0; padding:0; border:0; background:none; text-align:center }
-.station-book [data-scene-completion],.station-book .gz-response { text-align:center; margin:1em auto; font-size:.9em }
+.station-book .gz-response { text-align:center; margin:1em auto; font-size:.9em }
 .station-book .gz-response { margin:.65em auto }
 
 .gz-quiz.station-book .gz-sheet-body { padding-inline:7% 5% }
@@ -136,7 +139,6 @@
 .gz-quiz.station-book .gz-quiz-options .gz-quiz-opt[role=radio] { font-size:clamp(16px,4.5cqw,34px) }
 .gz-quiz.station-book #gz-question { font-size:clamp(17px,5cqw,38px); margin-bottom:3% }
 .yg-study .station-submit { display:inline-flex; align-items:center; justify-content:space-evenly }
-.station-book #scene-interaction .msg[data-answer=""]:not([aria-live]) + [data-scene-completion] { margin:0 auto }
 .station-book .yg-forward { display:block; width:100% }
 .station-book .yg-forward[hidden] { display:none }
 @media(min-width:901px) {
@@ -188,11 +190,11 @@
 }
 @container(max-width:345px) {
   .station-book .yg-tabs { margin-inline:2% }
-  .station-book .yg-tabs button:nth-child(2) { flex:1.65 }
+  .station-book .yg-tabs button:first-child { flex:1.65 }
 }
 @media(max-width:900px),(orientation:portrait),(max-height:600px) {
-  .station-book :is(#gz-question,#scene-interaction .q) { font-size:clamp(17px,4.7cqw,23px); margin-bottom:3% }
+  .station-book :is(#gz-question,#task-card .q) { font-size:clamp(17px,4.7cqw,23px); margin-bottom:3% }
   .station-book :is(.gz-quiz-options,.journal-options) button[role=radio] { font-size:clamp(16px,4.45cqw,21px) }
   .station-book button.station-submit { font-size:21px; min-height:45px }
-  .station-book #scene-interaction .actions { margin-top:4% }
+  .station-book #task-card .actions { margin-top:4% }
 }

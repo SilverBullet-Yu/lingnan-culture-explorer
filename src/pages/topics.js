@@ -65,5 +65,5 @@ export function topicsPage(key){
   if(!Object.hasOwn(TOPICS,key)||key==='all')return missingPage('主题');
   const displays={architecture,folk,food,craft};
   if(displays[key])return displays[key]();
-  return '<div class="regions-note-head"><b>文化主题</b></div><h2>'+esc(TOPICS[key])+'</h2><p class="regions-hint">这个主题暂无资料。请在左页选择已开放的主题。</p>';
+  return '<div class="regions-note-head"><b>文化主题</b></div><h2>'+esc(TOPICS[key])+'</h2><p class="regions-hint">从左页选择建筑、民俗、饮食或非遗技艺，开始探索。</p>';
 }

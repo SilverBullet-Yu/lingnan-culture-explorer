@@ -16,7 +16,7 @@ const arcadeAsset = 'architecture/arcade-enning-142-140/';
 const stopCount = () => architectureStops.filter(s => isDone(observationId(s.id))).length;
 export function architectureProgress() { return stopCount() + ' / ' + architectureStops.length + ' 站已观察'; }
 
-/* 广州地区页：按路线分类，筹备项只给状态不给入口。 */
+/* 广州地区页：展示可进入的路线。 */
 export function guangzhouRegionDescriptor() {
   const gz = state.data.regions.find(r => r.id === guangzhouRegionId);
   return {
@@ -28,8 +28,7 @@ export function guangzhouRegionDescriptor() {
       alt: gz.cover_caption || gz.name
     } : null,
     routes: [
-      { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true },
-      { kicker: '民俗 · 暂未开放', title: '广府民俗', desc: '广州民俗路线还在筹备，这里暂不开放学习入口。', image: gz.cover_image, alt: gz.cover_caption }
+      { kicker: '建筑 · 两站 3D 教学模型', title: architectureTitle, desc: '沿恩宁路骑楼找遮雨廊道，再到陈家祠正门厅看石柱和门洞怎样引导人进入。', ...stopPhotos[1], href: architectureRouteHash, label: '查看建筑文化路线', primary: true }
     ]
   };
 }
@@ -121,9 +120,7 @@ export function architectureDescriptor(openReading = false) {
     facts: [
       ['主题', '特色建筑与历史遗迹'],
       ['地区', '广州 · 广府文化'],
-      ['预计时长', '待定'],
       ['站点数量', total + ' 个站点'],
-      ['任务数量', '0 道任务'],
       ['学习方式', '3D 观察 · 对比小结']
     ],
     note: { readonly: true, line: '本路线的对比小结即路线笔记，已在上方「路线成果」记录。' },

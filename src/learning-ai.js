@@ -12,11 +12,11 @@ function element(tag, text, style) {
 
 function showReply(box, data, review) {
   if (data.uncovered) {
-    box.textContent = '当前材料暂未覆盖这段内容。请结合本站的观察细节再试一次。';
+    box.textContent = '在本站资料里没有找到相关内容。试着加上你观察到的细节。';
     return;
   }
   box.replaceChildren(
-    element('h3', review ? '读完你的手记' : '向导解答'),
+    element('h3', review ? '读完你的手记' : 'AI 解答'),
     element('p', data.comment),
     element('h3', review ? '再看一处细节' : '想一想'),
     element('p', data.next),
@@ -74,7 +74,7 @@ function openAssistant(topic, draft, returnFocus) {
     <form>
       <label for="ai-text">${review ? '本次点评的文字' : '想了解什么？'}</label>
       <textarea id="ai-text" required rows="3" maxlength="300" placeholder="写下你在这里发现的问题…"></textarea>
-      <p class="ai-consent">确认发送后，模型服务会收到上方文字和相关课程资料。请勿填写个人信息。AI 回复仅供参考，不计入成绩。</p>
+      <p class="ai-consent">确认发送后，AI 向导会收到上方文字和相关课程资料。请勿填写个人信息。AI 回复仅供参考，不计入成绩。</p>
       <button class="ai-send">${review ? '发送并获取点评' : '发送问题'}</button>
     </form>
     <section role="status" aria-live="polite"></section>`;
@@ -115,16 +115,16 @@ function openAssistant(topic, draft, returnFocus) {
 
 function bindRequest({ form, input, send, box, controller, topic, review }) {
   const label = send.textContent;
-  const sample = form.querySelector('.ai-sample');
+  const samples = form.closest('dialog, .qa-card').querySelectorAll('.ai-sample, [data-qa-suggest]');
   input.oninput = () => { box.replaceChildren(); };
   form.onsubmit = async event => {
     event.preventDefault();
     const text = input.value.trim();
     if (send.disabled) return;
-    if (!text) { box.textContent = '请先写下问题。'; return; }
+    if (!text) { box.textContent = '请先输入一个问题。'; return; }
     send.disabled = true;
     input.readOnly = true;
-    if (sample) sample.disabled = true;
+    samples.forEach(button => { button.disabled = true; });
     send.textContent = review ? '正在阅读手记…' : '正在查阅资料…';
     box.replaceChildren();
     try {
@@ -135,13 +135,13 @@ function bindRequest({ form, input, send, box, controller, topic, review }) {
       });
       const data = await reply.json();
       if (reply.ok) showReply(box, data, review);
-      else box.textContent = data.error;
+      else box.textContent = reply.status === 503 ? 'AI 向导暂时无法使用，请稍后再试。' : data.error;
     } catch {
       if (!controller.signal.aborted) box.textContent = '未能连接学习服务，请检查网络后重试。';
     } finally {
       send.disabled = false;
       send.textContent = label;
-      if (sample) sample.disabled = false;
+      samples.forEach(button => { button.disabled = false; });
       input.readOnly = review;
       if (!controller.signal.aborted) box.scrollIntoView({ block: 'nearest' });
     }
@@ -150,6 +150,24 @@ function bindRequest({ form, input, send, box, controller, topic, review }) {
 
 // 入口跟随页面已有的手记或工具栏，弹窗与请求仍由主站管理。
 function mountGuide(app, topic) {
+  const card = app.querySelector('#qa-card');
+  if (card) {
+    const controller = new AbortController();
+    const form = card.querySelector('form');
+    const input = form.querySelector('input');
+    const box = card.querySelector('#qa-result');
+    const send = form.querySelector('button');
+    bindRequest({ form, input, send, box, controller, topic, review: false });
+    // 常见问题直接展示课程答案，只有提交表单才发送给 AI。
+    for (const button of card.querySelectorAll('[data-qa-suggest]')) {
+      const entry = state.data.qa.find(q => q.scene_id === topic && q.question === button.dataset.qaSuggest);
+      button.onclick = () => {
+        input.value = entry.question;
+        box.replaceChildren(element('b', '课程解答'), element('p', entry.answer));
+      };
+    }
+    return () => controller.abort();
+  }
   const guide = element('button', 'AI 向导', 'ai-guide');
   guide.type = 'button';
   guide.setAttribute('aria-haspopup', 'dialog');
@@ -171,7 +189,7 @@ function mountGuide(app, topic) {
     return () => events.abort();
   }
 
-  const close = app.querySelector('.station-book [data-gz-fold], .station-book [data-study-close]');
+  const close = app.querySelector('.station-book [data-gz-fold]');
   if (close) close.before(guide);
   else app.querySelector('.gz-explore .book-end, .guide-book .regions-left > .regions-kicker, .trip-bar')?.append(guide);
 }

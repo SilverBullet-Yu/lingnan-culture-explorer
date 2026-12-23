@@ -358,9 +358,9 @@ function setControls(error) {
   if (retry || syncState === "syncing") {
     ui.title = "保存结果待确认";
     ui.label = retry ? "重新同步" : "正在同步…";
-    ui.hint = retry ? "同步失败，修改已锁定。请重新同步。" : "正在读取服务器上的最新作品，暂不能修改。";
+    ui.hint = retry ? "暂时无法修改作品，请点「重新同步」。" : "正在打开最新作品，请稍等。";
   } else if (syncState === "synced") {
-    ui.hint = "已同步服务器上的最新作品，请核对上次操作是否生效。";
+    ui.hint = "已打开最新作品，请核对上次的修改是否保留。";
   }
   const started = dyeStarted();
   const invalidCount = step === "dye" && !started && !validBatchCount();

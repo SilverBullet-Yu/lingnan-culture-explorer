@@ -5,18 +5,12 @@ const route = 'route-yingge-before';
 const buildings = ['arcade-typical', 'chen-clan-entrance-hall'];
 const go = (page, hash) => page.goto('/?map=svg#' + hash);
 const read = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem('lingnan-' + k) || '{}'), key);
-const understanding = ['角色形象与表演装备', '提供节奏线索并维持队形协作', '队员持续学习、排练并参与表演'];
 const applied = ['保留左右手和两根短槌的完整画面', '前排队员和身旁队员的相对位置', '请队员分组带练，定期合排并轮流带新人'];
 const paths = ['在临街柱列与后退的铺面之间走到隔壁', '从前场登上台阶，穿过前檐石柱之间的门洞'];
 
-async function openStudy(page, id) {
-  await page.locator('[data-scene-study="' + id + '"] [data-study-open="understanding"]').click();
-  await expect(page.locator('[data-understanding-submit]')).toHaveAttribute('data-understanding-submit', id);
-  await expect(page.locator('#scene-interaction')).toBeVisible();
-}
-
-async function openTask(page) {
-  await page.locator('[data-study-continue]').click();
+async function openTask(page, id) {
+  await page.locator('[data-scene-study="' + id + '"] [data-study-open="task"]').click();
+  await expect(page.locator('[data-study-page="task"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#task-card')).toBeVisible();
 }
 
@@ -41,36 +35,32 @@ async function chooseWithKeys(page, selector, position, text) {
 for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width + 'px 教育精修', () => {
   test.use({ viewport: { width, height }, reducedMotion: 'reduce' });
 
-  test('英歌六题按显示顺序作答，理解题原下标与新版任务回显一致', async ({ page }) => {
+  test('英歌三站各一道文化任务，键盘作答与新版任务回显一致', async ({ page }) => {
     for (const [i, id] of scenes.entries()) {
       await go(page, 'scene/' + id);
-      await openStudy(page, id);
-      await expect(page.locator('#task-submit')).toBeDisabled();
-      await chooseWithKeys(page, '[data-understanding]', [1, 2, 0][i], understanding[i]);
-      await page.locator('[data-understanding-submit]').click();
-      await expect(page.locator('[data-step-state="interaction"]')).toContainText('正确');
-      expect((await read(page, 'scene-steps'))[id].understandingChoice).toBe(0);
-      await openTask(page);
+      await openTask(page, id);
+      await expect(page.locator('#scene-study [role="radiogroup"]')).toHaveCount(1);
+      await expect(page.locator('#task-submit')).toBeEnabled();
       await expect(page.locator('#task-card')).toContainText(['裁剪', '仅凭', '学校'][i]);
       await chooseWithKeys(page, '#task-card [data-a]', [2, 0, 1][i], applied[i]);
       await page.locator('#task-submit').click();
       await expect(page.locator('#task-result')).toContainText('回答正确');
       await expect(page.locator('#task-result')).toContainText(applied[i]);
       expect((await read(page, 'task-results'))['task-cz-' + (i + 1)]).toMatchObject({ version: 2, answer: [2, 0, 1][i], attempts: 1 });
+      expect(Object.keys(await read(page, 'progress')).sort()).toEqual(scenes.slice(0, i + 1).sort());
+      expect(await read(page, 'scene-steps')).toEqual({});
       expect(Boolean((await read(page, 'route-completed'))[route])).toBe(i === 2);
       await page.reload();
-      await openStudy(page, id);
-      await expect(page.locator('[data-understanding][aria-checked="true"]')).toHaveText(understanding[i]);
-      await openTask(page);
+      await openTask(page, id);
       await expect(page.locator('#task-card [aria-checked="true"]')).toHaveText(applied[i]);
       await expect(page.locator('#task-result')).toContainText('回答正确');
     }
   });
 
-  test('无题版旧档保留原正误、缺选项与进度，改答只更新本站', async ({ page }) => {
+  test('无题版旧档保留原正误与进度，改答只更新本站', async ({ page }) => {
     const stamp = '2026-12-01T12:00:00.000Z';
     const records = { 'task-cz-1': { answer: 0, attempts: 4, at: stamp }, 'task-cz-2': { answer: 2, attempts: 2, at: stamp }, 'task-cz-3': { answer: 0, at: stamp } };
-    const steps = { [scenes[0]]: { interaction: true, understandingChoice: 0 }, [scenes[1]]: { interaction: true, understandingChoice: 1 }, [scenes[2]]: { interaction: true } };
+    const steps = { [scenes[0]]: { read: true } };
     await go(page, 'home');
     await page.evaluate(data => {
       for (const [key, value] of Object.entries(data)) localStorage.setItem('lingnan-' + key, JSON.stringify(value));
@@ -78,11 +68,8 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width +
     await page.reload();
     for (const [i, id] of scenes.entries()) {
       await go(page, 'scene/' + id);
-      await openStudy(page, id);
-      await expect(page.locator('[data-step-state="interaction"]')).toContainText(['正确','再想想','未记录选项'][i]);
-      await expect(page.locator('[data-understanding][aria-checked="true"]')).toHaveCount(i === 2 ? 0 : 1);
-      await openTask(page);
-      await expect(page.locator('#task-result')).toContainText('旧版');
+      await openTask(page, id);
+      await expect(page.locator('#task-result')).toContainText('上次作答 · ');
       await expect(page.locator('#task-result')).toContainText(['角色形象与表演装备','替代队员观察相邻位置','通过持续排练与队员参与延续技艺'][i]);
       await expect(page.locator('#task-result')).toContainText(i === 1 ? '回答错误' : '回答正确');
       await expect(page.locator('#task-card [aria-checked="true"]')).toHaveCount(0);
@@ -93,12 +80,11 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width +
     expect(await read(page, 'task-results')).toEqual(records);
     expect(await read(page, 'scene-steps')).toEqual(steps);
     await go(page, 'scene/' + scenes[0]);
-    await openStudy(page, scenes[0]);
-    await openTask(page);
+    await openTask(page, scenes[0]);
     await page.locator('#task-card [data-a]').first().click();
     await page.locator('#task-submit').click();
     await expect(page.locator('#task-result')).toContainText('第 1 次尝试');
-    await expect(page.locator('#task-result')).not.toContainText('旧版');
+    await expect(page.locator('#task-result')).not.toContainText('上次作答 · ');
     await page.getByRole('radio', { name: applied[0] }).click();
     await page.locator('#task-submit').click();
     await expect(page.locator('#task-result')).toContainText('回答正确');
@@ -111,7 +97,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width +
   test('缺少 answer 的旧档优先补交中间站，零下标与错答不重做', async ({ page }) => {
     const saved = { 'task-cz-1': { answer: 0 }, 'task-cz-2': { at: '2026-12-01' }, 'task-cz-3': { version: 2, answer: 0, attempts: 2 } };
     const progress = Object.fromEntries(scenes.map(id => [id, true]));
-    const steps = { [scenes[1]]: { interaction: true, understandingChoice: 0 } };
+    const steps = { [scenes[1]]: { read: true } };
     const target = '#scene/' + scenes[1] + '/task';
     await go(page, 'home');
     await page.evaluate(data => {
@@ -128,8 +114,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width +
     await page.locator('#field-sheet a[href="#route/' + route + '"]').click();
     await expect(page.locator('[data-route-next]')).toHaveAttribute('href', target);
     await go(page, 'scene/' + scenes[0]);
-    await openStudy(page, scenes[0]);
-    await openTask(page);
+    await openTask(page, scenes[0]);
     await expect(page.locator('[data-scene-next]')).toBeVisible();
     await expect(page.locator('[data-scene-next]')).toHaveAttribute('href', target);
     await go(page, 'route/' + route);
@@ -155,7 +140,10 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) test.describe(width +
     await expect(page.locator('[data-scene-next]')).toHaveAttribute('href', '#me');
     const results = await read(page, 'task-results');
     expect(results).toEqual({ ...saved, 'task-cz-2': { version: 2, answer: 1, attempts: 1, at: expect.any(String) } });
-    expect(await read(page, 'progress')).toEqual(progress);
+    const updatedProgress = await read(page, 'progress');
+    expect(Object.keys(updatedProgress).sort()).toEqual([...scenes].sort());
+    for (const id of [scenes[0], scenes[2]]) expect(updatedProgress[id]).toBe(progress[id]);
+    expect(updatedProgress[scenes[1]] === true || updatedProgress[scenes[1]].done).toBe(true);
     expect(await read(page, 'scene-steps')).toEqual(steps);
     expect(Object.keys(await read(page, 'route-completed'))).toEqual([route]);
   });
@@ -246,13 +234,12 @@ test('无法对应的题版或越界选项不套入现题，也不自动覆盖',
   await page.reload();
   for (const id of scenes.slice(0, 2)) {
     await go(page, 'scene/' + id);
-    await openStudy(page, id);
-    await page.locator('[data-study-page="task"]').click();
+    await openTask(page, id);
     await expect(page.locator('#task-result')).toBeVisible();
-    await expect(page.locator('#task-result')).toContainText('无法比较');
+    await expect(page.locator('#task-result')).toContainText('请重新作答');
     await expect(page.locator('#task-card [aria-checked="true"]')).toHaveCount(0);
   }
   await go(page, 'me');
-  await expect(page.locator('.record b').filter({ hasText: '记录不可比' })).toHaveCount(2);
+  await expect(page.locator('.record b').filter({ hasText: '仅供回看' })).toHaveCount(2);
   expect(await read(page, 'task-results')).toEqual(saved);
 });

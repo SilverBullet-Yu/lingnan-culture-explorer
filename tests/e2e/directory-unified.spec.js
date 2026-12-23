@@ -84,10 +84,10 @@ test('顶栏进入图录，切换三项分类，键盘收起地图并回到原�
 test('页面进度与探索足迹在刷新后持续保留', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
-  await page.getByRole('button', { name: '学习手记' }).click();
-  await page.locator('[data-understanding="0"]').click();
-  await page.locator('[data-understanding-submit]').click();
-  await expect(page.locator('[data-scene-completion]')).toContainText('已完成');
+  await page.locator('[data-study-open="task"]').click();
+  await page.locator('#task-card [data-a="0"]').click();
+  await page.locator('#task-submit').click();
+  await expect(page.locator('[data-scene-status]')).toContainText('已完成');
   await page.locator('[data-study-page="note"]').click();
   const favorite = page.locator('[data-fav="scene-cz-yingge-role"]');
   await favorite.click();

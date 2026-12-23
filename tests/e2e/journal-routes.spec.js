@@ -3,14 +3,6 @@ import { test, expect } from '@playwright/test';
 const APP = '/?map=svg#route';
 const CZ_SCENES = ['scene-cz-yingge-role', 'scene-cz-yingge-team', 'scene-cz-yingge-legacy'];
 
-/* 直接写入本机学习记录，避免为准备进度而重复走完整交互 */
-async function seed(page, entries) {
-  await page.addInitScript((data) => {
-    if (!location.protocol.startsWith('http')) return;
-    Object.keys(data).forEach((key) => localStorage.setItem(key, JSON.stringify(data[key])));
-  }, entries);
-}
-
 /* 在不同电脑窗口直接访问正式路线，使用同一份生产数据。 */
 async function render(page, id, width = 1366) {
   await page.setViewportSize({ width, height: Math.round(width * 9 / 16) });
@@ -90,7 +82,7 @@ test('路线详情：实景行程，站卡、顺序条、成果区与信息笔�
   await expect(probe(page).locator('.gz-note #note-text')).toHaveCount(1);
 });
 
-test('详情保留收藏、笔记、任务行、三维 slot 与未解锁口径', async ({ page }) => {
+test('详情保留收藏、笔记、任务行、三维地图容器和直接作答入口', async ({ page }) => {
   await render(page, 'route-yingge-before');
   const notes = await openNotes(page);
   await notes.locator('.trip-meta summary').click();
@@ -101,43 +93,45 @@ test('详情保留收藏、笔记、任务行、三维 slot 与未解锁口径',
   await expect(probe(page).locator('.fact', { hasText: '站点数量' })).toContainText('3 个站点');
   await expect(probe(page).locator('.fact', { hasText: '任务数量' })).toContainText('3 道任务');
 
-  const row = probe(page).locator('[data-route-task="task-cz-1"]');
-  await expect(row).toHaveAttribute('data-route-task-locked', 'true');
-  await expect(row).toContainText('提交本站理解题后可作答');
-  await expect(row).toContainText('角色与装备');
-  await expect(row.locator('a[href="#scene/scene-cz-yingge-role"]')).toHaveCount(1);
-  await expect(probe(page).locator('a[href$="/task"]')).toHaveCount(0);
-});
-
-test('站点完成后顺序条进度与任务入口同步，任务行解锁为深链', async ({ page }) => {
-  const progress = {};
-  CZ_SCENES.forEach((id) => { progress[id] = true; });
-  await seed(page, { 'lingnan-progress': progress });
-  await render(page, 'route-yingge-before');
-  await expect(page.locator('[data-trip-count]')).toHaveText('3 / 3');
-  await expect(probe(page).getByRole('link', { name: '补交文化任务', exact: true })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');
-  const notes = await openNotes(page);
-  await expect(notes.locator('.gz-sequence [data-route-progress]')).toContainText('站点 3/3 已完成');
-  await expect(probe(page).locator('.gz-sequence [data-route-pct]')).toHaveText('50%');
   for (const [i, id] of CZ_SCENES.entries()) {
-    await expect(probe(page).locator('[data-route-task="task-cz-' + (i + 1) + '"]')).toHaveAttribute('href', '#scene/' + id + '/task');
+    const row = notes.locator('[data-route-task="task-cz-' + (i + 1) + '"]');
+    await expect(row).toHaveAttribute('href', '#scene/' + id + '/task');
+    await expect(row).toContainText('未提交');
   }
   await expect(notes.locator('a[data-route-task]')).toHaveCount(3);
-  await notes.locator('a[data-route-task]').first().click();
+  const first = notes.locator('a[data-route-task]').first();
+  await expect(first).toContainText('角色与装备');
+  await first.click();
   await expect(page.locator('#task-card')).toBeFocused();
 });
 
-test('全部提交后显示完成横幅，不再出现开始第一站与继续探索', async ({ page }) => {
-  await seed(page, {
-    'lingnan-progress': CZ_SCENES.reduce((acc, id) => (acc[id] = true, acc), {}),
-    'lingnan-task-results': {
-      'task-cz-1': { answer: 0, at: '2026-01-05T00:00:00.000Z' },
-      'task-cz-2': { answer: 0, at: '2026-01-05T00:00:00.000Z' },
-      'task-cz-3': { answer: 0, at: '2026-01-05T00:00:00.000Z' },
-    },
-    'lingnan-route-completed': { 'route-yingge-before': '2026-01-05T00:00:00.000Z' },
-  });
+async function submitTask(page, id) {
+  await page.goto('/?map=svg#scene/' + id + '/task');
+  await page.locator('#task-card [data-a="0"]').click();
+  await page.locator('#task-submit').click();
+  await expect(page.locator('#task-result')).toContainText('已记录本次提交');
+}
+
+test('提交一站后，路线同步完成进度并引导至下一站', async ({ page }) => {
+  await submitTask(page, CZ_SCENES[0]);
   await render(page, 'route-yingge-before');
+  await expect(page.locator('[data-trip-count]')).toHaveText('1 / 3');
+  await expect(page.locator('[data-route-next]')).toHaveAttribute('href', '#scene/' + CZ_SCENES[1]);
+  const notes = await openNotes(page);
+  await expect(notes.locator('[data-route-progress]')).toHaveText('站点 1/3 已完成 · 任务已提交 1/3');
+  await expect(notes.locator('[data-route-pct]')).toHaveText('33%');
+  const rows = notes.locator('a[data-route-task]');
+  await expect(rows.nth(0)).toContainText('已提交');
+  await expect(rows.nth(1)).toContainText('未提交');
+  await expect(rows.nth(2)).toContainText('未提交');
+});
+
+test('三站全部提交后显示完成横幅及探索成果入口', async ({ page }) => {
+  for (const id of CZ_SCENES) await submitTask(page, id);
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-route-completed')));
+  expect(record['route-yingge-before']).toBeTruthy();
+  await render(page, 'route-yingge-before');
+  await expect(page.locator('[data-trip-count]')).toHaveText('3 / 3');
   await expect(page.locator('[data-route-next]')).toHaveAttribute('href', '#me');
   await expect(page.locator('[data-route-next]')).toHaveText('查看探索成果');
   await openNotes(page);
@@ -146,7 +140,6 @@ test('全部提交后显示完成横幅，不再出现开始第一站与继续�
   await expect(probe(page).locator('.gz-sequence [data-route-pct]')).toHaveText('100%');
   await expect(probe(page).getByRole('link', { name: '从首站开始' })).toHaveCount(0);
   await expect(probe(page).getByRole('link', { name: '继续探索' })).toHaveCount(0);
-  await expect(probe(page).getByRole('link', { name: '补交文化任务' })).toHaveCount(0);
 });
 
 test('全高清窗口显示实景行程，旧手记类名不外泄', async ({ page }) => {
@@ -179,8 +172,7 @@ test('广州行程与潮汕共用站卡、成果和进度，建筑小结独立�
   await expect(probe(page).locator('.gz-outcome')).toHaveCount(1);
   await expect(probe(page).locator('.gz-info .gz-facts')).toHaveCount(1);
   await expect(probe(page).locator('.gz-note')).toHaveCount(1);
-  /* 3D 路线不配 tasks：任务数量如实为 0，不伪造题目 */
-  await expect(probe(page).locator('.fact', { hasText: '任务数量' })).toContainText('0 道任务');
+  await expect(probe(page).locator('.gz-info .gz-facts')).not.toContainText(/待定|0 道任务/);
   await expect(probe(page).locator('[data-route-task]')).toHaveCount(0);
   await expect(probe(page).locator('.trip-pair [data-stop-kicker]').first()).toContainText('01 ／ 街道空间');
 });

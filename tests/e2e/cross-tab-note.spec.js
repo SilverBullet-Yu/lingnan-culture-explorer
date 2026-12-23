@@ -5,7 +5,7 @@ const route = '/?map=svg#route/route-yingge-before';
 const fav = '[data-fav="scene-cz-yingge-legacy"]';
 
 async function openSceneNote(page) {
-  await page.locator('[data-study-open="understanding"]').click();
+  await page.locator('[data-study-open="task"]').click();
   await page.locator('[data-study-page="note"]').click();
   await expect(page.locator('#note-text')).toBeVisible();
 }
@@ -90,32 +90,29 @@ async function expectDraft(input) {
   expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([1, 3]);
 }
 
-test('跨页释义和收藏同步，不打断场景草稿、焦点或跟读录音', async ({ page, context }) => {
+test('跨页动效和收藏同步，不打断场景草稿、焦点或跟读录音', async ({ page, context }) => {
   const peer = await tabs(page, context, scene);
-  await page.locator('[data-study-open="understanding"]').click();
-  await page.locator('[data-study-page="note"]').click();
+  await openSceneNote(page);
   const input = page.locator('#note-text');
   await draft(input);
-  await peer.locator('[data-study-page="sound"]').click();
-  await expect(peer.locator('#phrase-lang')).toBeVisible();
+  await expect(peer.locator('[data-motion-toggle]').first()).toBeAttached();
   // 同一轮连续写两个键，第二条事件仍须更新已显示的收藏按钮。
   await peer.evaluate(selector => {
-    document.querySelector('#phrase-lang').click();
+    document.querySelector('[data-motion-toggle]').click();
     document.querySelector('[data-study-page="note"]').click();
     document.querySelector(selector).click();
   }, fav);
-  await expect(page.locator('.phrase-meaning')).toContainText('Meaning (EN)');
+  await expect(page.locator('[data-motion-toggle]').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator(fav)).toContainText('已收藏');
   await expectDraft(input);
 
-  // 切离跟读会主动停录。录音期间由另一页改动收藏与释义。
+  // 切离跟读会主动停录。录音期间由另一页改动收藏与动效。
   await page.locator('[data-study-page="sound"]').click();
   const rec = page.locator('[data-rec-act="toggle"]');
   await rec.click();
   await expect(rec).toContainText('停止录音');
   await peer.locator(fav).click();
-  await peer.locator('[data-study-page="sound"]').click();
-  await peer.locator('#phrase-lang').click();
+  await peer.locator('[data-motion-toggle]').first().evaluate(button => button.click());
   await expect(page.locator(fav)).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.phrase-meaning')).toContainText('普通话释义');
   await expect(rec).toContainText('停止录音');

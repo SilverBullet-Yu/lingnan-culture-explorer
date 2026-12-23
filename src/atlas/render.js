@@ -462,9 +462,9 @@ function mountDefaultAtlas(stage) {
         view.angle = mapDefault.view.angle; view.zoom = mapDefault.view.zoom; view.tilted = mapDefault.view.tilted;
         updateControls();
         var status = document.getElementById('atlas-status');
-        if (status) status.textContent = '视角重算数据加载失败，已恢复默认视角';
+        if (status) status.textContent = '暂时无法切换视角，已恢复默认地图。';
       } catch (error) {
-        fallbackView(stage, '视角重算失败，已自动切换为列表视图');
+        fallbackView(stage, '暂时无法显示地图，请从列表选择地点。');
       }
     });
   }

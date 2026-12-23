@@ -85,7 +85,7 @@ function tick(){
 function startRec(){
   if(recording()||starting||saving)return;
   cancelComparison();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){setStatus('此浏览器不支持录音（需在 localhost 或 https 环境下用较新的浏览器打开）。','rec-err');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){setStatus('当前页面无法录音，请使用支持录音的浏览器并通过安全连接打开。','rec-err');return}
   if(pending){if(pending.url)URL.revokeObjectURL(pending.url);pending=null}
   var box=document.getElementById('rec-result');if(box)box.hidden=true;
   var sv=document.querySelector('[data-rec-act="save"]');if(sv){sv.disabled=false;sv.textContent='保存到本机'}   /* 重录后允许再次保存 */
@@ -96,7 +96,7 @@ function startRec(){
     starting=false;stream=s;
     var opts=null;
     if(MediaRecorder.isTypeSupported){if(MediaRecorder.isTypeSupported('audio/webm'))opts={mimeType:'audio/webm'};else if(MediaRecorder.isTypeSupported('audio/mp4'))opts={mimeType:'audio/mp4'}}
-    try{rec=opts?new MediaRecorder(s,opts):new MediaRecorder(s)}catch(e){try{rec=new MediaRecorder(s)}catch(e2){setStatus('录音初始化失败：'+(e2&&e2.message?e2.message:'此环境不可用'),'rec-err');stopTracks();return}}
+    try{rec=opts?new MediaRecorder(s,opts):new MediaRecorder(s)}catch(e){try{rec=new MediaRecorder(s)}catch{setStatus('暂时无法开始录音，请检查麦克风后重试。','rec-err');stopTracks();return}}
     var mine=rec;mine.buf=[];
     mine.ondataavailable=function(e){if(e.data&&e.data.size)mine.buf.push(e.data)};
     mine.onstop=function(){onStop(mine)};
@@ -106,7 +106,7 @@ function startRec(){
   }).catch(function(e){
     if(my!==gen)return;
     starting=false;stopTracks();
-    var msg=e&&e.name==='NotAllowedError'?'未获得麦克风权限：请在浏览器地址栏的权限设置里允许麦克风后重试。':e&&e.name==='NotFoundError'?'未检测到麦克风设备，请检查后重试。':'录音启动失败：'+(e&&e.message?e.message:'未知原因');
+    var msg=e&&e.name==='NotAllowedError'?'未获得麦克风权限：请在浏览器地址栏的权限设置里允许麦克风后重试。':e&&e.name==='NotFoundError'?'未检测到麦克风设备，请检查后重试。':'无法开始录音，请检查麦克风后重试。';
     setStatus(msg,'rec-err');
   });
 }
@@ -162,7 +162,7 @@ function refreshTakes(){
       var compare=tkPhrase&&tkPhrase.audio_url?'<button class="mini-btn" data-take-act="compare" data-id="'+esc(tk.id)+'">原声对比</button>':'';
       return '<div class="record"><div class="info"><b>'+esc(title)+' · 跟读录音</b><audio class="rec-take-audio" data-take-id="'+esc(tk.id)+'" src="'+esc(url)+'" preload="none"></audio><p>'+(text?esc(text)+' · ':'')+'<span class="muted">'+fmtDate(tk.at)+' · 时长 '+fmtDur(tk.duration_ms)+' · 仅本机保存</span></p></div><div class="record-actions"><button class="mini-btn" data-take-act="play" data-id="'+esc(tk.id)+'">▶ 播放</button>'+compare+(scene(tk.scene_id)?'<a class="mini-btn" href="#scene/'+encodeURIComponent(tk.scene_id)+'">去场景</a>':'')+'<button class="mini-btn" data-take-act="del" data-id="'+esc(tk.id)+'">删除</button></div></div>';
     }).join('');
-  }).catch(function(){var box3=document.getElementById('takes-list');if(box3)box3.innerHTML='<p class="muted">录音记录读取失败：此浏览器可能不支持或已禁用 IndexedDB。</p>'});
+  }).catch(function(){var box3=document.getElementById('takes-list');if(box3)box3.innerHTML='<p class="muted">无法读取录音，请检查浏览器是否允许本站保存数据。</p>'});
 }
 function playTake(id){
   cancelComparison();

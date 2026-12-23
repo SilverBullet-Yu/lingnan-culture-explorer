@@ -12,9 +12,9 @@ async function seed(page, stops, done = {}) {
   }, { stops, done });
 }
 
-async function openStudy(page, section = 'understanding') {
-  await page.locator('[data-study-open="understanding"]').click();
-  if (section !== 'understanding') await page.locator('[data-study-page="' + section + '"]').click();
+async function openStudy(page, section = 'task') {
+  await page.locator('[data-study-open="task"]').click();
+  if (section !== 'task') await page.locator('[data-study-page="' + section + '"]').click();
   await expect(page.locator('[data-study-view="' + section + '"]')).toBeVisible();
 }
 
@@ -98,7 +98,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
       await expectCompleted(page, 1);
     });
 
-    test('中途退出后四处续学统一指向第一道已解锁待交题', async ({ page }) => {
+    test('中途退出后四处续学统一指向第一道待补交的文化任务', async ({ page }) => {
       await seed(page, [observations[0], scenes[0]]);
       const target = '#scene/' + scenes[0] + '/task';
       await go(page, '#home');
@@ -158,109 +158,76 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
       await expect(overview.getByText('可选拓展，不影响图文路线进度。', { exact: true })).toHaveCount(0);
     });
 
-    test('本站理解题提交后引导作答，任务提交后引导下一站', async ({ page }) => {
+    test('本站可直接作答，空提交不计进度，错答也能前往下一站', async ({ page }) => {
       await go(page, '#scene/' + scenes[0]);
       await openStudy(page);
       const next = page.locator('[data-scene-next]');
-      await expect(page.locator('[data-study-continue]')).toBeHidden();
-      await expect(page.locator('[data-scene-completion]')).toContainText('提交理解题后即可进行文化任务');
-      await expect(next).toHaveText('先提交本站理解题');
-      await page.locator('[data-understanding="1"]').click();
-      await page.locator('[data-understanding-submit]').click();
-      await expect(page.locator('[data-step-state="interaction"]')).toContainText('再想想');
-      const forward = page.locator('[data-study-continue]');
-      await expect(forward).toHaveText('文化任务 →');
-      await forward.click();
-      await expect(page.locator('[data-study-page="task"]')).toBeFocused();
+      const submit = page.locator('#task-submit');
+      await expect(next).toBeHidden();
+      await expect(submit).toBeEnabled();
       await expect(page.locator('#task-card')).toBeInViewport();
+      await submit.click();
+      await expect(page.locator('#task-result')).toContainText('请先选择');
+      await expect(page.locator('#lh-progress')).toContainText('站点进度 0/5');
+      await expect(next).toBeHidden();
       await page.locator('#task-card [data-a]').nth(1).click();
-      await page.locator('#task-submit').click();
+      await submit.click();
       await expect(page.locator('#task-result')).toContainText('已记录本次提交');
+      await expect(page.locator('#task-result')).toContainText('再想想');
+      await expect(page.locator('#lh-progress')).toContainText('站点进度 1/5');
       await expect(next).toBeVisible();
       await expect(next).toHaveAttribute('href', '#scene/' + scenes[1]);
+      await next.click();
+      await expect(page.locator('[data-scene-study="' + scenes[1] + '"]')).toBeVisible();
     });
 
-    test('首次写入理解动作失败时保留选择，重试成功才计一次', async ({ page }) => {
-      const id = scenes[0];
-      await go(page, '#scene/' + id);
-      await openStudy(page);
-      const choice = page.locator('[data-understanding="0"]');
-      const submit = page.locator('[data-understanding-submit]');
-      const saved = () => page.evaluate(id => JSON.parse(localStorage.getItem('lingnan-scene-steps') || '{}')[id], id);
-      await choice.click();
-      const before = await saved();
-      // 只拒绝本站第一次提交，保留阅读记录，允许用户原地重试。
-      await page.evaluate(id => {
-        const write = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, value) {
-          if (this === localStorage && key === 'lingnan-scene-steps' && JSON.parse(value)[id]?.interaction) {
-            Storage.prototype.setItem = write;
-            throw new Error('模拟理解动作写入失败');
-          }
-          return write.call(this, key, value);
-        };
-      }, id);
-      await submit.click();
-      await expect(page.locator('[data-scene-completion]')).toContainText('本机存储不可用');
-      await expect(choice).toHaveAttribute('aria-checked', 'true');
-      await expect(page.locator('#task-submit')).toBeDisabled();
-      expect(await saved()).toEqual(before);
-      await submit.click();
-      await expect(page.locator('#task-submit')).toBeEnabled();
-      await page.reload();
-      await openStudy(page);
-      await expect(choice).toHaveAttribute('aria-checked', 'true');
-      expect(await saved()).toMatchObject({ interaction: true, understandingChoice: 0, understandingAttempts: 1 });
-    });
+    for (const key of ['lingnan-task-results', 'lingnan-progress']) {
+      test(key + ' 首次写入失败保留选择并回滚，原地重试只计一次', async ({ page }) => {
+        await go(page, '#scene/' + scenes[0]);
+        await openStudy(page);
+        const choice = page.locator('#task-card [data-a="0"]');
+        const submit = page.locator('#task-submit');
+        await choice.click();
+        await page.evaluate(key => {
+          const write = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (name, value) {
+            if (this === localStorage && name === key) {
+              Storage.prototype.setItem = write;
+              throw new Error('模拟首次写入失败');
+            }
+            return write.call(this, name, value);
+          };
+        }, key);
+        await submit.click();
+        await expect(page.locator('#task-result')).toContainText('本机存储不可用');
+        await expect(choice).toHaveAttribute('aria-checked', 'true');
+        await expect(page.locator('[data-scene-next]')).toBeHidden();
+        await expect(page.locator('#lh-progress')).toContainText('站点进度 0/5');
+        expect(await page.evaluate(() => ['lingnan-task-results', 'lingnan-progress', 'lingnan-route-completed']
+          .map(name => JSON.parse(localStorage.getItem(name) || '{}')))).toEqual([{}, {}, {}]);
+        await submit.click();
+        await expect(page.locator('#task-result')).toContainText('第 1 次尝试');
+        await expect(page.locator('#lh-progress')).toContainText('站点进度 1/5');
+        await page.reload();
+        await openStudy(page);
+        await expect(choice).toHaveAttribute('aria-checked', 'true');
+        await expect(page.locator('#task-result')).toContainText('第 1 次尝试');
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-task-results'))['task-cz-1']))
+          .toMatchObject({ version: 2, answer: 0, attempts: 1 });
+        expect(await page.evaluate(() => localStorage.getItem('lingnan-scene-steps'))).toBeNull();
+      });
+    }
 
-    test('理解题选项已保存但进度拒写时，任务保持锁定并可重试', async ({ page }) => {
-      const id = scenes[0];
-      await go(page, '#scene/' + id);
-      await openStudy(page);
-      const choice = page.locator('[data-understanding]').first();
-      const progress = page.locator('[data-scene-status]');
-      const task = page.locator('#task-submit');
-      const submit = page.locator('[data-understanding-submit]');
-      await choice.click();
-      await page.evaluate(id => {
-        const write = Storage.prototype.setItem;
-        let reject = true;
-        Storage.prototype.setItem = function (key, value) {
-          if (reject && key === 'lingnan-progress' && JSON.parse(value)[id]?.done) {
-            reject = false;
-            throw new Error('拒绝首次写入站点完成标记');
-          }
-          return write.call(this, key, value);
-        };
-      }, id);
-      await submit.click();
-      await expect(task).toBeDisabled();
-      await expect(progress).toContainText('未完成');
-      await expect(choice).toHaveAttribute('aria-checked', 'true');
-      await expect(page.locator('[data-step-state="interaction"]')).toContainText('重试');
-      await expect(page.locator('#lh-progress')).toContainText('站点进度 0/5');
-      await page.reload();
-      await openStudy(page);
-      await expect(progress).toContainText('未完成');
-      await expect(task).toBeDisabled();
-      await expect(choice).toHaveAttribute('aria-checked', 'true');
-      await submit.click();
-      await expect(task).toBeEnabled();
-      await expect(progress).toContainText('已完成');
-      await page.reload();
-      await openStudy(page, 'task');
-      await expect(task).toBeEnabled();
-      expect(await page.evaluate(id => JSON.parse(localStorage.getItem('lingnan-scene-steps'))[id].understandingAttempts, id)).toBe(1);
-    });
-
-    test('路线汇总可直接补做已经解锁的本站任务', async ({ page }) => {
+    test('路线汇总可直达已走过和未到访站点的文化任务', async ({ page }) => {
       await seed(page, [scenes[0]]);
       await go(page, CZ);
       await page.locator('[data-trip-open="notes"]').click();
       await expect(page.locator('[data-route-task="task-cz-1"]')).toHaveAttribute('href', '#scene/' + scenes[0] + '/task');
       const last = page.locator('[data-route-task="task-cz-3"]');
-      await expect(last).toHaveAttribute('data-route-task-locked', 'true');
-      await expect(last.getByRole('link', { name: /去本站/ })).toHaveAttribute('href', '#scene/' + scenes[2]);
+      await expect(last).toHaveAttribute('href', '#scene/' + scenes[2] + '/task');
+      await last.click();
+      await expect(page.locator('#task-card')).toBeFocused();
+      await expect(page.locator('#task-submit')).toBeEnabled();
     });
 
     test('乱序补交后不推荐已经完成的站点', async ({ page }) => {
@@ -273,7 +240,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
     });
 
     test('潮汕末题保存失败不点亮，并可按原选择重试', async ({ page }) => {
-      await seed(page, scenes);
+      await seed(page, scenes.slice(0, 2));
       await page.addInitScript(() => {
         if (!localStorage.getItem('lingnan-task-results')) localStorage.setItem('lingnan-task-results', JSON.stringify({ 'task-cz-1': { answer: 0 }, 'task-cz-2': { answer: 0 } }));
       });
@@ -295,6 +262,7 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
       await expectNoAchievement(page);
       await expect(choice).toHaveAttribute('aria-checked', 'true');
       expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lingnan-task-results'))['task-cz-3'])).toBeUndefined();
+      expect(await page.evaluate(id => JSON.parse(localStorage.getItem('lingnan-progress'))[id], scenes[2])).toBeUndefined();
       await page.evaluate(() => { window.failRouteWrite = false; });
       await submit.click();
       await page.getByRole('link', { name: '查看路线成果 →', exact: true }).click();
@@ -357,48 +325,26 @@ for (const [width, height] of [[1366, 768], [1920, 1080]]) {
   });
 }
 
-test('理解题与路线任务选项支持方向键和 Home/End', async ({ page }) => {
-  await seed(page, scenes);
+test('文化任务选项支持四向键和 Home/End，窗口调整后焦点顺序不变', async ({ page }) => {
   await go(page, '#scene/' + scenes[0]);
-  await openStudy(page);
-  const understanding = page.locator('#scene-interaction [data-understanding]');
-  await expect(understanding.first()).toHaveAttribute('tabindex', '0');
-  await understanding.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(understanding.nth(1)).toHaveAttribute('aria-checked', 'true');
-  await expect(understanding.nth(1)).toBeFocused();
-  await expect(understanding.nth(1)).toHaveAttribute('tabindex', '0');
-  await expect(understanding.first()).toHaveAttribute('tabindex', '-1');
-  await page.keyboard.press('End');
-  await expect(understanding.last()).toHaveAttribute('aria-checked', 'true');
-  await page.keyboard.press('Home');
-  await expect(understanding.first()).toHaveAttribute('aria-checked', 'true');
-  await page.locator('[data-study-page="task"]').click();
-  const task = page.locator('#task-card [data-a]');
-  await task.first().focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(task.nth(1)).toHaveAttribute('aria-checked', 'true');
-  await expect(task.nth(1)).toBeFocused();
-  await page.keyboard.press('ArrowUp');
-  await expect(task.first()).toHaveAttribute('aria-checked', 'true');
-  /* 调整电脑窗口后重新打开手记，核对焦点顺序和方向键选中。 */
-  await page.setViewportSize({ width: 1536, height: 864 });
-  await page.reload();
-  await openStudy(page);
-  const resizedUnderstanding = page.locator('#scene-interaction [data-understanding]');
-  await expect(resizedUnderstanding.first()).toHaveAttribute('tabindex', '0');
-  await resizedUnderstanding.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(resizedUnderstanding.nth(1)).toHaveAttribute('aria-checked', 'true');
-  await expect(resizedUnderstanding.nth(1)).toBeFocused();
-  await expect(resizedUnderstanding.nth(1)).toHaveAttribute('tabindex', '0');
-  await page.locator('[data-study-page="task"]').click();
-  await task.first().press('End');
-  await expect(task.last()).toHaveAttribute('aria-checked', 'true');
-  await expect(task.last()).toBeFocused();
-  await page.keyboard.press('Home');
-  await expect(task.first()).toHaveAttribute('aria-checked', 'true');
-  await expect(task.first()).toBeFocused();
+  const choices = page.locator('#task-card [data-a]');
+  for (const resized of [false, true]) {
+    if (resized) {
+      await page.setViewportSize({ width: 1536, height: 864 });
+      await page.reload();
+    }
+    await openStudy(page);
+    await expect(choices.first()).toHaveAttribute('tabindex', '0');
+    await choices.first().focus();
+    for (const [key, index] of [['ArrowRight', 1], ['ArrowLeft', 0], ['ArrowDown', 1], ['ArrowUp', 0], ['End', 2], ['Home', 0]]) {
+      await page.keyboard.press(key);
+      await expect(choices.nth(index)).toBeFocused();
+      await expect(choices.nth(index)).toHaveAttribute('aria-checked', 'true');
+      await expect(choices.nth(index)).toHaveAttribute('tabindex', '0');
+      await expect(page.locator('#task-card [data-a][tabindex="-1"]')).toHaveCount(2);
+      await expect(page.locator('#task-card [data-a][aria-checked="true"]')).toHaveCount(1);
+    }
+  }
 });
 
 test('收藏写入失败时回滚并提示，刷新后仍不是已收藏', async ({ page }) => {

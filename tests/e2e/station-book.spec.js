@@ -8,7 +8,7 @@ for (const [width, height] of [[1600, 900], [1920, 1080]]) {
     for (const route of routes) {
       const building = route.startsWith('building/');
       await page.goto('/?map=svg#' + route);
-      const opener = page.locator(building ? '[data-gz-notes]' : '[data-study-open="understanding"]');
+      const opener = page.locator(building ? '[data-gz-notes]' : '[data-study-open="task"]');
       await opener.click();
       const art = page.locator('.station-art');
       const book = page.locator('.station-book');

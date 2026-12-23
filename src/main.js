@@ -8,7 +8,7 @@ import './storage-notice.js';
 import './audio/recorder.js';
 import './audio/scene-completion.js';
 import { syncMusic } from './audio/bgm.js';
-import { state, save, saveNote, saveArchitectureCompare, saveRouteTask, routeCompletedAt, resetSession, setPhraseLang, setEditingNote, phraseLang, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, reloadState, fmtDate, recordTrace } from './store.js';
+import { state, save, saveNote, saveArchitectureCompare, saveRouteTask, routeCompletedAt, resetSession, setEditingNote, isDone, scene, phraseFor, taskFor, fav, routes, pruneRouteDone, setMotion, motionPref, esc, reloadState, fmtDate, recordTrace } from './store.js';
 import { syncHud } from './pages/hud.js';
 import { atlasMarkup, mountAtlas, disposeAtlas } from './atlas/render.js';
 import { bindReviews, mountLearningAI } from './learning-ai.js';
@@ -154,6 +154,8 @@ function syncTaskResult(t){
     box.className='result '+(ok?'good':'bad');
     box.innerHTML=taskResultHtml(t,res);
   }
+  const status=document.querySelector('[data-scene-status]');
+  if(status)status.textContent='潮汕 · 场景 · 已完成';
   syncSceneNext(t.scene_id);
   syncHud('scene',t.scene_id);
   var btn=document.getElementById('task-submit');
@@ -177,31 +179,6 @@ function initSkipLink(){
 initSkipLink();
 
 
-function normQ(s){return String(s||'').toLowerCase().replace(/[\s，。！？、；：“”‘’（）()《》〈〉·…,.!?;:'"\-]/g,'')}
-function scoreQA(q,question){
-  var n=normQ(question),score=0;
-  (q.keywords||[]).forEach(function(k){var nk=normQ(k);if(nk&&n.indexOf(nk)>=0)score+=Math.max(2,nk.length)});
-  var qn=normQ(q.question);
-  for(var i=0;i<qn.length-1;i++){if(n.indexOf(qn.slice(i,i+2))>=0)score+=1}
-  return score;
-}
-function askQA(question){
-  var id=location.hash.split('/')[1];
-  var list=(state.data&&state.data.qa?state.data.qa:[]).filter(function(q){return q.scene_id===id});
-  var box=document.getElementById('qa-result');if(!box)return;
-  if(!normQ(question)){box.className='qa-result warn';box.innerHTML='<b>请先输入一个问题</b><p>可以点下方建议问题，或围绕本场景的地点、人物、物件与故事提问。</p>';return}
-  var best=null,bestScore=0;
-  list.forEach(function(q){var s=scoreQA(q,question);if(s>bestScore){bestScore=s;best=q}});
-  if(best&&bestScore>=2){
-    box.className='qa-result good';
-    box.innerHTML='<b>回答</b><p>'+esc(best.answer)+'</p>';
-  }else{
-    box.className='qa-result warn';
-    /* 兜底链接只指向真实场景：id 取自地址栏，拼写错误时退回路线列表 */
-    var back=scene(id)?'#scene/'+esc(id):'#route';
-    box.innerHTML='<b>当前内容暂未覆盖</b><p>知识库还没有这道问题的审核答案。请回看场景图文，或试着问一个更具体的问题。</p><p class="muted"><a href="'+back+'">回到场景内容</a></p>';
-  }
-}
 
 /* 页面标题与当前页 h1 同源：深链首开也走这里，不再只在 hashchange 后补标题。 */
 function setPageTitle(p0){
@@ -365,17 +342,14 @@ function bind(){
     }
     syncNote(id);
   }});
-  var b=document.getElementById('phrase-lang');
-  if(b)b.onclick=function(){setPhraseLang(phraseLang==='en'?'zh':'en');syncPhrase()};
   var sub=document.getElementById('task-submit');
   if(sub)sub.onclick=function(){
     var sceneId=location.hash.split('/')[1];
     var t=taskFor(sceneId);
-    if(!isDone(sceneId)){var taskMessage=document.getElementById('task-result');if(taskMessage){taskMessage.hidden=false;taskMessage.setAttribute('aria-live','polite');taskMessage.className='result warn';taskMessage.textContent='请先提交本场景的理解动作，再提交文化任务。'}return}
     var sel=document.querySelector('#task-card .option.selected');
     var box=document.getElementById('task-result');
     if(!box||!t)return;
-    if(!sel){box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='请先选择一个选项，再点「提交答案」。';return}
+    if(!sel){box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='请先选择一个选项，再点「提交文化任务」。';return}
     if(!saveRouteTask(t,Number(sel.dataset.a))){
       box.hidden=false;box.setAttribute('aria-live','polite');box.className='result warn';box.textContent='本机存储不可用：答案只保留在当前页面，请检查浏览器存储权限后重试。';
       return;
@@ -492,25 +466,14 @@ function bind(){
     lines.push('','## 美食合成猜菜','- 最佳成绩：'+quiz.high+' 分','- 已解锁图鉴：'+quiz.unlocked+' / '+quiz.total+' 道');
     lines.push('','## 墩头蓝织染工坊');
     try{lines.push('- '+describeWorkshopCloth(await readWorkshopCloth()))}
-    catch(error){lines.push('- 工坊记录读取失败（后端未运行）')}
+    catch(error){lines.push('- 未能读取工坊记录，请稍后重新导出。')}
     var blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lingnan-field-journal.md';a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
     var st=document.getElementById('export-status');if(st)st.textContent='已导出 lingnan-field-journal.md。';
   };
-  var qaForm=document.getElementById('qa-form');
-  if(qaForm)qaForm.onsubmit=function(e){e.preventDefault();var input=document.getElementById('qa-input');askQA(input?input.value:'')};
-  document.querySelectorAll('[data-qa-suggest]').forEach(function(x){x.onclick=function(){var input=document.getElementById('qa-input');if(input)input.value=x.dataset.qaSuggest;askQA(x.dataset.qaSuggest)}});
 }
 
-function syncPhrase(){
-  var b=document.getElementById('phrase-lang'),meaning=document.querySelector('.phrase-meaning');
-  if(!b||!meaning)return;
-  var s=scene(location.hash.split('/')[1]),p=s&&phraseFor(s.phrase_id),en=phraseLang==='en';
-  if(!p)return;
-  meaning.innerHTML='<b>'+(en?'Meaning (EN)：':'普通话释义：')+'</b>'+esc(en?p.meaning_en:p.meaning_zh);
-  b.textContent=en?'中文释义':'英文释义';b.setAttribute('aria-pressed',String(en));
-}
 /* 动效开关只有一个状态：HUD 顶栏、个人中心抽屉和场景页脚共用同一组按钮 */
 function applyMotion(on){
   document.documentElement.classList.toggle('reduced-motion',on);
@@ -535,7 +498,7 @@ document.addEventListener('click',function(e){
 
 render();
 /* 页面切换柔转（View Transitions，渐进增强）：仅 hash 路由切换走 startViewTransition，
-   同页局部更新（收藏、笔记、任务）已不再重渲，释义切换等仍走重渲但不产生过渡；减少动效
+   同页局部更新（收藏、笔记、任务）已不再重渲；减少动效
    （手动开关或系统偏好）或浏览器不支持时直接重渲，F-13 两条关闭通道不受影响 */
 /* 回顶与焦点交接必须等新 DOM 就绪：VT 下 render 异步执行，若跟在
    routeRender() 调用之后同步执行，拿到的是即将被替换的旧页面 h1；标题已在 render 内同源设置 */
@@ -642,7 +605,6 @@ window.addEventListener('storage',function(e){
   applyMotion(motionPref());
   // 同源子页写入成绩也会触发父窗口的存储事件，不能重建正在操作的子页。
   if(app.querySelector('.food-quiz-frame, .workshop-frame, .gz-explore'))return;
-  syncPhrase();
   // clear() 或整键删除即使原来没有这条笔记，也要丢弃未保存草稿。
   if(compare){
     const saved=state.notes[architectureRouteId];

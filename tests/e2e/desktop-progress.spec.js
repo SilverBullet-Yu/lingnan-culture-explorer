@@ -2,7 +2,7 @@
    1) 路线列表与路线详情分开显示「站点数」与「任务数」，完成度按「站点 + 任务」合并计算
       （3/3 站点 + 0/3 任务不等于 100%）；
    2) 只完成部分步骤时：我的探索显示「学习中」并可回到原场景，路线卡不报「未开始」，清空管理仍可用；
-   3) 任务未解锁时不出现「去作答」假按钮，只给缺项与下一场景；解锁后去作答与续学剩题入口指向 #scene/<id>/task；
+   3) 每站可以直接作答，首次作答与续学剩题入口均指向 #scene/<id>/task；
    4) 全部提交后不再把第一站推荐成「继续」。
    夹具对照 public/assets/seed-data.json：route-yingge-before = scene-cz-yingge-role / scene-cz-yingge-team / scene-cz-yingge-legacy，
    任务 task-cz-1 / task-cz-2 / task-cz-3（第 2 版）。
@@ -96,21 +96,23 @@ test('只完成部分步骤时：我的探索显示学习中并可回到原场�
   await expect(page.locator('#clear-all')).toBeVisible();
 });
 
-test('任务未解锁时不出现去作答按钮，只给缺项与下一场景', async ({ page }) => {
+test('首次开启路线即可从手记直达三站任务，未提交时不记录进度', async ({ page }) => {
   await page.goto(APP + '#route/route-yingge-before');
-  await openJournal(page);
-  await expect(page.getByRole('link', { name: /去作答/ })).toHaveCount(0);
-  await expect(page.locator('a[href$="/task"]')).toHaveCount(0);
-
-  const row = page.locator('[data-route-task="task-cz-1"]');
-  await expect(row).toHaveAttribute('data-route-task-locked', 'true');
-  await expect(row).not.toContainText('去作答');
-  await expect(row).toContainText('提交本站理解题后可作答');
-  await expect(row).toContainText('角色与装备');
-  await expect(row.locator('a[href="#scene/scene-cz-yingge-role"]')).toHaveCount(1);
+  const journal = await openJournal(page);
+  await expect(journal.getByRole('link', { name: /去作答/ })).toHaveCount(3);
+  for (const [i, id] of CZ_SCENES.entries()) {
+    const row = journal.locator('[data-route-task="' + CZ_TASKS[i][0] + '"]');
+    await expect(row).toHaveAttribute('href', '#scene/' + id + '/task');
+    await expect(row).toContainText('未提交');
+    await expect(row).toContainText(['角色与装备', '声音与协作', '排练与传承'][i]);
+  }
+  await journal.locator('[data-route-task="task-cz-1"]').click();
+  await expect(page.locator('#task-card')).toBeFocused();
+  await expect(page.locator('#task-submit')).toBeEnabled();
+  await expect(page.locator('#lh-progress')).toContainText('站点进度 0/5');
 });
 
-test('解锁后去作答与续学剩题入口指向 #scene/<id>/task', async ({ page }) => {
+test('旧档已完成站点后去作答与续学剩题入口指向 #scene/<id>/task', async ({ page }) => {
   await seed(page, allDone());
   await page.goto(APP + '#route/route-yingge-before');
   await expect(page.getByRole('link', { name: '补交文化任务' })).toHaveAttribute('href', '#scene/scene-cz-yingge-role/task');

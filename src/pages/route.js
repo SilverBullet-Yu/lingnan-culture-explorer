@@ -13,7 +13,7 @@ function routeTasks(r) {
 function submittedCount(tasks) {
   return tasks.filter(t => taskSubmitted(state.results[t.id])).length;
 }
-/* 学习中：场景已确认部分步骤（图文 / 理解动作 / 声音）但尚未完成，不应再报「未开始」 */
+/* 学习中：场景已确认部分步骤（旧版学习记录）但尚未完成，不应再报「未开始」 */
 function learningScene(ids) {
   return ids.some(function (id) {
     if (isDone(id)) return false;
@@ -54,19 +54,14 @@ function stationState(id) {
   if (!task || !question) return '场景资料缺失';
   const result = state.results[task.id], submitted = taskSubmitted(result);
   const original = recordedTask(task, result);
-  const choice = step?.understandingChoice;
-  const reviseUnderstanding = step?.interaction && Number.isInteger(choice) &&
-    question.understanding_options?.[choice] !== undefined && choice !== question.understanding_answer;
   const reviseTask = submitted && original?.options?.[result.answer] !== undefined && result.answer !== original.answer;
   if (!isDone(id) && !submitted) {
-    if (step?.read || step?.audio || step?.fallback) return '学习中 · 待做理解题';
+    if (step?.read || step?.audio || step?.fallback) return '学习中 · 待做文化任务';
     return (id === 'scene-cz-yingge-legacy' ? '参考图' : '实拍') + ' · 文化任务';
   }
-  const understanding = reviseUnderstanding ? '理解题待订正' : isDone(id) ? '理解题已交' : '理解题待交';
-  return understanding + ' · ' + (reviseTask ? '任务待订正' : submitted ? '任务已交' : '任务待交');
+  return reviseTask ? '文化任务待订正' : submitted ? '文化任务已交' : '文化任务待交';
 }
 
-/* 任务行：解锁后直接进任务深链；未解锁不放假作答按钮，改为列出缺项并指向本站 */
 function taskRow(t, i) {
   var s = scene(t.scene_id);
   var res = state.results[t.id];
@@ -77,12 +72,9 @@ function taskRow(t, i) {
   if (!t.scene_id) {
     return '<div class="gz-outcome-task" data-route-task="' + esc(t.id) + '" data-route-task-locked="true"><span class="step">' + (i + 1) + '</span><div><b>' + esc(title) + '</b><p><span class="tag">' + esc(tn) + '</span> ' + st + '</p></div><b class="gz-outcome-act muted">场景缺失</b></div>';
   }
-  if (isDone(t.scene_id)) {
-    st += '<span class="trip-result">' + esc(stationState(t.scene_id)) + '</span>';
-    return '<a class="gz-outcome-task" data-route-task="' + esc(t.id) + '" href="#scene/' + esc(t.scene_id) + '/task"><span class="step' + (submitted ? ' done' : '') + '">' + (submitted ? '✓' : i + 1) + '</span><div><b>' + esc(title) + '</b><p><span class="tag">' + esc(tn) + '</span> ' + st + '</p></div><b class="gz-outcome-act">' + (submitted ? '重新作答 →' : '去作答 →') + '</b></a>';
-  }
-  return '<div class="gz-outcome-task" data-route-task="' + esc(t.id) + '" data-route-task-locked="true"><span class="step">' + (i + 1) + '</span><div><b>' + esc(title) + '</b><p><span class="tag">' + esc(tn) + '</span> 提交本站理解题后可作答</p></div>'
-    + (s ? '<a class="gz-action" href="#scene/' + esc(t.scene_id) + '">去本站 →</a>' : '') + '</div>';
+  st += '<span class="trip-result">' + esc(stationState(t.scene_id)) + '</span>';
+  return '<a class="gz-outcome-task" data-route-task="' + esc(t.id) + '" href="#scene/' + esc(t.scene_id) + '/task"><span class="step' + (submitted ? ' done' : '') + '">' + (submitted ? '✓' : i + 1) + '</span><div><b>' + esc(title) + '</b><p><span class="tag">' + esc(tn) + '</span> ' + st + '</p></div><b class="gz-outcome-act">' + (submitted ? '重新作答 →' : '去作答 →') + '</b></a>';
+
 }
 
 /** 潮汕图文路线 descriptor（规范第 4 节）。 */
@@ -143,7 +135,7 @@ export function routeDescriptor(r) {
     facts: [
       ['主题', r.theme_name || '岭南文化'],
       ['地区', regionLine(r)],
-      ['预计时长', r.estimated_minutes ? '约 ' + r.estimated_minutes + ' 分钟' : '待定'],
+      ...(r.estimated_minutes ? [['预计时长', '约 ' + r.estimated_minutes + ' 分钟']] : []),
       ['站点数量', total + ' 个站点'],
       ['任务数量', tasksAll.length + ' 道任务'],
       ['学习方式', '图文 · 方言 · 任务']
@@ -189,7 +181,7 @@ export function desktopItinerary(r) {
     return '<span><b>' + (i + 1) + '</b>' + esc(sceneParts(s && s.title).name || '未知场景') + '</span>';
   }).join('');
   var cover = r.cover_image ? '<img src="' + esc(r.cover_image) + '" alt="' + esc(r.cover_caption || r.name) + '">' : '';
-  var minutes = r.estimated_minutes ? '约 ' + esc(r.estimated_minutes) + ' 分钟' : '待定';
+  var minutes = r.estimated_minutes ? '约 ' + esc(r.estimated_minutes) + ' 分钟' : '';
   return '<a class="itinerary route-card" data-route-card="' + esc(r.id) + '" href="#route/' + esc(r.id) + '">'
     + '<figure>' + cover + '<figcaption>' + esc(r.cover_caption || r.name) + '</figcaption></figure>'
     + '<div class="it-body"><div class="foliohead"><span>' + regionLine(r) + '</span><span>' + minutes + '</span></div>'

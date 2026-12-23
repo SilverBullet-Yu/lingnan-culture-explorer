@@ -16,7 +16,7 @@ test('五站手记的插画保留左上题字和操作入口', async ({ page }) 
     ...['role', 'team', 'legacy'].map(key => 'scene/scene-cz-yingge-' + key)];
   for (const route of routes) {
     await page.goto('/?map=svg#' + route);
-    await page.locator(route.startsWith('building/') ? '[data-gz-notes]' : '[data-study-open="understanding"]').click();
+    await page.locator(route.startsWith('building/') ? '[data-gz-notes]' : '[data-study-open="task"]').click();
     const image = page.locator('.station-art img');
     await image.evaluate(el => el.decode());
     for (const [width, height] of desktop) {

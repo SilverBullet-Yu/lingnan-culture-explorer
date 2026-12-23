@@ -20,12 +20,11 @@ export function achievements(quiz, workshop) {
 export function recentAnswers(){
   const ids=routeById(yinggeRouteId).scene_ids;
   return ids.map(id=>{
-    const s=scene(id),step=state.sceneSteps[id]||{},task=taskFor(id),result=state.results[task.id];
+    const s=scene(id),task=taskFor(id),result=state.results[task.id];
     const status=(submitted,choice,options,answer)=>!submitted?'未交'
-      :!Number.isInteger(choice)||options?.[choice]===undefined?'不可比':choice===answer?'答对':'待回顾';
-    const understanding=status(isDone(id)||step.interaction,step.interaction?step.understandingChoice:null,s.understanding_options,s.understanding_answer);
+      :!Number.isInteger(choice)||options?.[choice]===undefined?'仅供回看':choice===answer?'答对':'待回顾';
     const current=recordedTask(task,result)===task;
     const application=status(taskSubmitted(result),result?.answer,current?task.options:null,task.answer);
-    return {id,title:s.title.split('：')[0],understanding,application};
+    return {id,title:s.title.split('：')[0],application};
   });
 }

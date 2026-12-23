@@ -26,7 +26,7 @@
       "id": "region-fs",
       "name": "佛山",
       "status": "planned",
-      "description": "先认识佛山的饮食和街市生活。本地区暂未开放学习路线。",
+      "description": "从街市里的食摊和茶楼入手，找一找佛山人日常饮食的线索。",
       "culture_name": "广府文化",
       "icon": "市",
       "color": "#d8ebdf",
@@ -60,7 +60,7 @@
       "id": "region-mz",
       "name": "梅州",
       "status": "planned",
-      "description": "从围龙屋看聚居，从酿豆腐和客家山歌了解地方生活。本地区暂未开放学习路线。",
+      "description": "从围龙屋看聚居，从酿豆腐和客家山歌了解地方生活。",
       "culture_name": "客家文化",
       "icon": "客",
       "color": "#d6e6c3",
@@ -111,7 +111,7 @@
   "architecture_reading": {
     "title": "恩宁路街区 · 选读",
     "cover_image": "assets/gz-arcade.png",
-    "cover_caption": "广州骑楼街廊空间 · 项目原创示意，非恩宁路改造前后实景",
+    "cover_caption": "广州骑楼街廊示意图，不能用来比较恩宁路改造前后的变化",
     "story": "先沿恩宁路看连成一线的骑楼柱廊，再找麻石、趟栊门和新旧店铺。2016 年起，荔湾区将永庆坊作为旧城微改造项目，分两期推进。按报道，一期「修旧如旧，新旧融合」：保留并修缮老建筑，保持街巷肌理，官方比作「旧瓶装新酒」；二期为拆平后新建，以岭南传统材料和工艺营造传统园林，官方比作「新瓶装旧酒」。咖啡店、文创店、非遗展示和老铺可以出现在同一段街巷。说「保留老街骨架」时，要指出你说的是一期，不是整个项目。",
     "source_note": "场景事实依据两篇公开报道整理：①微改造两期性质——「修旧如旧，新旧融合」，一期把老建筑保留下来、恢复原来的风貌（「旧瓶装新酒」），二期建筑为拆平后全新建设（「新瓶装旧酒」），依据中新社 2020-07-16《广州永庆坊：微改造让历史文化街区「活起来」」（人民网 2020-07-17 转载）引荔湾区住房和建设局调研员江伟辉语；②麻石路依据《人民日报》2020-06-15 头版 01 版《（探索城市精细化管理新路子）广州永庆坊 今天更青春》（本报记者 贺林平；中共广东省委组织部转载，https://www.gdzz.gov.cn/zgxc/zysy/content/post_7273.html），原文为「为保留麻石路的初始面貌，同时兼顾下水道排污，施工人员把麻石整块挖开，重新铺设管道后再恢复原貌」，该段位于原文「从永庆坊一期到2018年12月启动的二期」一段中，为跨期工序举例，未单独归为某一期；同篇另载「永庆坊第一期改造于2016年10月完成。走访这个约8000平方米的四方地，路面重新铺设了平整的麻石……」，可见麻石路面于第一期已重新铺设。文中「麻石路面被脚步磨出光面」为本项目的场景描写，非报道原文。封面为项目原创骑楼街廊空间示意，不能作为恩宁路特定地点改造前后的影像证据；当代对照图待补。",
     "source_url": "http://culture.people.com.cn/n1/2020/0717/c1013-31787368.html"
@@ -135,21 +135,9 @@
         "audio_url": null,
         "audio_source": "synthetic",
         "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-street.wav",
-        "ambient_source": "synthetic",
-        "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意，非现场录音。",
         "source_note": "英歌文化身份与装备依据中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；本场景为教学情境设计。",
         "review_status": "reviewed"
-      },
-      "understanding_prompt": "看到脸谱和成对的英歌槌时，你能分别认出什么？",
-      "understanding_order": [1, 0, 2],
-      "understanding_options": [
-        "角色形象与表演装备",
-        "演出时间与场地",
-        "队伍人数与座位"
-      ],
-      "understanding_answer": 0
+      }
     },
     {
       "id": "scene-cz-yingge-team",
@@ -169,28 +157,16 @@
         "audio_url": null,
         "audio_source": "synthetic",
         "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-street.wav",
-        "ambient_source": "synthetic",
-        "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意，非现场录音。",
         "source_note": "节奏与队列依据中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；封面为公开报道配图，互动为本项目教学设计。",
         "review_status": "reviewed"
-      },
-      "understanding_prompt": "变阵时，听共同提示和观察相邻队员分别有什么用？",
-      "understanding_order": [2, 1, 0],
-      "understanding_options": [
-        "提供节奏线索并维持队形协作",
-        "替代排练和队员交流",
-        "只在散场时提示观众"
-      ],
-      "understanding_answer": 0
+      }
     },
     {
       "id": "scene-cz-yingge-legacy",
       "title": "排练与传承：从学会到上场",
       "region_id": "region-cz",
       "topic": "folk",
-      "phrase_id": "phrase-cz-01",
+      "phrase_id": "phrase-cz-yingge-03",
       "cover_image": "yingge/assets/yg-train.png",
       "cover_caption": "多人英歌练习场景：观察持槌、站位与协作 · 背景参考图，非特定传承人记录",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
@@ -203,21 +179,9 @@
         "audio_url": null,
         "audio_source": "synthetic",
         "audio_label": "合成旁白 · 非真人录音",
-        "ambient_url": "assets/audio/ambient-street.wav",
-        "ambient_source": "synthetic",
-        "ambient_label": "合成环境声 · 示意",
-        "ambient_note": "环境声为合成示意，非现场录音。",
         "source_note": "传承背景依据中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；人物故事需以逐条来源核对版本为准。",
         "review_status": "reviewed"
-      },
-      "understanding_prompt": "队员怎样做，能让英歌的动作与配合继续传下去？",
-      "understanding_order": [0, 2, 1],
-      "understanding_options": [
-        "队员持续学习、排练并参与表演",
-        "只保存服饰和道具",
-        "仅由观众自行观看"
-      ],
-      "understanding_answer": 0
+      }
     }
   ],
   "phrases": [
@@ -229,7 +193,6 @@
       "reading": "ziah8 dê5（潮州话拼音，待母语者复核）",
       "reading_note": "「食」读 ziah8，是带喉塞收尾的入声，念得短促；「茶」读 dê5，声母接近普通话的 d 但更松。潮汕各地口音略有出入，读音以母语者复核为准。",
       "meaning_zh": "喝茶；请用茶",
-      "meaning_en": "Have some tea",
       "speaker": "冲茶的主人或茶座长辈",
       "audience": "同席的客人，尤其是头回上门的人",
       "occasion": "工夫茶冲好后，主人用这句话请客人喝茶。",
@@ -248,38 +211,63 @@
       "region_id": "region-cz",
       "region_name": "潮汕",
       "text": "英歌槌",
-      "reading": "待母语者复核",
-      "reading_note": "读音整理自公开资料，待潮汕母语者复核。",
-      "meaning_zh": "英歌表演中成对使用的短木棒（官方称「特制双短棒」，每人各执两根，直径约 10 厘米、长约 20 厘米）",
-      "meaning_en": "英歌表演中成对使用的短木棒",
+      "reading": "êng1 go1 tui5",
+      "reading_note": "先读“英歌”，再接“槌”。看着舞者手里的双槌，把三个字读一遍。",
+      "meaning_zh": "英歌舞者双手各握一根、用来对击的短木棒。",
       "speaker": "英歌舞者",
       "audience": "英歌队员与现场观众",
       "occasion": "介绍舞者手持的成对表演装备时使用。",
       "source_region": "潮汕地区（揭阳·普宁）",
       "review_status": "pending_review",
-      "audio_status": "none",
-      "audio_note": "整句示范音频待补；可阅读文字稿完成替代路径。",
+      "audio_status": "provided",
+      "audio_note": "取自潮州母语网，按单字本调拼接，未体现自然连读变调。",
       "audio_credit": "潮州母语网（Mogher）单字发音",
-      "audio_source_url": "https://www.mogher.com/%E9%A3%9F"
+      "audio_source_url": "https://www.mogher.com/英",
+      "audio_source": "spliced",
+      "audio_label": "潮汕话 · 单字发音拼接",
+      "audio_url": "assets/audio/phrase-cz-yingge-01.mp3"
     },
     {
       "id": "phrase-cz-yingge-02",
       "region_id": "region-cz",
       "region_name": "潮汕",
       "text": "双龙出海",
-      "reading": "待母语者复核",
-      "reading_note": "读音整理自公开资料，待潮汕母语者复核。",
-      "meaning_zh": "英歌队列的一种变化形式，官方并列列出的还有猛虎下山、麦穗花、田螺圈",
-      "meaning_en": "英歌队列的一种变化形式",
+      "reading": "sang1 lêng5 cug4 hai2",
+      "reading_note": "分成“双龙”和“出海”两组跟读，注意“出”字收音短促。",
+      "meaning_zh": "英歌队形变化的一种，名字取自两条龙出海的形象。",
       "speaker": "引导队员",
       "audience": "英歌队员与现场观众",
       "occasion": "排练中说明队列要变成哪种图形时使用。",
       "source_region": "潮汕地区（揭阳·普宁）",
       "review_status": "pending_review",
-      "audio_status": "none",
-      "audio_note": "整句示范音频待补；可阅读文字稿完成替代路径。",
+      "audio_status": "provided",
+      "audio_note": "取自潮州母语网，按单字本调拼接，未体现自然连读变调。",
       "audio_credit": "潮州母语网（Mogher）单字发音",
-      "audio_source_url": "https://www.mogher.com/%E9%A3%9F"
+      "audio_source_url": "https://www.mogher.com/双",
+      "audio_source": "spliced",
+      "audio_label": "潮汕话 · 单字发音拼接",
+      "audio_url": "assets/audio/phrase-cz-yingge-02.mp3"
+    },
+    {
+      "id": "phrase-cz-yingge-03",
+      "region_id": "region-cz",
+      "region_name": "潮汕",
+      "text": "英歌舞",
+      "reading": "êng1 go1 bhu2",
+      "reading_note": "“英歌舞”和“英歌槌”前两个字相同。再听一遍，试着换读最后一个字。",
+      "meaning_zh": "潮汕地区的一种集体舞蹈，队员随锣鼓节奏击槌、变换队形。",
+      "speaker": "英歌队员",
+      "audience": "新队员和观众",
+      "occasion": "带新队员认识英歌舞，介绍排练内容。",
+      "source_region": "潮汕地区（揭阳·普宁）",
+      "review_status": "pending_review",
+      "audio_status": "provided",
+      "audio_note": "取自潮州母语网，按单字本调拼接，未体现自然连读变调。",
+      "audio_credit": "潮州母语网（Mogher）单字发音",
+      "audio_source_url": "https://www.mogher.com/英",
+      "audio_source": "spliced",
+      "audio_label": "潮汕话 · 单字发音拼接",
+      "audio_url": "assets/audio/phrase-cz-yingge-03.mp3"
     }
   ],
   "tasks": [
@@ -385,7 +373,7 @@
         "scene-cz-yingge-legacy"
       ],
       "next_route_id": null,
-      "completion_rule": "完成三站的理解动作，并提交三道对应任务",
+      "completion_rule": "每站提交一道文化任务，三站全部提交即完成",
       "source": "来源：中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）；路线三阶段编排见《岭南游纪》MVP 功能设计方案 V1.0 §2.1。"
     }
   ],
@@ -600,7 +588,7 @@
         "正确率",
         "完成"
       ],
-      "answer": "答错本身不影响完成。路线看场景步骤是否走完、对应任务是否都提交，不按正确率判定。",
+      "answer": "答错本身不影响完成。每站提交一道文化任务，三站都提交即可完成路线，不按正确率判定。",
       "source": "《岭南游纪》MVP 功能设计方案 V1.0：路线完成规则依据该方案；英歌背景见中国非物质文化遗产网「英歌（普宁英歌）」项目页（ihchina.cn/project_details/12902）",
       "source_url": "https://www.ihchina.cn/project_details/12902/",
       "review_status": "reviewed"

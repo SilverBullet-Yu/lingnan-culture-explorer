@@ -6,9 +6,8 @@ const gz=['arcade-typical','chen-clan-entrance-hall'].map(s=>'route-gz-architect
 const at='2026-12-01T01:02:03.000Z';
 const done={'route-yingge-before':at,'route-gz-architecture':at};
 const progress=Object.fromEntries([...gz,...ids].map(id=>[id,true]));
-const steps=Object.fromEntries(ids.map((id,i)=>[id,{interaction:true,understandingChoice:i===0?1:0}]));
 const tasks=Object.fromEntries([2,0,1].map((answer,i)=>['task-cz-'+(i+1),{version:2,answer}]));
-const full={progress,'scene-steps':steps,'task-results':tasks,'route-completed':done};
+const full={progress,'task-results':tasks,'route-completed':done};
 async function seed(page,data,hash='me'){
   await page.goto('/?map=svg#home');
   await expect(page.locator('.n-marker:visible')).toHaveCount(3);
@@ -43,24 +42,24 @@ test('空档、只读资料不算参与；地图不建工坊会话，空游记�
   await expect(stamps(page)).toContainText('0/4');
   await expect(page.locator('[data-resume],.bookmark .cta,#lh-progress a')).toHaveCount(0);
 });
-test('五站走完不等于两条路线；缺交、错答和不可比分列，优先补已解锁的任务',async({page})=>{
-  await seed(page,{progress,'scene-steps':steps,'task-results':{'task-cz-1':{answer:0},'task-cz-2':{},'task-cz-3':{version:2,answer:0}}});
+test('五站走完不等于两条路线；缺交、错答和不可比分列，优先补交遗漏的文化任务',async({page})=>{
+  await seed(page,{progress,'task-results':{'task-cz-1':{answer:0},'task-cz-2':{},'task-cz-3':{version:2,answer:0}}});
   await expect(stamps(page)).toContainText('0/4');
   await expect(page.locator('#lh-progress')).toContainText('5/5');
   await expect(page.locator('[data-resume]')).toHaveCount(1);
   await expect(page.locator('[data-resume] a')).toHaveAttribute('href','#scene/'+ids[1]+'/task');
   const recent=page.locator('[data-recent]');
-  await expect(recent).toContainText('理解题：答对 2 · 待回顾 1 · 未交 0 · 不可比 0');
-  await expect(recent).toContainText('文化任务：答对 0 · 待回顾 1 · 未交 1 · 不可比 1');
-  await expect(recent).toContainText('旧版');
+  await expect(recent).not.toContainText('理解题');
+  await expect(recent).toContainText('文化任务：答对 0 · 待回顾 1 · 未交 1 · 仅供回看 1');
+  await expect(recent).not.toContainText(/旧版|题版|不可比/);
 });
 test('两条路线为 2/4，全交有错仍待回顾；重做保留原日期与章，清除成果才撤销',async({page})=>{
-  await seed(page,full,'home');
+  await seed(page,{...full,'task-results':{...tasks,'task-cz-1':{version:2,answer:0}}},'home');
   await expect(stamps(page)).toContainText('2/4');
   await expect(page.locator('#lh-progress')).not.toContainText('已全部点亮');
   await page.goto('/?seeded&map=svg#me');
   await expect(stamps(page)).toContainText('2/4');
-  await expect(page.locator('[data-recent]')).toContainText('待回顾 1');
+  await expect(page.locator('[data-recent]')).toContainText('文化任务：答对 2 · 待回顾 1 · 未交 0');
   await expect(page.locator('[data-resume]')).toHaveCount(0);
   await page.goto('/?seeded&map=svg#route/route-yingge-before');
   await redoTasks(page);
@@ -137,6 +136,7 @@ test('从游记逐站回看，返回后还在原来的折叠明细与同一入�
   await page.locator('[data-recent] summary').click();
   const link=page.locator('[data-recent] a').first();
   await link.click();
+  await page.locator('[data-study-close]').click();
   await returnToJournal(page);
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();

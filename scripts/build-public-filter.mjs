@@ -36,6 +36,7 @@ export var PUBLIC_BUILD_EXCLUDE_CONFIRMED = [
 
 /* B 组：已完成替换且确认无引用的退役图片（精确路径，可逐件新增）。 */
 export var PUBLIC_BUILD_EXCLUDE_RETIRED = [
+  'assets/audio/ambient-street.wav',
   'assets/guangzhou-qilou.jpg',
   'assets/guangzhou-teahouse.jpg',
   'assets/chaozhou-paifang.jpg',

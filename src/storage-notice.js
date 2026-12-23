@@ -44,8 +44,8 @@
     // 先插入空的 live region 再填入内容，确保读屏软件播报提示；
     // 用 setTimeout 而非 rAF：后台标签页中 rAF 会暂停，提示条会一直空白
     var fill = function () {
-      bar.innerHTML = '<p><strong>学习记录保存在本机浏览器，织染作品单独保存在工坊会话。</strong>'
-        + '进度、收藏、任务结果和笔记使用 localStorage，跟读录音使用 IndexedDB。'
+      bar.innerHTML = '<p><strong>学习记录保存在本机浏览器，织染作品由工坊单独保存。</strong>'
+        + '进度、收藏、任务结果、笔记和跟读录音不会自动上传。'
         + '在「我的探索」选择「清除本机学习记录」后，学习记录无法恢复，界面设置会保留。清除浏览器数据也可能移除这些记录。</p>'
         + '<button type="button">知道了</button>';
       bar.querySelector('button').addEventListener('click', function () {

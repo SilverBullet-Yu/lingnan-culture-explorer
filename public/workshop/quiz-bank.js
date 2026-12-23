@@ -11,7 +11,7 @@ export const questions = [
   {"id": "X09", "type": "choice", "prompt": "靛蓝在染布前需要通过什么反应转变为能够溶于染液的形态？", "options": ["还原反应", "氧化反应", "燃烧反应", "蒸发过程"], "answer": 0, "stage": "dye", "cardId": "09"},
   {"id": "X10", "type": "choice", "prompt": "刚刚离开靛蓝染缸的布料通常呈现什么颜色？", "options": ["紫红色", "橙红色", "黄绿色", "黑色"], "answer": 2, "stage": "dye", "cardId": "10"},
   {"id": "X11", "type": "choice", "prompt": "如果想让墩头蓝布料获得更深沉的颜色，可以采用哪种方法？", "options": ["减少浸染次数", "反复浸染与氧化", "不让布料接触空气", "只清洗布料"], "answer": 1, "stage": "dye", "cardId": "11"},
-  {"id": "X12", "type": "choice", "prompt": "下列哪一项不是知识库中提到的影响天然蓝染最终颜色的因素？", "options": ["染液浓度", "纤维材料", "浸染时间", "布料的命名"], "answer": 3, "stage": "dye", "cardId": "12"},
+  {"id": "X12", "type": "choice", "prompt": "下列哪一项不会影响天然蓝染的最终颜色？", "options": ["染液浓度", "纤维材料", "浸染时间", "布料的命名"], "answer": 3, "stage": "dye", "cardId": "12"},
   {"id": "X13", "type": "choice", "prompt": "墩头蓝传统染制不需要在高温下持续煮布，这体现了什么工艺特点？", "options": ["冷染", "刺绣", "浆纱", "轧光"], "answer": 0, "stage": "dye", "cardId": "13"},
   {"id": "X14", "type": "choice", "prompt": "墩头蓝的晾晒主要出现在哪些阶段？", "options": ["只在采摘棉花时", "只在染色完成后", "在浆纱后、染色前后等多个阶段", "只在出售布料前"], "answer": 2, "stage": "yard", "cardId": "14"},
   {"id": "X15", "type": "choice", "prompt": "在传统晒纱过程中，匠人除了晾挂纱线，还会进行什么操作？", "options": ["绘制纹样", "揉搓、抚平和整理", "裁剪成衣", "缝制纽扣"], "answer": 1, "stage": "yard", "cardId": "15"},

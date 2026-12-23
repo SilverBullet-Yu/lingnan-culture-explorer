@@ -58,4 +58,5 @@ test('学习服务只发送指定资料和本次文字，引用来自课程，�
     body: JSON.stringify({ mode: 'guide', topic: 'workshop', text: '蓝色来自哪里？' }),
   });
   assert.equal(missing.status, 503);
+  assert.equal((await missing.json()).error, 'AI 向导暂时无法使用，请稍后再试。');
 });

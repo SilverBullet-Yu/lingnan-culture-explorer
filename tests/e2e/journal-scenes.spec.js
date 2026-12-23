@@ -12,8 +12,8 @@ test.use({
 });
 
 async function openStudy(page) {
-  await page.getByRole('button', { name: '学习手记' }).click();
-  await expect(page.locator('#scene-interaction')).toBeVisible();
+  await page.locator('[data-study-open="task"]').click();
+  await expect(page.locator('#task-card')).toBeVisible();
 }
 
 async function selectPage(page, key) {
@@ -24,7 +24,7 @@ async function selectPage(page, key) {
   await expect(page.locator('[data-study-view]:visible')).toHaveCount(1);
 }
 
-test('三个图文场景共用实景页、站序导航与六页学习手记', async ({ page }) => {
+test('三个图文场景共用实景页、站序导航与五页学习手记', async ({ page }) => {
   for (const [id, short] of SCENES) {
     await page.goto('/?map=svg#scene/' + id);
     const desk = page.locator('[data-scene-study="' + id + '"]');
@@ -40,7 +40,7 @@ test('三个图文场景共用实景页、站序导航与六页学习手记', as
     await page.keyboard.press('Escape');
     await expect(desk.locator('.yg-stations summary')).toBeFocused();
     await openStudy(page);
-    await expect(desk.locator('[data-study-page]')).toHaveText(['理解题', '文化任务', '资料', '跟读', '笔记', '答疑']);
+    await expect(desk.locator('[data-study-page]')).toHaveText(['文化任务', '资料', '跟读', '笔记', 'AI答疑']);
     await expect(desk.locator('audio[data-audio-kind="required"]')).toHaveCount(0);
     await expect(desk.locator('.quiz')).toHaveCount(1);
     await expect(desk.locator('[data-scene-next]')).toHaveCount(1);
@@ -48,7 +48,7 @@ test('三个图文场景共用实景页、站序导航与六页学习手记', as
   }
 });
 
-test('首屏保留观察提示，读资料查看场景并展开现场信息与环境声', async ({ page }) => {
+test('首屏保留观察提示，读资料查看场景并展开现场信息', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await expect(page.locator('.yg-prompt p')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.yg-credit')).toBeInViewport();
@@ -60,67 +60,60 @@ test('首屏保留观察提示，读资料查看场景并展开现场信息与�
   await expect(story).not.toContainText(/摄影学会|待授权|来源：/);
   const more = story.locator('details.journal-more');
   await expect(more.locator('.journal-facts')).toBeHidden();
-  await expect(more.locator('[data-audio-player]')).toBeHidden();
   await more.locator('summary').click();
   await expect(more.locator('.journal-facts')).toBeVisible();
-  await expect(more.locator('[data-audio-player]')).toBeVisible();
-  await expect(more).toContainText('环境声为合成示意');
+  await expect(more.locator('audio')).toHaveCount(0);
+  await expect(more).not.toContainText('环境声');
 });
 
 test('正式控件各就各位且唯一，不重复也不缺失', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
   const desk = page.locator('.scene-journal');
   for (const sel of [
-    '[data-step-state="interaction"]',
-    '[data-scene-status]', '[data-scene-completion]',
-    '#scene-interaction', '#task-card', '#task-submit', '#task-result',
+    '[data-scene-status]', '#task-card', '#task-submit', '#task-result',
     '#qa-form', '#qa-input', '#qa-result', '.qa-suggest',
     '#note-text', '[data-note]', '[data-rec]', '#rec-status', '#rec-result', '.rec-playback',
-    '#phrase-lang', '.phrase-meaning', 'audio[data-audio-kind="phrase"]',
+    '.phrase-meaning', 'audio[data-audio-kind="phrase"]',
   ]) {
     await expect(desk.locator(sel)).toHaveCount(1);
   }
-  await expect(desk.locator('[data-understanding]')).toHaveCount(3);
+  await expect(desk.locator('[role="radiogroup"]')).toHaveCount(1);
   await expect(desk.locator('#task-card [data-a]')).toHaveCount(3);
   await expect(desk.locator('[data-fav]')).toHaveCount(3);
   expect(await desk.locator('[data-qa-suggest]').count()).toBeGreaterThan(0);
   await expect(desk.locator('[data-rec-act="compare"]')).toHaveCount(1);
 });
 
-test('理解动作、读音与释义取自正式种子数据，不是预览示例', async ({ page }) => {
+test('文化任务、读音与释义取自正式种子数据', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-legacy');
   await openStudy(page);
-  await expect(page.locator('#scene-interaction .q')).toHaveText('队员怎样做，能让英歌的动作与配合继续传下去？');
-  await expect(page.locator('#scene-interaction [data-understanding="0"]')).toHaveText('队员持续学习、排练并参与表演');
-  await selectPage(page, 'task');
+  await expect(page.locator('#task-card .q')).toHaveText('学校希望下一届新生也能接上这支英歌队。哪种安排最能把队员之间的配合传下去？');
   await expect(page.locator('#task-card .option').first()).toHaveText('整理历届队服和双槌，请新生轮流讲解展品');
   await expect(page.locator('#task-card .option').nth(1)).toHaveText('请队员分组带练，定期合排并轮流带新人');
   await selectPage(page, 'sound');
-  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义：喝茶；请用茶');
-  await expect(page.locator('.reading')).toContainText('ziah8 dê5');
+  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义：潮汕地区的一种集体舞蹈');
+  await expect(page.locator('.reading')).toContainText('êng1 go1 bhu2');
 });
 
-test('就地更新：提交理解动作完成场景并解锁任务，不整页重渲', async ({ page }) => {
+test('提交文化任务就地更新场景状态并保留笔记草稿', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await openStudy(page);
   await selectPage(page, 'note');
   await expect(page.locator('#note-text')).toBeVisible();
   await page.locator('#note-text').fill('尚未保存的线索');
-  await selectPage(page, 'understanding');
+  await selectPage(page, 'task');
   await page.evaluate(() => { window.__keep = document.querySelector('#note-text'); });
-  await page.locator('[data-understanding="0"]').click();
-  await page.locator('[data-understanding-submit]').click();
-  await expect(page.locator('[data-step-state="interaction"]')).toContainText('正确');
+  await page.locator('#task-card [data-a="2"]').click();
+  await page.locator('#task-submit').click();
+  await expect(page.locator('#task-result')).toContainText('回答正确');
   await expect(page.locator('[data-scene-status]')).toContainText('已完成');
-  await page.locator('[data-study-continue]').click();
-  await expect(page.locator('#task-submit')).toBeVisible();
-  await expect(page.locator('#task-submit')).toBeEnabled();
+  await expect(page.locator('[data-scene-next]')).toHaveAttribute('href', '#scene/scene-cz-yingge-team');
   await selectPage(page, 'note');
   await expect(page.locator('#note-text')).toHaveValue('尚未保存的线索');
   expect(await page.evaluate(() => window.__keep === document.querySelector('#note-text'))).toBe(true);
 });
 
-test('笔记、收藏与释义切换沿用正式逻辑并存到本机', async ({ page }) => {
+test('笔记与收藏正常保存，跟读只显示普通话释义', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await openStudy(page);
   await selectPage(page, 'note');
@@ -132,27 +125,25 @@ test('笔记、收藏与释义切换沿用正式逻辑并存到本机', async ({
   await selectPage(page, 'note');
   await expect(page.locator('#note-text')).toHaveValue('排练时怎样保持队形');
   await selectPage(page, 'sound');
-  await page.locator('#phrase-lang').click();
-  await expect(page.locator('.phrase-meaning')).toContainText('Meaning');
+  await expect(page.locator('#phrase-lang')).toHaveCount(0);
+  await expect(page.locator('.phrase-meaning')).toContainText('普通话释义');
   await selectPage(page, 'note');
   await page.locator('[data-fav="scene-cz-yingge-role"]').click();
   await expect(page.locator('[data-fav="scene-cz-yingge-role"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('路线任务未解锁时禁用，并提示先提交本场景理解动作', async ({ page }) => {
+test('手记默认打开文化任务，选择未提交时保持未完成', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
   await openStudy(page);
-  await selectPage(page, 'task');
-  await expect(page.locator('#task-submit')).toBeDisabled();
-  await expect(page.locator('#task-card .muted').first()).toContainText('提交本场景理解动作后开放');
+  await expect(page.locator('[data-study-page="task"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#task-submit')).toBeEnabled();
+  await page.locator('#task-card [data-a="2"]').click();
+  await expect(page.locator('[data-scene-status]')).toContainText('未完成');
+  await expect(page.locator('[data-scene-next]')).toBeHidden();
+  await expect(page.locator('#task-result')).toBeHidden();
 });
 
-test('本站完成后，/task 深链聚焦题目并可作答', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('lingnan-progress', JSON.stringify({
-      'scene-cz-yingge-role': true,
-    }));
-  });
+test('首次访问 /task 深链即可聚焦题目并作答', async ({ page }) => {
   await page.goto('/?map=svg#scene/scene-cz-yingge-role/task');
   await expect(page.locator('#task-submit')).toBeEnabled();
   await expect(page.locator('#task-card')).toBeFocused();
@@ -168,7 +159,7 @@ test('笔记本窗口的站点、任务与答疑均能使用', async ({ page }) 
   await expect(page.locator('.lingnan-hud')).toBeHidden();
   await expect(page.locator('.yg-prompt h1')).toBeInViewport();
   await expect(page.locator('.yg-photo')).toBeInViewport();
-  await expect(page.locator('[data-study-open=understanding]')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-study-open="task"]')).toBeInViewport({ ratio: 1 });
   await openStudy(page);
   await selectPage(page, 'task');
   await expect(page.locator('#task-card')).toBeVisible();

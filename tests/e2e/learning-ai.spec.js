@@ -47,11 +47,25 @@ async function send(page) {
   await expect(panel.locator('details b')).toBeVisible();
 }
 
+test('手记仅有一个 AI答疑入口，常见问题不联网，主动提交后可核对资料', async ({ page }) => {
+  await page.goto('/?map=svg#scene/scene-cz-yingge-role');
+  await page.locator('[data-study-open="task"]').click();
+  await expect(page.locator('.station-book .ai-guide')).toHaveCount(0);
+  await page.getByRole('button', { name: 'AI答疑' }).click();
+  await page.locator('[data-qa-suggest]').first().click();
+  await expect(page.locator('#qa-result')).toContainText('课程解答');
+  expect(messages).toHaveLength(0);
+  await page.locator('#qa-input').fill('英歌槌有什么用途？');
+  await page.locator('#qa-form button').click();
+  await expect(page.locator('#qa-result details')).toContainText('非物质文化遗产');
+  expect(messages).toHaveLength(1);
+});
+
 test('向导按文化场景切换，点击示例不发送，引用可查', async ({ page }) => {
   for (const [path, source] of [
     ['region/region-hk','香港'], ['culture/kejia','客家文化'], ['topics/food','鱼饭'],
     ['explore/guangzhou','恩宁路'], ['building/chen-clan-entrance-hall','正门厅'],
-    ['scene/scene-cz-yingge-role','非物质文化遗产'], ['workshop','工艺美术'], ['food-quiz','鱼饭'],
+    ['workshop','工艺美术'], ['food-quiz','鱼饭'],
   ]) {
     await page.goto('/?map=svg#' + path);
     if (path.startsWith('explore/')) {
@@ -59,7 +73,6 @@ test('向导按文化场景切换，点击示例不发送，引用可查', async
       await expect(page.locator('.book .ai-guide')).toBeVisible();
     }
     if (path.startsWith('building/')) await page.locator('[data-gz-notes]').click();
-    if (path.startsWith('scene/')) await page.locator('[data-study-open="understanding"]').click();
     const embedded = path === 'workshop' || path === 'food-quiz';
     const view = embedded ? page.frameLocator('iframe') : page;
     if (path === 'workshop') await view.locator('#workshop-opening button').click();

@@ -38,9 +38,9 @@ test('详情保留建筑、筹备状态和潮汕图文主线', async ({ page }) 
   await page.goto('/?map=svg#topics/architecture');
   const sheet = page.locator('#field-sheet');
   await expect(sheet.getByRole('link', { name: /建筑与街巷/ })).toHaveAttribute('href', '#route/route-gz-architecture');
-  await expect(sheet).not.toContainText('这个主题暂无资料');
+  await expect(sheet).not.toContainText('从左页选择建筑');
   await page.goto('/?map=svg#topics/nature');
-  await expect(sheet.locator('.regions-hint')).toContainText('这个主题暂无资料');
+  await expect(sheet.locator('.regions-hint')).toContainText('从左页选择建筑');
   await page.goto('/?map=svg#region/region-cz');
   await expect(page.getByRole('link', { name: /普宁案例拓展/ })).toHaveCount(0);
   await expect(page.locator('.guide-tabs [aria-current]')).toHaveAttribute('href', '#regions');

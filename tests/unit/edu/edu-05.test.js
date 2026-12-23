@@ -24,23 +24,14 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
   },
   removeItem(key) { records.delete(key); },
 } });
-const events = {}, status = { setAttribute() {} }, picked = { dataset: {} };
-globalThis.document = {
-  addEventListener(type, handler) { events[type] = handler; },
-  querySelector(selector) {
-    if (selector === '#scene-interaction .option.selected') return picked;
-    if (selector === '[data-step-state="interaction"]') return status;
-    return null;
-  },
-};
+globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.location = { hash: '#home' };
 globalThis.history = { state: null };
 globalThis.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
 const store = await import('../../../src/store.js');
-const { state, reloadState, understandingFeedback, saveRouteTask } = store;
+const { state, reloadState, saveRouteTask } = store;
 const { taskResultHtml } = await import('../../../src/pages/scene.js');
 const { bindBuildingPage } = await import('../../../src/pages/guangzhou-architecture.js');
-await import('../../../src/audio/scene-completion.js');
 const stepsKey = 'lingnan-scene-steps', resultsKey = 'lingnan-task-results';
 const first = seed.scenes[0], task = seed.tasks[0];
 const saved = key => JSON.parse(records.get(key) ?? '{}');
@@ -49,32 +40,23 @@ beforeEach(() => {
   blocked.clear();
   rejectWrite = null;
   state.data = seed;
-  status.textContent = '';
   reloadState();
 });
 
-function submitUnderstanding(choice) {
-  picked.dataset.understanding = String(choice);
-  const submit = { dataset: { understandingSubmit: first.id } };
-  events.click({ target: { closest: selector => selector === '[data-understanding-submit]' ? submit : null } });
-  return status.textContent;
-}
-
-for (const [i, scene] of seed.scenes.entries()) {
-  test(scene.title + '：两个误区引向不同线索，重试仍错才解释', () => {
-    const clues = [[/时间|日期/, /人数|座位/], [/间距|身旁/, /散场|台上/], [/道具|服饰/, /观众|台下/]][i];
-    const correct = scene.understanding_options[scene.understanding_answer];
-    const feedback = (choice, attempts) => understandingFeedback(scene, { interaction: true, understandingChoice: choice, understandingAttempts: attempts });
-    const hints = [1, 2].map(choice => feedback(choice, 1));
-    assert.notEqual(hints[0], hints[1]);
-    for (const [index, hint] of hints.entries()) {
-      assert.match(hint, clues[index]);
-      assert.ok(!hint.includes(correct));
-    }
-    const second = feedback(2, 2);
-    assert.ok(second.includes(correct));
-    assert.match(second, [/眉眼|扮相/, /间距|身旁/, /反复|新人/][i]);
-    assert.match(feedback(scene.understanding_answer, 3), /正确/);
+for (const scene of seed.scenes) {
+  test(scene.title + '：仅一道文化任务，首次提交同步记录本站进度', () => {
+    const questions = seed.tasks.filter(t => t.scene_id === scene.id);
+    assert.equal(questions.length, 1);
+    assert.ok(!Object.keys(scene).some(key => key.startsWith('understanding_')));
+    const [question] = questions;
+    assert.equal(saveRouteTask(question, question.answer), true);
+    assert.equal(saved(resultsKey)[question.id].answer, question.answer);
+    assert.equal(store.isDone(scene.id), true);
+    assert.equal(records.has(stepsKey), false);
+    reloadState();
+    assert.equal(store.isDone(scene.id), true);
+    assert.equal(state.results[question.id].attempts, 1);
+    assert.deepEqual(state.routeDone, {});
   });
 }
 
@@ -93,8 +75,8 @@ for (const [i, question] of seed.tasks.entries()) {
     hints.forEach((hint, index) => assert.match(hint, clues[index]));
     assert.ok(html(wrong[1], 2).includes(question.explanation));
     assert.match(html(question.answer, 3), /回答正确/);
-    assert.match(taskResultHtml(question, { answer: 0 }), /旧版任务/);
-    assert.match(taskResultHtml(question, { version: 99, answer: 0 }), /无法比较/);
+    assert.match(taskResultHtml(question, { answer: 0 }), /上次作答/);
+    assert.match(taskResultHtml(question, { version: 99, answer: 0 }), /请重新作答/);
   });
 }
 
@@ -123,35 +105,23 @@ for (const [id, wrong, correct, clues] of [
   assert.equal(records.size, 0);
 });
 
-test('理解选项、进度拒写不多算，进度拒写后刷新仍能重试原选择', () => {
-  rejectWrite = stepsKey;
-  submitUnderstanding(1);
-  assert.deepEqual(state.sceneSteps, {});
-  rejectWrite = 'lingnan-progress';
-  submitUnderstanding(1);
-  assert.equal(saved(stepsKey)[first.id].understandingChoice, 1);
-  assert.equal(saved(stepsKey)[first.id].understandingAttempts ?? 0, 0);
-  assert.equal(store.isDone(first.id), false);
-  reloadState();
-  rejectWrite = null;
-  assert.match(submitUnderstanding(1), /第 1 次/);
-  assert.equal(saved(stepsKey)[first.id].understandingAttempts, 1);
-  assert.equal(store.isDone(first.id), true);
-});
-
-test('理解订正后再犯错先提示，拒写不改变上次选项、计数或解释时机', () => {
-  assert.match(submitUnderstanding(0), /正确/);
-  assert.match(submitUnderstanding(1), /第 1 次/);
-  const previous = records.get(stepsKey);
-  rejectWrite = stepsKey;
-  submitUnderstanding(2);
-  assert.equal(records.get(stepsKey), previous);
-  reloadState();
-  assert.match(understandingFeedback(first, state.sceneSteps[first.id]), /第 1 次/);
-  rejectWrite = null;
-  assert.ok(submitUnderstanding(2).includes(first.understanding_options[0]));
-  assert.equal(saved(stepsKey)[first.id].understandingAttempts, 3);
-});
+for (const key of [resultsKey, 'lingnan-progress']) {
+  test(key + ' 拒写时不计进度与次数，刷新重试仍是首次提示', () => {
+    rejectWrite = key;
+    assert.equal(saveRouteTask(task, 0), false);
+    assert.deepEqual(state.results, {});
+    assert.equal(store.isDone(first.id), false);
+    assert.deepEqual(saved(resultsKey), {});
+    assert.deepEqual(saved('lingnan-progress'), {});
+    reloadState();
+    rejectWrite = null;
+    assert.equal(saveRouteTask(task, 0), true);
+    assert.match(taskResultHtml(task, state.results[task.id]), /第 1 次/);
+    assert.equal(saved(resultsKey)[task.id].attempts, 1);
+    assert.equal(store.isDone(first.id), true);
+    assert.equal(records.has(stepsKey), false);
+  });
+}
 
 test('任务订正后再犯错仍先提示；拒写后原记录及解释时机不变', () => {
   saveRouteTask(task, task.answer);
@@ -170,16 +140,21 @@ test('任务订正后再犯错仍先提示；拒写后原记录及解释时机�
 
 test('旧题重答从本版首次开始；末题成果拒写回滚，错答交齐仍满足原门槛', () => {
   const previous = Object.fromEntries(seed.tasks.map(t => [t.id, { answer: 0, attempts: 4 }]));
-  records.set('lingnan-progress', JSON.stringify(Object.fromEntries(seed.scenes.map(s => [s.id, true]))));
+  const progress = Object.fromEntries(seed.scenes.slice(1).map(s => [s.id, true]));
+  records.set('lingnan-progress', JSON.stringify(progress));
   records.set(resultsKey, JSON.stringify(previous));
   reloadState();
   rejectWrite = 'lingnan-route-completed';
   assert.equal(saveRouteTask(task, 0), false);
   assert.deepEqual(saved(resultsKey), previous);
   assert.deepEqual(state.results, previous);
+  assert.deepEqual(saved('lingnan-progress'), progress);
+  assert.deepEqual(state.progress, progress);
+  assert.deepEqual(state.routeDone, {});
   rejectWrite = null;
   assert.equal(saveRouteTask(task, 0), true);
   assert.equal(state.results[task.id].attempts, 1);
+  assert.equal(store.isDone(first.id), true);
   assert.ok(state.routeDone[task.route_id]);
 });
 
@@ -219,7 +194,7 @@ test('建筑分站读取失败单独查询，不污染英歌共用进度；缺�
 
 for(const [key,write] of [
   [resultsKey,()=>saveRouteTask(task,0)],
-  ['lingnan-progress',()=>store.saveSceneCompletion(first.id,'simplified')],
+  ['lingnan-progress',()=>saveRouteTask(task,0)],
   [stepsKey,()=>store.save('sceneSteps')],
   ['lingnan-notes',()=>store.saveNote(first.id,'新笔记')],
   ['lingnan-notes',()=>store.saveArchitectureCompare('新小结',true)],

@@ -7,18 +7,22 @@ for (const [width,height] of [[1280,720],[1536,864]]) {
   test('笔记本手记和对照照片保持可读 ' + width, async ({page})=>{
     await page.setViewportSize({width,height});
     await page.goto('/#scene/scene-cz-yingge-role');
-    await page.locator('[data-study-open=understanding]').click();
+    await page.locator('[data-study-open=task]').click();
     const close = page.locator('[data-study-close]');
-    const submit = page.locator('[data-understanding-submit]');
+    const submit = page.locator('#task-submit');
     // 桌面题卡的收起键悬在页角，逐项验证选项和提交按钮都能操作。
     const options = page.locator('.station-book [role=radio]:visible');
     await expect(options).toHaveCount(3);
-    for (const control of [...await options.all(), submit]) {
+    for (const control of await options.all()) {
       await control.scrollIntoViewIfNeeded();
       await expect(control).toBeInViewport({ratio:1});
-      await control.click({trial:true});
+      await control.click();
       await expect(close).toBeInViewport({ratio:1});
     }
+    await submit.scrollIntoViewIfNeeded();
+    await expect(submit).toBeInViewport({ratio:1});
+    await submit.click({trial:true});
+    await expect(close).toBeInViewport({ratio:1});
     await page.goto('/#route/route-gz-architecture');
     await page.locator('[data-trip-open=compare]').click();
     const sheet = page.locator('[data-trip-sheet=compare]');

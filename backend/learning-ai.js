@@ -74,7 +74,7 @@ export function createLearningAI(seedPath) {
         typeof text !== 'string' || !text.trim() || text.length > (mode === 'guide' ? 300 : 2000)) {
       return send(400, { error: '请检查场景和输入内容。' });
     }
-    if (!config) return send(503, { error: '尚未配置文字模型，请联系演示者。' });
+    if (!config) return send(503, { error: 'AI 向导暂时无法使用，请稍后再试。' });
     // 限制课堂服务的并发量和每分钟调用量。
     const now = Date.now();
     while (recent.length && recent[0] <= now - 60000) recent.shift();

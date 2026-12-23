@@ -15,7 +15,7 @@ const trips = {
   },
   cs: {
     city: '潮汕', place: '普宁 · 英歌上场前', title: '英歌上场前', photo: 'assets/explore/cs.webp',
-    question: '一支队伍怎样从学槌练到一起上场？', hint: '每站先看图文，再做一次判断和一项任务。', start: '从首站开始',
+    question: '一支队伍怎样从学槌练到一起上场？', hint: '每站观察图文，完成一道文化任务。', start: '从首站开始',
     prompts: ['看脸谱与双槌', '辨站位与节奏', '读排练记录']
   }
 };

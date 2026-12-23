@@ -23,7 +23,7 @@ test('实景、行程和内嵌体验沿用地点页的返回纸签', async ({ pa
 test('笔记本手记页签不遮挡保存，缩小窗口后工坊可直接织布', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('/?map=svg#scene/scene-cz-yingge-role');
-  await page.locator('[data-study-open=understanding]').click();
+  await page.locator('[data-study-open=task]').click();
   await page.locator('[data-study-page=note]').click();
   await expect(page.locator('.journal-note').getByRole('button', { name: '保存笔记', exact: true })).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 1280, height: 720 });

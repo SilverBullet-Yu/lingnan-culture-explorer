@@ -154,7 +154,8 @@ test('导出在工坊读取失败时写明失败，不静默省略', async ({ pa
   const markdown = await readFile(await download.path(), 'utf8');
   expect(markdown).toContain('## 美食合成猜菜');
   expect(markdown).toContain('## 墩头蓝织染工坊');
-  expect(markdown).toContain('工坊记录读取失败');
+  expect(markdown).toContain('未能读取工坊记录，请稍后重新导出。');
+  expect(markdown).not.toContain('后端未运行');
 });
 
 test('清除全部时工坊重置失败会明确告知', async ({ page }) => {

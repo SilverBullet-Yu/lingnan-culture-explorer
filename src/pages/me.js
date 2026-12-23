@@ -43,24 +43,23 @@ export function noteRecordHtml(k){
   var text=typeof n.text==='string'?n.text:'';
   return '<div class="record"><div class="info"><b>'+esc(noteHeading(k))+'</b><p>'+esc(text).replace(/\n/g,'<br>')+'</p><span class="muted">更新于 '+esc(fmtDate(n.at))+'</span></div><div class="record-actions"><button class="mini-btn" data-note-edit="'+esc(k)+'">编辑</button><button class="mini-btn" data-note-del="'+esc(k)+'">删除</button></div></div>';
 }
-/* 学习中：场景已确认部分步骤但尚未完成（图文卡 / 理解动作 / 声音三项） */
+// 旧版部分学习记录可继续引导到本站任务。
 function learningSteps(id){
-  var steps=state.sceneSteps[id]||{};
-  var done=[],todo=[];
-  if(steps.read)done.push('图文卡');else todo.push('图文卡');
-  if(steps.interaction)done.push('理解动作');else todo.push('理解动作');
-  if(steps.audio||steps.fallback)done.push('声音');else todo.push('声音');
-  return {done:done,todo:todo};
+  const steps=state.sceneSteps[id]||{};
+  const done=[];
+  if(steps.read||steps.interaction)done.push('图文观察');
+  if(steps.audio||steps.fallback)done.push('声音');
+  return {done,todo:['文化任务']};
 }
 function isLearning(id){
   if(isDone(id))return false;
   return learningSteps(id).done.length>0;
 }
 export async function clearAll(){
-  if(!await journeyConfirm('确定清除本机现行学习内容的记录吗？将清除到访足迹、学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音、美食合成猜菜的成绩、图鉴、参与和结算记录、墩头蓝工坊的作品，以及首次使用提示条的关闭标记。界面设置（释义语言、动效开关）会保留。删除后不可恢复，确定继续吗？','清除记录'))return;
+  if(!await journeyConfirm('确定清除本机现行学习内容的记录吗？将清除到访足迹、学习进度、路线完成记录、任务结果、收藏、笔记、跟读录音、美食合成猜菜的成绩、图鉴、参与和结算记录、墩头蓝工坊的作品，以及首次使用提示条的关闭标记。动效设置会保留。删除后不可恢复，确定继续吗？','清除记录'))return;
   var failures=[], localCleared=true;
   /* 录音库失败不能静默：明确记录失败项，避免用户误以为录音也已清除。 */
-  try{await clearAllTakes()}catch(e){failures.push('跟读录音未能清除（浏览器录音库不可用，请检查存储权限）')}
+  try{await clearAllTakes()}catch(e){failures.push('跟读录音未能清除，请检查浏览器的存储权限后重试。')}
   try{
     clearCurrentRecords();
     [TRAVEL_KEY,'lingnan-notice-dismissed','lingnan-food-quiz-highscore','lingnan-food-quiz-unlocked','lingnan-food-quiz-participated','lingnan-food-quiz-settlement'].forEach(function(k){localStorage.removeItem(k)});
@@ -85,7 +84,7 @@ function journalMe(list,learnIds,doneIds,h5=false){
   const href=next?'#scene/'+esc(next):rt&&pending?'#scene/'+esc(pending.scene_id)+'/task':'#route';
   const label=next?'继续学习 →':rt&&pending?'继续路线任务 →':'查看文化路线 →';
   const title=target?target.title:rt&&pending?'继续完成路线任务':doneIds.length?'回看你的探索成果':'从第一站开始';
-  const intro=target?'第 '+(rt.scene_ids.indexOf(next)+1)+' 站。'+(steps.done.length?'已完成'+steps.done.join('、')+'。':'')+'接下来：'+steps.todo.join('、')+'。':rt&&pending?'「'+scene(pending.scene_id).title.split('：')[0]+'」的文化任务已解锁，尚未提交。':doneIds.length?'已完成的场景与成果都保存在下方。':'选择一条图文路线，学习进度会保存在这台设备上。';
+  const intro=target?'第 '+(rt.scene_ids.indexOf(next)+1)+' 站。'+(steps.done.length?'已完成'+steps.done.join('、')+'。':'')+'接下来：'+steps.todo.join('、')+'。':rt&&pending?'「'+scene(pending.scene_id).title.split('：')[0]+'」的文化任务尚未提交。':doneIds.length?'已完成的场景与成果都保存在下方。':'选择一条图文路线，学习进度会保存在这台设备上。';
   const track=steps?'<div class="track">'+[...steps.done.map(x=>'✓ '+x),...steps.todo.map(x=>'○ '+x)].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'';
   const foot=rt?'<div class="records"><b>路线足迹</b>'+rt.scene_ids.map(id=>'<span>'+ (isDone(id)?'✓ ':learnIds.includes(id)?'● ':'○ ')+esc((scene(id)?.title||id).split('：')[0])+'</span>').join('')+'</div>':'';
   const counts=rt?'场景 '+rt.scene_ids.filter(isDone).length+'/'+rt.scene_ids.length+'　·　任务 '+tasks.filter(t=>taskSubmitted(state.results[t.id])).length+'/'+tasks.length:'进度与笔记仅存本机';
@@ -115,7 +114,7 @@ export function me(desktop=false){
     return '<div class="record"><div class="info"><b>'+(p?'「'+esc(p.text)+'」· '+esc(p.region_name):esc(pid))+'</b><span class="muted">自评：'+esc(a.level)+' · '+esc(fmtDate(a.at))+'</span></div></div>';
   }).join('');
   var head='<div class="crumb"><a href="#home">首页</a> / 我的探索</div><h1>我的探索</h1><p class="muted">收藏、进度、任务结果、录音、笔记与成果都保存在这台设备的浏览器中，可在此集中查看与管理。</p>';
-  var takesSection='<div class="head"><div><h2>跟读录音</h2><p>在场景页方言卡录制的跟读音频，仅保存在本机浏览器（IndexedDB），不会上传。</p></div><button class="btn secondary" id="takes-clear" hidden>清空全部录音</button></div><div class="card"><div id="takes-list" aria-live="polite"><p class="muted">正在加载录音记录…</p></div></div>';
+  var takesSection='<div class="head"><div><h2>跟读录音</h2><p>在场景页方言卡录制的跟读音频，仅保存在本机浏览器，不会上传。</p></div><button class="btn secondary" id="takes-clear" hidden>清空全部录音</button></div><div class="card"><div id="takes-list" aria-live="polite"><p class="muted">正在加载录音记录…</p></div></div>';
   var stats='<div class="grid cols4" style="margin-top:18px"><div class="card"><span class="tag">完成场景</span><h2>'+doneIds.length+'/'+ids.length+'</h2><p>全部路线</p></div><div class="card"><span class="tag">任务提交</span><h2>'+submittedTasks+'</h2><p>可重做 · 不作考核</p></div><div class="card"><span class="tag">收藏内容</span><h2 id="fav-count">'+state.favorites.length+'</h2><p>路线 · 场景 · 表达 · 图文卡</p></div><div class="card"><span class="tag">路线成果</span><h2>'+doneRoutes.length+'/'+list.length+'</h2><p>已完成路线</p></div></div>';
   if(desktop==='h5'){
     head='<div class="h5-layout"><div class="h5-profile"><div class="h5-stats">'+[[doneIds.length+'/'+ids.length,'完成场景'],[list.filter(r=>routeCompletedAt(r.id)).length,'已完成图文路线'],[state.favorites.length,'收藏线索']].map(([n,label],i)=>'<div class="h5-card"><strong'+(i===2?' id="fav-count"':'')+'>'+n+'</strong><small>'+label+'</small></div>').join('')+'</div></div><aside class="h5-side"><div class="h5-panel"><span class="h5-tag">探索足迹</span><h2>'+doneIds.length+' / '+ids.length+' 个场景</h2><progress aria-label="场景进度" max="'+(ids.length||1)+'" value="'+doneIds.length+'"></progress><p>已提交 '+submittedTasks+' 道路线任务，留下 '+noteKeys.length+' 篇笔记。</p></div><div class="h5-panel"><h3>本机档案</h3><p>在下方管理收藏、笔记、任务与录音。记录只保存在这台设备。</p></div></aside></div>';
@@ -143,11 +142,11 @@ export function me(desktop=false){
     const res=state.results[tid], question=recordedTask(task,res);
     const choice=question&&Number.isInteger(res.answer)?question.options[res.answer]:undefined;
     const valid=choice!==undefined, ok=valid&&res.answer===question.answer;
-    const label=!taskSubmitted(res)?'未提交':valid?(ok?'回答正确':'回答错误'):'记录不可比';
-    const title=(question===task?'':'旧版任务 · ')+label+' · '+(question?.prompt||'题版未知');
+    const label=!taskSubmitted(res)?'未提交':valid?(ok?'回答正确':'回答错误'):'仅供回看';
+    const title=(question===task?'':'上次作答 · ')+label+' · '+(question?.prompt||scene(task.scene_id).title);
     const solution=valid&&!ok?'<br>正确答案：'+esc(question.options[question.answer]):'';
     const status=taskSubmitted(res)?'提交于 '+esc(fmtDate(res.at)):'未提交';
-    return '<div class="record"><div class="info"><b>'+esc(title)+'</b><p>你的选择：'+esc(choice??'记录不完整')+solution+'</p><span class="muted">'+status+' · <a href="#scene/'+esc(task.scene_id)+'">回看场景重做 →</a></span></div><div class="record-actions"><button class="mini-btn" data-result-del="'+esc(tid)+'">删除记录</button></div></div>';
+    return '<div class="record"><div class="info"><b>'+esc(title)+'</b><p>你的选择：'+esc(choice??'未能找到上次的选项')+solution+'</p><span class="muted">'+status+' · <a href="#scene/'+esc(task.scene_id)+'">回看场景重做 →</a></span></div><div class="record-actions"><button class="mini-btn" data-result-del="'+esc(tid)+'">删除记录</button></div></div>';
   }).join('');
   return head+stats
     +'<div class="head"><div><h2>路线成果</h2><p>达成完成条件后，这里会记录完成日期、任务数据与本路线收藏。</p></div><a class="btn secondary" href="#route">查看路线</a></div><div class="card">'+(achRows||'<p class="muted">完成一条路线后，成果卡会出现在这里。</p>')+'</div>'
@@ -156,7 +155,7 @@ export function me(desktop=false){
     +'<div class="head"><div><h2>收藏明细</h2><p>按路线、场景、表达和图文卡查看；也可以移除单条收藏。</p></div></div><div class="grid cols2">'+favGroup('route','收藏的路线')+favGroup('scene','收藏的场景')+favGroup('phrase','收藏的表达')+favGroup(['photo:','card:'],'收藏的图文卡')+'</div>'
     +'<div class="head"><div><h2>方言跟读自评</h2><p>在场景页声音手记中标记的听辨与跟读感受。</p></div></div>'+(assessRows?'<div class="card">'+assessRows+'</div>':'<p class="muted">还没有方言自评记录。</p>')
     +(desktop==='h5'?'':journalNotes())
-    +'<div class="head"><div><h2>任务结果</h2><p>按原题版记录最近提交的正误与日期，可回场景重做或删除单条记录。</p></div></div>'+(resultRows?'<div class="card">'+resultRows+'</div>':'<p class="muted">还没有提交过任务。</p>')
+    +'<div class="head"><div><h2>任务结果</h2><p>查看上次选择和提交时间，也可以回到场景再答一次。</p></div></div>'+(resultRows?'<div class="card">'+resultRows+'</div>':'<p class="muted">还没有提交过任务。</p>')
     +takesSection
-    +'<div class="head"><div><h2>导出与数据管理</h2><p>课堂回顾时，可把小结、笔记和自评导出为 Markdown 文件。原记录仍只保存在当前浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出探索记录（Markdown）</button><button class="btn danger" id="clear-all">清除本机学习记录</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；释义语言与动效开关等界面设置会保留。</p></div>';
+    +'<div class="head"><div><h2>导出与数据管理</h2><p>课堂回顾时，可把小结、笔记和自评导出为 Markdown 文件。原记录仍只保存在当前浏览器。</p></div></div><div class="card" style="text-align:center"><button class="btn" id="export-journal" type="button" style="margin-right:10px">导出探索记录（Markdown）</button><button class="btn danger" id="clear-all">清除本机学习记录</button><p class="muted" id="export-status" role="status" aria-live="polite" style="margin-top:10px">将删除学习进度、路线完成记录、任务结果、收藏、笔记、方言自评与跟读录音，删除后不可恢复；动效设置会保留。</p></div>';
 }

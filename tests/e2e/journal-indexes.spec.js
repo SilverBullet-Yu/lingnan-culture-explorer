@@ -34,7 +34,7 @@ test('观察选题与四个开放主题指向正式内容，筹备主题深链�
   }
   for (const key of ['nature', 'dialect', 'history']) {
     await page.goto('/?map=svg#topics/' + key);
-    await expect(sheet.locator('.regions-hint')).toContainText('这个主题暂无资料');
+    await expect(sheet.locator('.regions-hint')).toContainText('从左页选择建筑');
     await expect(sheet.locator('a')).toHaveCount(0);
   }
   await rows.filter({ hasText: '街区与记忆' }).click();
@@ -45,18 +45,26 @@ test('观察选题与四个开放主题指向正式内容，筹备主题深链�
   await expect(reading).toBeFocused();
 });
 
-test('只读旧档保留本人所在站与下一步，不生成主动续学书签', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('lingnan-scene-steps', JSON.stringify({ 'scene-cz-yingge-team': { read: true } })));
+test('最近作答回看本站文化任务，返回时恢复原记录链接的焦点', async ({ page }) => {
+  await page.goto('/?map=svg#scene/scene-cz-yingge-team/task');
+  await page.locator('#task-card [data-a="1"]').click();
+  await page.locator('#task-submit').click();
+  await expect(page.locator('#task-result')).toContainText('已记录本次提交');
   await page.goto('/?map=svg#me');
-  const resume = section(page, 'me').locator('[data-learning="scene-cz-yingge-team"]');
-  await expect(resume).toContainText('声音与协作');
-  await expect(resume).toContainText('还差理解动作');
-  await expect(page.locator('[data-resume], .bookmark')).toHaveCount(0);
-  const link = resume.getByRole('link', { name: /继续学习/ });
-  await expect(link).toHaveAttribute('href', '#scene/scene-cz-yingge-team');
+  const recent = section(page, 'me').locator('[data-recent]');
+  await expect(recent).toContainText('最近作答');
+  await expect(recent).toContainText('待回顾 1');
+  await expect(recent).not.toContainText('理解题');
+  await recent.locator('summary').click();
+  const row = recent.locator('details p').filter({ hasText: '声音与协作' });
+  await expect(row).toContainText('待回顾');
+  const link = row.getByRole('link', { name: /回到本站/ });
+  await expect(link).toHaveAttribute('href', '#scene/scene-cz-yingge-team/task');
   await expect(page.locator('#clear-all')).toBeVisible();
   await link.click();
   await expect(page.locator('.yg-stations summary')).toContainText('第 2 站 · 共 3 站');
+  await expect(page.locator('#task-card')).toBeVisible();
+  await page.locator('[data-study-close]').click();
   await page.locator('.yg-back').click();
   await expect(link).toBeFocused();
 });

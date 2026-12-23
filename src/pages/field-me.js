@@ -61,10 +61,13 @@ export async function syncWorkshopRecord(root,render){
 function recent(){
   if(storeReadFailed('sceneSteps','progress','results'))return '<p data-recent>答题记录读取失败，请在文化章旁重试。</p>';
   const rows=recentAnswers();
-  const counts=key=>['答对','待回顾','未交','不可比'].map(s=>s+' '+rows.filter(row=>row[key]===s).length).join(' · ');
-  return '<section data-recent><h2>普宁英歌 · 最近作答</h2><p>理解题：'+counts('understanding')+'</p><p>文化任务：'+counts('application')+'</p>'
-    +'<details><summary>逐站回看与订正</summary><p>文化章只记录体验达成。旧版任务按原题回看，缺少选项或题版不一致的记录不与现题比较。</p>'
-    +rows.map(row=>'<p><b>'+esc(row.title)+'</b> · 理解题 '+row.understanding+' · 文化任务 '+row.application+' <a href="#scene/'+row.id+(row.application==='待回顾'&&row.understanding!=='待回顾'&&isDone(row.id)?'/task':'')+'">回到本站 →</a></p>').join('')+'</details></section>';
+  const counts=['答对','待回顾','未交','仅供回看'].flatMap(label=>{
+    const count=rows.filter(row=>row.application===label).length;
+    return label==='仅供回看'&&!count?[]:[label+' '+count];
+  }).join(' · ');
+  return '<section data-recent><h2>普宁英歌 · 最近作答</h2><p>文化任务：'+counts+'</p>'
+    +'<details><summary>逐站回看与订正</summary><p>点「回到本站」可以再答一次。三站全部提交即可获得文化章。</p>'
+    +rows.map(row=>'<p><b>'+esc(row.title)+'</b> · 文化任务 '+row.application+' <a href="#scene/'+row.id+'/task'+'">回到本站 →</a></p>').join('')+'</details></section>';
 }
 
 function resume(){
@@ -98,7 +101,7 @@ export function fieldMe(){
   const food=quiz.readError?'食桌记录读取失败，请重试。':quiz.hasAny?'最佳成绩 '+quiz.high+' 分 · 已解锁 '+quiz.unlocked+' / '+quiz.total+' 道':'还没有猜菜记录。';
   const folio='<article class="regions-folio"><div class="regions-note-head"><b>个人游记</b><span>作品与笔记</span></div>'
     +(storeReadFailed('notes')?'<p>笔记读取失败，请重试。</p>':journalNotes())
-    +'<div class="field-blank" id="workshop-record"><div data-cloth><img src="'+folioArt.hy.scene+'" alt=""></div><span>河源 · 和平 / 当前工坊会话</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊 →</a></div>'
+    +'<div class="field-blank" id="workshop-record"><div data-cloth><img src="'+folioArt.hy.scene+'" alt=""></div><span>河源 · 和平 / 我的织染作品</span><h3>墩头蓝织染工坊</h3><p>正在读取工坊作品…</p><a class="regions-entry" href="#workshop">进入工坊 →</a></div>'
     +'<div class="field-blank"><img src="'+folioArt.gz.dish+'" alt=""><h3>美食合成猜菜</h3><p>'+food+'</p><a class="regions-entry" href="#food-quiz">'+(quiz.hasAny?'再玩一局':'开始猜菜')+' →</a></div>'
     +(fresh?'':storage)+'</article>';
   const trace=state.trace.filter(t=>typeof t?.text==='string').slice(0,8);

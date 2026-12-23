@@ -67,7 +67,7 @@ export function clearObservations(){
 }
 
 /* 界面设置（跨刷新保留；清除学习记录时不清除） */
-var defaultSettings={phraseLang:'zh',motion:false};
+var defaultSettings={motion:false};
 function loadSettings(){
   var s=loadStore('lingnan-settings',{});
   if(!s||typeof s!=='object'||Array.isArray(s))s={};
@@ -137,8 +137,7 @@ var settings=loadSettings();
 function saveSettings(){try{localStorage.setItem('lingnan-settings',JSON.stringify(settings))}catch(e){/* 存储不可用时保留会话内设置 */}}
 
 export var state={atlas:{culture:'guangfu',topic:'all'},data:null,progress:{},sceneSteps:{},favorites:[],results:{},notes:{},routeDone:{},phraseAssess:{},trace:[]};
-/* 会话内 UI 状态（不入库）：方言卡语言跨页保留，编辑中的笔记 id 仅当前页有效 */
-export var phraseLang=settings.phraseLang==='en'?'en':'zh';
+/* 会话内 UI 状态（不入库）：编辑中的笔记 id 仅当前页有效 */
 export var editingNote='';
 /* 跨标签页一致性：另一页清除或改写本机数据后（storage 事件只在非改动页触发），
    本页重读全部键并同步设置——否则旧内存状态会在下次 save() 时“复活”已被清除的记录 */
@@ -146,10 +145,8 @@ export function reloadState(){
   for(const field of Object.keys(SAVE_KEYS))state[field]=readRecords(field);
   reloadObservations();
   settings=loadSettings();
-  phraseLang=settings.phraseLang==='en'?'en':'zh';
 }
 export var TASK_TYPES={listening:'听辨',choice:'选择',matching:'配对',relation:'人物关系',route:'路线判断'};
-export function setPhraseLang(v){phraseLang=v;settings.phraseLang=v;saveSettings()}
 export function setEditingNote(v){editingNote=v}
 export function setMotion(v){settings.motion=!!v;saveSettings()}
 export function motionPref(){return !!settings.motion}
@@ -241,106 +238,35 @@ export function routeSatisfied(r, results=state.results, done=isDone){
   var submitted=tasks.length===r.scene_ids.length&&tasks.every(t=>taskSubmitted(results[t.id]));
   return all&&submitted;
 }
-// 理解题选项独立保存。只有站点记录写入成功，才更新任务解锁所依据的进度。
-export function saveSceneCompletion(id, mode){
-  const key='lingnan-progress';
-  let previous, wroteProgress=false;
-  try{
-    previous=localStorage.getItem(key);
-    const progress=loadStore(key,{}), done=loadStore('lingnan-route-completed',{});
-    const at=new Date().toISOString();
-    if(storeReadFailed('progress','routeDone'))return false;
-    progress[id]={done:true,mode,at};
-    const route=routeForScene(id);
-    const completes=route&&!done[route.id]&&routeSatisfied(route,state.results,key=>Boolean(observations[key]?.done||progress[key]===true||progress[key]?.done));
-    localStorage.setItem(key,JSON.stringify(progress));
-    wroteProgress=true;
-    if(completes){
-      done[route.id]=at;
-      localStorage.setItem('lingnan-route-completed',JSON.stringify(done));
-    }
-    state.progress=selectRecords('progress',progress);
-    state.routeDone=selectRecords('routeDone',done);
-    return true;
-  }catch(e){
-    if(wroteProgress){
-      try{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);}catch(restoreError){/* 不把未确认的进度发布到页面。 */}
-    }
-    return false;
-  }
-}
 // 无版号是旧题。只在回看时取出当时的题面，绝不把旧下标套到新题上。
 export function recordedTask(task, result){
   if(!result)return null;
   if((result.version??1)===(task.version??1))return task;
   return (result.version??1)===1 ? task.previous : null;
 }
-// 先写答案，再写新增成果；成果拒写时恢复原答案，保留页面当前选项供重试。
+// 每站只提交一次。沿用多键保存的回滚逻辑，答题记录、站点和路线成果一起生效。
 export function saveRouteTask(task, answer){
-  const resultsKey='lingnan-task-results', doneKey='lingnan-route-completed';
-  let previous, wroteAnswer=false;
-  try{
-    previous=localStorage.getItem(resultsKey);
-    const results=loadStore(resultsKey,{}), done=loadStore(doneKey,{});
-    const at=new Date().toISOString();
-    if(storeReadFailed('results','routeDone'))return false;
-    const last=results[task.id];
-    const sameQuestion=taskSubmitted(last)&&recordedTask(task,last)===task&&task.options[last.answer]!==undefined;
-    const attempts=sameQuestion&&Number.isSafeInteger(last.attempts)&&last.attempts>0?last.attempts:0;
-    results[task.id]={answer,at,attempts:attempts+1,version:task.version??1};
-    // attempts 仍是累计提交数；答对后首次再错时，刷新也只回显线索。
-    if(attempts&&last.answer===task.answer&&answer!==task.answer)results[task.id].firstError=true;
-    const completes=!done[task.route_id]&&routeSatisfied(routeById(task.route_id),results);
-    localStorage.setItem(resultsKey,JSON.stringify(results));
-    wroteAnswer=true;
-    if(completes){
-      done[task.route_id]=at;
-      localStorage.setItem(doneKey,JSON.stringify(done));
-    }
-    state.results=selectRecords('results',results);
-    state.routeDone=selectRecords('routeDone',done);
-    return true;
-  }catch(e){
-    if(wroteAnswer){
-      try{if(previous===null)localStorage.removeItem(resultsKey);else localStorage.setItem(resultsKey,previous);}catch(restoreError){/* 存储不可写，不在当前页面显示未确认的成果。 */}
-    }
-    return false;
-  }
+  if(!Number.isInteger(answer)||task.options[answer]===undefined)return false;
+  const previous={results:state.results,progress:state.progress,routeDone:state.routeDone};
+  const results=readRecords('results'),progress=readRecords('progress'),routeDone=readRecords('routeDone');
+  if(storeReadFailed('results','progress','routeDone'))return false;
+  const last=results[task.id],at=new Date().toISOString();
+  const sameQuestion=taskSubmitted(last)&&recordedTask(task,last)===task&&task.options[last.answer]!==undefined;
+  const attempts=sameQuestion&&Number.isSafeInteger(last.attempts)&&last.attempts>0?last.attempts:0;
+  results[task.id]={answer,at,attempts:attempts+1,version:task.version??1};
+  if(attempts&&last.answer===task.answer&&answer!==task.answer)results[task.id].firstError=true;
+  Object.assign(state,{results,progress,routeDone});
+  if(!isDone(task.scene_id))progress[task.scene_id]={done:true,mode:'task',at};
+  if(!routeDone[task.route_id]&&routeSatisfied(routeById(task.route_id)))routeDone[task.route_id]=at;
+  if(save('results','progress','routeDone'))return true;
+  Object.assign(state,previous);
+  return false;
 }
 /* 撤销已不再成立的成果记录（F-12：清除场景进度后不能留下“没有浏览过但已完成”）；返回被撤销的路线名 */
 export function pruneRouteDone(){
   var revoked=[];
   routes().forEach(function(r){if(state.routeDone[r.id]&&!routeSatisfied(r)){delete state.routeDone[r.id];revoked.push(r.name||r.id)}});
   return revoked;
-}
-// 下标对应原选项而非显示顺序，读旧记录时不改写任何选择。
-const understandingClues={
-  'scene-cz-yingge-role':{
-    1:'看看脸上的色块和手里的东西，哪一处能告诉你演出的日期和地点？',
-    2:'照片里看得到全队和观众座位吗？把目光收回到一位舞者身上。',
-    explanation:'眉眼和色块表现不同的英雄扮相，舞者手里的一对短木棒是表演用的英歌槌。'
-  },
-  'scene-cz-yingge-team':{
-    1:'假如你听到了鼓点，却和身旁的人挨得太近，下一步该看哪里？',
-    2:'回看图文，吆喝声响起时，台上的队员在做什么？',
-    explanation:'锣鼓点和吆喝提示何时叩槌、迈步；看身旁队员的间距，才能在变阵时调整站位。'
-  },
-  'scene-cz-yingge-legacy':{
-    1:'把服饰和道具交给新队员，他怎么知道何时叩槌、往哪儿走？',
-    2:'从台下的观众换到队员的位置，想想上场前要做哪些准备。',
-    explanation:'新人从观察、学槌开始，反复和同伴练习，才能在上场时跟准节奏、站对位置。'
-  }
-};
-export function understandingFeedback(s,steps){
-  if(!steps.interaction)return '待提交';
-  var choice=steps.understandingChoice,options=s.understanding_options||[];
-  if(!Number.isInteger(choice)||options[choice]===undefined)return '已提交（旧记录未记录选项，可重新选择）';
-  if(choice===s.understanding_answer)return '正确：'+options[choice];
-  const clues=understandingClues[s.id];
-  if(steps.understandingFirstError||!(steps.understandingAttempts>=2)){
-    return '再想想（第 1 次尝试）：'+(clues?.[choice]||'请回看本页图文中的细节。')+'再试一次。';
-  }
-  return '再想想：'+options[s.understanding_answer]+'。'+(clues?.explanation||'')+'可以修改后再提交。';
 }
 function progressFor(id){return observations[id]?.done?observations[id]:state.progress[id]}
 export function isDone(id){var v=progressFor(id);if(!v)return false;if(v===true)return true;return !!v.done}
