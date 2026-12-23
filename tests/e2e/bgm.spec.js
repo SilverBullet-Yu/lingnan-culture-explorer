@@ -18,10 +18,6 @@ test('初始音量、真实音频轮播、跨页续播与场景让声', async ({
   test.setTimeout(45000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const files = [];
-  page.on('request', request => {
-    if (/\/(liyue|genshin-main-theme)\.mp3/.test(request.url())) files.push(request.url());
-  });
   // 只记录实际播放的元素，保留浏览器原生解码、播放和结束事件。
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
@@ -34,10 +30,8 @@ test('初始音量、真实音频轮播、跨页续播与场景让声', async ({
   await openPlayer(page);
   const toggle = page.locator('#bgm-panel [role=switch]');
   const slider = page.locator('#bgm-volume');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
   await expect(slider).toHaveValue('50');
-  expect(files).toHaveLength(0);
-  await toggle.click();
   const time = () => page.evaluate(() => window.music.currentTime);
   const paused = () => page.evaluate(() => window.music.paused);
   await expect.poll(time).toBeGreaterThan(0);
@@ -74,10 +68,29 @@ test('初始音量、真实音频轮播、跨页续播与场景让声', async ({
   expect(errors).toEqual([]);
 });
 
+for (const route of ['home', 'food-quiz']) {
+  test(route + ' 自动播放被拦截后保持开启，首次操作恢复播放', async ({ page }) => {
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (this.src.endsWith('/liyue.mp3') && !navigator.userActivation.hasBeenActive) {
+          return Promise.reject(new DOMException('需要用户操作', 'NotAllowedError'));
+        }
+        return play.call(this);
+      };
+    });
+    await page.goto('/?map=svg#' + route);
+    const view = route === 'home' ? page : page.frameLocator('.food-quiz-frame');
+    await expect(view.locator('#bgm-panel p')).toContainText('点击页面后播放');
+    await expect(view.locator('#bgm-panel [role=switch]')).toHaveAttribute('aria-checked', 'true');
+    await openPlayer(view);
+    await expect(view.locator('#bgm-panel p')).toContainText('正在播放');
+  });
+}
+
 test('音乐在录音播放时暂停，结束后恢复', async ({ page }) => {
   await page.goto('/?map=svg#me');
   await openPlayer(page);
-  await page.locator('#bgm-panel [role=switch]').click();
   const status = page.locator('#bgm-panel p');
   await expect(status).toContainText('正在播放');
   await page.evaluate(async () => {
@@ -159,6 +172,9 @@ for (const [city, name] of [['guangzhou', '广州'], ['chaoshan', '潮汕'], ['h
     await expect(page.locator('#bgm-volume')).toHaveValue('32');
     await page.locator('#bgm-volume').fill('47');
     await expect(page.locator('#bgm-panel output')).toHaveText('47%');
+    await expect(page.locator('#bgm-panel p')).toContainText('正在播放');
+    await page.locator('#bgm-panel [role=switch]').click();
+    await expect(page.locator('#bgm-panel p')).toContainText('已关闭');
     await page.locator('#bgm-panel [role=switch]').click();
     await expect(page.locator('.bgm-button')).toHaveClass(/bgm-on/);
   });
@@ -170,7 +186,6 @@ test('音乐加载失败可以重试，静音滑块不更改开关', async ({pag
   await openPlayer(page);
   const toggle = page.locator('#bgm-panel [role=switch]');
   const status = page.locator('#bgm-panel p');
-  await toggle.click();
   await expect(status).toContainText('加载失败');
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   await toggle.click();

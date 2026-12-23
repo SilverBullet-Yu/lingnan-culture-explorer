@@ -8,7 +8,8 @@ const music = new Audio();
 music.preload = 'none';
 music.volume = 0.5;
 let index = 0;
-let enabled = false;
+let enabled = true;
+let waitingForGesture = false;
 let soundScene = false;
 let foreground = null;
 let error = '';
@@ -31,7 +32,7 @@ panel.setAttribute('popover', 'auto');
 panel.setAttribute('aria-label', '背景音乐设置');
 panel.innerHTML = `
   <div class="bgm-heading"><strong>背景音乐</strong>
-    <button type="button" role="switch" aria-label="背景音乐" aria-checked="false"><span></span></button>
+    <button type="button" role="switch" aria-label="背景音乐" aria-checked="${enabled}"><span></span></button>
   </div>
   <p role="status"></p>
   <label for="bgm-volume">音量 <output for="bgm-volume">50%</output></label>
@@ -43,13 +44,14 @@ const status = panel.querySelector('p');
 
 function paint() {
   const active = enabled && !soundScene && !foreground && !music.paused && music.readyState >= 2;
-  trigger.classList.toggle('bgm-on', active && music.volume > 0);
+  trigger.classList.toggle('bgm-on', (active || waitingForGesture) && music.volume > 0);
   toggle.setAttribute('aria-checked', String(enabled));
   const title = tracks[index].title;
   status.textContent = error || (!enabled ? '已关闭 · ' + title
     : soundScene ? '场景音效优先，背景音乐已暂停'
     : foreground ? '正在播放录音，背景音乐已暂停'
     : music.volume === 0 ? '已静音 · ' + title
+    : waitingForGesture ? '已开启，点击页面后播放'
     : active ? '正在播放 · ' + title : '正在加载 · ' + title);
   trigger.title = '背景音乐 · ' + status.textContent;
   percent.textContent = volume.value + '%';
@@ -57,6 +59,7 @@ function paint() {
 }
 
 function syncPlayback() {
+  waitingForGesture = false;
   if (!enabled || soundScene || foreground) {
     request++;
     music.pause();
@@ -65,13 +68,27 @@ function syncPlayback() {
     if (!music.src || music.error) music.src = tracks[index].src;
     music.play().catch(problem => {
       if (id !== request) return;
-      enabled = false;
-      error = problem.name === 'NotAllowedError' ? '请点击开关继续播放' : '音乐加载失败，请重新开启';
+      if (problem.name === 'NotAllowedError') {
+        waitingForGesture = true;
+      } else {
+        enabled = false;
+        error = '音乐加载失败，请重新开启';
+      }
       paint();
     });
   }
   paint();
 }
+
+// 浏览器拦截有声自动播放时保留开关选择，在主站或同源食桌的首次操作中重试。
+function listenForActivation(doc) {
+  function resume(event) {
+    if (waitingForGesture && event.isTrusted && !toggle.contains(event.target)) syncPlayback();
+  }
+  doc.addEventListener('click', resume, true);
+  doc.addEventListener('keydown', resume, true);
+}
+listenForActivation(document);
 
 music.addEventListener('playing', paint);
 music.addEventListener('error', () => {
@@ -156,5 +173,6 @@ export function syncMusic(app) {
 }
 
 function mountTableMusic({ detail }) {
+  if (trigger.ownerDocument !== detail.ownerDocument) listenForActivation(detail.ownerDocument);
   detail.append(trigger, panel);
 }
