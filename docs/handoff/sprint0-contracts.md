@@ -1,8 +1,8 @@
-# 岭南游纪 · 回归契约与独立看样检查
+# 岭南游纪 · 桌面回归与历史看样
 
 ## 正式页面回归
 
-**验收范围**　开发、测试、独立看样和交付验收只覆盖电脑端。手机视口、手机横竖屏和触屏专用操作退出回归。保留旧记录和已有访问能力。
+**验收范围**　从[主站构建](../../README.md#构建预览)检查电脑端。手机视口和触屏专用操作不在回归范围内。文末的独立看样检查仅适用于归档版本。
 
 | 场景 | 核验要点 |
 | --- | --- |
@@ -13,17 +13,19 @@
 
 除显示缩放一行外，尺寸均指浏览器内容区的逻辑像素。各页面的具体组合见对应脚本。报告中分开记录浏览器模拟与真实显示器检查。
 
+安装依赖并确认本机有 Edge。组件单测也会启动无头浏览器。
+
 在原型目录运行 `npm run check:seed`、`npm run test:unit`、`npm run test:api` 和 `npm run test:e2e -- --workers=2`。[浏览器配置](../../playwright.config.js)使用本机 Edge、隔离构建和内存工坊，默认内容区为 1536 × 864。默认独占前端 48137 与后端 48138，端口冲突时分别设置进程环境变量 `LINGNAN_E2E_FRONTEND_PORT`、`LINGNAN_E2E_BACKEND_PORT`。用 `npm run evidence` 单独截图。历史测试结果与环境见[执行记录](../开发进度.md#执行记录)。
 
 | 测试 | 回归时应看到 |
 | --- | --- |
-| [三地入口](../../tests/e2e/three-places.spec.js)与[学习向导](../../tests/e2e/learning-ai.spec.js) | 地点手记可独立收起，展开后能从页脚打开向导。保存笔记和请求点评各用自己的按钮。 |
+| [三地入口](../../tests/e2e/three-places.spec.js)与[学习向导](../../tests/e2e/learning-ai.spec.js) | 地点手记可独立收起，展开后能从页脚打开向导。核对用户确认后才发送所选文字，点评不修改进度。结合[接口测试](../../tests/api/learning-ai.test.js)检查课程引用、配置缺失与服务异常。 |
 | [音乐](../../tests/e2e/bgm.spec.js)与[桌面布局](../../tests/e2e/desktop-layout.spec.js) | 核对音乐轮播、跨页续播与录音让声。分别检查两档桌面下的题字、收藏和食桌示例。 |
 | [五站手记](../../tests/e2e/station-book.spec.js) | 在电脑端能从两座建筑、三处英歌场景打开观察及题卡。 |
 | [手记视口](../../tests/e2e/book-viewport.spec.js) | 地区、主题、文化圈、行程索引和个人页的纸面贴合视口，内页可滚。 |
 | [跨页控件](../../tests/e2e/journey-style.spec.js) | 实景、行程、食桌和工坊沿用返回纸签，保存按钮可触达，笔记本上可开始织布。 |
 | [笔记本与超宽屏](../../tests/e2e/compact-visual.spec.js) | 英歌题卡可逐项操作，建筑小结打开后聚焦输入框，两张对照图可见。完整地图保留 23 个地名且互不遮挡。单菜结算照片和图鉴入口可见。 |
-| [建筑观察台](../../tests/e2e/architecture-theme.spec.js)与[完整地图](../../tests/e2e/atlas-style.spec.js) | 陈家祠拆解后四处标注不重叠。桌面地图的标题、说明、地区入口与图例互不遮挡，工具栏可缩放。 |
+| [建筑模型](../../tests/e2e/architecture-theme.spec.js)与[完整地图](../../tests/e2e/atlas-style.spec.js) | 陈家祠拆解后四处标注不重叠。桌面地图的标题、说明、地区入口与图例互不遮挡，工具栏可缩放。 |
 | [地区实拍](../../tests/e2e/replaced-assets.spec.js)与[英歌配图](../../tests/e2e/yingge-photo-reuse.spec.js) | 三个文化圈使用对应地区的实拍图，民俗资料入口与图注分开。地区封面、地点手记和站内观察图按各自用途加载。 |
 | [美食百科](../../tests/e2e/food-book.spec.js)与[食桌](../../tests/e2e/food-table.spec.js) | 在电脑端从详情回到原筛选、滚动位置和焦点。浏览百科不请求视频平台、不写游戏记录。老火排骨汤与客家粄区分萝卜和萝卜干。 |
 | [工坊接入](../../tests/e2e/workshop.spec.js)与[工序学习](../../tests/e2e/workshop-learning.spec.js) | 从主站进入，完成织染、读卡、设计、下载、测验和重织。另测重染、保存响应丢失后的回读，以及笔记本窗口中示范的跳过和重看。 |

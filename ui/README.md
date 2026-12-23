@@ -2,13 +2,13 @@
 
 田野手记使用原生 DOM 组件，遵循[设计规范](../DESIGN.md)。组件不运行应用路由，也不读写学习数据。
 
-2026-12-22 核对了 [8 个组件导出](components.js)和[组件测试](../tests/unit/ui-library.test.mjs)。测试随 `npm run test:unit` 运行，最新结果见[开发进度](../docs/开发进度.md#执行记录)。
+[组件模块](components.js)提供 8 个导出。自 2026 年 12 月 23 日起，[组件测试](../tests/unit/ui-library.test.mjs)在本机 Edge 直接加载源码与样式，随 `npm run test:unit` 运行。无需启动旧看样。实测记录见[开发进度](../docs/开发进度.md#执行记录)。
 
 ## 新版视觉的组件对照
 
-正式应用的纸签样式见[共用控件](../public/assets/journey.css)，图录和完整地图见[图录布局](../src/styles/handbook-menu.css)，建筑与英歌共用[五站手记](../src/styles/station-book.css)。核对实际操作时使用[跨页控件用例](../tests/e2e/journey-style.spec.js)，下面的组件仅供独立预览。
+正式应用的纸签样式见[共用控件](../public/assets/journey.css)，图录和完整地图见[图录布局](../src/styles/handbook-menu.css)，建筑与英歌共用[五站手记](../src/styles/station-book.css)。核对实际操作时使用[跨页控件用例](../tests/e2e/journey-style.spec.js)，下表用于独立组件测试与界面对照。
 
-2026-12-16｜以下是[跨模块视觉基准](../DESIGN.md#跨模块视觉基准)在组件层的对照，供各批看样时检查。**不是新增导出，也不表示正式页面已经换用组件库。** 不为此次同步改预览或接口。
+表中按[跨模块视觉基准](../DESIGN.md#跨模块视觉基准)列出可以复用的组件。实际页面采用哪些组件，以对应页面的导入和实现为准。
 
 | 画面中要看什么 | 可参考的现有组件 | 看样与复查要点 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 
 工坊的靛蓝工序、食桌的器皿和建筑的模型操作保持专用表现。复用状态规则不等于给三者套同一张卡片。对照[批次和验收](../docs/修改清单.md#视觉统一执行清单)时，分别记录已有组件可用之处和界面差距。
 
-对照正式界面时，[图录](../src/pages/directory.js)负责地区、主题、路线三类标签，[两地行程](../src/pages/itinerary.js)负责选站。工坊的[工序阅读与测验](../public/workshop/learning.js)和[美食百科](../src/food/book.js)分别管理内容、翻页和返回。组件预览不连接这些页面的状态。
+对照正式界面时，[图录](../src/pages/directory.js)负责地区、主题、路线三类标签，[两地行程](../src/pages/itinerary.js)负责选站。工坊的[工序阅读与测验](../public/workshop/learning.js)和[美食百科](../src/food/book.js)分别管理内容、翻页和返回。组件测试与这些页面的学习状态隔离。
 
 ## 教育精修中的复用边界｜2026-12-13
 
