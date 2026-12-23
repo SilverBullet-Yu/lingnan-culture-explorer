@@ -28,7 +28,7 @@ try {
  if(capture)await desktop.screenshot({path:fileURLToPath(dest('01-建筑与街巷.png'))});
  await desktop.keyboard.press('Tab');
  await expect(reading).toBeFocused();
- await expect(reading).toHaveCSS('outline','rgb(145, 63, 48) solid 2px');
+ await expect(reading).toHaveCSS('outline-color','rgb(145, 63, 48)'); await expect(reading).toHaveCSS('outline-style','solid'); await expect(reading).toHaveCSS('outline-width','2px');
  await expect(reading).toHaveCSS('outline-offset','3px');
  await reading.press('Enter');
  const dialog=desktop.getByRole('dialog');
@@ -72,32 +72,34 @@ try {
  await expect(model).toBeFocused();
  await model.click();
  await expect(desktop).toHaveURL(root.href+'#building');
+ await expect(desktop.locator('#building-title')).toBeFocused();
  await desktop.goBack();
  await expect(model).toBeFocused();
  await expect(desktop.locator('iframe')).toHaveCount(0);
  await next.press('Enter');
- const learnTitle=desktop.getByRole('heading',{name:'骑楼与市井',exact:true});
+ const learnTitle=desktop.getByRole('heading',{name:'骑楼与正门厅',exact:true});
  await expect(learnTitle).toBeFocused();
  await expect(learnTitle).toHaveCSS('font-size','58.4px');
  await expect(desktop.locator('#learning')).toHaveCSS('line-height','24px');
  const stops=desktop.locator('[data-stop]');
- await expect(stops).toHaveCount(3);
+ await expect(stops).toHaveCount(2);
  for(const item of [...await stops.all(),desktop.getByRole('button',{name:/开始第一站/})])await expect(item).toBeInViewport({ratio:1});
  await desktop.locator('#current-image').evaluate(img=>img.decode());
  const direct=await browser.newPage({viewport:{width:1600,height:900},reducedMotion:'reduce'});
  await direct.goto(root.href+'#learning');
- await expect(direct.getByRole('heading',{name:'骑楼与市井',exact:true})).toBeVisible();
+ await expect(direct.getByRole('heading',{name:'骑楼与正门厅',exact:true})).toBeVisible();
  await direct.locator('#current-image').evaluate(img=>img.decode());
- if(capture)await direct.screenshot({path:fileURLToPath(dest('02-骑楼与市井.png'))});
+ if(capture)await direct.screenshot({path:fileURLToPath(dest('02-骑楼与正门厅.png'))});
  await direct.close();
  await stops.nth(1).press('Space');await expect(stops.nth(1)).toHaveAttribute('aria-pressed','true');
  await expect(stops.nth(1)).toHaveAttribute('aria-controls','active-scene');
  await expect(stops.nth(1)).toHaveCSS('box-shadow','rgb(145, 63, 48) 3px 0px 0px 0px inset');
  await expect(stops.nth(0)).toHaveAttribute('aria-pressed','false');
- await expect(desktop.locator('#current-name')).toHaveText('西关茶楼');
+ await expect.poll(()=>desktop.locator('#current-image').evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
+ await expect(desktop.locator('#current-name')).toHaveText('陈家祠正门厅');
  await desktop.locator('#current-image').evaluate(img=>img.decode());
  await desktop.getByRole('button',{name:/查看第二站/}).click();
- await expect(dialog.getByRole('heading',{name:'西关茶楼'})).toBeVisible();await desktop.keyboard.press('Escape');
+ await expect(dialog.getByRole('heading',{name:'陈家祠正门厅'})).toBeVisible();await desktop.keyboard.press('Escape');
  const note=desktop.getByRole('button',{name:'路线笔记'});
  await note.click();await dialog.getByRole('textbox').fill('预览临时草稿');await desktop.keyboard.press('Escape');
  await note.click();await expect(dialog.getByRole('textbox')).toHaveValue('预览临时草稿');await desktop.keyboard.press('Escape');
@@ -122,5 +124,5 @@ try {
      await expect(narrow.locator('[data-stop]').first()).toHaveCSS('padding','12px');
    }
  }
- console.log('通过：file:// 本地打开、桌面首屏；核对标题字阶、纸色、按钮尺寸、选中态、朱印焦点、图注间距及观察图 contain；3D 原件可达、三站和临时草稿交互正常；390px 符合间距且两页无横溢。');
+ console.log('通过：file:// 本地打开、桌面首屏；核对标题字阶、纸色、按钮尺寸、选中态、朱印焦点、图注间距及观察图 contain；3D 原件可达、两站和临时草稿交互正常；390px 符合间距且两页无横溢。');
 } finally { await browser.close(); }
