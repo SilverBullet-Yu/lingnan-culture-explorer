@@ -5,10 +5,12 @@
    - POST /api/workshop    推进一步工序（织/浸/晾/纹样），revision 不符回 409
    其余路径返回 JSON 404；方法不符返回 405 并带 Allow。
    前端只经这些接口取数，不直连数据库。
-   环境变量：BACKEND_PORT（默认 3001）、BACKEND_HOST（默认 127.0.0.1）、WORKSHOP_DB（默认 backend/.data/workshop.sqlite3）。 */
+   环境变量：PORT（云托管注入，优先）、BACKEND_PORT（默认 3001）、BACKEND_HOST（默认 127.0.0.1；设置 PORT 时默认 0.0.0.0）、
+   WORKSHOP_DB（默认 backend/.data/workshop.sqlite3）、SERVE_STATIC_DIR（可选，指定后由本服务托管该目录的静态文件）。 */
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { createReadStream } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { InvalidRequest, StateConflict } from './workshop/state.js';
 import { WorkshopStore } from './workshop/store.js';
@@ -29,6 +31,81 @@ function sendJson(response, statusCode, payload, extraHeaders = {}) {
     ...extraHeaders,
   });
   response.end(JSON.stringify(payload));
+}
+
+/* 云托管/本地容器运行时可选择由本服务托管构建产物（SERVE_STATIC_DIR）。
+   未设置时保持原行为：未知路径一律 JSON 404，API 测试不受影响。 */
+const STATIC_MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.wasm': 'application/wasm',
+  '.task': 'application/octet-stream', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf', '.otf': 'font/otf', '.map': 'application/json; charset=utf-8',
+};
+
+function parseRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+  let start;
+  let end;
+  if (match[1] === '') {
+    const suffix = Number(match[2]);
+    if (!Number.isSafeInteger(suffix) || suffix <= 0) return null;
+    start = Math.max(size - suffix, 0);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? size - 1 : Number(match[2]);
+  }
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= size) return null;
+  return { start, end: Math.min(end, size - 1) };
+}
+
+async function serveStatic(request, response, root, pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return false;
+  }
+  const rootAbs = resolve(root);
+  const target = resolve(rootAbs, '.' + (decoded.startsWith('/') ? decoded : '/' + decoded));
+  if (target !== rootAbs && !target.startsWith(rootAbs + sep)) return false;
+  let filePath = target;
+  let info;
+  try {
+    info = await stat(filePath);
+    if (info.isDirectory()) {
+      filePath = join(filePath, 'index.html');
+      info = await stat(filePath);
+    }
+  } catch {
+    return false;
+  }
+  if (!info.isFile()) return false;
+  const headers = {
+    'Content-Type': STATIC_MIME[filePath.slice(filePath.lastIndexOf('.')).toLowerCase()] || 'application/octet-stream',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': filePath.includes(`${sep}assets${sep}`) ? 'public, max-age=3600' : 'no-cache',
+  };
+  const range = request.headers.range ? parseRange(request.headers.range, info.size) : null;
+  if (range) {
+    headers['Content-Range'] = `bytes ${range.start}-${range.end}/${info.size}`;
+    headers['Content-Length'] = range.end - range.start + 1;
+    response.writeHead(206, headers);
+    if (request.method === 'HEAD') return response.end();
+    createReadStream(filePath, { start: range.start, end: range.end }).pipe(response);
+    return true;
+  }
+  headers['Content-Length'] = info.size;
+  response.writeHead(200, headers);
+  if (request.method === 'HEAD') return response.end();
+  createReadStream(filePath).pipe(response);
+  return true;
 }
 
 /* 会话 cookie 只认 48 位十六进制，其他一律当作没有会话 */
@@ -138,6 +215,7 @@ async function handleWorkshop(request, response, getStore) {
 export function createApiServer(options = {}) {
   const seedPath = options.seedPath || seedUrl;
   const learn = createLearningAI(seedPath);
+  const staticRoot = options.staticDir || process.env.SERVE_STATIC_DIR || null;
   const workshopDb = options.workshopDb || process.env.WORKSHOP_DB || fileURLToPath(defaultWorkshopDb);
   let store = null;
   const getStore = () => {
@@ -173,6 +251,13 @@ export function createApiServer(options = {}) {
       sendJson(response, 405, { error: 'Method not allowed' }, { Allow: 'GET, POST' });
       return;
     }
+    if (staticRoot && !pathname.startsWith('/api') && (request.method === 'GET' || request.method === 'HEAD')) {
+      serveStatic(request, response, staticRoot, pathname).then(
+        (served) => { if (!served) sendJson(response, 404, { error: 'Not found' }); },
+        () => { if (!response.headersSent) sendJson(response, 500, { error: 'Static file error' }); },
+      );
+      return;
+    }
     sendJson(response, 404, { error: 'Not found' });
   });
 
@@ -186,8 +271,8 @@ export function createApiServer(options = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const port = Number(process.env.BACKEND_PORT || 3001);
-  const host = process.env.BACKEND_HOST || '127.0.0.1';
+  const port = Number(process.env.PORT || process.env.BACKEND_PORT || 3001);
+  const host = process.env.BACKEND_HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const server = createApiServer();
   server.listen(port, host, () => {
     console.log('API listening at http://' + host + ':' + port + ' （种子数据 ' + SEED_PATH + '，工坊 ' + WORKSHOP_PATH + '）');
