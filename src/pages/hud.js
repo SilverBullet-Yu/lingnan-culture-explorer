@@ -52,7 +52,7 @@ function ensureMount() {
   wrap.innerHTML = `
     <div class="lingnan-hud" role="navigation" aria-label='常驻探索栏'>
       <div class="lh-left">
-        <a class="lh-btn primary" id="lh-guide" href="#regions">${hudIcon('topics')}岭南图录</a>
+        <a class="lh-btn primary" id="lh-guide" href="#regions"></a>
         <a class="lh-btn" id="lh-back-map" href="#home" aria-label='返回文化地图' hidden>${hudIcon('back')}<span>文化地图</span></a>
       </div>
       <div class="lh-progress" id="lh-progress" aria-live="polite"></div>
@@ -74,6 +74,9 @@ export function syncHud(routeName, param) {
   const back = document.getElementById('lh-back-map');
   const progBox = document.getElementById('lh-progress');
   guide.hidden = !state.data || isGuide(routeName, param);
+  guide.innerHTML = home
+    ? '<img class="lh-icon" src="./assets/red-sail-book.png" alt="">岭南图册'
+    : hudIcon('topics') + '岭南图录';
   back.hidden = !state.data || home;
   journal.hidden = !state.data || routeName === 'me';
   if (!state.data) {

@@ -14,7 +14,7 @@ test('普宁英歌地点手记、地区观察与三站图文实际加载配图',
   await loaded(note.getByRole('img', { name: '鼓面与双槌' }));
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: '返回地图' }).click();
-  await page.getByRole('link', { name: '岭南图录' }).click();
+  await page.getByRole('link', { name: '岭南图册' }).click();
   await page.locator('.regions-tabs').getByRole('link', { name: /^潮汕/ }).click();
   await page.getByRole('button', { name: '观察脸谱与双槌' }).click();
   const dialog = page.getByRole('dialog', { name: '脸谱与双槌' });

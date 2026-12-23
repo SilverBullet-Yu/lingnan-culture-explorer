@@ -28,7 +28,14 @@ for (const [width, height] of [[1440, 900], [1920, 1080]]) {
     for (const selector of ['#atlas-heading', '#lh-guide', '.n-tools', '.map-stamps']) {
       await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
     }
-    await expect(page.locator('#lh-guide')).toHaveAttribute('href', '#regions');
+    await expect(page.locator('#atlas-heading')).toHaveText('岭南游纪');
+    const guide = page.getByRole('link', { name: '岭南图册', exact: true });
+    await expect(guide).toHaveAttribute('href', '#regions');
+    const icon = page.locator('link[rel="icon"]');
+    const iconUrl = new URL('./assets/red-sail-book.png', page.url()).href;
+    await expect(icon).toHaveJSProperty('href', iconUrl);
+    await expect(guide.locator('img')).toHaveJSProperty('src', iconUrl);
+    await expect(guide.locator('img')).toHaveJSProperty('naturalWidth', 64);
     for (const label of await labels.all()) await expect(label).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });

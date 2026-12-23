@@ -85,11 +85,6 @@ body.is-immersive-home .immersive-home.replica-atlas .n-ink {
   font:normal min(6vw,10.5dvh)/1.14 var(--ln-title,STXingkai,KaiTi,SimSun,serif);
   letter-spacing:.01em;color:#113b32;
 }
-.n-ink h1 span {
-  display:inline-block;margin:.24em 0 0 .36em;padding:.08em .11em;
-  color:#fff3d4;font:600 .39em/1.1 var(--han);border-radius:2px;background:var(--seal);
-  box-shadow:0 0 0 2px var(--seal),inset 0 0 0 1px #e6a679;transform:rotate(-4deg);
-}
 .n-ink h2 {margin:1.1dvh 0 0;font:600 clamp(17px,1.8vw,31px)/1.3 var(--han);letter-spacing:.24em;color:#74542c}
 .n-ink p {margin:2.2dvh 0 0;font-size:1.02em}
 .n-ink p::before {content:"";display:block;width:53px;height:1px;background:#a57538;margin-bottom:1.7dvh}

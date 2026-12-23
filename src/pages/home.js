@@ -22,7 +22,7 @@ const info = '到访顺序、进度、收藏、任务结果、笔记和跟读录
 
 export function home(){
   const history = readTravel();
-  const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪<span aria-hidden="true">粤</span></h1>' +
+  const heading = '<div class="n-ink"><h1 id="atlas-heading">岭南游纪</h1>' +
     '<h2>粤港澳文化地图</h2>'+travelLog(history)+'</div>';
   const menu = '<div class="map-stamps" data-stamps role="status" aria-label="文化章">正在读取文化章…</div>';
   const markers = '<div class="n-markers" role="group" aria-label="探索地点">'+stations.map(s=>{
