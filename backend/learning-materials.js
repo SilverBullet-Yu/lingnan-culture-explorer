@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { buildingEvidence } from '../src/learning-context.js';
-import { architectureRouteId, architectureStops, yinggeRouteId } from '../src/route-links.js';
+import { architectureRouteId, architectureStops, places, yinggeRouteId } from '../src/route-links.js';
 import { cards, sources } from '../public/workshop/knowledge-cards.js';
 import { RECIPES } from '../src/food/data/recipes.js';
 import { DISH_INFO } from '../src/food/data/encyclopedia.js';
@@ -60,5 +60,11 @@ export async function learningMaterials(seedPath) {
       return { title: '岭南美食百科 · ' + dish.name, text: dish.region + ' · ' + dish.name + '。' + origin + method + taste };
     }),
   });
+  const routes = Object.values(places).map(place => place.title + '（' + place.local + '）');
+  library.set('home', { items: [
+    { title: '文化地图 · 三地探索', text: '点击地图上的地点纸签进入探索。' + routes.join('、') + '。广州可观察骑楼和陈家祠正门厅，潮汕可从角色、声音和排练了解英歌，河源可在墩头蓝工坊体验织布和染色。' },
+    ...Object.values(CULTURES).filter(culture => culture.desc)
+      .map(culture => ({ title: '文化图录 · ' + culture.name, text: culture.name + '：' + culture.desc })),
+  ] });
   return library;
 }

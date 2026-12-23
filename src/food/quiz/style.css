@@ -42,12 +42,14 @@ svg { width:1.22em; height:1.22em; stroke:currentColor; stroke-width:1.65; fill:
 .table-actions .back-map { gap:0 }
 .table-actions .back-map svg { margin-right:.53em }
 .table-actions .back-topic { white-space:pre }
+.table-actions .ai-portrait { vertical-align:middle; margin-right:4px }
 .table-actions .ai-guide { order:1; padding-inline:.8em; font:inherit; white-space:nowrap; cursor:pointer }
 @media (max-width: 760px) {
   /* 窄屏显示返回目的地，完整来源仍可由读屏软件读取。 */
   .table-actions:has(.ai-guide) .back-topic { display:none }
   .table-actions:has(.ai-guide) .back-map { font-size:13px; padding-inline:.45em }
   .table-actions .ai-guide { padding-inline:.55em; font-size:13px }
+  .table-actions .ai-portrait { display:none }
 }
 .table-actions .bgm-button { width:auto; height:100%; aspect-ratio:1; font:inherit }
 .table-actions .bgm-button svg { width:max(22px,1.22em); height:auto }

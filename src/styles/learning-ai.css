@@ -8,7 +8,12 @@ button.ai-guide, .station-book button.ai-guide {
   border-radius: 4px; letter-spacing: .04em; line-height: 1.4;
   color: #fff6d8; background: #194c40;
 }
-button.ai-guide::before { content: '✧'; margin-right: .32em; color: #ffd388; font-size: 16px }
+:is(.ai-guide,.ai-review) .ai-portrait { vertical-align:middle; margin-right:.3em }
+.learning-ai .ai-head .ai-portrait { width:clamp(44px,13vw,64px); height:auto; flex:none }
+.learning-ai .ai-head > div { flex:1; min-width:0 }
+.learning-ai .ai-head [data-close] { flex:none }
+.yg-study .qa-card > h2 { display:flex; align-items:center; gap:.4em }
+.yg-study .qa-card .ai-portrait { width:1.6em; height:auto; flex:none }
 .guide-book .regions-kicker:has(.ai-guide) { white-space: nowrap }
 .guide-book .regions-kicker .ai-guide { order: 1; margin-left: auto }
 @media (max-width: 850px) {
@@ -18,12 +23,10 @@ button.ai-guide::before { content: '✧'; margin-right: .32em; color: #ffd388; f
 }
 @container (max-width: 360px) {
   .station-book button.ai-guide { padding-inline: 7px; font-size: 14px }
-  .station-book button.ai-guide::before { content: none }
 }
 .trip-page .trip-bar button.ai-guide { width: auto; padding-inline: .6em; margin-left: 10px; gap: 0 }
 @media (max-width: 400px) {
   .trip-page .trip-bar button.ai-guide { margin-left: 5px; padding-inline: .4em; font-size: 13px }
-  .trip-page .trip-bar button.ai-guide::before { content: none }
   .guide-book .regions-kicker:has(.ai-guide) { gap: 6px }
   .guide-book .regions-kicker .ai-guide { padding-inline: 7px; margin-right: 28px; font-size: 14px }
 }
@@ -40,11 +43,11 @@ dialog.learning-ai {
   overflow-wrap: anywhere;
 }
 .learning-ai::backdrop { background: #182a236e }
-.learning-ai .ai-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px }
+.learning-ai .ai-head { display:flex; gap:clamp(6px,2vw,12px); align-items:center; margin-bottom:16px }
 .trip-sheet .gz-outcome .gz-compare-actions { flex-direction: row; align-items: center }
 .trip-sheet .gz-compare-actions button.ai-review { min-height: 44px; margin: 0; border-radius: 3px }
 .trip-sheet .gz-compare-actions [role=status] { flex-basis: 100% }
-.learning-ai h2 { font: bold 27px/1.4 KaiTi, serif; margin: 3px 0 }
+.learning-ai h2 { font: bold clamp(17px,5.1vw,27px)/1.4 KaiTi, serif; margin: 3px 0 }
 .learning-ai small, .learning-ai h3 { color: #914325; font-weight: bold }
 .learning-ai h3 { margin: 12px 0 2px; font-size: 16px }
 .learning-ai p { margin: 0 0 10px; white-space: pre-wrap }

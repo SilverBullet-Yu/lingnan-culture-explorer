@@ -113,6 +113,8 @@ function fallbackView(stage, message) {
   });
   var section = stage.closest('.replica-atlas');
   if (section) section.classList.add('atlas-fallback-active');
+  const guide = section?.querySelector('.n-tools .ai-guide');
+  if (guide) box.append(guide);
   const notebook = stage.querySelector('.n-markers');
   if(notebook?.childElementCount){
     // 移动原节点，保留已绑定的手记行为与焦点返回目标。

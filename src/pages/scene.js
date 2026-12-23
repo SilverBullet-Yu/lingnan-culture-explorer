@@ -274,10 +274,9 @@ export function scenePage(id,desktop){
   });
   return `<section class="scene-journal yg-${stations[id][0]}" data-scene-study="${esc(id)}">
     ${observation(s,rt,num)}
-    <button type="button" class="station-art" data-lens-open="${stations[id][0]}" data-lens-original aria-haspopup="dialog" hidden>
+    <div class="station-art" hidden>
       <img loading="lazy" src="${illustration.scene}" alt="${esc(shortTitle(s.title))}场景示意">
-      <span>生成示意 · 查看原图 ↗</span>
-    </button>
+    </div>
     <aside id="scene-study" class="yg-study station-book" aria-labelledby="yg-heading" hidden>
       <div class="yg-title"><span id="yg-heading">学习手记 · 第 ${num} 站</span>
         <button type="button" data-study-close>${symbol('close')}收起</button>

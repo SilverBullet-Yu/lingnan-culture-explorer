@@ -7,6 +7,7 @@ export const buildingEvidence = {
 
 // 页面入口与服务端共用场景标识。资料、评价依据由服务端决定。
 export const topics = new Map([
+  ['home', ['粤港澳文化地图', '广州、潮汕和河源分别能体验什么？']],
   [architectureRouteId, ['建筑与街巷', '骑楼和正门厅里的行人走向有什么不同？']],
   [architectureStops[0].id, ['恩宁路骑楼', '店铺关门，为什么还能沿街避雨？']],
   [architectureStops[1].id, ['陈家祠正门厅', '怎样从台阶和石柱找到入口？']],
@@ -25,6 +26,7 @@ export const topics = new Map([
 ]);
 
 export function guideTopic([page, id]) {
+  if (page === 'home') return page;
   if (page === 'explore') return new Map([
     ['guangzhou', architectureRouteId], ['chaoshan', yinggeRouteId], ['heyuan', 'workshop'],
   ]).get(id);

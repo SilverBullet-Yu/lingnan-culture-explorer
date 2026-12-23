@@ -42,6 +42,7 @@ body::before {
   color: var(--p-ink); height: 68px; background: var(--paper); border-bottom: 1px solid var(--gold);
 }
 .back-to-site { font-size: 15px; padding: .65em 1em; }
+.masthead-inner .ai-portrait { vertical-align:middle; margin-right:4px }
 .masthead-inner .ai-guide { min-height: 38px; padding: 0 .75em; white-space: nowrap; }
 @media (max-width: 1040px) {
   .masthead-inner .ai-guide { font-size: 13px; padding-inline: .55em; }

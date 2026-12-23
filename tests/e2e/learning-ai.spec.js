@@ -63,6 +63,7 @@ test('手记仅有一个 AI答疑入口，常见问题不联网，主动提交�
 
 test('向导按文化场景切换，点击示例不发送，引用可查', async ({ page }) => {
   for (const [path, source] of [
+    ['home','文化地图 · 三地探索'],
     ['region/region-hk','香港'], ['culture/kejia','客家文化'], ['topics/food','鱼饭'],
     ['explore/guangzhou','恩宁路'], ['building/chen-clan-entrance-hall','正门厅'],
     ['workshop','工艺美术'], ['food-quiz','鱼饭'],
@@ -77,7 +78,11 @@ test('向导按文化场景切换，点击示例不发送，引用可查', async
     const view = embedded ? page.frameLocator('iframe') : page;
     if (path === 'workshop') await view.locator('#workshop-opening button').click();
     const guide = view.locator('.ai-guide');
+    await expect(guide.locator('.ai-portrait')).toHaveAttribute('src', /xiaofan-avatar.svg/);
     await guide.click();
+    const portraitPath = path === 'home' ? 'xiaofan.svg' : 'xiaofan-avatar.svg';
+    await expect(page.locator('.learning-ai .ai-head .ai-portrait')).toHaveAttribute(
+      'src', new URL('/assets/ai-guide/' + portraitPath, page.url()).href);
     const count = messages.length;
     await page.locator('.ai-sample').click();
     expect(messages).toHaveLength(count);
@@ -92,6 +97,25 @@ test('向导按文化场景切换，点击示例不发送，引用可查', async
       await page.frameLocator('.food-quiz-frame').locator('#btn-start').click();
       await expect(guide).toHaveCount(0);
     }
+  }
+});
+
+test('首页地图向导在桌面和手机均可提问，关闭后可缩放地图', async ({ page }) => {
+  await page.goto('/');
+  for (const [width, height] of [[1440, 900], [1024, 768], [360, 740], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    const guide = page.getByRole('button', { name: 'AI 向导' });
+    await expect(guide).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.n-tools')).toBeInViewport({ ratio: 1 });
+    await guide.click();
+    await page.locator('.ai-sample').click();
+    await send(page);
+    await expect(page.locator('.learning-ai details')).toContainText('墩头蓝工坊');
+    await page.keyboard.press('Escape');
+    await expect(guide).toBeFocused();
+    await page.locator('[data-map-action="zoom-in"]').click();
+    await expect(page.locator('#atlas-zoom')).not.toHaveText('100%');
+    await page.locator('[data-map-action="reset"]').click();
   }
 });
 
@@ -177,7 +201,9 @@ test('建筑草稿点评不代写也不提交，返回后可继续编辑', async
   expect(messages).toHaveLength(0);
   await send(page);
   expect(messages[0][1].content).toBe(draft);
-  await expect(page.locator('.learning-ai img')).toHaveCount(0);
+  const images = page.locator('.learning-ai img');
+  await expect(images).toHaveCount(1);
+  await expect(images).toHaveAttribute('src', new URL('/assets/ai-guide/xiaofan-avatar.svg', page.url()).href);
   await page.locator('.ai-back').click();
   await expect(input).toHaveValue(draft);
   await expect(page.locator('[data-arch-compare-submit]')).toHaveText('暂存对比笔记');

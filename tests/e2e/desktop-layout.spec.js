@@ -32,19 +32,24 @@ test('五站手记的插画保留左上题字和操作入口', async ({ page }) 
           (el.naturalHeight * scale - el.clientHeight) * y / 100);
       });
       expect(crop, route + ' · ' + width + '×' + height).toBeLessThanOrEqual(1);
-      await expect(page.locator('.station-art span')).toBeInViewport({ ratio: 1 });
+      if (route.startsWith('building/')) {
+        await expect(page.locator('.station-art span')).toBeInViewport({ ratio: 1 });
+      } else {
+        await expect(page.locator('.station-art')).toBeInViewport();
+        await expect(page.locator('button.station-art, .station-art span, .station-art[data-lens-open]')).toHaveCount(0);
+      }
       await expect(page.locator('.station-book [role=radio]:visible')).toHaveCount(3);
       const positions = await page.evaluate(() => {
         const rect = selector => document.querySelector(selector)?.getBoundingClientRect();
         const nav = rect('.gz-station-nav');
         const entry = rect('.station-art span');
-        const guide = rect('button.ai-guide');
+        const guide = rect('.station-book button.ai-guide, .station-book [data-study-page="qa"]');
         return {
           titleClear: !nav || nav.top > innerHeight / 2,
           entryClear: !nav || nav.right < entry.left,
-          bookClear: guide.left >= rect('.station-book').left &&
-            guide.right <= rect('[data-gz-fold], [data-study-close]').left &&
-            guide.bottom <= rect('.gz-sheet-body, .yg-scroll').top,
+          bookClear: guide.left >= rect('.station-book').left && (rect('.yg-tabs')
+            ? guide.right <= rect('.station-book').right && guide.top >= rect('.yg-scroll').bottom
+            : guide.right <= rect('[data-gz-fold]').left && guide.bottom <= rect('.gz-sheet-body').top),
         };
       });
       expect(positions, route + ' · ' + width + '×' + height).toEqual({

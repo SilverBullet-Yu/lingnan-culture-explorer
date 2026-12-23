@@ -168,6 +168,16 @@ body.is-immersive-home .immersive-home.replica-atlas .n-compass {
 }
 .n-tools button:not(:first-of-type),.n-tools output {border-left:1px solid #ddd0b3}
 .n-tools button:not(:last-of-type) {font-size:1.32em}
+.immersive-home .n-tools button.ai-guide {
+  background:var(--forest);color:#fff6d8;font-size:1em;font-weight:600;
+  padding-inline:.75em;border-radius:2px 0 0 2px;
+}
+.immersive-home .n-tools button.ai-guide:hover {background:#103e34}
+@media (max-width:1150px), (max-height:500px) {
+  .immersive-home .n-tools .ai-portrait {width:21px;height:21px}
+  .immersive-home .n-tools button.ai-guide {padding-inline:.5em}
+  .immersive-home .n-tools button[data-map-action] {padding-inline:.45em}
+}
 .n-tools button:disabled {opacity:.45;cursor:default}
 .n-tools output {font-weight:650;min-width:4.5em;align-self:stretch;display:grid;place-items:center}
 .n-tools .sr-only {position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}

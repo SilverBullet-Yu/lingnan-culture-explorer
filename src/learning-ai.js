@@ -10,6 +10,18 @@ function element(tag, text, style) {
   return node;
 }
 
+function portrait(full = false) {
+  const image = document.createElement('img');
+  // 按钮会移动到工坊和食桌的独立文档，先以主站地址解析图片。
+  const path = full ? '/assets/ai-guide/xiaofan.svg' : '/assets/ai-guide/xiaofan-avatar.svg';
+  image.src = new URL(path, document.baseURI).href;
+  image.alt = '';
+  image.className = 'ai-portrait';
+  image.width = 23;
+  image.height = full ? 26 : 23;
+  return image;
+}
+
 function showReply(box, data, review) {
   if (data.uncovered) {
     box.textContent = '在本站资料里没有找到相关内容。试着加上你观察到的细节。';
@@ -52,6 +64,7 @@ export function bindReviews(app, open = openAssistant) {
     const id = note || noteEdit || noteSave || architectureRouteId;
     if (!topics.has(id) || action.nextElementSibling?.matches('[data-ai-review]')) continue;
     const button = element('button', 'AI 点评', 'ai-review');
+    button.prepend(portrait());
     button.type = 'button';
     button.dataset.aiReview = id;
     button.setAttribute('aria-haspopup', 'dialog');
@@ -69,7 +82,7 @@ function openAssistant(topic, draft, returnFocus) {
   const dialog = element('dialog', '', 'learning-ai');
   dialog.setAttribute('aria-labelledby', 'ai-heading');
   dialog.innerHTML = `
-    <div class="ai-head"><div><small></small><h2 id="ai-heading">${review ? 'AI 学习点评' : 'AI 文化向导'}</h2></div>
+    <div class="ai-head"><div><small></small><h2 id="ai-heading">小帆 · ${review ? 'AI 学习点评' : 'AI 文化向导'}</h2></div>
       <button type="button" aria-label="关闭" data-close>×</button></div>
     <form>
       <label for="ai-text">${review ? '本次点评的文字' : '想了解什么？'}</label>
@@ -78,6 +91,7 @@ function openAssistant(topic, draft, returnFocus) {
       <button class="ai-send">${review ? '发送并获取点评' : '发送问题'}</button>
     </form>
     <section role="status" aria-live="polite"></section>`;
+  dialog.querySelector('.ai-head').prepend(portrait(topic === 'home'));
   dialog.querySelector('small').textContent = '岭南游纪　/　' + title;
   const form = dialog.querySelector('form');
   const input = form.querySelector('textarea');
@@ -152,6 +166,7 @@ function bindRequest({ form, input, send, box, controller, topic, review }) {
 function mountGuide(app, topic) {
   const card = app.querySelector('#qa-card');
   if (card) {
+    card.querySelector('h2').replaceChildren(portrait(), '有疑问？问问小帆');
     const controller = new AbortController();
     const form = card.querySelector('form');
     const input = form.querySelector('input');
@@ -169,10 +184,15 @@ function mountGuide(app, topic) {
     return () => controller.abort();
   }
   const guide = element('button', 'AI 向导', 'ai-guide');
+  guide.prepend(portrait());
   guide.type = 'button';
   guide.setAttribute('aria-haspopup', 'dialog');
   guide.onclick = () => openAssistant(topic, undefined, guide);
 
+  if (topic === 'home') {
+    app.querySelector('.immersive-home .n-tools').prepend(guide);
+    return;
+  }
   const workshop = app.querySelector('.workshop-frame');
   const table = app.querySelector('.food-quiz-frame');
   if (workshop || table) {
