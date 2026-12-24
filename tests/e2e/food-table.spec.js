@@ -250,7 +250,7 @@ test('另一页清空学习记录后，离开旧图鉴且下局不会恢复旧�
   const oldDish = RECIPES.find(dish => dish.difficulty === '冷门');
   const peer = await context.newPage();
   // 在个人页读取记录前准备已解锁的菜品，有记录时数据管理直接展开。
-  await peer.goto('/assets/red-sail-64.png');
+  await peer.goto('/assets/red-sail-book.png');
   await peer.evaluate(id => localStorage.setItem('lingnan-food-quiz-unlocked', JSON.stringify([id])), oldDish.id);
   await peer.goto('/?map=svg#me');
   await expect(peer.locator('#clear-all')).toBeVisible();

@@ -21,7 +21,7 @@ import {
   resolveOutDir,
 } from '../../scripts/build-public-filter.mjs';
 
-/* A 组：用户确认未展示、必须排除的固定 6 件（本地留档不随仓库分发） */
+/* A 组：用户确认未展示、必须排除的固定 6 件 */
 var EXPECTED_CONFIRMED = [
   'assets/guangzhou-dimsum.jpg',
   'assets/guangzhou-service.jpg',
@@ -31,9 +31,11 @@ var EXPECTED_CONFIRMED = [
   'assets/macao-museum.jpg',
 ];
 
-/* B 组：已完成替换且确认无引用的退役图片（可逐件新增） */
+/* B 组：已确认无加载引用的退役素材（可逐件新增） */
 var EXPECTED_RETIRED = [
   'assets/audio/ambient-street.wav',
+  'assets/red-sail-64.png',
+  'assets/red-sail-512.png',
   'assets/guangzhou-qilou.jpg',
   'assets/guangzhou-teahouse.jpg',
   'assets/chaozhou-paifang.jpg',
@@ -68,7 +70,7 @@ test('B 组退役件：独立成组、精确路径、可逐件新增', function 
   assert.deepEqual([...PUBLIC_BUILD_EXCLUDE_RETIRED], EXPECTED_RETIRED);
   PUBLIC_BUILD_EXCLUDE_RETIRED.forEach(function (p) {
     assert.equal(normalizeRelPath(p), p, '退役项须已是归一化相对路径：' + p);
-    assert.ok(/^(assets|workshop\/assets)\//.test(p), '退役项须限定在图片目录内：' + p);
+    assert.ok(/^(assets|workshop\/assets)\//.test(p), '退役项须限定在素材目录内：' + p);
   });
 });
 

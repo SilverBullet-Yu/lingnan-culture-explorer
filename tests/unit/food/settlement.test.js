@@ -78,11 +78,12 @@ for (const [city, dish, question] of [
   ['chaoshan', 'chaoshan-guotiao', /看看碗里白色的粿条，\s*<br\s*\/?>\s*它是圆的，还是宽扁的？/],
   ['heyuan', 'hakka-niangdoufu', /看金黄的豆腐块，\s*<br\s*\/?>\s*肉馅藏在哪儿？/],
 ]) {
-  test(city + ' 引入当地菜和灶台，提示混合题库，不自动开局', async () => {
+  test(city + ' 引入当地菜和灶台，提示只出当地菜，不自动开局', async () => {
     const hash = '#explore/' + city;
     const { innerHTML: html } = await openQuiz(hash);
     assert.match(html, question);
-    assert.match(html, /广府、潮汕、客家菜都会上桌/);
+    assert.ok(html.includes('这一桌只上' + RECIPE_MAP[dish].region + '菜。'));
+    assert.doesNotMatch(html, /广府、潮汕、客家菜都会上桌/);
     assert.deepEqual([...html.matchAll(/<i>(.*?)<\/i>/g)].map(m => m[1]), RECIPE_MAP[dish].ingredients);
     assert.equal(html.match(/tut-stove on">(.*?)灶台/)[1], RECIPE_MAP[dish].region);
     assert.ok(html.includes(hash));
@@ -95,6 +96,7 @@ test('非地区入口和独立页保留通用玩法介绍', async () => {
     const { innerHTML: html } = await openQuiz(hash);
     assert.match(html, /<h1\b[^>]*>\s*岭南美食合成猜菜\s*<\/h1>/);
     assert.match(html, /看点菜单，挑够食材，再选灶台。/);
+    assert.match(html, /广府、潮汕、客家菜都会上桌/);
     assert.ok(html.includes(hash || './#home'));
   }
 });

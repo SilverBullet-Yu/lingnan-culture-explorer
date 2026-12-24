@@ -13,7 +13,7 @@ const includes = (t, text, expected) => t.assert.ok(text.includes(expected), '�
 
 for (const [id, heading, question] of examples) {
   test(RECIPE_MAP[id].region + '开场展示当地观察提问和开席入口', t => {
-    const text = compactText(opening({ unlocked: new Set() }, '', { dish: id }));
+    const text = compactText(opening({ unlocked: new Set() }, '', RECIPE_MAP[id]));
     includes(t, text, heading);
     includes(t, text, question);
     includes(t, text, '开席·60秒');

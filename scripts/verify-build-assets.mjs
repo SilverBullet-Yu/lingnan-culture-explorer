@@ -6,8 +6,8 @@
    核查项：
      1) 已排除件不进入产物（A 组 6 件 + B 组退役件，按精确路径与文件名两种口径查）；
      2) 正向对照：public/ 中除排除项外的每一件都在产物中且字节一致；必需图片 / 主站 seed / 四张英歌复用图齐备；
-     3) 两组排除图片均无引用（否则构建前即失败，避免上线后裂图）；
-     4) public/ 源目录构建前后逐字节不变（原件保留，不移动不删除）；
+     3) 两组排除素材均无引用（否则构建前即失败，避免上线后资源缺失）；
+     4) public/ 源目录构建前后逐字节不变；
      5) 原有 dist/ 构建前后不被写入；
      6) 主站 bundle 正常生成。 */
 import { createHash } from 'node:crypto';
@@ -104,7 +104,7 @@ console.log('[verify] B 组（已退役、无加载路径引用，' + PUBLIC_BUI
 
 const excludedHits = findExcludedReferences();
 if (excludedHits.length) {
-  console.error('[verify] 已拒绝构建，正式源码仍引用排除图片', excludedHits);
+  console.error('[verify] 已拒绝构建，正式源码仍引用排除素材', excludedHits);
   process.exit(2);
 }
 
@@ -176,16 +176,16 @@ var required = [
   'workshop/assets/oak.svg', 'assets/journey-map/mountains.svg',
   'yingge/assets/pn-yingge-costume.jpg', 'yingge/assets/pn-yingge-team.jpg', 'yingge/assets/yg-train.png',
   'assets/home-provincial-map.svg', 'assets/seed-data.json',
-  'assets/red-sail-64.png', 'assets/red-sail-180.png', 'assets/red-sail-512.png',
+  'assets/red-sail-book.png', 'assets/red-sail-180.png',
   'assets/sticker-0.jpg', 'assets/sticker-8.jpg',
   'yingge/assets/pn-yingge-performance.png',
   'index.html',
 ];
 required.forEach(function (rel) { check(outFiles.has(rel), '产物中含 ' + rel); });
 
-check(excludedHits.length === 0, '正式源码无未展示或退役图片引用');
+check(excludedHits.length === 0, '正式源码无未展示或退役素材引用');
 
-console.log('[verify] 核查项 4：public 源目录未被改动（原件保留）');
+console.log('[verify] 核查项 4：public 源目录未被改动');
 var pubDiff = diff(publicBefore, publicAfter);
 check(pubDiff.length === 0, 'public/ 构建前后无任何增删改', pubDiff.join('、'));
 

@@ -1,5 +1,5 @@
 /* 构建期 public 复制过滤：把 public/ 复制进构建产物，但精确排除若干不随新版静态分发的素材。
-   背景：用户确认未展示的 6 张图片不进入新版分发，本地留档不随仓库分发。
+   背景：保留已移出仓库的素材路径，防止本地旧文件被再次打包。
    做法：vite.config.js 里置 build.copyPublicDir = false，改由本插件做一次受限复制，
         时机与 Vite 默认行为一致（renderStart，位于 outDir 清理之后、bundle 产物写出之前）。
    扩展：需再排除旧件时，只在 PUBLIC_BUILD_EXCLUDE 里追加一行「相对 public/ 根的 POSIX 路径」即可。 */
@@ -9,7 +9,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 /* —— 两组排除清单（互不影响；A 组是回归基线，B 组可逐件扩充）——
    A 组 PUBLIC_BUILD_EXCLUDE_CONFIRMED：用户确认未展示的 6 件，固定不变。
      任何扩排都不得改动这一组，单元测试对本组做逐项断言。
-   B 组 PUBLIC_BUILD_EXCLUDE_RETIRED：已完成替换、且确认已无加载路径引用的退役图片，精确路径、逐件新增。
+   B 组 PUBLIC_BUILD_EXCLUDE_RETIRED：已确认无加载路径引用的退役素材，精确路径、逐件新增。
    匹配语义：相对 public/ 根的精确路径（POSIX 分隔符）；大小写不敏感（Windows 文件系统本身不区分大小写）。
 
    —— 退役件扩排流程（等所有新图就绪后逐件做，不要批量提前排）——
@@ -24,7 +24,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
    —— 退役件追加时的前置检查——
      新增前核对正式页和独立看样，保留仍在使用的原图。 */
 
-/* A 组：用户确认未展示、从新版静态分发排除的 6 件（原件保留在 public/ 内，构建期只是不复制、不删除）。 */
+/* A 组：用户确认未展示、从新版静态分发排除的 6 件。 */
 export var PUBLIC_BUILD_EXCLUDE_CONFIRMED = [
   'assets/guangzhou-dimsum.jpg',
   'assets/guangzhou-service.jpg',
@@ -34,9 +34,11 @@ export var PUBLIC_BUILD_EXCLUDE_CONFIRMED = [
   'assets/macao-museum.jpg',
 ];
 
-/* B 组：已完成替换且确认无引用的退役图片（精确路径，可逐件新增）。 */
+/* B 组：已确认无加载引用的退役素材（精确路径，可逐件新增）。 */
 export var PUBLIC_BUILD_EXCLUDE_RETIRED = [
   'assets/audio/ambient-street.wav',
+  'assets/red-sail-64.png',
+  'assets/red-sail-512.png',
   'assets/guangzhou-qilou.jpg',
   'assets/guangzhou-teahouse.jpg',
   'assets/chaozhou-paifang.jpg',
