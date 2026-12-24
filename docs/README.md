@@ -12,14 +12,14 @@
 
 ## 按画面找文件
 
-下表的[八张实屏](images/)取自 `0afa9ba`，用于辨认页面和操作位置。当前首页按钮已改为「岭南图册」，站内入口仍称「岭南图录」。
+下表的[八张实屏](images/)与首页使用指南一致，点击图片名称可查看大图。当前首页按钮已改为「岭南图册」，站内入口仍称「岭南图录」。
 
 | 查看目的 | 实屏与指南 | 对应实现 |
 | --- | --- | --- |
 | 首页与地点手记 | [文化地图](images/map.webp) · [广州街景与地点手记](images/notebook.webp) | [首页](../src/pages/home.js)、[三地场景](../src/pages/guangzhou-explore.js)、[地图布局](../src/styles/handbook-menu.css) |
-| 两条路线与五站 | [恩宁路模型](images/model.webp) · [英歌题卡](images/quiz.webp) | [建筑两站](../src/pages/guangzhou-architecture.js)、[英歌三站](../src/pages/scene.js)、[手记素材](../public/assets/stations/) |
-| 织染与饮食 | [提布氧化](images/dye.webp) · [食桌配菜](images/table.webp) · [饮食主题](images/book.webp) | [工坊](../public/workshop/)、[食桌](../src/food/quiz/)、[图录](../src/pages/directory.js) |
-| 记录与成果 | [建筑章与对比小结](images/notes.webp) · [回看与导出](../README.md#回看与导出) | [个人游记](../src/pages/field-me.js)、[记录管理](../src/pages/me.js)、[文化章判定](../src/achievements.js) |
+| 两条路线与五站 | [恩宁路观察判断](images/model.webp) · [英歌题卡](images/quiz.webp) | [建筑两站](../src/pages/guangzhou-architecture.js)、[英歌三站](../src/pages/scene.js)、[手记素材](../public/assets/stations/) |
+| 织染与饮食 | [工坊入口](images/dye.webp) · [食桌开场](images/table.webp) · [美食百科](images/book.webp) | [工坊](../public/workshop/)、[食桌](../src/food/quiz/)、[图录](../src/pages/directory.js) |
+| 记录与成果 | [我的探索首页](images/notes.webp) · [回看与导出](../README.md#回看与导出) | [个人游记](../src/pages/field-me.js)、[记录管理](../src/pages/me.js)、[文化章判定](../src/achievements.js) |
 
 ## 工程入口
 
